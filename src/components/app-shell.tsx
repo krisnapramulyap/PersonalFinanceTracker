@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { LogOut, Menu, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui";
 import { PwaBoot } from "@/components/pwa";
 import { SyncBadge } from "@/components/sync-badge";
 import { SyncProvider } from "@/components/sync-provider";
-import { TransactionModal, type TxTab } from "@/components/transaction-modal";
+import { SmartInput, type InputMode } from "@/components/smart-input";
+import type { TxTab } from "@/components/transaction-modal";
 import { clearLocalData } from "@/lib/offline";
 import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
 import { getSupabase } from "@/lib/supabase/client";
@@ -18,16 +19,25 @@ const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
 /** Membuka modal tambah transaksi dari halaman mana saja. */
 export const useQuickAdd = () => useContext(QuickAddContext);
 
-export function AppShell({ userId, userName, email, children }: { userId: string; userName: string; email: string; children: ReactNode }) {
+export function AppShell({ userId, userName, email, aiEnabled, children }: { userId: string; userName: string; email: string; aiEnabled: boolean; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [addOpen, setAddOpen] = useState(false);
+  const [addMode, setAddMode] = useState<InputMode>(null);
   const [addTab, setAddTab] = useState<TxTab>("expense");
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const openAdd = useCallback((tab: TxTab = "expense") => {
-    setAddTab(tab);
-    setAddOpen(true);
+  /** Tanpa argumen: tampilkan pilihan Ketik / Foto / Suara. Dengan tab: langsung ke form manual. */
+  const openAdd = useCallback((tab?: TxTab) => {
+    if (tab) { setAddTab(tab); setAddMode("manual"); }
+    else { setAddTab("expense"); setAddMode("chooser"); }
+  }, []);
+
+  // pintasan PWA "Catat transaksi" (/dashboard?add=1)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("add") === "1") {
+      setAddMode("chooser");
+      window.history.replaceState(null, "", window.location.pathname);
+    }
   }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -154,7 +164,7 @@ export function AppShell({ userId, userName, email, children }: { userId: string
           </button>
         </Modal>
 
-        <TransactionModal open={addOpen} initialTab={addTab} onClose={() => setAddOpen(false)} />
+        <SmartInput mode={addMode} manualTab={addTab} aiEnabled={aiEnabled} onMode={setAddMode} />
       </div>
     </QuickAddContext.Provider>
     </SyncProvider>

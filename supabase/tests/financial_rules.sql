@@ -119,6 +119,19 @@ end $$;
 delete from transfers;
 select pg_temp.ok((select balance from account_balances where name = 'BCA') = 8000000, 'hapus transfer mengembalikan saldo');
 
+-- delete_transaction: transfer terhapus utuh; transaksi utang ditolak
+select create_transfer((select id from accounts where name = 'BCA'), (select id from accounts where name = 'DANA'), 100000, 0);
+select delete_transaction((select id from transactions where kind = 'transfer_in' order by created_at desc limit 1));
+select pg_temp.ok((select count(*) from transfers) = 0 and (select balance from account_balances where name = 'DANA') = 500000,
+                  'delete_transaction: menghapus transfer beserta kedua sisinya');
+do $$ begin
+  perform delete_transaction((select id from transactions where kind = 'debt_out' limit 1));
+  raise exception 'GAGAL: transaksi utang terhapus';
+exception when raise_exception then
+  if sqlerrm like 'GAGAL%' then raise; end if;
+  raise notice 'OK   delete_transaction: transaksi utang/piutang ditolak';
+end $$;
+
 -- RLS: user B tidak melihat data user A dan tidak bisa memakai rekening A
 select set_config('test.a_account', (select id::text from accounts where name = 'BCA'), true);
 select pg_temp.login('22222222-2222-2222-2222-222222222222');

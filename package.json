@@ -8,18 +8,25 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test:db": "bash supabase/tests/run_local.sh"
+    "test:db": "bash supabase/tests/run_local.sh",
+    "test:unit": "tsx --test \"src/**/*.test.ts\"",
+    "test": "npm run test:unit && npm run test:db",
+    "postinstall": "node scripts/copy-ocr-assets.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/ind": "1.0.0",
     "clsx": "2.1.1",
     "lucide-react": "1.86.0",
     "next": "15.5.29",
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "recharts": "3.11.3",
-    "sonner": "2.0.8"
+    "server-only": "0.0.1",
+    "sonner": "2.0.8",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@types/node": "22.10.2",
@@ -29,6 +36,7 @@
     "postcss": "8.5.6",
     "supabase": "3.5.0",
     "tailwindcss": "3.4.19",
+    "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
 }

@@ -1,0 +1,84 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ChevronRight, LogOut, Moon, Smartphone, Sun, SunMoon, Tags } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { InstallButton } from "@/components/pwa";
+import { Card, CardTitle } from "@/components/ui";
+import { clearLocalData } from "@/lib/offline";
+import { getSupabase } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+type Theme = "light" | "dark" | "system";
+
+export function applyTheme(t: Theme) {
+  try { localStorage.setItem("sft-theme", t); } catch { /* mode privat */ }
+  const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.classList.toggle("dark", dark);
+}
+
+export function SettingsView() {
+  const router = useRouter();
+  const [theme, setTheme] = useState<Theme>("system");
+
+  useEffect(() => {
+    try { setTheme((localStorage.getItem("sft-theme") as Theme) || "system"); } catch { /* abaikan */ }
+  }, []);
+
+  async function logout() {
+    const supabase = getSupabase();
+    const { data } = await supabase.auth.getUser();
+    if (data.user) await clearLocalData(data.user.id);
+    await supabase.auth.signOut();
+    toast.success("Anda telah keluar.");
+    router.replace("/login");
+    router.refresh();
+  }
+
+  const themes: { key: Theme; label: string; icon: typeof Sun }[] = [
+    { key: "light", label: "Terang", icon: Sun }, { key: "dark", label: "Gelap", icon: Moon }, { key: "system", label: "Otomatis", icon: SunMoon },
+  ];
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-4">
+      <h1 className="text-xl font-bold">Pengaturan</h1>
+
+      <Card>
+        <CardTitle>Tampilan</CardTitle>
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tema">
+          {themes.map((t) => (
+            <button
+              key={t.key}
+              role="radio"
+              aria-checked={theme === t.key}
+              onClick={() => { setTheme(t.key); applyTheme(t.key); }}
+              className={cn("flex flex-col items-center gap-1.5 rounded-xl border p-3 text-sm font-medium",
+                theme === t.key ? "border-brand-500 bg-brand-50 text-brand-800 dark:bg-brand-950/50 dark:text-brand-200" : "border-slate-200 dark:border-slate-700")}
+            >
+              <t.icon className="h-5 w-5" /> {t.label}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="p-0 sm:p-0">
+        <Link href="/pengaturan/kategori" className="flex items-center gap-3 p-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Tags className="h-5 w-5" /></span>
+          <span className="flex-1"><span className="block text-sm font-semibold">Kategori</span><span className="block text-xs text-slate-500">Tambah, ubah, atau hapus kategori pemasukan & pengeluaran</span></span>
+          <ChevronRight className="h-5 w-5 text-slate-400" />
+        </Link>
+      </Card>
+
+      <Card>
+        <CardTitle>Aplikasi</CardTitle>
+        <p className="mb-3 flex items-start gap-2 text-sm text-slate-500"><Smartphone className="mt-0.5 h-4 w-4 shrink-0" /> Pasang di layar utama agar terbuka seperti aplikasi biasa dan tetap bisa dipakai saat offline.</p>
+        <InstallButton />
+      </Card>
+
+      <button onClick={logout} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-semibold text-red-600 dark:border-slate-700">
+        <LogOut className="h-4 w-4" /> Keluar
+      </button>
+    </div>
+  );
+}

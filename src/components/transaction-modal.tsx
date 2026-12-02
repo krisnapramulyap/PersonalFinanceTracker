@@ -10,7 +10,7 @@ import { cacheGet, cacheSet, type QueuedTx } from "@/lib/offline";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import { toDateInput, toTimeInput } from "@/lib/periods";
 import { getSupabase } from "@/lib/supabase/client";
-import type { AccountBalance, Category } from "@/lib/types";
+import type { AccountBalance, Category, TxDetail } from "@/lib/types";
 import { cn, friendlyError, newClientRef } from "@/lib/utils";
 
 export type TxTab = "expense" | "income" | "transfer";
@@ -32,7 +32,7 @@ const PAYMENT_METHODS = [
   { value: "other", label: "Lainnya" },
 ];
 
-export function TransactionModal({ open, onClose, initialTab = "expense" }: { open: boolean; onClose: () => void; initialTab?: TxTab }) {
+export function TransactionModal({ open, onClose, initialTab = "expense", editTx = null }: { open: boolean; onClose: () => void; initialTab?: TxTab; editTx?: TxDetail | null }) {
   const [tab, setTab] = useState<TxTab>(initialTab);
   const [accounts, setAccounts] = useState<AccountBalance[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -69,8 +69,20 @@ export function TransactionModal({ open, onClose, initialTab = "expense" }: { op
 
   useEffect(() => {
     if (!open) return;
-    setTab(initialTab);
+    setTab(editTx ? (editTx.kind as TxTab) : initialTab);
     resetForm();
+    if (editTx) {
+      const d = new Date(editTx.occurred_at);
+      setAmount(Number(editTx.amount));
+      setCategoryId(editTx.category_id ?? "");
+      setAccountId(editTx.account_id);
+      setDate(toDateInput(d));
+      setTime(toTimeInput(d));
+      setDescription(editTx.description ?? "");
+      setPaymentMethod(editTx.payment_method ?? "");
+      setNote(editTx.note ?? "");
+      setShowMore(!!(editTx.note || editTx.payment_method));
+    }
     const supabase = getSupabase();
     const apply = (list: AccountBalance[], cats: Category[]) => {
       setAccounts(list);
@@ -106,7 +118,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense" }: { op
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialTab]);
+  }, [open, initialTab, editTx]);
 
   const visibleCategories = useMemo(() => categories.filter((c) => c.kind === tab), [categories, tab]);
   const selectedAccount = accounts?.find((a) => a.id === accountId);
@@ -143,6 +155,23 @@ export function TransactionModal({ open, onClose, initialTab = "expense" }: { op
 
     setSaving(true);
     try {
+      if (editTx) {
+        const { error } = await getSupabase().from("transactions").update({
+          account_id: accountId,
+          category_id: categoryId,
+          amount,
+          occurred_at: occurredAt.toISOString(),
+          description: item.description,
+          note: item.note,
+          payment_method: item.payment_method,
+        }).eq("id", editTx.id);
+        if (error) throw error;
+        toast.success("Perubahan tersimpan.");
+        emitDataChanged();
+        onClose();
+        setSaving(false);
+        return;
+      }
       if (!online) throw new TypeError("Failed to fetch");
       await sendQueued(item);
       toast.success(tab === "transfer" ? "Transfer tersimpan." : "Transaksi tersimpan.");
@@ -164,10 +193,10 @@ export function TransactionModal({ open, onClose, initialTab = "expense" }: { op
   const accent = tab === "income" ? "text-income dark:text-income-dark" : tab === "expense" ? "text-expense dark:text-expense-dark" : "text-transfer dark:text-transfer-dark";
 
   return (
-    <Modal open={open} onClose={onClose} title="Catat Transaksi">
+    <Modal open={open} onClose={onClose} title={editTx ? "Ubah Transaksi" : "Catat Transaksi"}>
       <div className="space-y-5">
-        <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="tablist">
-          {TABS.map((t) => (
+        <div className={cn("grid gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800", editTx ? "grid-cols-1" : "grid-cols-3")} role="tablist">
+          {TABS.filter((t) => !editTx || t.key === tab).map((t) => (
             <button
               key={t.key}
               role="tab"
@@ -295,7 +324,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense" }: { op
           </>
         )}
 
-        <Button onClick={save} loading={saving} disabled={!accounts?.length} className="w-full">Simpan</Button>
+        <Button onClick={save} loading={saving} disabled={!accounts?.length} className="w-full">{editTx ? "Simpan perubahan" : "Simpan"}</Button>
       </div>
     </Modal>
   );

@@ -7,7 +7,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind + Supab
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Setup, UI, database + RLS, autentikasi, dashboard, PWA, antrean offline | **Selesai & diuji** |
-| 2 | Riwayat transaksi, kategori, input suara, input foto/OCR | Belum |
+| 2 | Riwayat transaksi, kategori, input suara/kalimat, input foto struk (OCR) | **Selesai & diuji** (lihat batasan) |
 | 3 | Rekening, transfer, utang-piutang, tagihan, langganan | Belum (logika DB sudah ada) |
 | 4 | Anggaran, target tabungan, AI analyst | Belum |
 | 5 | Import mutasi, laporan, ekspor, backup/restore | Belum |
@@ -25,7 +25,8 @@ npx supabase db reset       # terapkan migrasi di supabase/migrations
 npm run dev                 # http://localhost:3000
 ```
 
-Tes aturan keuangan & RLS (27 pemeriksaan): `npm run test:db`.
+Tes: `npm run test:unit` (pemroses kalimat & struk), `npm run test:db` (aturan keuangan & RLS, butuh `supabase start`).
+Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` dan `node e2e/tahap2.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
 
 ## Supabase (produksi, gratis)
 
@@ -41,3 +42,14 @@ Saldo = saldo awal + jumlah `transactions.signed_amount`; tidak ada saldo yang d
 ## Offline & PWA
 
 Service worker menyimpan aset statis dan halaman `/offline`. Transaksi yang dicatat saat offline disimpan di IndexedDB per akun (`sft-<userId>`), disinkronkan otomatis saat online, dan dihapus dari perangkat saat logout. Install: Android/Chrome/Edge lewat tombol "Pasang aplikasi"; iPhone/iPad lewat Safari → Bagikan → Tambah ke Layar Utama.
+
+## Input suara, foto, dan AI
+
+- **Suara/kalimat**: Web Speech API (`id-ID`) mengubah suara jadi teks; pemroses lokal (`src/lib/nlp`) memahami nominal ("20 ribu", "1,5 juta"), tanggal ("kemarin", "tadi pagi"), jenis (pemasukan, pengeluaran, transfer, utang, piutang, bayar utang, pelunasan), kategori, rekening, dan beberapa transaksi dalam satu kalimat. Semua hasil tampil di layar konfirmasi yang bisa diedit; tidak ada yang tersimpan tanpa persetujuan.
+- **Foto struk**: OCR berjalan di perangkat (Tesseract.js, bahasa Indonesia + Inggris). Aset OCR (~24 MB) disalin ke `public/ocr` saat `npm install` (tidak di-commit) dan di-host sendiri. Foto dikompres lalu disimpan sebagai lampiran transaksi.
+- **AI opsional (Gemini)**: isi `GEMINI_API_KEY` (hanya di server) untuk hasil lebih akurat; `GEMINI_MODEL` opsional. Tanpa key, aplikasi memakai pemroses lokal. Jalur Gemini **belum diuji dengan API key nyata**.
+
+### Batasan browser
+- Pengenalan suara: andal di Chrome/Edge (Android & desktop); Safari iOS/macOS terbatas; Firefox tidak mendukung. Chrome mengirim audio ke server Google sehingga perlu internet. Alternatif: ketik kalimat atau pakai dikte pada keyboard HP.
+- OCR struk bersifat perkiraan; foto yang terang, datar, dan tajam memberi hasil terbaik. Selalu periksa nominalnya.
+- Foto hanya bisa diproses saat browser sudah memuat aset OCR (pertama kali butuh internet).

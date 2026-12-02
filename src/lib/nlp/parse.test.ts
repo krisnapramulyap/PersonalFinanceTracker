@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { findAmounts } from "./amount";
+import { parseTransactions, splitClauses } from "./parse";
+
+const accounts = [
+  { id: "cash", name: "Uang Tunai", type: "cash" },
+  { id: "bca", name: "BCA", type: "bank" },
+  { id: "mandiri", name: "Mandiri", type: "bank" },
+  { id: "dana", name: "DANA", type: "ewallet" },
+  { id: "gopay", name: "GoPay", type: "ewallet" },
+];
+const now = new Date(2026, 11, 2, 15, 0, 0); // 2 Des 2026 15:00
+const parse = (t: string) => parseTransactions(t, { accounts, now });
+
+test("nominal: berbagai format", () => {
+  const v = (s: string) => findAmounts(s).map((a) => a.value);
+  assert.deepEqual(v("nasi goreng 20 ribu"), [20000]);
+  assert.deepEqual(v("bensin 50rb"), [50000]);
+  assert.deepEqual(v("gaji 7 juta"), [7000000]);
+  assert.deepEqual(v("tabungan 1,5 juta"), [1500000]);
+  assert.deepEqual(v("bayar Rp 1.250.000"), [1250000]);
+  assert.deepEqual(v("bayar 350.000"), [350000]);
+  assert.deepEqual(v("beli kopi 25k"), [25000]);
+  assert.deepEqual(v("dua puluh lima ribu"), [25000]);
+  assert.deepEqual(v("seratus ribu"), [100000]);
+  assert.deepEqual(v("setengah juta"), [500000]);
+  assert.deepEqual(v("tiga ratus lima puluh ribu"), [350000]);
+  assert.deepEqual(v("beli 2 porsi tanggal 5"), []); // angka kecil bukan nominal
+});
+
+test("Tadi beli nasi goreng 20 ribu.", () => {
+  const [t] = parse("Tadi beli nasi goreng 20 ribu.");
+  assert.equal(t.kind, "expense");
+  assert.equal(t.amount, 20000);
+  assert.equal(t.categoryName, "Makanan & Minuman");
+  assert.equal(t.description, "Beli nasi goreng");
+});
+
+test("Beli bensin 50 ribu pakai cash.", () => {
+  const [t] = parse("Beli bensin 50 ribu pakai cash.");
+  assert.equal(t.kind, "expense");
+  assert.equal(t.categoryName, "Transportasi");
+  assert.equal(t.accountId, "cash");
+  assert.equal(t.description, "Beli bensin");
+});
+
+test("Barusan transfer 500 ribu ke rekening BCA.", () => {
+  const [t] = parse("Barusan transfer 500 ribu ke rekening BCA.");
+  assert.equal(t.kind, "transfer");
+  assert.equal(t.amount, 500000);
+  assert.equal(t.toAccountId, "bca");
+  assert.equal(t.accountId, null); // asal belum disebut -> dipilih pengguna
+});
+
+test("transfer dengan dua rekening", () => {
+  const [t] = parse("transfer 500 ribu dari BCA ke DANA");
+  assert.equal(t.kind, "transfer");
+  assert.equal(t.accountId, "bca");
+  assert.equal(t.toAccountId, "dana");
+});
+
+test("transfer ke orang (bukan rekening sendiri) = pengeluaran", () => {
+  const [t] = parse("transfer 100 ribu ke Andi");
+  assert.equal(t.kind, "expense");
+});
+
+test("Saya menerima gaji 7 juta.", () => {
+  const [t] = parse("Saya menerima gaji 7 juta.");
+  assert.equal(t.kind, "income");
+  assert.equal(t.amount, 7000000);
+  assert.equal(t.categoryName, "Gaji");
+});
+
+test("Bayar listrik 350 ribu dari Mandiri.", () => {
+  const [t] = parse("Bayar listrik 350 ribu dari Mandiri.");
+  assert.equal(t.kind, "expense");
+  assert.equal(t.categoryName, "Tagihan");
+  assert.equal(t.accountId, "mandiri");
+});
+
+test("Saya meminjamkan uang kepada Andi sebesar 200 ribu.", () => {
+  const [t] = parse("Saya meminjamkan uang kepada Andi sebesar 200 ribu.");
+  assert.equal(t.kind, "debt_receivable");
+  assert.equal(t.amount, 200000);
+  assert.equal(t.person, "Andi");
+});
+
+test("huruf kecil semua (hasil pengenalan suara)", () => {
+  const [t] = parse("saya meminjamkan uang kepada andi sebesar 200 ribu");
+  assert.equal(t.kind, "debt_receivable");
+  assert.equal(t.person, "Andi");
+});
+
+test("Hari ini bayar cicilan motor 800 ribu.", () => {
+  const [t] = parse("Hari ini bayar cicilan motor 800 ribu.");
+  assert.equal(t.kind, "expense");
+  assert.equal(t.categoryName, "Cicilan");
+  assert.equal(t.amount, 800000);
+});
+
+test("meminjam uang dari Budi", () => {
+  const [t] = parse("pinjam uang dari Budi 500 ribu");
+  assert.equal(t.kind, "debt_payable");
+  assert.equal(t.person, "Budi");
+});
+
+test("membayar utang ke Andi", () => {
+  const [t] = parse("saya bayar utang ke Andi 100 ribu pakai BCA");
+  assert.equal(t.kind, "debt_repay");
+  assert.equal(t.person, "Andi");
+  assert.equal(t.accountId, "bca");
+});
+
+test("Andi bayar utang kepada saya", () => {
+  const [t] = parse("Andi bayar utang 200 ribu ke BCA");
+  assert.equal(t.kind, "debt_collect");
+  assert.equal(t.person, "Andi");
+  assert.equal(t.accountId, "bca");
+});
+
+test("beberapa transaksi dalam satu perintah", () => {
+  const items = parse("Tadi beli nasi goreng 20 ribu dan bensin 50 ribu pakai cash, lalu saya menerima gaji 7 juta");
+  assert.equal(items.length, 3);
+  assert.deepEqual(items.map((i) => i.kind), ["expense", "expense", "income"]);
+  assert.deepEqual(items.map((i) => i.amount), [20000, 50000, 7000000]);
+  assert.equal(items[1].accountId, "cash");
+  assert.equal(items[0].accountId, null);
+});
+
+test("tanggal & waktu: kemarin, tadi pagi, N hari lalu, tanggal", () => {
+  const y = parse("kemarin beli kopi 25 ribu")[0].occurredAt;
+  assert.equal(y.getDate(), 1);
+  const pagi = parse("tadi pagi sarapan 15 ribu")[0].occurredAt;
+  assert.equal(pagi.getDate(), 2);
+  assert.equal(pagi.getHours(), 7);
+  const lalu = parse("3 hari lalu beli buku 80 ribu")[0].occurredAt;
+  assert.equal(lalu.getDate(), 29);
+  assert.equal(lalu.getMonth(), 10);
+  const tgl = parse("tanggal 25 bayar internet 300 ribu")[0].occurredAt;
+  assert.equal(tgl.getDate(), 25);
+  assert.equal(tgl.getMonth(), 10); // 25 > hari ini (2) -> bulan lalu
+});
+
+test("tanggal tidak pernah di masa depan", () => {
+  const [t] = parse("tadi malam makan 30 ribu"); // 20:00 > 15:00 sekarang
+  assert.ok(t.occurredAt.getTime() <= now.getTime());
+});
+
+test("tanpa nominal -> diabaikan", () => {
+  assert.deepEqual(parse("halo apa kabar"), []);
+});
+
+test("pemisahan kalimat tidak memecah angka", () => {
+  assert.deepEqual(splitClauses("beli laptop Rp 1.250.000 dan mouse 150 ribu"), ["beli laptop Rp 1.250.000", "mouse 150 ribu"]);
+  assert.deepEqual(splitClauses("tabungan 1,5 juta"), ["tabungan 1,5 juta"]);
+});

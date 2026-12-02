@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
 
   return (
-    <AppShell userId={user.id} userName={profile?.full_name || user.email?.split("@")[0] || "Pengguna"} email={user.email ?? ""}>
+    <AppShell aiEnabled={!!process.env.GEMINI_API_KEY} userId={user.id} userName={profile?.full_name || user.email?.split("@")[0] || "Pengguna"} email={user.email ?? ""}>
       {children}
     </AppShell>
   );

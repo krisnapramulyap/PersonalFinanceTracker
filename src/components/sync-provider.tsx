@@ -27,6 +27,35 @@ export const useSync = () => {
 /** Kirim satu item antrean ke server. Idempoten lewat client_ref. */
 export async function sendQueued(item: QueuedTx): Promise<void> {
   const supabase = getSupabase();
+  if (item.kind === "debt_payable" || item.kind === "debt_receivable") {
+    const { error } = await supabase.rpc("create_debt", {
+      p_direction: item.kind === "debt_payable" ? "payable" : "receivable",
+      p_person_name: item.person_name,
+      p_amount: item.amount,
+      p_account_id: item.account_id,
+      p_occurred_at: item.occurred_at,
+      p_due_date: null,
+      p_description: item.description,
+      p_client_ref: item.client_ref,
+      p_source: item.source,
+    });
+    if (error) throw error;
+    return;
+  }
+  if (item.kind === "debt_repay" || item.kind === "debt_collect") {
+    // cari utang/piutang aktif tertua atas nama orang tersebut
+    const direction = item.kind === "debt_repay" ? "payable" : "receivable";
+    const { data, error: findErr } = await supabase.from("debt_balances").select("id, remaining_amount, person_name")
+      .eq("direction", direction).neq("status", "paid").ilike("person_name", (item.person_name ?? "").replace(/[%_]/g, "")).order("occurred_at").limit(1);
+    if (findErr) throw findErr;
+    if (!data?.length) throw new Error(`Tidak ada ${direction === "payable" ? "utang" : "piutang"} aktif atas nama ${item.person_name}.`);
+    const { error } = await supabase.rpc("pay_debt", {
+      p_debt_id: data[0].id, p_amount: item.amount, p_account_id: item.account_id,
+      p_paid_at: item.occurred_at, p_note: item.note, p_client_ref: item.client_ref,
+    });
+    if (error) throw error;
+    return;
+  }
   if (item.kind === "transfer") {
     const { error } = await supabase.rpc("create_transfer", {
       p_from_account: item.account_id,
