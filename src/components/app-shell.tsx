@@ -1,0 +1,174 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { LogOut, Menu, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { Modal } from "@/components/ui";
+import { PwaBoot } from "@/components/pwa";
+import { SyncBadge } from "@/components/sync-badge";
+import { SyncProvider } from "@/components/sync-provider";
+import { TransactionModal, type TxTab } from "@/components/transaction-modal";
+import { clearLocalData } from "@/lib/offline";
+import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
+import { getSupabase } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
+/** Membuka modal tambah transaksi dari halaman mana saja. */
+export const useQuickAdd = () => useContext(QuickAddContext);
+
+export function AppShell({ userId, userName, email, children }: { userId: string; userName: string; email: string; children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [addOpen, setAddOpen] = useState(false);
+  const [addTab, setAddTab] = useState<TxTab>("expense");
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const openAdd = useCallback((tab: TxTab = "expense") => {
+    setAddTab(tab);
+    setAddOpen(true);
+  }, []);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+
+  async function logout() {
+    await clearLocalData(userId); // hapus data lokal akun ini dari perangkat
+    await getSupabase().auth.signOut();
+    toast.success("Anda telah keluar.");
+    router.replace("/login");
+    router.refresh();
+  }
+
+  const initial = (userName || email).charAt(0).toUpperCase();
+
+  return (
+    <SyncProvider userId={userId}>
+    <QuickAddContext.Provider value={openAdd}>
+      <PwaBoot />
+      <div className="min-h-dvh sm:pl-[4.5rem] lg:pl-64">
+        {/* Sidebar desktop */}
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col border-r border-slate-200/70 bg-white sm:flex lg:w-64 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-center gap-2.5 px-3 py-5 lg:justify-start lg:px-5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600">
+              <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden>
+                <path d="M14 42l11-12 8 7 15-17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <span className="hidden font-bold lg:inline">Smart Finance</span>
+          </div>
+          <div className="px-3 pb-3 lg:px-4">
+            <button
+              onClick={() => openAdd()}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white shadow-sm shadow-brand-600/30 hover:bg-brand-700"
+            >
+              <Plus className="h-5 w-5" /> <span className="hidden lg:inline">Catat Transaksi</span>
+            </button>
+          </div>
+          <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={item.label}
+                aria-label={item.label}
+                className={cn(
+                  "flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition lg:justify-start",
+                  isActive(item.href)
+                    ? "bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
+                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800",
+                )}
+              >
+                <item.icon className="h-[18px] w-[18px] shrink-0" />
+                <span className="hidden lg:inline">{item.label}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-col items-center gap-3 border-t border-slate-200/70 p-3 lg:flex-row lg:p-4 dark:border-slate-800">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 dark:bg-brand-900 dark:text-brand-200">{initial}</div>
+            <div className="hidden min-w-0 flex-1 lg:block">
+              <p className="truncate text-sm font-semibold">{userName}</p>
+              <p className="truncate text-xs text-slate-500">{email}</p>
+            </div>
+            <button onClick={logout} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Keluar" title="Keluar">
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </aside>
+
+        <div className="sticky top-0 z-20 flex justify-end bg-slate-50/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 backdrop-blur sm:px-6 dark:bg-slate-950/90">
+          <SyncBadge />
+        </div>
+        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-3 sm:px-6 sm:pb-10">{children}</main>
+
+        {/* Bottom navigation HP */}
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="mx-auto grid max-w-md grid-cols-5 items-end">
+            {NAV_ITEMS.filter((i) => MOBILE_PRIMARY.includes(i.href)).slice(0, 2).map((item) => (
+              <BottomLink key={item.href} item={item} active={isActive(item.href)} />
+            ))}
+            <div className="flex justify-center">
+              <button
+                onClick={() => openAdd()}
+                className="-mt-6 mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/40 ring-4 ring-slate-50 active:scale-95 dark:ring-slate-950"
+                aria-label="Catat transaksi"
+              >
+                <Plus className="h-7 w-7" />
+              </button>
+            </div>
+            {NAV_ITEMS.filter((i) => MOBILE_PRIMARY.includes(i.href)).slice(2).map((item) => (
+              <BottomLink key={item.href} item={item} active={isActive(item.href)} />
+            ))}
+            <button
+              onClick={() => setMoreOpen(true)}
+              className={cn(
+                "flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium",
+                NAV_ITEMS.some((i) => !MOBILE_PRIMARY.includes(i.href) && isActive(i.href)) ? "text-brand-700 dark:text-brand-400" : "text-slate-500",
+              )}
+            >
+              <Menu className="h-5 w-5" />
+              Lainnya
+            </button>
+          </div>
+        </nav>
+
+        <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Menu">
+          <div className="grid grid-cols-3 gap-2">
+            {NAV_ITEMS.filter((i) => !MOBILE_PRIMARY.includes(i.href)).map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMoreOpen(false)}
+                className={cn(
+                  "flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium",
+                  isActive(item.href) ? "bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300" : "bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
+                )}
+              >
+                <item.icon className="h-5 w-5" />
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <button onClick={logout} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-medium text-red-600 dark:border-slate-700">
+            <LogOut className="h-4 w-4" /> Keluar
+          </button>
+        </Modal>
+
+        <TransactionModal open={addOpen} initialTab={addTab} onClose={() => setAddOpen(false)} />
+      </div>
+    </QuickAddContext.Provider>
+    </SyncProvider>
+  );
+}
+
+function BottomLink({ item, active }: { item: (typeof NAV_ITEMS)[number]; active: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      className={cn("flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium", active ? "text-brand-700 dark:text-brand-400" : "text-slate-500")}
+    >
+      <item.icon className="h-5 w-5" />
+      {item.short ?? item.label}
+    </Link>
+  );
+}

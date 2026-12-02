@@ -1,0 +1,60 @@
+export type PeriodKey = "today" | "week" | "month" | "year" | "custom";
+
+export const PERIOD_LABELS: Record<PeriodKey, string> = {
+  today: "Hari ini",
+  week: "Minggu ini",
+  month: "Bulan ini",
+  year: "Tahun ini",
+  custom: "Pilih tanggal",
+};
+
+export interface DateRange {
+  start: Date; // inklusif
+  end: Date; // eksklusif
+}
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+/** Rentang periode berdasarkan zona waktu perangkat pengguna. Minggu dimulai hari Senin. */
+export function getRange(key: PeriodKey, custom?: { from: string; to: string }, now = new Date()): DateRange {
+  const today = startOfDay(now);
+  switch (key) {
+    case "today":
+      return { start: today, end: addDays(today, 1) };
+    case "week": {
+      const dow = (today.getDay() + 6) % 7; // Senin = 0
+      const start = addDays(today, -dow);
+      return { start, end: addDays(start, 7) };
+    }
+    case "year":
+      return { start: new Date(now.getFullYear(), 0, 1), end: new Date(now.getFullYear() + 1, 0, 1) };
+    case "custom": {
+      if (custom?.from && custom?.to) {
+        const [fy, fm, fd] = custom.from.split("-").map(Number);
+        const [ty, tm, td] = custom.to.split("-").map(Number);
+        const start = new Date(fy, fm - 1, fd);
+        const end = addDays(new Date(ty, tm - 1, td), 1);
+        return end > start ? { start, end } : { start: end, end: addDays(start, 1) };
+      }
+      return getRange("month", undefined, now);
+    }
+    case "month":
+    default:
+      return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: new Date(now.getFullYear(), now.getMonth() + 1, 1) };
+  }
+}
+
+export const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
+
+/** Date -> "YYYY-MM-DD" (lokal) */
+export function toDateInput(d: Date) {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Date -> "HH:mm" (lokal) */
+export function toTimeInput(d: Date) {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}`;
+}

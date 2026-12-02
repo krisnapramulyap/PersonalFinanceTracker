@@ -1,0 +1,80 @@
+"use client";
+/**
+ * Penyimpanan lokal (IndexedDB) untuk mode offline.
+ *  - Satu database PER AKUN (`sft-<userId>`) → data tidak tercampur antar akun.
+ *  - `queue`: transaksi yang dicatat saat offline, menunggu sinkronisasi.
+ *    Setiap item memakai `client_ref` (UUID) yang sama saat dikirim ulang, sehingga
+ *    server menolak duplikat (unique index) walau sinkronisasi terulang/terputus.
+ *  - `cache`: salinan rekening & kategori agar form tetap bisa dipakai offline.
+ *  - Hanya data transaksi yang disimpan; tidak ada token/kata sandi.
+ *  - Saat logout seluruh database akun dihapus (clearLocalData).
+ */
+import type { AccountBalance, Category } from "@/lib/types";
+
+export interface QueuedTx {
+  client_ref: string; // juga menjadi key
+  kind: "income" | "expense" | "transfer";
+  amount: number;
+  account_id: string;
+  to_account_id?: string | null;
+  category_id?: string | null;
+  fee?: number;
+  occurred_at: string;
+  description: string | null;
+  note: string | null;
+  payment_method: string | null;
+  source: "manual" | "voice" | "ocr";
+  merchant?: string | null;
+  items?: unknown;
+  created_at: string;
+  attempts: number;
+  last_error?: string | null;
+}
+
+const dbName = (userId: string) => `sft-${userId}`;
+
+function open(userId: string): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(dbName(userId), 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      db.createObjectStore("queue", { keyPath: "client_ref" });
+      db.createObjectStore("cache");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function tx<T>(userId: string, store: "queue" | "cache", mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await open(userId);
+  return new Promise<T>((resolve, reject) => {
+    const t = db.transaction(store, mode);
+    const r = fn(t.objectStore(store));
+    t.oncomplete = () => { db.close(); resolve(r.result); };
+    t.onerror = () => { db.close(); reject(t.error); };
+    t.onabort = () => { db.close(); reject(t.error); };
+  });
+}
+
+export const idbSupported = () => typeof indexedDB !== "undefined";
+
+export const enqueueTx = (userId: string, item: QueuedTx) => tx(userId, "queue", "readwrite", (s) => s.put(item));
+export const removeQueued = (userId: string, ref: string) => tx(userId, "queue", "readwrite", (s) => s.delete(ref));
+export const listQueue = (userId: string) => tx<QueuedTx[]>(userId, "queue", "readonly", (s) => s.getAll());
+
+export async function cacheSet(userId: string, key: "accounts" | "categories", value: unknown) {
+  try { await tx(userId, "cache", "readwrite", (s) => s.put(value, key)); } catch { /* cache bersifat opsional */ }
+}
+export async function cacheGet<T>(userId: string, key: "accounts" | "categories"): Promise<T | undefined> {
+  try { return await tx<T | undefined>(userId, "cache", "readonly", (s) => s.get(key)); } catch { return undefined; }
+}
+
+export async function clearLocalData(userId: string) {
+  await new Promise<void>((resolve) => {
+    const req = indexedDB.deleteDatabase(dbName(userId));
+    req.onsuccess = req.onerror = req.onblocked = () => resolve();
+  });
+}
+
+export type RefData = { accounts: AccountBalance[]; categories: Category[] };
