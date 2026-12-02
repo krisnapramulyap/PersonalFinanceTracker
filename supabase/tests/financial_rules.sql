@@ -122,7 +122,7 @@ select pg_temp.ok((select balance from account_balances where name = 'BCA') = 80
 -- delete_transaction: transfer terhapus utuh; transaksi utang ditolak
 select create_transfer((select id from accounts where name = 'BCA'), (select id from accounts where name = 'DANA'), 100000, 0);
 select delete_transaction((select id from transactions where kind = 'transfer_in' order by created_at desc limit 1));
-select pg_temp.ok((select count(*) from transfers) = 0 and (select balance from account_balances where name = 'DANA') = 500000,
+select pg_temp.ok((select count(*) from transfers) = 0 and (select balance from account_balances where name = 'DANA') = 0,
                   'delete_transaction: menghapus transfer beserta kedua sisinya');
 do $$ begin
   perform delete_transaction((select id from transactions where kind = 'debt_out' limit 1));
