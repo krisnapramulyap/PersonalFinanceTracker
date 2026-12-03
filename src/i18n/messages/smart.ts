@@ -24,6 +24,10 @@ export default defineMessages({
     "rv.fromAcc": "Dari rekening", "rv.intoAcc": "Masuk ke rekening", "rv.toAcc": "Ke rekening", "rv.time": "Jam", "rv.itemsRead": "Rincian barang terbaca ({n})", "rv.saveN": "Simpan ({n})",
     "dv.amountMissing": "Nominal belum diisi.", "dv.pickAccount": "Pilih rekening.", "dv.diffAccount": "Pilih rekening tujuan yang berbeda.", "dv.pickCategory": "Pilih kategori.",
     "dv.person": "Isi nama orangnya.", "dv.badDate": "Tanggal atau jam tidak valid.", "dv.shopAt": "Belanja di {merchant}",
+    "si.blurry": "Foto kurang jelas, periksa semua angka atau foto ulang lebih dekat dan terang.",
+    "si.rec.start": "Rekam suara", "si.rec.stop": "Berhenti & proses", "si.rec.hint": "Pengenalan suara langsung tidak tersedia. Rekam suara Anda, lalu AI menuliskannya.",
+    "si.rec.transcribing": "Menuliskan suara…", "si.rec.denied": "Izin mikrofon ditolak.", "si.rec.failed": "Gagal merekam atau menuliskan suara. Coba lagi atau ketik saja.", "si.rec.empty": "Suara tidak terdengar jelas. Coba lagi lebih dekat ke mikrofon.",
+    "si.rec.recording": "Merekam… ucapkan transaksi Anda",
   },
   en: {
     "si.ex1": "Bought fried rice for 20k earlier", "si.ex2": "Paid electricity 350k from Mandiri", "si.ex3": "I received a 7 million salary", "si.ex4": "Transfer 500k from BCA to DANA",
@@ -47,5 +51,9 @@ export default defineMessages({
     "rv.fromAcc": "From account", "rv.intoAcc": "Into account", "rv.toAcc": "To account", "rv.time": "Time", "rv.itemsRead": "Items read ({n})", "rv.saveN": "Save ({n})",
     "dv.amountMissing": "Amount isn't filled in.", "dv.pickAccount": "Select an account.", "dv.diffAccount": "Select a different destination account.", "dv.pickCategory": "Select a category.",
     "dv.person": "Enter the person's name.", "dv.badDate": "Invalid date or time.", "dv.shopAt": "Shopping at {merchant}",
+    "si.blurry": "The photo is unclear. Check every number, or retake it closer and in better light.",
+    "si.rec.start": "Record voice", "si.rec.stop": "Stop & process", "si.rec.hint": "Live speech recognition isn't available. Record your voice and AI will write it down.",
+    "si.rec.transcribing": "Writing down your voice…", "si.rec.denied": "Microphone permission was denied.", "si.rec.failed": "Recording or transcribing failed. Try again or just type.", "si.rec.empty": "Couldn't hear clearly. Try again closer to the microphone.",
+    "si.rec.recording": "Recording… say your transaction",
   },
 });

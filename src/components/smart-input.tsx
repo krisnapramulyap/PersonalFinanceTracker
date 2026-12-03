@@ -12,10 +12,12 @@ import type { MsgKey } from "@/i18n/messages";
 import { blobToBase64, compressImage } from "@/lib/image";
 import { fromAiItems, fromAiReceipt } from "@/lib/nlp/ai-map";
 import { parseTransactions, type ParsedItem } from "@/lib/nlp/parse";
-import { parseReceiptText, type ParsedReceipt } from "@/lib/nlp/receipt";
+import type { ParsedReceipt } from "@/lib/nlp/receipt";
 import { loadRefData } from "@/lib/ref-data";
-import { recognizeReceipt } from "@/lib/ocr";
+import { readReceipt } from "@/lib/ocr";
 import { useSpeech } from "@/lib/speech";
+import { useRecorder } from "@/lib/recorder";
+import { findAmounts } from "@/lib/nlp/amount";
 import type { AccountBalance, Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -89,13 +91,41 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
   const locale = useLocale();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const textRef = useRef("");
+  textRef.current = text;
   const speech = useSpeech((s) => setText((cur) => (cur ? `${cur} ${s}` : s)));
   const { stop } = speech;
 
-  useEffect(() => { if (open) setText(""); else stop(); }, [open, stop]);
+  // cadangan: rekam lalu transkripsi AI (Firefox, browser dalam-aplikasi, atau Web Speech gagal)
+  const recorder = useRecorder(async ({ base64, mime }) => {
+    setTranscribing(true);
+    try {
+      const res = await fetch("/api/ai/transcribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio: base64, mime, lang: locale }) });
+      const out = res.ok ? ((await res.json()) as { text?: string }) : null;
+      if (!out) toast.error(t("si.rec.failed"));
+      else if (!out.text) toast.info(t("si.rec.empty"));
+      else { setText((cur) => (cur ? `${cur} ${out.text}` : out.text!)); void process(out.text); }
+    } catch { toast.error(t("si.rec.failed")); }
+    setTranscribing(false);
+  });
+  const showRecorder = aiEnabled && recorder.supported && (!speech.supported || !!speech.error);
 
-  async function process() {
-    const input = text.trim();
+  useEffect(() => { if (open) setText(""); else { stop(); recorder.stop(); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open, stop]);
+
+  // begitu mikrofon berhenti dan ada nominal terbaca, langsung ke layar periksa (tetap bisa diedit di sana)
+  const wasListening = useRef(false);
+  useEffect(() => {
+    if (wasListening.current && !speech.listening && !speech.error) {
+      const cur = textRef.current.trim();
+      if (cur && findAmounts(cur).length > 0) void process(cur);
+    }
+    wasListening.current = speech.listening;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech.listening]);
+
+  async function process(override?: string) {
+    const input = (override ?? text).trim();
     if (!input) return toast.error(t("si.speakFirst"));
     if (speech.listening) stop();
     setBusy(true);
@@ -142,6 +172,21 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
           {speech.error && <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">{speech.error}</p>}
         </div>
 
+        {showRecorder && (
+          <div className="flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
+            <p className="text-xs text-slate-500">{t("si.rec.hint")}</p>
+            {transcribing ? (
+              <p className="flex items-center gap-2 text-sm"><Spinner className="h-4 w-4" /> {t("si.rec.transcribing")}</p>
+            ) : (
+              <Button variant={recorder.recording ? "danger" : "secondary"} onClick={recorder.recording ? recorder.stop : recorder.start} data-testid="rec-button">
+                {recorder.recording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />} {recorder.recording ? t("si.rec.stop") : t("si.rec.start")}
+              </Button>
+            )}
+            {recorder.recording && <p className="text-xs text-red-600" aria-live="polite">{t("si.rec.recording")}</p>}
+            {recorder.error && <p role="alert" className="text-xs text-red-600">{recorder.error === "denied" ? t("si.rec.denied") : t("si.rec.failed")}</p>}
+          </div>
+        )}
+
         <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("si.textPh")} rows={3} maxLength={1000} aria-label={t("si.textAria")} />
 
         <div className="flex flex-wrap gap-1.5">
@@ -150,7 +195,7 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
           ))}
         </div>
 
-        <Button onClick={process} loading={busy} disabled={!ref_.ready} className="w-full"><Sparkles className="h-4 w-4" /> {t("si.process")}</Button>
+        <Button onClick={() => process()} loading={busy} disabled={!ref_.ready} className="w-full"><Sparkles className="h-4 w-4" /> {t("si.process")}</Button>
         <p className="text-center text-xs text-slate-500">{t("si.reviewFirst")}</p>
       </div>
     </Modal>
@@ -184,10 +229,16 @@ function ScanModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolean
           if (res.ok) parsed = fromAiReceipt(await res.json());
         } catch { /* lanjut ke OCR di perangkat */ }
       }
-      if (!parsed) parsed = parseReceiptText(await recognizeReceipt(image, setPct));
+      let blurry = false;
+      if (!parsed) {
+        const read = await readReceipt(file, setPct); // OCR membaca foto asli (resolusi penuh), bukan versi kompres
+        parsed = read.parsed;
+        blurry = read.unsure || read.confidence < 65 || parsed.totalCheck === "guess";
+      }
       const draft = receiptToDraft(parsed, ref_.accounts, ref_.categories);
       if (parsed.isTransferProof) draft.description = draft.description || t("si.transferProof");
       if (!parsed.total) toast.info(t("si.amountUnclear"));
+      else if (blurry) toast.warning(t("si.blurry"));
       onParsed([draft], image, t("si.reviewScan"));
     } catch (e) {
       setError(/fetch|network|load|import/i.test((e as Error).message)

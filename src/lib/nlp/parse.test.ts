@@ -155,3 +155,13 @@ test("pemisahan kalimat tidak memecah angka", () => {
   assert.deepEqual(splitClauses("beli laptop Rp 1.250.000 dan mouse 150 ribu"), ["beli laptop Rp 1.250.000", "mouse 150 ribu"]);
   assert.deepEqual(splitClauses("tabungan 1,5 juta"), ["tabungan 1,5 juta"]);
 });
+
+test("ucapan: angka kata majemuk dan slang dalam kalimat", () => {
+  const amt = (t: string) => parseTransactions(t, { accounts: [], now: new Date(2026, 11, 2, 12) }).map((i) => i.amount);
+  assert.deepEqual(amt("bayar listrik dua ratus lima puluh ribu"), [250_000]);
+  assert.deepEqual(amt("tadi beli kopi goceng"), [5000]);
+  assert.deepEqual(amt("bayar parkir ceban dan makan siang dua puluh lima ribu"), [10_000, 25_000]);
+  assert.deepEqual(amt("terima gaji lima juta dua ratus ribu"), [5_200_000]);
+  assert.deepEqual(amt("bayar kos 1 juta 500 ribu"), [1_500_000]);
+  assert.deepEqual(amt("beli tiket dua setengah juta"), [2_500_000]);
+});
