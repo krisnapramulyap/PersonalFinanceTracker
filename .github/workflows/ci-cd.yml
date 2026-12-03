@@ -172,7 +172,8 @@ jobs:
         run: echo "url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
       - name: Smoke test
         run: |
+          # `vercel curl` melewati Deployment Protection (URL deploy tidak publik secara default)
           sleep 5
-          code=$(curl -s -o /dev/null -w '%{http_code}' "${{ steps.deploy.outputs.url }}/login")
+          code=$(vercel curl /login --deployment "${{ steps.deploy.outputs.url }}" --token="$VERCEL_TOKEN" -- -s -o /dev/null -w '%{http_code}' | tail -1)
           echo "GET /login -> $code"; [ "$code" = "200" ]
       - run: 'echo "Produksi - ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"'
