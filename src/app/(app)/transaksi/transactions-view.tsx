@@ -11,15 +11,17 @@ import { Button, Card, EmptyState, Input, Select, Skeleton } from "@/components/
 import { useDataChanged } from "@/lib/events";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { getRange, PERIOD_LABELS, toDateInput, type PeriodKey } from "@/lib/periods";
+import { useT } from "@/i18n/provider";
+import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
 import { KIND_LABEL, KIND_SIGN, type AccountBalance, type Category, type TxDetail, type TxKind } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
 const PAGE = 40;
 type KindFilter = "all" | "income" | "expense" | "transfer" | "debt";
-const KIND_FILTERS: { key: KindFilter; label: string }[] = [
-  { key: "all", label: "Semua" }, { key: "income", label: "Pemasukan" }, { key: "expense", label: "Pengeluaran" },
-  { key: "transfer", label: "Transfer" }, { key: "debt", label: "Utang" },
+const KIND_FILTERS: { key: KindFilter; label: MsgKey }[] = [
+  { key: "all", label: "common.all" }, { key: "income", label: "common.income" }, { key: "expense", label: "common.expense" },
+  { key: "transfer", label: "common.transfer" }, { key: "debt", label: "tx.f.debt" },
 ];
 const PERIODS: (PeriodKey | "all")[] = ["all", "today", "week", "month", "year", "custom"];
 
@@ -29,6 +31,7 @@ const amountColor = (k: TxKind) =>
   : k.startsWith("transfer") ? "text-transfer dark:text-transfer-dark" : "";
 
 export function TransactionsView() {
+  const t = useT();
   const quickAdd = useQuickAdd();
   const [kind, setKind] = useState<KindFilter>("all");
   const [period, setPeriod] = useState<PeriodKey | "all">("month");
@@ -49,8 +52,8 @@ export function TransactionsView() {
   const reqId = useRef(0);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(search.trim()), 300);
-    return () => clearTimeout(t);
+    const h = setTimeout(() => setDebounced(search.trim()), 300);
+    return () => clearTimeout(h);
   }, [search]);
 
   useEffect(() => {
@@ -109,33 +112,33 @@ export function TransactionsView() {
 
   return (
     <div className="min-w-0 space-y-4">
-      <h1 className="text-xl font-bold">Transaksi</h1>
+      <h1 className="text-xl font-bold">{t("tx.title")}</h1>
 
       <Card className="space-y-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari keterangan, toko, catatan…" className="pl-10" aria-label="Cari transaksi" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("tx.searchPh")} className="pl-10" aria-label={t("tx.searchAria")} />
         </div>
 
-        <Chips items={KIND_FILTERS.map((k) => ({ key: k.key, label: k.label }))} value={kind} onChange={(k) => { setKind(k as KindFilter); setCategoryId(""); }} />
-        <Chips items={PERIODS.map((p) => ({ key: p, label: p === "all" ? "Semua waktu" : PERIOD_LABELS[p] }))} value={period} onChange={(p) => setPeriod(p as PeriodKey | "all")} />
+        <Chips items={KIND_FILTERS.map((k) => ({ key: k.key, label: t(k.label) }))} value={kind} onChange={(k) => { setKind(k as KindFilter); setCategoryId(""); }} />
+        <Chips items={PERIODS.map((p) => ({ key: p, label: p === "all" ? t("period.all") : t(PERIOD_LABELS[p]) }))} value={period} onChange={(p) => setPeriod(p as PeriodKey | "all")} />
 
         {period === "custom" && (
           <div className="flex flex-wrap items-center gap-2">
-            <Input type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="w-auto" aria-label="Dari tanggal" />
+            <Input type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="w-auto" aria-label={t("tx.from")} />
             <span className="text-slate-400">–</span>
-            <Input type="date" value={custom.to} min={custom.from} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="w-auto" aria-label="Sampai tanggal" />
+            <Input type="date" value={custom.to} min={custom.from} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="w-auto" aria-label={t("tx.to")} />
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-2">
-          <Select value={accountId} onChange={(e) => setAccountId(e.target.value)} aria-label="Filter rekening">
-            <option value="">Semua rekening</option>
+          <Select value={accountId} onChange={(e) => setAccountId(e.target.value)} aria-label={t("tx.filterAccount")}>
+            <option value="">{t("tx.allAccounts")}</option>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </Select>
-          <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label="Filter kategori">
-            <option value="">Semua kategori</option>
-            {catOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{kind === "all" ? ` (${c.kind === "income" ? "masuk" : "keluar"})` : ""}</option>)}
+          <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} aria-label={t("tx.filterCategory")}>
+            <option value="">{t("tx.allCategories")}</option>
+            {catOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{kind === "all" ? ` (${c.kind === "income" ? t("tx.in") : t("tx.out")})` : ""}</option>)}
           </Select>
         </div>
       </Card>
@@ -145,14 +148,14 @@ export function TransactionsView() {
       ) : rows.length === 0 ? (
         <Card>
           {debounced || accountId || categoryId || kind !== "all" || period !== "all" ? (
-            <EmptyState icon={<SearchX className="h-6 w-6" />} title="Tidak ada transaksi yang cocok" description="Coba ubah filter atau kata pencarian." />
+            <EmptyState icon={<SearchX className="h-6 w-6" />} title={t("tx.noMatch")} description={t("tx.noMatchDesc")} />
           ) : (
-            <EmptyState icon={<Wallet className="h-6 w-6" />} title="Belum ada transaksi" description="Catat transaksi pertama Anda." action={<Button onClick={() => quickAdd()}>Catat transaksi</Button>} />
+            <EmptyState icon={<Wallet className="h-6 w-6" />} title={t("tx.empty")} description={t("tx.emptyDesc")} action={<Button onClick={() => quickAdd()}>{t("tx.record")}</Button>} />
           )}
         </Card>
       ) : (
         <>
-          <p className="text-xs text-slate-500">{total} transaksi</p>
+          <p className="text-xs text-slate-500">{t("tx.count", { n: total })}</p>
 
           {/* HP: daftar per hari */}
           <div className="space-y-4 sm:hidden">
@@ -167,8 +170,8 @@ export function TransactionsView() {
                       <button onClick={() => setSelected(tx)} className="flex w-full items-center gap-3 py-3 text-left">
                         <TxLeadIcon tx={tx} />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{tx.description || tx.category_name || KIND_LABEL[tx.kind]}</p>
-                          <p className="truncate text-xs text-slate-500">{tx.category_name ?? KIND_LABEL[tx.kind]} · {tx.account_name}</p>
+                          <p className="truncate text-sm font-medium">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
+                          <p className="truncate text-xs text-slate-500">{tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name}</p>
                         </div>
                         <p className={cn("tabular shrink-0 text-sm font-semibold", amountColor(tx.kind))}>
                           {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{formatRupiah(tx.amount)}
@@ -186,11 +189,11 @@ export function TransactionsView() {
             <table className="w-full text-sm">
               <thead className="border-b border-slate-100 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Tanggal</th>
-                  <th className="px-4 py-3 font-semibold">Keterangan</th>
-                  <th className="hidden px-4 py-3 font-semibold lg:table-cell">Kategori</th>
-                  <th className="px-4 py-3 font-semibold">Rekening</th>
-                  <th className="px-4 py-3 text-right font-semibold">Jumlah</th>
+                  <th className="px-4 py-3 font-semibold">{t("tx.col.date")}</th>
+                  <th className="px-4 py-3 font-semibold">{t("tx.col.desc")}</th>
+                  <th className="hidden px-4 py-3 font-semibold lg:table-cell">{t("tx.col.cat")}</th>
+                  <th className="px-4 py-3 font-semibold">{t("tx.col.acct")}</th>
+                  <th className="px-4 py-3 text-right font-semibold">{t("tx.col.amount")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -198,13 +201,13 @@ export function TransactionsView() {
                   <tr key={tx.id} onClick={() => setSelected(tx)} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50">
                     <td className="whitespace-nowrap px-4 py-3 text-slate-500">{formatDateTime(tx.occurred_at)}</td>
                     <td className="max-w-[16rem] px-4 py-3">
-                      <p className="truncate font-medium">{tx.description || tx.category_name || KIND_LABEL[tx.kind]}</p>
+                      <p className="truncate font-medium">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
                       {tx.merchant && <p className="truncate text-xs text-slate-500">{tx.merchant}</p>}
                     </td>
                     <td className="hidden px-4 py-3 lg:table-cell">
                       {tx.category_name ? (
                         <span className="inline-flex items-center gap-2"><IconBadge icon={tx.category_icon} color={tx.category_color} size="sm" />{tx.category_name}</span>
-                      ) : <span className="text-slate-500">{KIND_LABEL[tx.kind]}</span>}
+                      ) : <span className="text-slate-500">{t(KIND_LABEL[tx.kind])}</span>}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{tx.account_name}</td>
                     <td className={cn("tabular whitespace-nowrap px-4 py-3 text-right font-semibold", amountColor(tx.kind))}>
@@ -218,7 +221,7 @@ export function TransactionsView() {
 
           {rows.length < total && (
             <Button variant="secondary" className="w-full" onClick={loadMore} loading={loadingMore}>
-              Muat lebih banyak ({total - rows.length} lagi)
+              {t("tx.more", { n: total - rows.length })}
             </Button>
           )}
         </>

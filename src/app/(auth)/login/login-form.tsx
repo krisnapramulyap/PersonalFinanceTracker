@@ -7,10 +7,12 @@ import { Button, Field, Input } from "@/components/ui";
 import { GoogleButton } from "@/components/google-button";
 import { PasswordInput } from "@/components/password-input";
 import { api } from "@/lib/api";
+import { useT } from "@/i18n/provider";
 import { friendlyError } from "@/lib/utils";
 
 export function LoginForm() {
   const router = useRouter();
+  const t = useT();
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,19 +35,19 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h2 className="text-lg font-semibold">Masuk</h2>
-      <GoogleButton label="Masuk dengan Google" />
-      <Field label="Email" htmlFor="email">
-        <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" />
+      <h2 className="text-lg font-semibold">{t("auth.login.title")}</h2>
+      <GoogleButton label={t("auth.login.google")} />
+      <Field label={t("auth.email")} htmlFor="email">
+        <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("auth.emailPh")} />
       </Field>
-      <Field label="Kata sandi" htmlFor="password">
+      <Field label={t("auth.password")} htmlFor="password">
         <PasswordInput id="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <div className="-mt-2 text-right"><Link href="/forgot-password" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-400">Lupa kata sandi?</Link></div>
-      <Button type="submit" loading={loading} className="w-full">Masuk</Button>
+      <div className="-mt-2 text-right"><Link href="/forgot-password" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-400">{t("auth.login.forgot")}</Link></div>
+      <Button type="submit" loading={loading} className="w-full">{t("auth.login.submit")}</Button>
       <p className="text-center text-sm text-slate-500">
-        Belum punya akun?{" "}
-        <Link href="/register" className="font-semibold text-brand-700 hover:underline dark:text-brand-400">Daftar gratis</Link>
+        {t("auth.login.noAccount")}{" "}
+        <Link href="/register" className="font-semibold text-brand-700 hover:underline dark:text-brand-400">{t("auth.login.signUp")}</Link>
       </p>
     </form>
   );

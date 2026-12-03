@@ -1,3 +1,4 @@
+import { getLocale } from "@/i18n/server";
 import { z } from "zod";
 import { aiEnabled, geminiText, rateLimited } from "@/lib/ai/gemini";
 import { collectInsightInput } from "@/server/insights-data";
@@ -32,7 +33,8 @@ export const POST = route(async ({ req, user, q }) => {
     sisa_utang: d.debtPayable, sisa_piutang: d.debtReceivable,
     jatuh_tempo_7_hari: d.upcoming.map((u) => ({ jenis: u.type, tanggal: u.date, nominal: u.amount })),
   };
-  const prompt = `Kamu asisten keuangan pribadi berbahasa Indonesia. Jawab pertanyaan pengguna HANYA berdasarkan data JSON berikut.
+  const lang = (await getLocale()) === "en" ? "English" : "Indonesia";
+  const prompt = `Kamu asisten keuangan pribadi. Jawab dalam bahasa ${lang}. Jawab pertanyaan pengguna HANYA berdasarkan data JSON berikut.
 Aturan: jangan mengarang angka; bila data tidak cukup, katakan terus terang; jawaban ringkas (maks. 6 kalimat), praktis, tanpa menghakimi; sebut angka dalam format Rupiah.
 Kamu tidak dapat mengubah data apa pun; jika pengguna meminta mencatat/mengubah sesuatu, arahkan ke menu yang sesuai di aplikasi.
 Data: ${JSON.stringify(context)}

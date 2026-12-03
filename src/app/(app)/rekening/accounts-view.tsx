@@ -7,11 +7,13 @@ import { ACCOUNT_TYPE_ICON, IconBadge } from "@/components/category-icon";
 import { useRef2 } from "@/components/forms";
 import { TransferModal } from "@/components/transfer-modal";
 import { Button, Card, EmptyState, Skeleton } from "@/components/ui";
+import { useT } from "@/i18n/provider";
 import { formatRupiah } from "@/lib/format";
 import type { AccountBalance } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function AccountsView() {
+  const t = useT();
   const { accounts, ready, reload } = useRef2(true);
   const [editing, setEditing] = useState<Partial<AccountBalance> | null>(null);
   const [transfer, setTransfer] = useState(false);
@@ -23,24 +25,24 @@ export function AccountsView() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-2">
-        <h1 className="flex-1 text-xl font-bold">Rekening</h1>
-        <Button variant="secondary" onClick={() => setTransfer(true)} disabled={active.length < 2}><ArrowLeftRight className="h-4 w-4" /> Transfer</Button>
-        <Button onClick={() => setEditing({ type: "bank" })}><Plus className="h-4 w-4" /> Tambah</Button>
+        <h1 className="flex-1 text-xl font-bold">{t("acc.title")}</h1>
+        <Button variant="secondary" onClick={() => setTransfer(true)} disabled={active.length < 2}><ArrowLeftRight className="h-4 w-4" /> {t("common.transfer")}</Button>
+        <Button onClick={() => setEditing({ type: "bank" })}><Plus className="h-4 w-4" /> {t("common.add")}</Button>
       </div>
 
       <Card className="bg-gradient-to-br from-brand-600 to-brand-700 text-white dark:from-brand-700 dark:to-brand-800">
-        <p className="text-sm text-white/80">Total saldo ({active.length} rekening aktif)</p>
+        <p className="text-sm text-white/80">{t("acc.total", { n: active.length })}</p>
         <p className="tabular mt-1 text-3xl font-bold">{formatRupiah(total)}</p>
       </Card>
 
       {!ready ? <Skeleton className="h-48" /> : accounts.length === 0 ? (
-        <Card><EmptyState icon={<Wallet className="h-6 w-6" />} title="Belum ada rekening" description="Tambahkan rekening bank, e-wallet, atau uang tunai." /></Card>
+        <Card><EmptyState icon={<Wallet className="h-6 w-6" />} title={t("acc.empty")} description={t("acc.emptyDesc")} /></Card>
       ) : (
         <>
           <AccountList items={active} />
           {inactive.length > 0 && (
             <section>
-              <h2 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Nonaktif</h2>
+              <h2 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("acc.inactive")}</h2>
               <AccountList items={inactive} muted />
             </section>
           )}
@@ -54,6 +56,7 @@ export function AccountsView() {
 }
 
 function AccountList({ items, muted }: { items: AccountBalance[]; muted?: boolean }) {
+  const t = useT();
   return (
     <Card className="p-0 sm:p-0">
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -63,7 +66,7 @@ function AccountList({ items, muted }: { items: AccountBalance[]; muted?: boolea
               <IconBadge icon={ACCOUNT_TYPE_ICON[a.type]} color={a.color} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{a.name}</p>
-                <p className="text-xs text-slate-500">{ACCOUNT_TYPE_LABEL[a.type]} · {a.tx_count} transaksi</p>
+                <p className="text-xs text-slate-500">{t(ACCOUNT_TYPE_LABEL[a.type])} · {t("acc.txCount", { n: a.tx_count })}</p>
               </div>
               <p className={cn("tabular shrink-0 text-sm font-semibold", Number(a.balance) < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(a.balance)}</p>
               <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />

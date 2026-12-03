@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AccountSelect, AmountField } from "@/components/forms";
 import { Button, Field, Input, Modal } from "@/components/ui";
+import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { emitDataChanged } from "@/lib/events";
 import { formatRupiah } from "@/lib/format";
@@ -14,6 +15,7 @@ import { friendlyError, newClientRef } from "@/lib/utils";
 export function TransferModal({ open, onClose, accounts, defaultFrom, onDone }: {
   open: boolean; onClose: () => void; accounts: AccountBalance[]; defaultFrom?: string; onDone?: () => void;
 }) {
+  const t = useT();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState(0);
@@ -33,9 +35,9 @@ export function TransferModal({ open, onClose, accounts, defaultFrom, onDone }: 
   const src = accounts.find((a) => a.id === from);
 
   async function save() {
-    if (!from || !to) return toast.error("Pilih rekening asal dan tujuan.");
-    if (from === to) return toast.error("Rekening asal dan tujuan tidak boleh sama.");
-    if (amount <= 0) return toast.error("Nominal transfer harus lebih dari 0.");
+    if (!from || !to) return toast.error(t("tf.pickBoth"));
+    if (from === to) return toast.error(t("tf.same"));
+    if (amount <= 0) return toast.error(t("tf.amountPos"));
     setSaving(true);
     try {
       const time = date === toDateInput(new Date()) ? toTimeInput(new Date()) : "12:00";
@@ -50,27 +52,27 @@ export function TransferModal({ open, onClose, accounts, defaultFrom, onDone }: 
       return toast.error(friendlyError(e));
     }
     setSaving(false);
-    toast.success("Transfer tersimpan.");
+    toast.success(t("tf.saved"));
     emitDataChanged();
     onDone?.();
     onClose();
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Transfer antar rekening">
+    <Modal open={open} onClose={onClose} title={t("tf.title")}>
       <div className="space-y-4">
-        <AccountSelect id="tf-from" label="Dari rekening" accounts={accounts} value={from} onChange={setFrom}
-          hint={src ? `Saldo ${formatRupiah(src.balance)}` : undefined} />
-        <AccountSelect id="tf-to" label="Ke rekening" accounts={accounts} value={to} onChange={setTo} exclude={from} />
-        <AmountField id="tf-amount" label="Nominal transfer" value={amount} onChange={setAmount} />
-        <AmountField id="tf-fee" label="Biaya admin (opsional)" value={fee} onChange={setFee}
-          hint="Dicatat sebagai pengeluaran terpisah dan dipotong dari rekening asal." />
-        <Field label="Tanggal" htmlFor="tf-date"><Input id="tf-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
-        <Field label="Catatan (opsional)" htmlFor="tf-note"><Input id="tf-note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+        <AccountSelect id="tf-from" label={t("tf.fromAcc")} accounts={accounts} value={from} onChange={setFrom}
+          hint={src ? t("tf.balance", { amt: formatRupiah(src.balance) }) : undefined} />
+        <AccountSelect id="tf-to" label={t("tf.toAcc")} accounts={accounts} value={to} onChange={setTo} exclude={from} />
+        <AmountField id="tf-amount" label={t("tf.amount")} value={amount} onChange={setAmount} />
+        <AmountField id="tf-fee" label={t("te.fee")} value={fee} onChange={setFee}
+          hint={t("tf.feeHint")} />
+        <Field label={t("common.date")} htmlFor="tf-date"><Input id="tf-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        <Field label={t("tf.noteOpt")} htmlFor="tf-note"><Input id="tf-note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
         <p className="rounded-xl bg-transfer-soft px-3 py-2 text-xs text-transfer dark:bg-blue-950/40 dark:text-transfer-dark">
-          Transfer hanya memindahkan uang antar rekening — tidak dihitung sebagai pemasukan atau pengeluaran.
+          {t("tf.info")}
         </p>
-        <Button className="w-full" onClick={save} loading={saving}>Simpan transfer</Button>
+        <Button className="w-full" onClick={save} loading={saving}>{t("tf.save")}</Button>
       </div>
     </Modal>
   );

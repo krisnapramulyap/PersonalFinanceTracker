@@ -13,6 +13,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 | 4 | Anggaran per kategori, target tabungan, AI analyst (analisis otomatis + tanya-jawab opsional) | **Selesai & diuji** (tanya-jawab Gemini belum diuji dengan kunci sungguhan) |
 | 5 | Import mutasi (CSV/XLSX), laporan, ekspor Excel/CSV/PDF, backup/restore | **Selesai & diuji** (unit + browser terhadap build produksi; belum di Vercel sungguhan) |
 | 6 | Pengingat/notifikasi, header keamanan, regresi menyeluruh | **Selesai & diuji** (lihat batasan) |
+| 8 | Dwibahasa Indonesia / Inggris | **Selesai & diuji** (lihat bagian Bahasa) |
 
 ## Arsitektur
 
@@ -49,6 +50,14 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 - Email dikirim via **Resend** (`RESEND_API_KEY`, `EMAIL_FROM`). Tautan dibangun dari `APP_URL`/domain produksi Vercel, **bukan** header Host (anti host-header poisoning).
 - Pengujian: `e2e/tahap7.cjs` memakai server Google tiruan dan outbox email berkas; alur dengan Google dan Resend **sungguhan** baru bisa dicoba setelah deploy dengan kredensial asli. `id_token` diterima langsung dari endpoint token Google lewat TLS, sehingga klaim (iss, aud, exp, nonce, email_verified) divalidasi tanpa memeriksa tanda tangan JWT.
 
+## Bahasa (Indonesia / English)
+
+- Pilih bahasa di halaman masuk (tombol ID/EN) atau **Pengaturan → Bahasa**. Pilihan disimpan di cookie `sft_lang` dan di profil (`profiles.language`), jadi ikut ke perangkat lain setelah masuk. Default: Indonesia.
+- Kamus ada di `src/i18n/messages/*.ts` (pasangan `id` & `en` berdampingan; tipe memaksa kunci sama). Tes `src/i18n/messages.test.ts` menjaga paritas kunci dan variabel. Tambah teks baru lewat `useT()` (klien) atau `getT()` (server).
+- Pesan galat server tetap ditulis Indonesia di kode, lalu diterjemahkan di `errorResponse` lewat `src/i18n/server-errors.ts` (tes memindai agar tidak ada pesan yang terlewat).
+- Kategori bawaan dan rekening "Uang Tunai" mengikuti bahasa (kolom `categories.default_key`, migrasi `0008_i18n.sql`); nama yang sudah diubah pengguna tidak disentuh. Pengingat, insight, ekspor (CSV/Excel/PDF), email reset, dan prompt AI juga mengikuti bahasa pengguna.
+- Input kalimat/suara dan struk memahami kalimat Indonesia **atau** Inggris ("bought coffee 25k yesterday with BCA"). OCR struk tetap memakai data bahasa Indonesia.
+
 ## CI/CD
 
 GitHub Actions (`.github/workflows/ci-cd.yml`): tes + e2e pada setiap PR, deploy preview untuk PR, dan deploy produksi ke Vercel saat merge ke `main`. Langkah menghubungkan Vercel, Neon, dan secrets: [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md).
@@ -66,7 +75,7 @@ npm run dev                  # http://localhost:3000
 ```
 
 Tes: `npm run test:unit` (pemroses kalimat & struk), `npm run test:db` (aturan keuangan, jadwal berulang & RLS; membuat ulang database `sft_test`, atur `TEST_DATABASE_URL` jika perlu).
-Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` … `tahap4.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
+Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` … `tahap8.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
 
 ## Deploy ke Vercel
 

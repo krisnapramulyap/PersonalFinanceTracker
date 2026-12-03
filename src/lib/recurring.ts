@@ -1,23 +1,20 @@
+import type { MsgKey } from "@/i18n/messages";
+import type { TFn } from "@/i18n/translate";
 import { toDateInput } from "@/lib/periods";
 
-export const BILL_TYPE_LABEL: Record<string, string> = {
-  vehicle_loan: "Cicilan kendaraan",
-  mortgage: "Cicilan rumah / KPR",
-  credit_card: "Kartu kredit",
-  electricity: "Listrik",
-  water: "Air",
-  internet: "Internet",
-  phone: "Pulsa / telepon",
-  other: "Lainnya",
+export const BILL_TYPE_LABEL: Record<string, MsgKey> = {
+  vehicle_loan: "bill.vehicle_loan", mortgage: "bill.mortgage", credit_card: "bill.credit_card", electricity: "bill.electricity",
+  water: "bill.water", internet: "bill.internet", phone: "bill.phone", other: "bill.other",
 };
-
 export const BILL_TYPE_ICON: Record<string, string> = {
   vehicle_loan: "car", mortgage: "house", credit_card: "credit-card", electricity: "zap",
   water: "droplets", internet: "wifi", phone: "phone", other: "receipt",
 };
 
-export const FREQ_LABEL: Record<string, string> = { once: "Sekali bayar", weekly: "Mingguan", monthly: "Bulanan", yearly: "Tahunan" };
-export const PERIOD_LABEL: Record<string, string> = { weekly: "Mingguan", monthly: "Bulanan", yearly: "Tahunan" };
+export const FREQ_LABEL: Record<string, MsgKey> = { once: "freq.once", weekly: "freq.weekly", monthly: "freq.monthly", yearly: "freq.yearly" };
+export const PERIOD_LABEL: Record<string, MsgKey> = { weekly: "freq.weekly", monthly: "freq.monthly", yearly: "freq.yearly" };
+/** Satuan untuk "Rp x / bulan". */
+export const PERIOD_UNIT: Record<string, MsgKey> = { weekly: "freq.weekly.lc", monthly: "freq.monthly.lc", yearly: "freq.yearly.lc" };
 
 /** Selisih hari kalender (tanggal "YYYY-MM-DD" − hari ini, zona waktu perangkat). */
 export function daysUntil(ymd: string, today = toDateInput(new Date())): number {
@@ -29,13 +26,13 @@ export function daysUntil(ymd: string, today = toDateInput(new Date())): number 
 export type DueTone = "late" | "soon" | "ok";
 
 /** Label jatuh tempo yang mudah dipahami + warna peringatan. */
-export function dueInfo(ymd: string | null | undefined, remind = 3): { label: string; tone: DueTone } | null {
+export function dueInfo(t: TFn, ymd: string | null | undefined, remind = 3): { label: string; tone: DueTone } | null {
   if (!ymd) return null;
   const d = daysUntil(ymd);
-  if (d < 0) return { label: `Terlambat ${-d} hari`, tone: "late" };
-  if (d === 0) return { label: "Jatuh tempo hari ini", tone: "soon" };
-  if (d === 1) return { label: "Besok", tone: "soon" };
-  return { label: `${d} hari lagi`, tone: d <= remind ? "soon" : "ok" };
+  if (d < 0) return { label: t("due.late", { n: -d }), tone: "late" };
+  if (d === 0) return { label: t("due.today"), tone: "soon" };
+  if (d === 1) return { label: t("due.tomorrow"), tone: "soon" };
+  return { label: t("due.in", { n: d }), tone: d <= remind ? "soon" : "ok" };
 }
 
 export const TONE_CLASS: Record<DueTone, string> = {

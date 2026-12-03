@@ -14,6 +14,7 @@ import { TxRow } from "@/components/tx-row";
 import { useDataChanged } from "@/lib/events";
 import { formatCompact, formatDayLabel, formatMonthLabel, formatRupiah } from "@/lib/format";
 import { deviceTimeZone, getRange, PERIOD_LABELS, toDateInput, type PeriodKey } from "@/lib/periods";
+import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
@@ -23,6 +24,7 @@ const EXPENSE = "#dc2626";
 const PERIODS: PeriodKey[] = ["today", "week", "month", "year", "custom"];
 
 export function DashboardView() {
+  const t = useT();
   const quickAdd = useQuickAdd();
   const [period, setPeriod] = useState<PeriodKey>("month");
   const [custom, setCustom] = useState({ from: toDateInput(new Date()), to: toDateInput(new Date()) });
@@ -45,12 +47,12 @@ export function DashboardView() {
   }, [load]);
   useDataChanged(load);
 
-  const periodLabel = period === "custom" ? "periode terpilih" : PERIOD_LABELS[period].toLowerCase();
+  const periodLabel = period === "custom" ? t("period.selected") : t(PERIOD_LABELS[period]).toLowerCase();
 
   return (
     <div className="min-w-0 space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-xl font-bold">Dashboard</h1>
+        <h1 className="text-xl font-bold">{t("dash.title")}</h1>
         <div className="-mx-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
           <div className="flex w-max gap-1.5">
             {PERIODS.map((p) => (
@@ -62,7 +64,7 @@ export function DashboardView() {
                   period === p ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700",
                 )}
               >
-                {PERIOD_LABELS[p]}
+                {t(PERIOD_LABELS[p])}
               </button>
             ))}
           </div>
@@ -71,9 +73,9 @@ export function DashboardView() {
 
       {period === "custom" && (
         <div className="flex flex-wrap items-center gap-2">
-          <Input type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="w-auto" aria-label="Dari tanggal" />
+          <Input type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="w-auto" aria-label={t("tx.from")} />
           <span className="text-slate-400">–</span>
-          <Input type="date" value={custom.to} min={custom.from} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="w-auto" aria-label="Sampai tanggal" />
+          <Input type="date" value={custom.to} min={custom.from} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="w-auto" aria-label={t("tx.to")} />
         </div>
       )}
 
@@ -83,6 +85,7 @@ export function DashboardView() {
 }
 
 function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodLabel: string; onAdd: () => void }) {
+  const t = useT();
   const isEmpty = data.recent.length === 0 && data.total_balance === 0;
   const series = useMemo(
     () => data.series.map((s) => ({
@@ -98,20 +101,20 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
     <>
       {/* Saldo utama */}
       <section className="rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white shadow-card sm:p-6">
-        <p className="flex items-center gap-2 text-sm text-brand-100"><Wallet className="h-4 w-4" /> Total saldo semua rekening</p>
+        <p className="flex items-center gap-2 text-sm text-brand-100"><Wallet className="h-4 w-4" /> {t("dash.balance")}</p>
         <p className="tabular mt-1 text-3xl font-bold sm:text-4xl">{formatRupiah(data.total_balance)}</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-white/10 p-3">
-            <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowDownLeft className="h-3.5 w-3.5" /> Pemasukan</p>
+            <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowDownLeft className="h-3.5 w-3.5" /> {t("common.income")}</p>
             <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg">{formatRupiah(data.income)}</p>
           </div>
           <div className="rounded-xl bg-white/10 p-3">
-            <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowUpRight className="h-3.5 w-3.5" /> Pengeluaran</p>
+            <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowUpRight className="h-3.5 w-3.5" /> {t("common.expense")}</p>
             <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg">{formatRupiah(data.expense)}</p>
           </div>
         </div>
         <p className="mt-3 text-xs text-brand-100">
-          Arus kas bersih {periodLabel}:{" "}
+          {t("dash.net", { period: periodLabel })}{" "}
           <b className="tabular text-white">{data.net >= 0 ? "+" : "−"}{formatRupiah(Math.abs(data.net))}</b>
         </p>
       </section>
@@ -120,27 +123,27 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
         <Card>
           <EmptyState
             icon={<Wallet className="h-6 w-6" />}
-            title="Belum ada transaksi"
-            description="Mulai dengan mencatat pemasukan atau pengeluaran pertama Anda."
-            action={<Button onClick={onAdd}>Catat transaksi pertama</Button>}
+            title={t("dash.empty")}
+            description={t("dash.emptyDesc")}
+            action={<Button onClick={onAdd}>{t("dash.emptyAction")}</Button>}
           />
         </Card>
       )}
 
       {/* Ringkasan */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={PiggyBank} label="Ditabung" value={data.savings_total} href="/tabungan" />
-        <Stat icon={HandCoins} label="Utang aktif" value={data.debt_payable} tone="expense" href="/utang-piutang" />
-        <Stat icon={Scale} label="Piutang aktif" value={data.debt_receivable} tone="income" href="/utang-piutang" />
-        <Stat icon={Receipt} label="Tagihan belum dibayar" value={data.unpaid_bills} tone="warning" href="/tagihan"
-          sub={data.unpaid_bills_count ? `${data.unpaid_bills_count} tagihan bulan ini` : "Tidak ada"} />
+        <Stat icon={PiggyBank} label={t("dash.saved")} value={data.savings_total} href="/tabungan" />
+        <Stat icon={HandCoins} label={t("dash.debt")} value={data.debt_payable} tone="expense" href="/utang-piutang" />
+        <Stat icon={Scale} label={t("dash.receivable")} value={data.debt_receivable} tone="income" href="/utang-piutang" />
+        <Stat icon={Receipt} label={t("dash.unpaid")} value={data.unpaid_bills} tone="warning" href="/tagihan"
+          sub={data.unpaid_bills_count ? t("dash.unpaidSub", { n: data.unpaid_bills_count }) : t("dash.none")} />
       </section>
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
-          <CardTitle>Pemasukan & pengeluaran</CardTitle>
+          <CardTitle>{t("dash.chart")}</CardTitle>
           {series.length === 0 ? (
-            <EmptyState icon={<CalendarClock className="h-5 w-5" />} title="Tidak ada transaksi pada periode ini" />
+            <EmptyState icon={<CalendarClock className="h-5 w-5" />} title={t("dash.noTxPeriod")} />
           ) : (
             <div className="h-60 sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
@@ -150,8 +153,8 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
                   <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => formatCompact(Number(v))} />
                   <Tooltip cursor={{ fill: "rgba(100,116,139,0.1)" }} content={<MoneyTooltip />} />
                   <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="income" name="Pemasukan" fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={22} />
-                  <Bar dataKey="expense" name="Pengeluaran" fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="income" name={t("common.income")} fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="expense" name={t("common.expense")} fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={22} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -159,9 +162,9 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardTitle>Pengeluaran per kategori</CardTitle>
+          <CardTitle>{t("dash.byCat")}</CardTitle>
           {data.by_category.length === 0 ? (
-            <EmptyState icon={<Receipt className="h-5 w-5" />} title="Belum ada pengeluaran" />
+            <EmptyState icon={<Receipt className="h-5 w-5" />} title={t("dash.noExpense")} />
           ) : (
             <>
               <div className="relative mx-auto h-44 w-44">
@@ -174,7 +177,7 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-[11px] text-slate-500">Total</span>
+                  <span className="text-[11px] text-slate-500">{t("common.total")}</span>
                   <span className="tabular text-sm font-bold">{formatCompact(catTotal)}</span>
                 </div>
               </div>
@@ -195,7 +198,7 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <CardTitle>Perbandingan 6 bulan terakhir</CardTitle>
+          <CardTitle>{t("dash.compare")}</CardTitle>
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthly} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barGap={2}>
@@ -204,19 +207,19 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
                 <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => formatCompact(Number(v))} />
                 <Tooltip cursor={{ fill: "rgba(100,116,139,0.1)" }} content={<MoneyTooltip />} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="income" name="Pemasukan" fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={18} />
-                <Bar dataKey="expense" name="Pengeluaran" fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                <Bar dataKey="income" name={t("common.income")} fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={18} />
+                <Bar dataKey="expense" name={t("common.expense")} fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
         <Card>
-          <CardTitle action={<Link href="/transaksi" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-400">Lihat semua</Link>}>
-            Transaksi terbaru
+          <CardTitle action={<Link href="/transaksi" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-400">{t("dash.viewAll")}</Link>}>
+            {t("dash.recent")}
           </CardTitle>
           {data.recent.length === 0 ? (
-            <EmptyState icon={<Wallet className="h-5 w-5" />} title="Belum ada transaksi" />
+            <EmptyState icon={<Wallet className="h-5 w-5" />} title={t("dash.empty")} />
           ) : (
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {data.recent.map((tx) => <TxRow key={tx.id} tx={tx} />)}

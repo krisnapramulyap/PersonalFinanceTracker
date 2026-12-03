@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AccountSelect, AmountField } from "@/components/forms";
 import { Button, Field, Input, Modal } from "@/components/ui";
+import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { emitDataChanged } from "@/lib/events";
 import { formatDate, formatRupiah } from "@/lib/format";
@@ -23,6 +24,7 @@ export interface PayTarget {
 export function PayModal({ target, accounts, onClose, onPaid }: {
   target: PayTarget | null; accounts: AccountBalance[]; onClose: () => void; onPaid: () => void;
 }) {
+  const t = useT();
   const [amount, setAmount] = useState(0);
   const [account, setAccount] = useState("");
   const [date, setDate] = useState(toDateInput(new Date()));
@@ -39,8 +41,8 @@ export function PayModal({ target, accounts, onClose, onPaid }: {
 
   async function pay() {
     if (!target) return;
-    if (!account) return toast.error("Pilih rekening pembayaran.");
-    if (amount <= 0) return toast.error("Nominal harus lebih dari 0.");
+    if (!account) return toast.error(t("pay.pickAccount"));
+    if (amount <= 0) return toast.error(t("pay.amountPos"));
     setSaving(true);
     try {
       const time = date === toDateInput(new Date()) ? toTimeInput(new Date()) : "12:00";
@@ -50,21 +52,21 @@ export function PayModal({ target, accounts, onClose, onPaid }: {
       return toast.error(friendlyError(e));
     }
     setSaving(false);
-    toast.success("Pembayaran tercatat sebagai pengeluaran.");
+    toast.success(t("pay.recorded"));
     emitDataChanged();
     onPaid();
     onClose();
   }
 
   return (
-    <Modal open={!!target} onClose={onClose} title={`Bayar ${target?.title ?? ""}`}>
+    <Modal open={!!target} onClose={onClose} title={t("pay.title", { name: target?.title ?? "" })}>
       <div className="space-y-4">
-        {target && <p className="text-sm text-slate-600 dark:text-slate-300">Periode {formatDate(target.periodDate)} · {formatRupiah(target.amount)}</p>}
-        <AmountField id="pay-amount" label="Nominal dibayar" value={amount} onChange={setAmount} hint="Ubah jika jumlah bulan ini berbeda (mis. tagihan listrik)." />
-        <AccountSelect id="pay-acc" label="Dibayar dari rekening" accounts={accounts} value={account} onChange={setAccount} />
-        <Field label="Tanggal bayar" htmlFor="pay-date"><Input id="pay-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
+        {target && <p className="text-sm text-slate-600 dark:text-slate-300">{t("pay.period", { date: formatDate(target.periodDate), amt: formatRupiah(target.amount) })}</p>}
+        <AmountField id="pay-amount" label={t("pay.amount")} value={amount} onChange={setAmount} hint={t("pay.amountHint")} />
+        <AccountSelect id="pay-acc" label={t("pay.fromAcc")} accounts={accounts} value={account} onChange={setAccount} />
+        <Field label={t("pay.date")} htmlFor="pay-date"><Input id="pay-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
         {target?.hint && <p className="text-xs text-slate-500">{target.hint}</p>}
-        <Button className="w-full" onClick={pay} loading={saving}>Bayar sekarang</Button>
+        <Button className="w-full" onClick={pay} loading={saving}>{t("pay.now")}</Button>
       </div>
     </Modal>
   );

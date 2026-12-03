@@ -1,5 +1,9 @@
 import "server-only";
 import type { Q } from "./db";
+import type { Locale } from "@/i18n/config";
+import type { MsgKey } from "@/i18n/messages";
+import { makeT } from "@/i18n/translate";
+import { KIND_LABEL, PAYMENT_METHOD_LABEL, SOURCE_LABEL } from "@/lib/types";
 
 export interface ReportData {
   range: { start: string; end: string; tz: string; days: number };
@@ -87,15 +91,10 @@ export interface ExportRow {
   income: number | null; expense: number | null; amount: number; method: string; note: string; source: string;
 }
 
-const KIND_ID: Record<string, string> = {
-  income: "Pemasukan", expense: "Pengeluaran", transfer_in: "Transfer masuk", transfer_out: "Transfer keluar",
-  debt_in: "Terima pinjaman", debt_out: "Beri pinjaman", debt_repay: "Bayar utang", debt_collect: "Terima pelunasan piutang",
-};
-const METHOD_ID: Record<string, string> = { cash: "Tunai", debit: "Debit", credit: "Kredit", transfer: "Transfer", qris: "QRIS", ewallet: "E-wallet", other: "Lainnya" };
-const SOURCE_ID: Record<string, string> = { manual: "Manual", voice: "Suara", ocr: "Foto struk", import: "Impor", recurring: "Otomatis", system: "Sistem" };
+const tr = (locale: Locale, map: Record<string, MsgKey>, key: string) => (map[key] ? makeT(locale)(map[key]) : key);
 
 /** Baris transaksi untuk ekspor (semua jenis, urut tanggal). `amount` bertanda (+ masuk / − keluar). */
-export async function exportRows(q: Q, startIso: string, endIso: string, tz: string, limit = 50_000): Promise<ExportRow[]> {
+export async function exportRows(q: Q, startIso: string, endIso: string, tz: string, limit = 50_000, locale: Locale = "id"): Promise<ExportRow[]> {
   const rows = await q(
     `select to_char(d.occurred_at at time zone $3, 'YYYY-MM-DD') as date, to_char(d.occurred_at at time zone $3, 'HH24:MI') as time,
             d.kind, d.account_name, coalesce(d.category_name, '') as category, coalesce(d.description, '') as description,
@@ -105,10 +104,10 @@ export async function exportRows(q: Q, startIso: string, endIso: string, tz: str
       where d.occurred_at >= $1::timestamptz and d.occurred_at < $2::timestamptz
       order by d.occurred_at, d.created_at limit $4`, [startIso, endIso, tz, limit]);
   return rows.map((r) => ({
-    date: String(r.date), time: String(r.time), type: KIND_ID[String(r.kind)] ?? String(r.kind), account: String(r.account_name),
+    date: String(r.date), time: String(r.time), type: tr(locale, KIND_LABEL, String(r.kind)), account: String(r.account_name),
     category: String(r.category), description: String(r.description), merchant: String(r.merchant),
     income: r.kind === "income" ? n(r.amount) : null, expense: r.kind === "expense" ? n(r.amount) : null, amount: n(r.signed_amount),
-    method: METHOD_ID[String(r.method)] ?? String(r.method), note: String(r.note), source: SOURCE_ID[String(r.source)] ?? String(r.source),
+    method: tr(locale, PAYMENT_METHOD_LABEL, String(r.method)), note: String(r.note), source: tr(locale, SOURCE_LABEL, String(r.source)),
   }));
 }
 
@@ -117,8 +116,9 @@ export function safeCell(v: string): string {
   return /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
 }
 
-export function toCsv(rows: ExportRow[]): string {
-  const head = ["Tanggal", "Jam", "Jenis", "Rekening", "Kategori", "Keterangan", "Toko/Merchant", "Pemasukan", "Pengeluaran", "Jumlah (+/-)", "Metode", "Catatan", "Sumber"];
+export function toCsv(rows: ExportRow[], locale: Locale = "id"): string {
+  const t = makeT(locale);
+  const head = (["ex.h.date", "ex.h.time", "ex.h.type", "ex.h.account", "ex.h.category", "ex.h.desc", "ex.h.merchant", "ex.h.income", "ex.h.expense", "ex.h.amount", "ex.h.method", "ex.h.note", "ex.h.source"] as const).map((k) => t(k));
   const esc = (v: string | number | null) => {
     if (v === null) return "";
     const s = typeof v === "number" ? String(v) : safeCell(v);

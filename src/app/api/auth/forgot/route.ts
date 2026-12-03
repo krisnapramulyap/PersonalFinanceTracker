@@ -5,6 +5,7 @@ import { recordAttempt, tooManyAttempts } from "@/server/auth";
 import { appUrl } from "@/server/app-url";
 import { withOwner } from "@/server/db";
 import { assertSameOrigin, body, errorResponse, HttpError } from "@/server/http";
+import { getLocale } from "@/i18n/server";
 import { resetEmail, sendMail } from "@/server/mailer";
 
 export const runtime = "nodejs";
@@ -31,9 +32,9 @@ export async function POST(req: Request) {
         [createHash("sha256").update(t).digest("hex"), u.id]);
       return t;
     });
-    if (token) await sendMail(resetEmail(email, `${appUrl()}/reset-password?token=${token}`)).catch((e) => console.error("[forgot]", e));
+    if (token) await sendMail(resetEmail(email, `${appUrl()}/reset-password?token=${token}`, await getLocale())).catch((e) => console.error("[forgot]", e));
     return NextResponse.json(OK);
   } catch (e) {
-    return errorResponse(e);
+    return await errorResponse(e);
   }
 }

@@ -2,20 +2,18 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { useT } from "@/i18n/provider";
 
-const ERRORS: Record<string, string> = {
-  google_failed: "Masuk dengan Google gagal. Silakan coba lagi.",
-  google_denied: "Masuk dengan Google dibatalkan.",
-  google_off: "Masuk dengan Google belum tersedia.",
-};
+const ERROR_KEYS = { google_failed: "auth.err.google_failed", google_denied: "auth.err.google_denied", google_off: "auth.err.google_off" } as const;
 
 /** Tombol "Lanjutkan dengan Google" + pemisah. Tidak tampil bila Google tidak dikonfigurasi. Menampilkan galat dari ?error=. */
-export function GoogleButton({ label = "Lanjutkan dengan Google" }: { label?: string }) {
+export function GoogleButton({ label }: { label?: string }) {
+  const t = useT();
   const params = useSearchParams();
   const [enabled, setEnabled] = useState(false);
   useEffect(() => { fetch("/api/auth/providers").then((r) => r.json()).then((j) => setEnabled(!!j.google)).catch(() => {}); }, []);
   const err = params.get("error");
-  useEffect(() => { if (err && ERRORS[err]) toast.error(ERRORS[err]); }, [err]);
+  useEffect(() => { if (err && err in ERROR_KEYS) toast.error(t(ERROR_KEYS[err as keyof typeof ERROR_KEYS])); }, [err, t]);
   if (!enabled) return null;
   const next = params.get("next");
   return (
@@ -28,9 +26,9 @@ export function GoogleButton({ label = "Lanjutkan dengan Google" }: { label?: st
           <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
           <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
         </svg>
-        {label}
+        {label ?? t("auth.google.continue")}
       </a>
-      <div className="flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />atau<span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /></div>
+      <div className="flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />{t("auth.or")}<span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" /></div>
     </div>
   );
 }

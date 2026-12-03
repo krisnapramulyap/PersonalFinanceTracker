@@ -1,3 +1,4 @@
+import { findCategoryId } from "@/lib/category-keys";
 /**
  * Pemroses mutasi rekening (CSV/XLSX yang sudah dijadikan tabel string).
  * Murni (tanpa I/O) agar mudah diuji. Format bank Indonesia sangat beragam, jadi pengguna selalu
@@ -171,7 +172,8 @@ export interface NormalizedRow {
   amount: number;               // selalu positif
   kind: "income" | "expense";
 }
-export interface SkippedRow { line: number; reason: string; raw: string }
+/** `reason` adalah kunci pesan (im.skip.*) yang diterjemahkan di tampilan. */
+export interface SkippedRow { line: number; reason: "im.skip.date" | "im.skip.amount"; raw: string }
 
 const DEBIT_WORDS = /^(db|dr|d|debit|debet|keluar|out)$/i;
 const CREDIT_WORDS = /^(cr|cd|k|kredit|credit|masuk|in)$/i;
@@ -186,7 +188,7 @@ export function normalizeRows(rows: string[][], map: Mapping, opts: { defaultYea
     const line = r + 1;
     if (c.every((x) => !x.trim())) continue;
     const date = map.date >= 0 ? parseDate(c[map.date] ?? "", opts.defaultYear) : null;
-    if (!date) { skipped.push({ line, reason: "Tanggal tidak terbaca", raw }); continue; }
+    if (!date) { skipped.push({ line, reason: "im.skip.date", raw }); continue; }
     const description = (map.description >= 0 ? c[map.description] ?? "" : "").replace(/\s+/g, " ").trim();
 
     let signed: number | null = null;
@@ -205,7 +207,7 @@ export function normalizeRows(rows: string[][], map: Mapping, opts: { defaultYea
         else if (CREDIT_WORDS.test(t)) signed = Math.abs(v);
       }
     }
-    if (signed === null || signed === 0) { skipped.push({ line, reason: "Nominal kosong atau nol", raw }); continue; }
+    if (signed === null || signed === 0) { skipped.push({ line, reason: "im.skip.amount", raw }); continue; }
     out.push({ line, date, description, amount: Math.abs(signed), kind: signed > 0 ? "income" : "expense" });
   }
   return { rows: out, skipped };
@@ -217,24 +219,24 @@ const RULES: { kind: "income" | "expense"; category: string; pattern: RegExp }[]
   { kind: "income", category: "Gaji", pattern: /\b(gaji|salary|payroll)\b/i },
   { kind: "income", category: "Bonus", pattern: /\b(bonus|thr|insentif)\b/i },
   { kind: "income", category: "Investasi", pattern: /\b(dividen|bunga|interest|kupon)\b/i },
-  { kind: "expense", category: "Makanan & Minuman", pattern: /(gofood|grabfood|shopeefood|kfc|mcd|mcdonald|starbucks|kopi|warung|resto|restoran|cafe|bakso|nasi|ayam|indomaret|alfamart|alfa mart|food|bakery|burger|pizza)/i },
-  { kind: "expense", category: "Transportasi", pattern: /(gojek|goride|gocar|grab(?!food)|maxim|bluebird|tol\b|e-?toll|etoll|parkir|bensin|pertamina|shell|spbu|kai\b|krl|transjakarta|mrt|lrt|tiket kereta)/i },
-  { kind: "expense", category: "Belanja", pattern: /(tokopedia|shopee|lazada|blibli|bukalapak|tiktok ?shop|zalora|supermarket|hypermart|transmart|superindo|giant|lotte|ikea|ace hardware|uniqlo|h&m)/i },
-  { kind: "expense", category: "Tagihan", pattern: /(pln|listrik|token|pdam|telkom|indihome|firstmedia|biznet|telkomsel|xl\b|indosat|smartfren|pulsa|bpjs|asuransi|pajak|pbb)/i },
-  { kind: "expense", category: "Hiburan", pattern: /(netflix|spotify|youtube|disney|vidio|cgv|xxi|steam|playstation|bioskop|games?)/i },
-  { kind: "expense", category: "Kesehatan", pattern: /(apotek|apotik|kimia farma|guardian|klinik|rumah sakit|rs\b|dokter|halodoc|k24)/i },
-  { kind: "expense", category: "Pendidikan", pattern: /(sekolah|kuliah|spp|ruangguru|udemy|coursera|buku|gramedia)/i },
-  { kind: "expense", category: "Cicilan", pattern: /(cicilan|angsuran|kredit motor|kredit mobil|adira|fif\b|kpr|leasing)/i },
+  { kind: "expense", category: "Makanan & Minuman", pattern: /(gofood|grabfood|shopeefood|kfc|mcd|mcdonald|starbucks|kopi|warung|resto|restoran|cafe|bakso|nasi|ayam|indomaret|alfamart|alfa mart|food|bakery|burger|pizza|restaurant|coffee|grocer|supermarket food|doordash|ubereats|uber eats)/i },
+  { kind: "expense", category: "Transportasi", pattern: /(gojek|goride|gocar|grab(?!food)|maxim|bluebird|tol\b|e-?toll|etoll|parkir|bensin|pertamina|shell|spbu|kai\b|krl|transjakarta|mrt|lrt|tiket kereta|uber|lyft|fuel|parking|toll)/i },
+  { kind: "expense", category: "Belanja", pattern: /(tokopedia|shopee|lazada|blibli|bukalapak|tiktok ?shop|zalora|supermarket|hypermart|transmart|superindo|giant|lotte|ikea|ace hardware|uniqlo|h&m|amazon|walmart|target)/i },
+  { kind: "expense", category: "Tagihan", pattern: /(pln|listrik|token|pdam|telkom|indihome|firstmedia|biznet|telkomsel|xl\b|indosat|smartfren|pulsa|bpjs|asuransi|pajak|pbb|electricity|insurance|utility|utilities|internet|phone bill)/i },
+  { kind: "expense", category: "Hiburan", pattern: /(netflix|spotify|youtube|disney|vidio|cgv|xxi|steam|playstation|bioskop|games?|cinema|hulu|movie)/i },
+  { kind: "expense", category: "Kesehatan", pattern: /(apotek|apotik|kimia farma|guardian|klinik|rumah sakit|rs\b|dokter|halodoc|k24|pharmacy|hospital|clinic|doctor)/i },
+  { kind: "expense", category: "Pendidikan", pattern: /(sekolah|kuliah|spp|ruangguru|udemy|coursera|buku|gramedia|tuition|school|bookstore)/i },
+  { kind: "expense", category: "Cicilan", pattern: /(cicilan|angsuran|kredit motor|kredit mobil|adira|fif\b|kpr|leasing|mortgage|installment)/i },
   { kind: "expense", category: "Biaya Admin", pattern: /(biaya admin|admin fee|biaya adm|adm bulanan|biaya layanan|biaya transfer)/i },
   { kind: "expense", category: "Investasi", pattern: /(bibit|bareksa|ajaib|reksa ?dana|saham|stockbit|emas|pluang)/i },
 ];
 
 /** Saran kategori dari kata kunci pada keterangan. Mengembalikan id kategori atau null (pengguna memilih sendiri). */
-export function suggestCategory(description: string, kind: "income" | "expense", categories: { id: string; name: string; kind: string }[]): string | null {
+export function suggestCategory(description: string, kind: "income" | "expense", categories: { id: string; name: string; kind: string; default_key?: string | null }[]): string | null {
   for (const r of RULES) {
     if (r.kind !== kind || !r.pattern.test(description)) continue;
-    const c = categories.find((x) => x.kind === kind && x.name.toLowerCase() === r.category.toLowerCase());
-    if (c) return c.id;
+    const id = findCategoryId(categories, r.category, kind);
+    if (id) return id;
   }
   return null;
 }

@@ -9,6 +9,8 @@ import { emitDataChanged } from "@/lib/events";
 import type { QueuedTx } from "@/lib/offline";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import { toDateInput, toTimeInput } from "@/lib/periods";
+import { useT } from "@/i18n/provider";
+import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
 import { loadRefData } from "@/lib/ref-data";
 import type { AccountBalance, Category, TxDetail } from "@/lib/types";
@@ -16,24 +18,25 @@ import { cn, friendlyError, newClientRef } from "@/lib/utils";
 
 export type TxTab = "expense" | "income" | "transfer";
 
-const TABS: { key: TxTab; label: string; active: string }[] = [
-  { key: "expense", label: "Pengeluaran", active: "bg-white text-expense shadow-sm dark:bg-slate-700 dark:text-expense-dark" },
-  { key: "income", label: "Pemasukan", active: "bg-white text-income shadow-sm dark:bg-slate-700 dark:text-income-dark" },
-  { key: "transfer", label: "Transfer", active: "bg-white text-transfer shadow-sm dark:bg-slate-700 dark:text-transfer-dark" },
+const TABS: { key: TxTab; label: MsgKey; active: string }[] = [
+  { key: "expense", label: "common.expense", active: "bg-white text-expense shadow-sm dark:bg-slate-700 dark:text-expense-dark" },
+  { key: "income", label: "common.income", active: "bg-white text-income shadow-sm dark:bg-slate-700 dark:text-income-dark" },
+  { key: "transfer", label: "common.transfer", active: "bg-white text-transfer shadow-sm dark:bg-slate-700 dark:text-transfer-dark" },
 ];
 
-const PAYMENT_METHODS = [
-  { value: "", label: "— Pilih —" },
-  { value: "cash", label: "Tunai" },
-  { value: "debit", label: "Kartu debit" },
-  { value: "credit", label: "Kartu kredit" },
-  { value: "transfer", label: "Transfer bank" },
-  { value: "qris", label: "QRIS" },
-  { value: "ewallet", label: "E-wallet" },
-  { value: "other", label: "Lainnya" },
+const PAYMENT_METHODS: { value: string; label: MsgKey }[] = [
+  { value: "", label: "te.pick" },
+  { value: "cash", label: "pay.cash" },
+  { value: "debit", label: "pay.debit" },
+  { value: "credit", label: "pay.credit" },
+  { value: "transfer", label: "pay.transfer" },
+  { value: "qris", label: "pay.qris" },
+  { value: "ewallet", label: "pay.ewallet" },
+  { value: "other", label: "pay.other" },
 ];
 
 export function TransactionModal({ open, onClose, initialTab = "expense", editTx = null }: { open: boolean; onClose: () => void; initialTab?: TxTab; editTx?: TxDetail | null }) {
+  const t = useT();
   const [tab, setTab] = useState<TxTab>(initialTab);
   const [accounts, setAccounts] = useState<AccountBalance[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -93,7 +96,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     loadRefData(userId)
       .then((d) => {
         apply(d.accounts, d.categories);
-        if (d.fromCache) toast.info("Mode offline: transaksi akan disinkronkan nanti.");
+        if (d.fromCache) toast.info(t("te.offlineNote"));
       })
       .catch((err) => { setAccounts([]); toast.error(friendlyError(err)); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,10 +111,10 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   }
 
   async function save() {
-    if (amount <= 0) return toast.error("Masukkan nominal terlebih dahulu.");
-    if (!accountId) return toast.error("Pilih rekening.");
+    if (amount <= 0) return toast.error(t("te.amountFirst"));
+    if (!accountId) return toast.error(t("te.pickAccount"));
     const occurredAt = new Date(`${date}T${time || "00:00"}`);
-    if (Number.isNaN(occurredAt.getTime())) return toast.error("Tanggal atau jam tidak valid.");
+    if (Number.isNaN(occurredAt.getTime())) return toast.error(t("te.badDate"));
 
     const item: QueuedTx = {
       client_ref: clientRef,
@@ -129,8 +132,8 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
       created_at: new Date().toISOString(),
       attempts: 0,
     };
-    if (tab === "transfer" && (!toAccountId || toAccountId === accountId)) return toast.error("Pilih rekening tujuan yang berbeda.");
-    if (tab !== "transfer" && !categoryId) return toast.error("Pilih kategori.");
+    if (tab === "transfer" && (!toAccountId || toAccountId === accountId)) return toast.error(t("te.diffAccount"));
+    if (tab !== "transfer" && !categoryId) return toast.error(t("te.pickCategory"));
 
     setSaving(true);
     try {
@@ -141,11 +144,11 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
             description: item.description, note: item.note, payment_method: item.payment_method,
           } });
         } catch (err) {
-          toast.error(/fetch|network|load failed/i.test((err as Error).message) ? "Tidak dapat mengubah transaksi saat offline." : friendlyError(err));
+          toast.error(/fetch|network|load failed/i.test((err as Error).message) ? t("te.offlineEdit") : friendlyError(err));
           setSaving(false);
           return;
         }
-        toast.success("Perubahan tersimpan.");
+        toast.success(t("te.changesSaved"));
         emitDataChanged();
         onClose();
         setSaving(false);
@@ -153,11 +156,11 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
       }
       if (!online) throw new TypeError("Failed to fetch");
       await sendQueued(item);
-      toast.success(tab === "transfer" ? "Transfer tersimpan." : "Transaksi tersimpan.");
+      toast.success(tab === "transfer" ? t("te.transferSaved") : t("te.txSaved"));
     } catch (err) {
       if (/fetch|network|load failed/i.test((err as Error).message ?? "")) {
         await queue(item); // aman dari duplikat: client_ref sama saat disinkronkan
-        toast.success("Tersimpan di perangkat. Akan disinkronkan saat online.");
+        toast.success(t("te.queued"));
       } else {
         toast.error(friendlyError(err));
         setSaving(false);
@@ -172,24 +175,24 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   const accent = tab === "income" ? "text-income dark:text-income-dark" : tab === "expense" ? "text-expense dark:text-expense-dark" : "text-transfer dark:text-transfer-dark";
 
   return (
-    <Modal open={open} onClose={onClose} title={editTx ? "Ubah Transaksi" : "Catat Transaksi"}>
+    <Modal open={open} onClose={onClose} title={editTx ? t("te.titleEdit") : t("te.titleNew")}>
       <div className="space-y-5">
         <div className={cn("grid gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800", editTx ? "grid-cols-1" : "grid-cols-3")} role="tablist">
-          {TABS.filter((t) => !editTx || t.key === tab).map((t) => (
+          {TABS.filter((x) => !editTx || x.key === tab).map((x) => (
             <button
-              key={t.key}
+              key={x.key}
               role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => switchTab(t.key)}
-              className={cn("rounded-lg py-2 text-sm font-semibold transition", tab === t.key ? t.active : "text-slate-500")}
+              aria-selected={tab === x.key}
+              onClick={() => switchTab(x.key)}
+              className={cn("rounded-lg py-2 text-sm font-semibold transition", tab === x.key ? x.active : "text-slate-500")}
             >
-              {t.label}
+              {t(x.label)}
             </button>
           ))}
         </div>
 
         <div className="text-center">
-          <label htmlFor="amount" className="text-xs font-medium text-slate-500">Nominal</label>
+          <label htmlFor="amount" className="text-xs font-medium text-slate-500">{t("te.amount")}</label>
           <div className={cn("mt-1 flex items-baseline justify-center gap-1", accent)}>
             <span className="text-xl font-semibold">Rp</span>
             <input
@@ -208,27 +211,27 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
         {accounts === null ? (
           <div className="space-y-3"><Skeleton className="h-11" /><Skeleton className="h-24" /></div>
         ) : accounts.length === 0 ? (
-          <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning">Belum ada rekening aktif. Tambahkan rekening terlebih dahulu.</p>
+          <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning">{t("te.noAccount")}</p>
         ) : (
           <>
             {tab === "transfer" ? (
               <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-                <Field label="Dari" htmlFor="from">
+                <Field label={t("te.from")} htmlFor="from">
                   <Select id="from" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
                     {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                   </Select>
                 </Field>
                 <ArrowRight className="mb-3 h-5 w-5 text-slate-400" />
-                <Field label="Ke" htmlFor="to">
+                <Field label={t("te.to")} htmlFor="to">
                   <Select id="to" value={toAccountId} onChange={(e) => setToAccountId(e.target.value)}>
-                    <option value="">— Pilih —</option>
+                    <option value="">{t("te.pick")}</option>
                     {accounts.filter((a) => a.id !== accountId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                   </Select>
                 </Field>
               </div>
             ) : (
               <div>
-                <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">Kategori</p>
+                <p className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">{t("common.category")}</p>
                 <div className="grid grid-cols-4 gap-2">
                   {visibleCategories.map((c) => (
                     <button
@@ -251,7 +254,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
             )}
 
             {tab !== "transfer" && (
-              <Field label="Rekening / sumber dana" htmlFor="account" hint={selectedAccount ? `Saldo: ${formatRupiah(selectedAccount.balance)}` : undefined}>
+              <Field label={t("te.sourceAccount")} htmlFor="account" hint={selectedAccount ? t("te.balanceHint", { amt: formatRupiah(selectedAccount.balance) }) : undefined}>
                 <Select id="account" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
                   {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                 </Select>
@@ -259,43 +262,43 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
             )}
 
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Tanggal" htmlFor="date">
+              <Field label={t("common.date")} htmlFor="date">
                 <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </Field>
-              <Field label="Jam" htmlFor="time">
+              <Field label={t("te.time")} htmlFor="time">
                 <Input id="time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
               </Field>
             </div>
 
-            <Field label="Keterangan" htmlFor="desc">
+            <Field label={t("te.desc")} htmlFor="desc">
               <Input
                 id="desc"
                 maxLength={200}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder={tab === "expense" ? "mis. Nasi goreng" : tab === "income" ? "mis. Gaji Desember" : "mis. Isi saldo DANA"}
+                placeholder={tab === "expense" ? t("te.ph.expense") : tab === "income" ? t("te.ph.income") : t("te.ph.transfer")}
               />
             </Field>
 
             {tab === "transfer" && (
-              <Field label="Biaya admin (opsional)" htmlFor="fee" hint="Dicatat sebagai pengeluaran kategori Biaya Admin.">
+              <Field label={t("te.fee")} htmlFor="fee" hint={t("te.feeHint")}>
                 <Input id="fee" inputMode="numeric" value={formatAmountInput(fee)} onChange={(e) => setFee(parseAmount(e.target.value))} placeholder="0" />
               </Field>
             )}
 
             <button type="button" onClick={() => setShowMore((s) => !s)} className="flex items-center gap-1 text-sm font-medium text-slate-500">
-              <ChevronDown className={cn("h-4 w-4 transition", showMore && "rotate-180")} /> Detail tambahan
+              <ChevronDown className={cn("h-4 w-4 transition", showMore && "rotate-180")} /> {t("te.more")}
             </button>
             {showMore && (
               <div className="space-y-3">
                 {tab !== "transfer" && (
-                  <Field label="Metode pembayaran" htmlFor="pm">
+                  <Field label={t("te.method")} htmlFor="pm">
                     <Select id="pm" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                      {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                      {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{t(m.label)}</option>)}
                     </Select>
                   </Field>
                 )}
-                <Field label="Catatan" htmlFor="note">
+                <Field label={t("common.note")} htmlFor="note">
                   <Textarea id="note" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
                 </Field>
               </div>
@@ -303,7 +306,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
           </>
         )}
 
-        <Button onClick={save} loading={saving} disabled={!accounts?.length} className="w-full">{editTx ? "Simpan perubahan" : "Simpan"}</Button>
+        <Button onClick={save} loading={saving} disabled={!accounts?.length} className="w-full">{editTx ? t("te.saveChanges") : t("common.save")}</Button>
       </div>
     </Modal>
   );

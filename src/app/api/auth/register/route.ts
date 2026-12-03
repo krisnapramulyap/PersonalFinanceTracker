@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { syncLocaleAfterAuth } from "@/i18n/server";
 import { z } from "zod";
 import { createSession, hashPassword, recordAttempt, tooManyAttempts } from "@/server/auth";
 import { withOwner } from "@/server/db";
@@ -30,8 +31,9 @@ export async function POST(req: Request) {
       return u;
     });
     await createSession(user.id, req.headers.get("user-agent"));
+    await syncLocaleAfterAuth(user.id);
     return NextResponse.json({ id: user.id, email, name });
   } catch (e) {
-    return errorResponse(e);
+    return await errorResponse(e);
   }
 }

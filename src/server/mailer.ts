@@ -1,5 +1,7 @@
 import "server-only";
 import { appendFile } from "node:fs/promises";
+import type { Locale } from "@/i18n/config";
+import { makeT } from "@/i18n/translate";
 
 export interface Mail { to: string; subject: string; text: string; html: string }
 
@@ -23,16 +25,17 @@ export async function sendMail(m: Mail): Promise<boolean> {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-export function resetEmail(to: string, link: string): Mail {
+export function resetEmail(to: string, link: string, locale: Locale = "id"): Mail {
+  const t = makeT(locale);
   return {
     to,
-    subject: "Atur ulang kata sandi Smart Finance",
-    text: `Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.\n\nBuka tautan ini (berlaku 1 jam, sekali pakai):\n${link}\n\nJika Anda tidak memintanya, abaikan email ini — kata sandi Anda tidak berubah.`,
+    subject: t("mail.reset.subject"),
+    text: `${t("mail.reset.intro")}\n\n${t("mail.reset.open")}\n${link}\n\n${t("mail.reset.ignore")}`,
     html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0f172a">
 <h2 style="color:#059669">Smart Finance</h2>
-<p>Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.</p>
-<p><a href="${esc(link)}" style="display:inline-block;background:#059669;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:600">Atur ulang kata sandi</a></p>
-<p style="font-size:13px;color:#64748b">Tautan berlaku 1 jam dan hanya bisa dipakai sekali. Jika tombol tidak berfungsi, salin tautan ini:<br>${esc(link)}</p>
-<p style="font-size:13px;color:#64748b">Jika Anda tidak memintanya, abaikan email ini — kata sandi Anda tidak berubah.</p></div>`,
+<p>${t("mail.reset.intro")}</p>
+<p><a href="${esc(link)}" style="display:inline-block;background:#059669;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:600">${t("mail.reset.button")}</a></p>
+<p style="font-size:13px;color:#64748b">${t("mail.reset.note")}<br>${esc(link)}</p>
+<p style="font-size:13px;color:#64748b">${t("mail.reset.ignore")}</p></div>`,
   };
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Field, Input, Select } from "@/components/ui";
+import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { useDataChanged } from "@/lib/events";
 import { formatAmountInput, parseAmount } from "@/lib/format";
@@ -26,11 +27,12 @@ export function AccountSelect({ id, label, accounts, value, onChange, noneLabel,
   id: string; label: string; accounts: AccountBalance[]; value: string; onChange: (v: string) => void;
   noneLabel?: string; hint?: string; exclude?: string;
 }) {
+  const t = useT();
   return (
     <Field label={label} htmlFor={id} hint={hint}>
       <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
         {noneLabel !== undefined && <option value="">{noneLabel}</option>}
-        {noneLabel === undefined && !value && <option value="">Pilih rekening</option>}
+        {noneLabel === undefined && !value && <option value="">{t("acc.selectAccount")}</option>}
         {accounts.filter((a) => a.id !== exclude).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       </Select>
     </Field>

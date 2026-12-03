@@ -14,6 +14,8 @@ import type { TxTab } from "@/components/transaction-modal";
 import { clearLocalData } from "@/lib/offline";
 import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
 import { api } from "@/lib/api";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useT } from "@/i18n/provider";
 import { cn } from "@/lib/utils";
 
 const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
@@ -21,6 +23,7 @@ const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
 export const useQuickAdd = () => useContext(QuickAddContext);
 
 export function AppShell({ userId, userName, email, aiEnabled, children }: { userId: string; userName: string; email: string; aiEnabled: boolean; children: ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const [addMode, setAddMode] = useState<InputMode>(null);
@@ -46,7 +49,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
   async function logout() {
     await clearLocalData(userId); // hapus data lokal akun ini dari perangkat
     await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
-    toast.success("Anda telah keluar.");
+    toast.success(t("auth.logout.done"));
     router.replace("/login");
     router.refresh();
   }
@@ -73,7 +76,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               onClick={() => openAdd()}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white shadow-sm shadow-brand-600/30 hover:bg-brand-700"
             >
-              <Plus className="h-5 w-5" /> <span className="hidden lg:inline">Catat Transaksi</span>
+              <Plus className="h-5 w-5" /> <span className="hidden lg:inline">{t("shell.addTx")}</span>
             </button>
           </div>
           <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
@@ -81,8 +84,8 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               <Link
                 key={item.href}
                 href={item.href}
-                title={item.label}
-                aria-label={item.label}
+                title={t(item.label)}
+                aria-label={t(item.label)}
                 className={cn(
                   "flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition lg:justify-start",
                   isActive(item.href)
@@ -91,7 +94,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
                 )}
               >
                 <item.icon className="h-[18px] w-[18px] shrink-0" />
-                <span className="hidden lg:inline">{item.label}</span>
+                <span className="hidden lg:inline">{t(item.label)}</span>
               </Link>
             ))}
           </nav>
@@ -101,13 +104,14 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               <p className="truncate text-sm font-semibold">{userName}</p>
               <p className="truncate text-xs text-slate-500">{email}</p>
             </div>
-            <button onClick={logout} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Keluar" title="Keluar">
+            <button onClick={logout} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("auth.logout")} title={t("auth.logout")}>
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </aside>
 
         <div className="sticky top-0 z-20 flex items-center justify-end bg-slate-50/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 backdrop-blur sm:px-6 dark:bg-slate-950/90">
+          <LanguageSwitcher compact />
           <NotificationBell />
           <SyncBadge />
         </div>
@@ -123,7 +127,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               <button
                 onClick={() => openAdd()}
                 className="-mt-6 mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/40 ring-4 ring-slate-50 active:scale-95 dark:ring-slate-950"
-                aria-label="Catat transaksi"
+                aria-label={t("shell.addTx.aria")}
               >
                 <Plus className="h-7 w-7" />
               </button>
@@ -139,12 +143,12 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               )}
             >
               <Menu className="h-5 w-5" />
-              Lainnya
+              {t("nav.more")}
             </button>
           </div>
         </nav>
 
-        <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Menu">
+        <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title={t("nav.menu")}>
           <div className="grid grid-cols-3 gap-2">
             {NAV_ITEMS.filter((i) => !MOBILE_PRIMARY.includes(i.href)).map((item) => (
               <Link
@@ -157,12 +161,12 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
                 )}
               >
                 <item.icon className="h-5 w-5" />
-                {item.label}
+                {t(item.label)}
               </Link>
             ))}
           </div>
           <button onClick={logout} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-medium text-red-600 dark:border-slate-700">
-            <LogOut className="h-4 w-4" /> Keluar
+            <LogOut className="h-4 w-4" /> {t("auth.logout")}
           </button>
         </Modal>
 
@@ -174,13 +178,14 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
 }
 
 function BottomLink({ item, active }: { item: (typeof NAV_ITEMS)[number]; active: boolean }) {
+  const t = useT();
   return (
     <Link
       href={item.href}
       className={cn("flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium", active ? "text-brand-700 dark:text-brand-400" : "text-slate-500")}
     >
       <item.icon className="h-5 w-5" />
-      {item.short ?? item.label}
+      {t(item.short ?? item.label)}
     </Link>
   );
 }

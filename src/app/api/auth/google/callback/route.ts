@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { syncLocaleAfterAuth } from "@/i18n/server";
 import { appUrl } from "@/server/app-url";
 import { safeNext } from "@/lib/oauth";
 import { createSession } from "@/server/auth";
@@ -45,5 +46,6 @@ export async function GET(req: Request) {
   });
 
   await createSession(userId, req.headers.get("user-agent"));
+  await syncLocaleAfterAuth(userId);
   return NextResponse.redirect(new URL(safeNext(next), appUrl()));
 }

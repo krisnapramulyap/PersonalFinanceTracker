@@ -52,7 +52,7 @@ function withTime(d: Date, text: string, now: Date): Date {
   return d.getTime() > now.getTime() ? now : d;
 }
 
-const TOTAL_RE = /\b(grand\s*total|total\s*bayar|total\s*belanja|total\s*pembayaran|total\s*tagihan|jumlah\s*bayar|jumlah\s*total|total|jumlah|tagihan|amount|nominal|bayar)\b/i;
+const TOTAL_RE = /\b(grand\s*total|total\s*bayar|total\s*belanja|total\s*pembayaran|total\s*tagihan|jumlah\s*bayar|jumlah\s*total|total\s*due|amount\s*due|balance\s*due|total|jumlah|tagihan|amount|nominal|bayar)\b/i;
 const NOT_TOTAL_RE = /\b(sub\s*total|subtotal|kembali|kembalian|change|tunai|cash|diskon|discount|ppn|pajak|tax|service|hemat|potongan|dpp)\b/i;
 
 const CATEGORY_HINTS: [string, RegExp][] = [
@@ -69,7 +69,7 @@ const CATEGORY_HINTS: [string, RegExp][] = [
 export function parseReceiptText(text: string, now: Date = new Date()): ParsedReceipt {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const lower = text.toLowerCase();
-  const isTransferProof = /\b(transfer berhasil|transaksi berhasil|bukti transfer|berhasil transfer|bi-fast|bifast|no\.?\s*ref|nomor referensi|rekening tujuan|penerima)\b/i.test(text);
+  const isTransferProof = /\b(transfer berhasil|transfer successful|transaction successful|transfer receipt|reference no|beneficiary|transaksi berhasil|bukti transfer|berhasil transfer|bi-fast|bifast|no\.?\s*ref|nomor referensi|rekening tujuan|penerima)\b/i.test(text);
 
   // total
   let total: number | null = null;
@@ -78,7 +78,7 @@ export function parseReceiptText(text: string, now: Date = new Date()): ParsedRe
     if (!TOTAL_RE.test(line)) continue;
     const nums = (line.match(/(?:rp\.?\s*)?\d[\d.,]*/gi) ?? []).map(parseMoney).filter((n): n is number => !!n && n >= 100);
     if (!nums.length) continue;
-    const strong = !NOT_TOTAL_RE.test(line) && /\b(grand\s*total|total|jumlah|tagihan|nominal)\b/i.test(line);
+    const strong = !NOT_TOTAL_RE.test(line) && /\b(grand\s*total|total|jumlah|tagihan|nominal|amount\s*due|balance\s*due)\b/i.test(line);
     candidates.push({ value: nums[nums.length - 1], strong });
   }
   const strongOnes = candidates.filter((c) => c.strong);
@@ -92,7 +92,7 @@ export function parseReceiptText(text: string, now: Date = new Date()): ParsedRe
   // item: "NAMA  2 x 15.000  30.000" | "NAMA  30.000" | "2 NAMA 30.000"
   const items: ReceiptItem[] = [];
   for (const line of lines) {
-    if (TOTAL_RE.test(line) || NOT_TOTAL_RE.test(line) || /\b(no\.?|tanggal|tgl|kasir|struk|nota|telp|npwp|alamat|jl\.?)\b/i.test(line)) continue;
+    if (TOTAL_RE.test(line) || NOT_TOTAL_RE.test(line) || /\b(no\.?|tanggal|tgl|date|cashier|receipt|invoice|phone|address|kasir|struk|nota|telp|npwp|alamat|jl\.?)\b/i.test(line)) continue;
     let m = line.match(/^(.+?)\s+(\d{1,3})\s*[xX@]\s*([\d.,]+)\s+([\d.,]+)$/);
     if (m) {
       const price = parseMoney(m[4]);
@@ -124,7 +124,7 @@ export function parseReceiptText(text: string, now: Date = new Date()): ParsedRe
   if (isTransferProof) paymentMethod = "transfer";
   else if (/\bqris\b/i.test(lower)) paymentMethod = "qris";
   else if (/\b(gopay|ovo|dana|shopeepay|linkaja)\b/i.test(lower)) paymentMethod = "ewallet";
-  else if (/\b(kartu kredit|credit)\b/i.test(lower)) paymentMethod = "credit";
+  else if (/\b(kartu kredit|credit|visa|mastercard)\b/i.test(lower)) paymentMethod = "credit";
   else if (/\b(debit|bca card|mandiri debit)\b/i.test(lower)) paymentMethod = "debit";
   else if (/\b(tunai|cash)\b/i.test(lower)) paymentMethod = "cash";
 

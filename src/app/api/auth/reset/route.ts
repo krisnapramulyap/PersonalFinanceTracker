@@ -21,7 +21,7 @@ export async function GET(req: Request) {
       [createHash("sha256").update(token).digest("hex")]));
     return NextResponse.json({ valid: rows.length > 0 });
   } catch (e) {
-    return errorResponse(e);
+    return await errorResponse(e);
   }
 }
 
@@ -50,9 +50,9 @@ export async function POST(req: Request) {
       await q("delete from auth_attempts where key like 'login|' || (select lower(email) from users where id = $1) || '|%'", [uid]);
       return true;
     });
-    if (!ok) throw new HttpError(400, "Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.");
+    if (!ok) throw new HttpError(400, "Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.", "token_invalid");
     return NextResponse.json({ ok: true });
   } catch (e) {
-    return errorResponse(e);
+    return await errorResponse(e);
   }
 }

@@ -24,7 +24,7 @@ const SCHEMA = {
 };
 
 export async function POST(request: Request) {
-  try { assertSameOrigin(request); } catch (e) { return errorResponse(e); }
+  try { assertSameOrigin(request); } catch (e) { return await errorResponse(e); }
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!aiEnabled()) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });

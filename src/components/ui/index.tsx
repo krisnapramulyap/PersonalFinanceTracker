@@ -2,6 +2,7 @@
 import { forwardRef, useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { LoaderCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/provider";
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
@@ -84,6 +85,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 /** Modal: bottom sheet di HP, dialog di tengah pada desktop. */
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  const t = useT();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -106,7 +108,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       )}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <h2 className="text-base font-semibold">{title}</h2>
-          <button onClick={onClose} className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Tutup">
+          <button onClick={onClose} className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("common.close")}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -127,15 +129,16 @@ export function EmptyState({ icon, title, description, action }: { icon: ReactNo
   );
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel = "Ya, lanjutkan", danger, loading, onConfirm, onCancel }: {
+export function ConfirmDialog({ open, title, message, confirmLabel, danger, loading, onConfirm, onCancel }: {
   open: boolean; title: string; message: string; confirmLabel?: string; danger?: boolean; loading?: boolean; onConfirm: () => void; onCancel: () => void;
 }) {
+  const t = useT();
   return (
     <Modal open={open} onClose={onCancel} title={title}>
       <p className="text-sm text-slate-600 dark:text-slate-300">{message}</p>
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <Button variant="secondary" onClick={onCancel} disabled={loading}>Batal</Button>
-        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
+        <Button variant="secondary" onClick={onCancel} disabled={loading}>{t("common.cancel")}</Button>
+        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} loading={loading}>{confirmLabel ?? t("common.confirmDefault")}</Button>
       </div>
     </Modal>
   );

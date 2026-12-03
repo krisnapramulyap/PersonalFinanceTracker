@@ -1,5 +1,6 @@
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, HandCoins } from "lucide-react";
 import { IconBadge } from "@/components/category-icon";
+import { useT } from "@/i18n/provider";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { KIND_LABEL, KIND_SIGN, type RecentTx, type TxKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -29,14 +30,15 @@ export function TxLeadIcon({ tx }: { tx: Pick<RecentTx, "kind" | "category_icon"
 
 /** Satu baris transaksi — dipakai sebagai daftar di HP dan di dashboard. */
 export function TxRow({ tx }: { tx: RecentTx }) {
+  const t = useT();
   const sign = KIND_SIGN[tx.kind] > 0 ? "+" : "−";
   return (
     <li className="flex items-center gap-3 py-3">
       <TxLeadIcon tx={tx} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{tx.description || tx.category_name || KIND_LABEL[tx.kind]}</p>
+        <p className="truncate text-sm font-medium">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
         <p className="truncate text-xs text-slate-500">
-          {tx.category_name ?? KIND_LABEL[tx.kind]} · {tx.account_name} · {formatDateTime(tx.occurred_at)}
+          {tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name} · {formatDateTime(tx.occurred_at)}
         </p>
       </div>
       <p className={cn("tabular shrink-0 text-sm font-semibold", AMOUNT_COLOR[tx.kind])}>
