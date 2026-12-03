@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeftRight, Minus, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Minus, Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { AmountField } from "@/components/forms";
 import { ICONS, IconBadge } from "@/components/category-icon";
 import { Button, ConfirmDialog, Field, Input, Modal, Select } from "@/components/ui";
@@ -415,6 +415,7 @@ export function PocketsSection({ account, pockets, onChanged }: { account: Accou
   const t = useT();
   const [form, setForm] = useState<Partial<Pocket> | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [editor, setEditor] = useState(false);
   const open = pockets.find((p) => p.id === openId) ?? null;
 
   async function setDefault(m: AllocMethod) {
@@ -429,7 +430,10 @@ export function PocketsSection({ account, pockets, onChanged }: { account: Accou
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("pk.title")}</h2>
-        <Button className="h-9 px-3" onClick={() => setForm({})} data-testid="add-pocket"><Plus className="h-4 w-4" /> {t("pk.add")}</Button>
+        <div className="flex gap-2">
+          {pockets.length > 0 && <Button variant="secondary" className="h-9 px-3" onClick={() => setEditor(true)} data-testid="set-alloc"><SlidersHorizontal className="h-4 w-4" /> {t("pk.set.btn")}</Button>}
+          <Button className="h-9 px-3" onClick={() => setForm({})} data-testid="add-pocket"><Plus className="h-4 w-4" /> {t("pk.add")}</Button>
+        </div>
       </div>
       {pockets.length === 0 ? (
         <p className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500 dark:bg-slate-800/60">{t("pk.emptyDesc")}</p>
@@ -459,6 +463,7 @@ export function PocketsSection({ account, pockets, onChanged }: { account: Accou
         </Select>
       </Field>
       <AllocationHistory accountId={account.id} />
+      <AllocationEditor open={editor} account={account} pockets={pockets} onClose={() => setEditor(false)} />
       <PocketForm accountId={account.id} value={form} onClose={() => setForm(null)} onSaved={() => { setForm(null); onChanged(); }} />
       <PocketDetail pocket={open} siblings={pockets} unallocated={num(account.unallocated)} onClose={() => setOpenId(null)} onEdit={(p) => { setForm(p); }} />
     </div>
@@ -593,6 +598,65 @@ function ReservationForm({ open, credit, accounts, pockets, onClose, onSaved }: 
         <AmountField id="rf-amount" label={t("pk.cc.amount")} value={amount} onChange={setAmount} />
         <Field label={t("pk.cc.note")} htmlFor="rf-note"><Input id="rf-note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
         <Button className="w-full" onClick={save} loading={busy} disabled={amount <= 0 || !accId} data-testid="rf-save">{t("common.save")}</Button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Atur alokasi semua Pocket satu rekening sekaligus: pindahkan dari saldo utama (belum dialokasikan) atau atur manual. */
+export function AllocationEditor({ open, account, pockets, onClose }: { open: boolean; account: AccountBalance; pockets: Pocket[]; onClose: () => void }) {
+  const t = useT();
+  const [vals, setVals] = useState<Record<string, number>>({});
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (open) { setVals(Object.fromEntries(pockets.map((p) => [p.id, num(p.balance)]))); setNote(""); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  const delta = pockets.reduce((s, p) => s + ((vals[p.id] ?? num(p.balance)) - num(p.balance)), 0);
+  const remaining = Math.round((num(account.unallocated) - delta) * 100) / 100;
+  const changed = pockets.filter((p) => (vals[p.id] ?? num(p.balance)) !== num(p.balance));
+  const over = remaining < 0;
+
+  async function save() {
+    if (!changed.length) return toast.info(t("pk.set.none"));
+    setBusy(true);
+    try {
+      await api("/api/pockets/set", { body: { account_id: account.id, items: changed.map((p) => ({ pocket_id: p.id, balance: vals[p.id] })), description: note.trim() || null } });
+    } catch (e) { setBusy(false); return toast.error(friendlyError(e)); }
+    setBusy(false);
+    toast.success(t("pk.set.saved", { n: changed.length }));
+    emitDataChanged();
+    onClose();
+  }
+  return (
+    <Modal open={open} onClose={onClose} title={t("pk.set.title")}>
+      <div className="space-y-4" data-testid="alloc-editor">
+        <p className="text-xs text-slate-500">{t("pk.set.hint")}</p>
+        <div className={cn("flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold", over ? "bg-orange-50 text-orange-800 dark:bg-orange-950/40 dark:text-orange-200" : "bg-slate-50 dark:bg-slate-800/60")}>
+          <span>{t("pk.set.remaining")}</span>
+          <span className="tabular" data-testid="editor-remaining">{formatRupiah(remaining)}</span>
+        </div>
+        {pockets.map((p) => {
+          const v = vals[p.id] ?? num(p.balance);
+          return (
+            <div key={p.id} className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <IconBadge icon={p.icon} color={p.color} size="sm" />
+                <p className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</p>
+                <p className="shrink-0 text-xs text-slate-500">{t("pk.set.current", { amt: formatRupiah(p.balance) })}</p>
+              </div>
+              <div className="flex items-end gap-2">
+                <div className="min-w-0 flex-1"><AmountField id={`ed-${p.id}`} label={t("pk.set.newBal")} value={v} onChange={(n) => setVals((c) => ({ ...c, [p.id]: n }))} /></div>
+                <Button variant="secondary" className="h-11 px-3 text-xs" disabled={remaining <= 0} onClick={() => setVals((c) => ({ ...c, [p.id]: v + Math.max(remaining, 0) }))} data-testid={`fill-${p.name}`}>{t("pk.set.all")}</Button>
+                <Button variant="ghost" className="h-11 px-3 text-xs" disabled={v === num(p.balance)} onClick={() => setVals((c) => ({ ...c, [p.id]: num(p.balance) }))}>{t("pk.set.reset")}</Button>
+              </div>
+            </div>
+          );
+        })}
+        {over && <p className="text-xs font-medium text-warning" role="alert">{t("pk.set.over")}</p>}
+        <Field label={t("pk.set.note")} htmlFor="ed-note"><Input id="ed-note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+        <Button className="w-full" onClick={save} loading={busy} disabled={over || !changed.length} data-testid="editor-save">{t("common.save")}</Button>
       </div>
     </Modal>
   );

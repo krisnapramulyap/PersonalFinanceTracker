@@ -146,6 +146,22 @@ const M = 1_000_000;
   await page.screenshot({ path: `${SHOTS}/tahap10-pocket-mobile.png` });
   await page.keyboard.press("Escape");
 
+  // atur alokasi sekaligus (pindah dari saldo utama ke Pocket)
+  const manId = afterRef.accounts.find((x) => x.name === "Mandiri").id;
+  const manDd = afterRef.pockets.find((p) => p.account_id === manId).id;
+  ok(!(await send("/api/pockets/set", { account_id: manId, items: [{ pocket_id: manDd, balance: 99 * M }] })).ok, "atur alokasi melebihi saldo belum dialokasikan ditolak");
+  await page.goto(BASE + `/rekening/${manId}`);
+  await page.click("[data-testid=set-alloc]");
+  await page.waitForSelector("[data-testid=alloc-editor]");
+  await page.click("[data-testid='fill-Dana Darurat']");
+  ok((await page.locator("[data-testid=editor-remaining]").innerText()).replace(/\D/g, "") === "0", "UI: Isi sisa memindahkan seluruh saldo belum dialokasikan ke Pocket");
+  await page.screenshot({ path: `${SHOTS}/tahap10-editor-mobile.png`, fullPage: true });
+  await page.click("[data-testid=editor-save]");
+  await page.waitForSelector("[data-testid=alloc-editor]", { state: "detached" });
+  const mAfter = await acc(manId);
+  ok(n((await pk(manDd)).balance) === 5 * M && n(mAfter.unallocated) === 0, "UI: Pocket terisi dari saldo utama, belum dialokasikan 0");
+  ok((await send("/api/pockets/set", { account_id: manId, items: [{ pocket_id: manDd, balance: 3 * M }] })).ok && n((await acc(manId)).unallocated) === 2 * M, "atur manual: menurunkan Pocket mengembalikan ke belum dialokasikan");
+
   // form transaksi: pilihan metode ringkas (mobile) lalu desktop
   const openForm = async () => {
     await page.goto(BASE + "/dashboard");
