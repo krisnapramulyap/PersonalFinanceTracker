@@ -20,7 +20,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 - Autentikasi sendiri: kata sandi di-hash scrypt, sesi = token acak di cookie httpOnly (hanya hash SHA-256-nya disimpan), pembatasan percobaan login di DB, proteksi CSRF berbasis origin.
 - Logika keuangan penting ada di fungsi SQL (`create_transfer`, `create_debt`, `pay_debt`, `pay_bill`, `pay_subscription`, `process_due_subscriptions`, `delete_transaction`) agar atomik dan teruji.
 - Lampiran (foto struk) disimpan di Postgres (maks. 4 MB per berkas, batas body fungsi Vercel).
-- Belum ada reset kata sandi lewat email (butuh penyedia email); rate limiter AI masih per-instance.
+- Rate limiter AI masih per-instance.
 
 ## AI Assistant
 
@@ -41,6 +41,13 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 - Dibuat saat pengguna membuka aplikasi (`GET /api/reminders`, ikon lonceng) dan oleh Vercel Cron `/api/cron/reminders` (`generate_all_reminders()`, juga membersihkan pengingat lama). Halaman `/notifikasi` untuk membaca/menandai; preferensi per jenis di Pengaturan.
 - Batasan: notifikasi hanya **di dalam aplikasi** (belum push/email/WhatsApp — butuh penyedia pengiriman); pengingat tidak otomatis hilang saat tagihan dibayar, tetapi bisa ditandai dibaca.
 - Keamanan: header HSTS, COOP, dan CSP sebagian (`frame-ancestors`, `base-uri`, `object-src`, `form-action`); CSP `script-src` belum diaktifkan karena akan memutus skrip Next.js/OCR tanpa nonce.
+
+## Login Google & Lupa Kata Sandi
+
+- **Login/daftar dengan Google** (OAuth 2.0 + PKCE, `src/server/google.ts`): satu tombol untuk tiga kasus — identitas sudah tertaut → masuk; email Google (terverifikasi) cocok dengan akun yang ada → **ditautkan** ke akun itu (data tetap utuh); belum ada akun → **dibuat otomatis** (tanpa kata sandi). Aktif bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi; sengaja nonaktif di deploy *preview* karena redirect URI Google harus tetap.
+- **Lupa kata sandi** (`/forgot-password`, `/reset-password`): token acak 256-bit, hanya hash disimpan, berlaku 1 jam, sekali pakai, hanya tautan terbaru yang berlaku. Jawaban permintaan selalu sama (anti enumerasi), dibatasi 5/jam per email dan 20/jam per IP. Setelah reset, **semua sesi akun dicabut**. Akun Google-saja bisa membuat kata sandi lewat alur yang sama.
+- Email dikirim via **Resend** (`RESEND_API_KEY`, `EMAIL_FROM`). Tautan dibangun dari `APP_URL`/domain produksi Vercel, **bukan** header Host (anti host-header poisoning).
+- Pengujian: `e2e/tahap7.cjs` memakai server Google tiruan dan outbox email berkas; alur dengan Google dan Resend **sungguhan** baru bisa dicoba setelah deploy dengan kredensial asli. `id_token` diterima langsung dari endpoint token Google lewat TLS, sehingga klaim (iss, aud, exp, nonce, email_verified) divalidasi tanpa memeriksa tanda tangan JWT.
 
 ## CI/CD
 

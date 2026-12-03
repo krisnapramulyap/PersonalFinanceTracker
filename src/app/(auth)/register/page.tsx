@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { Button, Field, Input } from "@/components/ui";
+import { GoogleButton } from "@/components/google-button";
 import { PasswordInput } from "@/components/password-input";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/utils";
@@ -37,6 +38,7 @@ export default function RegisterPage() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <h2 className="text-lg font-semibold">Buat akun</h2>
+      <Suspense><GoogleButton label="Daftar dengan Google" /></Suspense>
       <Field label="Nama" htmlFor="name">
         <Input id="name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama panggilan" />
       </Field>
