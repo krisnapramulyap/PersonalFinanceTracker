@@ -5,6 +5,12 @@ const path = require("path");
 const { Client } = require("pg");
 
 async function main() {
+  // Build preview tidak boleh mengubah skema database yang mungkin dipakai bersama produksi.
+  // Beri MIGRATE_PREVIEW=1 pada environment Preview HANYA bila Preview memakai database/branch Neon sendiri.
+  if (process.env.VERCEL_ENV === "preview" && process.env.MIGRATE_PREVIEW !== "1") {
+    console.log("[migrate] build preview — migrasi dilewati (set MIGRATE_PREVIEW=1 bila Preview punya database sendiri).");
+    return;
+  }
   const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   if (!url) {
     console.log("[migrate] DATABASE_URL tidak diset — lewati migrasi.");

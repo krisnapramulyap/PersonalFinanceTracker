@@ -42,6 +42,10 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 - Batasan: notifikasi hanya **di dalam aplikasi** (belum push/email/WhatsApp — butuh penyedia pengiriman); pengingat tidak otomatis hilang saat tagihan dibayar, tetapi bisa ditandai dibaca.
 - Keamanan: header HSTS, COOP, dan CSP sebagian (`frame-ancestors`, `base-uri`, `object-src`, `form-action`); CSP `script-src` belum diaktifkan karena akan memutus skrip Next.js/OCR tanpa nonce.
 
+## CI/CD
+
+GitHub Actions (`.github/workflows/ci-cd.yml`): tes + e2e pada setiap PR, deploy preview untuk PR, dan deploy produksi ke Vercel saat merge ke `main`. Langkah menghubungkan Vercel, Neon, dan secrets: [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md).
+
 ## Menjalankan (lokal)
 
 Butuh Node 20+ dan PostgreSQL 15+.

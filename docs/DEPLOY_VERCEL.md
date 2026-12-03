@@ -1,0 +1,57 @@
+# Menghubungkan ke Vercel + CI/CD
+
+Alur otomatis (`.github/workflows/ci-cd.yml`):
+
+| Kejadian | Yang berjalan |
+|---|---|
+| Pull request | Typecheck → tes unit → tes database → build + e2e browser (tahap 1–6) → **deploy preview** + komentar URL di PR |
+| Push/merge ke `main` | CI yang sama → **deploy produksi** (`vercel build --prod`, termasuk migrasi DB) → smoke test `/login` |
+
+Deploy produksi hanya jalan jika CI lulus. Migrasi database berjalan di langkah build (`npm run vercel-build`).
+
+## 1. Buat project Vercel (sekali, ±5 menit)
+
+1. vercel.com → **Add New → Project** → impor repo `krisnapramulyap/personalfinancetracker`.
+   Framework: Next.js (otomatis). **Matikan auto-deploy Git** agar tidak ganda dengan GitHub Actions:
+   *Project → Settings → Git → Ignored Build Step* isi `exit 0`  (atau *Disconnect* repo setelah project dibuat).
+2. **Storage → Marketplace → Neon (Postgres)** → hubungkan ke project. `DATABASE_URL` (dan `DATABASE_URL_UNPOOLED`) terisi otomatis.
+   - Disarankan membuat **branch Neon terpisah untuk Preview** dan hanya memberi variabel itu ke environment *Preview*, supaya preview tidak menyentuh data produksi.
+3. **Settings → Environment Variables**:
+   | Nama | Environment | Catatan |
+   |---|---|---|
+   | `CRON_SECRET` | Production, Preview | string acak panjang (mis. `openssl rand -hex 32`); wajib agar cron berjalan |
+   | `GEMINI_API_KEY` | Production | opsional (tanya-jawab asisten) |
+   | `MIGRATE_PREVIEW` = `1` | Preview | **hanya** bila Preview memakai database/branch sendiri; tanpa ini build preview tidak menjalankan migrasi |
+
+## 2. Ambil 3 nilai untuk GitHub
+
+Di terminal Anda sendiri (login Vercel interaktif):
+
+```bash
+npm i -g vercel
+vercel login
+vercel link          # pilih project tadi; menghasilkan .vercel/project.json
+cat .vercel/project.json   # berisi orgId dan projectId
+```
+
+Token: vercel.com/account/tokens → **Create Token** (scope: tim/akun project ini).
+
+## 3. Simpan sebagai GitHub secrets
+
+Repo → *Settings → Secrets and variables → Actions → New repository secret*:
+
+- `VERCEL_TOKEN` — token di atas
+- `VERCEL_ORG_ID` — `orgId`
+- `VERCEL_PROJECT_ID` — `projectId`
+
+Atau lewat CLI: `gh secret set VERCEL_TOKEN`, dst.
+
+## 4. Cabang `main`
+
+Workflow produksi dipicu oleh push ke **`main`**. Repo saat ini baru punya `feat/tahap-1-foundation`; buat PR ke `main` lalu merge (atau ganti nama/atur *default branch*). Rekomendasi: aktifkan *Branch protection* di `main` dengan status check wajib `Typecheck, tes unit & tes database` dan `Tes end-to-end (browser)`.
+
+## 5. Setelah deploy pertama
+
+- Buka `https://<domain>/register` dan buat akun.
+- Cek cron di Vercel → *Settings → Cron Jobs* (`/api/cron/recurring`, `/api/cron/reminders`, harian 17:00/17:30 UTC = 00:00/00:30 WIB). Vercel Hobby hanya mengizinkan cron harian — jadwal ini sudah sesuai.
+- Rollback: Vercel → Deployments → *Promote* deploy sebelumnya. Migrasi bersifat maju-saja; tulis migrasi baru yang kompatibel mundur.
