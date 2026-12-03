@@ -5,7 +5,7 @@ import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { useDataChanged } from "@/lib/events";
 import { formatAmountInput, parseAmount } from "@/lib/format";
-import type { AccountBalance, Category } from "@/lib/types";
+import type { AccountBalance, Category, Pocket } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** Input nominal rupiah dengan pemisah ribuan. */
@@ -43,16 +43,17 @@ export function AccountSelect({ id, label, accounts, value, onChange, noneLabel,
 export function useRef2(all = false) {
   const [accounts, setAccounts] = useState<AccountBalance[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [pockets, setPockets] = useState<Pocket[]>([]);
   const [ready, setReady] = useState(false);
   const load = useCallback(() => {
-    api<{ accounts: AccountBalance[]; categories: Category[] }>("/api/ref", { query: all ? { all: 1 } : undefined })
-      .then((d) => { setAccounts(d.accounts); setCategories(d.categories); })
+    api<{ accounts: AccountBalance[]; categories: Category[]; pockets?: Pocket[] }>("/api/ref", { query: all ? { all: 1 } : undefined })
+      .then((d) => { setAccounts(d.accounts); setCategories(d.categories); setPockets(d.pockets ?? []); })
       .catch(() => {})
       .finally(() => setReady(true));
   }, [all]);
   useEffect(() => { load(); }, [load]);
   useDataChanged(load);
-  return { accounts, categories, ready, reload: load };
+  return { accounts, categories, pockets, ready, reload: load };
 }
 
 export function Segmented<T extends string>({ items, value, onChange }: { items: { key: T; label: string }[]; value: T; onChange: (v: T) => void }) {

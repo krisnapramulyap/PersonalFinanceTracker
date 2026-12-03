@@ -14,6 +14,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 | 5 | Import mutasi (CSV/XLSX), laporan, ekspor Excel/CSV/PDF, backup/restore | **Selesai & diuji** (unit + browser terhadap build produksi; belum di Vercel sungguhan) |
 | 6 | Pengingat/notifikasi, header keamanan, regresi menyeluruh | **Selesai & diuji** (lihat batasan) |
 | 8 | Dwibahasa Indonesia / Inggris | **Selesai & diuji** (lihat bagian Bahasa) |
+| 10 | Pocket multi-rekening, metode alokasi fleksibel, penyisihan kartu kredit | **Selesai & diuji** (SQL, unit, browser; lihat bagian Pocket) |
 | 9 | Notifikasi push (Web Push) | **Selesai & diuji** (pengiriman ke layanan push sungguhan belum diuji; lihat bagian Notifikasi) |
 
 ## Arsitektur
@@ -90,6 +91,14 @@ Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` … `tahap9
 ## Aturan perhitungan
 
 Saldo = saldo awal + jumlah `transactions.signed_amount`; tidak ada saldo yang disimpan. Hanya `income`/`expense` yang masuk laporan pemasukan/pengeluaran; transfer dan utang-piutang hanya memindahkan kas. Transfer, utang, dan pembayaran utang berjalan atomik lewat fungsi RPC. `client_ref` mencegah data ganda (klik dua kali, sinkronisasi offline ulang).
+
+## Pocket (alokasi virtual)
+
+Setiap rekening non-kartu-kredit bisa punya banyak Pocket (`pockets`; nama sama boleh di rekening berbeda). Saldo Pocket dihitung dari `pocket_movements` (tidak ada saldo tersimpan). Rumus per rekening: **Belum dialokasikan = saldo aktual − total alokasi − dana yang disisihkan untuk kartu kredit**. Bila saldo turun lewat transaksi tanpa Pocket, rekening ditandai *teralokasi berlebih* dan pengguna diminta menyesuaikan; saldo Pocket tidak pernah diubah diam-diam.
+
+Pada tiap pengeluaran non-kredit pengguna memilih metode (bawaan per rekening, bisa diganti per transaksi): **Direct** (saldo rekening dan Pocket sumber sama-sama berkurang), **Manual** (hanya rekening), atau **Belum dialokasikan** (ditolak bila tidak cukup, kecuali pengguna menyetujui). Metode, Pocket sumber, nominal alokasi, dan waktu tercatat di transaksi; mengubah/menghapus transaksi Direct menyesuaikan Pocket tanpa pengurangan ganda.
+
+Pengeluaran kartu kredit bisa disertai penyisihan (tidak/sebagian/seluruh/nanti) dari Pocket rekening mana pun atau saldo belum dialokasikan. Menyisihkan **bukan** membayar kartu: pembayaran tetap transfer, dan memilih penyisihan saat membayar menandainya terpakai. Transfer antar-rekening bukan pemasukan/pengeluaran dan boleh langsung dialokasikan ke Pocket tujuan. Backup/restore ikut membawa Pocket, alokasi, dan penyisihan (cadangan lama tetap bisa dipulihkan).
 
 ## Offline & PWA
 

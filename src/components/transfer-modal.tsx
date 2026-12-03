@@ -2,18 +2,19 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AccountSelect, AmountField } from "@/components/forms";
+import { TransferExtras } from "@/components/pocket-ui";
 import { Button, Field, Input, Modal } from "@/components/ui";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { emitDataChanged } from "@/lib/events";
 import { formatRupiah } from "@/lib/format";
 import { toDateInput, toTimeInput } from "@/lib/periods";
-import type { AccountBalance } from "@/lib/types";
+import type { AccountBalance, Pocket } from "@/lib/types";
 import { friendlyError, newClientRef } from "@/lib/utils";
 
 /** Transfer antar rekening sendiri. Biaya admin dicatat sebagai pengeluaran terpisah (bukan bagian dari transfer). */
-export function TransferModal({ open, onClose, accounts, defaultFrom, onDone }: {
-  open: boolean; onClose: () => void; accounts: AccountBalance[]; defaultFrom?: string; onDone?: () => void;
+export function TransferModal({ open, onClose, accounts, pockets = [], defaultFrom, onDone }: {
+  open: boolean; onClose: () => void; accounts: AccountBalance[]; pockets?: Pocket[]; defaultFrom?: string; onDone?: () => void;
 }) {
   const t = useT();
   const [from, setFrom] = useState("");
@@ -24,11 +25,13 @@ export function TransferModal({ open, onClose, accounts, defaultFrom, onDone }: 
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [ref, setRef] = useState(newClientRef());
+  const [destPocket, setDestPocket] = useState("");
+  const [reservationIds, setReservationIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) return;
     setFrom(defaultFrom ?? accounts[0]?.id ?? "");
-    setTo(""); setAmount(0); setFee(0); setNote(""); setRef(newClientRef());
+    setTo(""); setDestPocket(""); setReservationIds([]); setAmount(0); setFee(0); setNote(""); setRef(newClientRef());
     setDate(toDateInput(new Date()));
   }, [open, defaultFrom, accounts]);
 
@@ -45,6 +48,7 @@ export function TransferModal({ open, onClose, accounts, defaultFrom, onDone }: 
         body: {
           client_ref: ref, kind: "transfer", amount, account_id: from, to_account_id: to, fee: fee || null,
           occurred_at: new Date(`${date}T${time}`).toISOString(), note: note.trim() || null,
+          dest_pocket_id: destPocket || null, use_reservation_ids: reservationIds.length ? reservationIds : null,
         },
       });
     } catch (e) {
@@ -65,6 +69,10 @@ export function TransferModal({ open, onClose, accounts, defaultFrom, onDone }: 
           hint={src ? t("tf.balance", { amt: formatRupiah(src.balance) }) : undefined} />
         <AccountSelect id="tf-to" label={t("tf.toAcc")} accounts={accounts} value={to} onChange={setTo} exclude={from} />
         <AmountField id="tf-amount" label={t("tf.amount")} value={amount} onChange={setAmount} />
+        {to && (
+          <TransferExtras from={from} to={to} amount={amount} accounts={accounts} pockets={pockets}
+            destPocket={destPocket} onDestPocket={setDestPocket} reservationIds={reservationIds} onReservationIds={setReservationIds} />
+        )}
         <AmountField id="tf-fee" label={t("te.fee")} value={fee} onChange={setFee}
           hint={t("tf.feeHint")} />
         <Field label={t("common.date")} htmlFor="tf-date"><Input id="tf-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>

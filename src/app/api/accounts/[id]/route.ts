@@ -10,12 +10,15 @@ const Patch = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Warna tidak valid").optional(),
   initial_balance: z.number().finite().min(-1e12).max(1e12).optional(),
   is_active: z.boolean().optional(),
+  default_alloc_method: z.enum(["direct", "manual", "unallocated"]).optional(),
 });
 
 /** Detail rekening + ringkasan arus kas untuk halaman riwayat. */
 export const GET = route<{ id: string }>(async ({ q, params }) => {
   const [acc] = await q(
-    `select id, name, type, icon, color, initial_balance, balance, is_active, tx_count from account_balances where id = $1::uuid`, [params.id]);
+    `select ab.id, ab.name, ab.type, ab.icon, ab.color, ab.initial_balance, ab.balance, ab.is_active, ab.tx_count,
+            al.pockets_total, al.pocket_count, al.reserved_total, al.unallocated, al.overallocated, al.allocated_pct, al.default_alloc_method
+       from account_balances ab join account_allocations al on al.account_id = ab.id where ab.id = $1::uuid`, [params.id]);
   if (!acc) throw new HttpError(404, "Rekening tidak ditemukan.");
   const [sum] = await q(
     `select coalesce(sum(amount) filter (where kind = 'income'), 0) as income,

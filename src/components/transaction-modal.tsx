@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { IconBadge } from "@/components/category-icon";
+import { AllocationPicker, ReservePicker, TransferExtras, type ReserveLine } from "@/components/pocket-ui";
 import { Button, Field, Input, Modal, Select, Skeleton, Textarea } from "@/components/ui";
 import { useSync, sendQueued } from "@/components/sync-provider";
 import { emitDataChanged } from "@/lib/events";
@@ -13,7 +14,7 @@ import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
 import { loadRefData } from "@/lib/ref-data";
-import type { AccountBalance, Category, TxDetail } from "@/lib/types";
+import type { AccountBalance, AllocMethod, Category, Pocket, TxDetail } from "@/lib/types";
 import { cn, friendlyError, newClientRef } from "@/lib/utils";
 
 export type TxTab = "expense" | "income" | "transfer";
@@ -40,6 +41,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   const [tab, setTab] = useState<TxTab>(initialTab);
   const [accounts, setAccounts] = useState<AccountBalance[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [pockets, setPockets] = useState<Pocket[]>([]);
   const { userId, queue, online } = useSync();
   const [saving, setSaving] = useState(false);
   const [clientRef, setClientRef] = useState(newClientRef);
@@ -56,6 +58,14 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   const [paymentMethod, setPaymentMethod] = useState("");
   const [note, setNote] = useState("");
   const [showMore, setShowMore] = useState(false);
+  // alokasi Pocket
+  const [allocMethod, setAllocMethod] = useState<AllocMethod>("manual");
+  const [allocPocket, setAllocPocket] = useState("");
+  const [allocOverdraw, setAllocOverdraw] = useState(false);
+  const [reserve, setReserve] = useState<ReserveLine[] | null>(null);
+  const [reserveErr, setReserveErr] = useState<string | null>(null);
+  const [destPocket, setDestPocket] = useState("");
+  const [reservationIds, setReservationIds] = useState<string[]>([]);
 
   function resetForm() {
     const now = new Date();
@@ -68,6 +78,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     setPaymentMethod("");
     setNote("");
     setShowMore(false);
+    setAllocPocket(""); setAllocOverdraw(false); setReserve(null); setReserveErr(null); setDestPocket(""); setReservationIds([]);
     setClientRef(newClientRef());
   }
 
@@ -87,15 +98,16 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
       setNote(editTx.note ?? "");
       setShowMore(!!(editTx.note || editTx.payment_method));
     }
-    const apply = (list: AccountBalance[], cats: Category[]) => {
+    const apply = (list: AccountBalance[], cats: Category[], pks: Pocket[]) => {
       setAccounts(list);
+      setPockets(pks);
       setCategories(cats);
       setAccountId((cur) => (list.some((a) => a.id === cur) ? cur : list[0]?.id ?? ""));
       setToAccountId((cur) => (list.some((a) => a.id === cur) ? cur : list[1]?.id ?? ""));
     };
     loadRefData(userId)
       .then((d) => {
-        apply(d.accounts, d.categories);
+        apply(d.accounts, d.categories, d.pockets);
         if (d.fromCache) toast.info(t("te.offlineNote"));
       })
       .catch((err) => { setAccounts([]); toast.error(friendlyError(err)); });
@@ -104,6 +116,17 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
 
   const visibleCategories = useMemo(() => categories.filter((c) => c.kind === tab), [categories, tab]);
   const selectedAccount = accounts?.find((a) => a.id === accountId);
+  const isCredit = selectedAccount?.type === "credit";
+  const accountPockets = pockets.filter((p) => p.account_id === accountId);
+  const showAlloc = tab === "expense" && !editTx && !!selectedAccount && !isCredit && accountPockets.length > 0;
+  const showReserve = tab === "expense" && !editTx && isCredit;
+
+  // metode bawaan rekening menjadi pilihan awal; tetap bisa diganti per transaksi
+  useEffect(() => {
+    setAllocMethod(selectedAccount?.default_alloc_method ?? "manual");
+    setAllocPocket(""); setAllocOverdraw(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountId, selectedAccount?.default_alloc_method]);
 
   function switchTab(next: TxTab) {
     setTab(next);
@@ -134,6 +157,21 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     };
     if (tab === "transfer" && (!toAccountId || toAccountId === accountId)) return toast.error(t("te.diffAccount"));
     if (tab !== "transfer" && !categoryId) return toast.error(t("te.pickCategory"));
+    if (showAlloc && allocMethod === "direct" && !allocPocket) return toast.error(t("pk.pickPocket"));
+    if (showAlloc && allocMethod === "unallocated" && amount > Number(selectedAccount!.unallocated) && !allocOverdraw) {
+      return toast.error(t("pk.unallocShort", { amt: formatRupiah(Math.max(Number(selectedAccount!.unallocated), 0)) }));
+    }
+    if (showReserve && reserveErr) return toast.error(reserveErr);
+    if (showAlloc) {
+      item.alloc_method = allocMethod;
+      item.alloc_pocket_id = allocMethod === "direct" ? allocPocket : null;
+      item.alloc_overdraw = allocMethod === "unallocated" ? allocOverdraw : null;
+    }
+    if (showReserve && reserve) item.reserve = reserve;
+    if (tab === "transfer") {
+      item.dest_pocket_id = destPocket || null;
+      item.use_reservation_ids = reservationIds.length ? reservationIds : null;
+    }
 
     setSaving(true);
     try {
@@ -253,6 +291,11 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
               </div>
             )}
 
+            {tab === "transfer" && toAccountId && (
+              <TransferExtras from={accountId} to={toAccountId} amount={amount} accounts={accounts} pockets={pockets}
+                destPocket={destPocket} onDestPocket={setDestPocket} reservationIds={reservationIds} onReservationIds={setReservationIds} />
+            )}
+
             {tab !== "transfer" && (
               <Field label={t("te.sourceAccount")} htmlFor="account" hint={selectedAccount ? t("te.balanceHint", { amt: formatRupiah(selectedAccount.balance) }) : undefined}>
                 <Select id="account" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
@@ -260,6 +303,12 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
                 </Select>
               </Field>
             )}
+
+            {showAlloc && selectedAccount && (
+              <AllocationPicker account={selectedAccount} pockets={pockets} amount={amount} method={allocMethod} onMethod={setAllocMethod}
+                pocketId={allocPocket} onPocket={setAllocPocket} overdraw={allocOverdraw} onOverdraw={setAllocOverdraw} />
+            )}
+            {showReserve && <ReservePicker amount={amount} accounts={accounts} pockets={pockets} onChange={(l, e) => { setReserve(l); setReserveErr(e); }} />}
 
             <div className="grid grid-cols-2 gap-3">
               <Field label={t("common.date")} htmlFor="date">

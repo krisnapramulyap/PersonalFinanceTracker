@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { AccountForm, ACCOUNT_TYPE_LABEL } from "@/components/account-form";
 import { ACCOUNT_TYPE_ICON, IconBadge } from "@/components/category-icon";
 import { useRef2 } from "@/components/forms";
+import { AllocationSummary, PocketsSection, ReservationsSection } from "@/components/pocket-ui";
 import { TransactionModal } from "@/components/transaction-modal";
 import { TransferModal } from "@/components/transfer-modal";
 import { TxDetailModal } from "@/components/tx-detail-modal";
@@ -28,7 +29,7 @@ const PAGE = 30;
 export function AccountDetailView({ id }: { id: string }) {
   const t = useT();
   const router = useRouter();
-  const { accounts } = useRef2(false);
+  const { accounts, pockets } = useRef2(false);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [rows, setRows] = useState<TxDetail[]>([]);
   const [total, setTotal] = useState(0);
@@ -117,6 +118,15 @@ export function AccountDetailView({ id }: { id: string }) {
         </div>
       </Card>
 
+      {a.type === "credit" ? (
+        <Card><ReservationsSection account={a} accounts={accounts} pockets={pockets} /></Card>
+      ) : (
+        <Card className="space-y-4">
+          <AllocationSummary account={a} />
+          <PocketsSection account={a} pockets={pockets.filter((p) => p.account_id === a.id)} onChanged={load} />
+        </Card>
+      )}
+
       <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("acc.history", { n: total })}</h2>
       <Card className="p-0 sm:p-0">
         {rows.length === 0 ? <EmptyState icon={<Wallet className="h-5 w-5" />} title={t("acc.noTx")} /> : (
@@ -143,7 +153,7 @@ export function AccountDetailView({ id }: { id: string }) {
       <TxDetailModal tx={selected} onClose={() => setSelected(null)} onEdit={(tx) => { setSelected(null); setEditingTx(tx); }} />
       <TransactionModal open={!!editingTx} editTx={editingTx} onClose={() => setEditingTx(null)} />
       <AccountForm value={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
-      <TransferModal open={transfer} onClose={() => setTransfer(false)} accounts={accounts} defaultFrom={id} onDone={load} />
+      <TransferModal open={transfer} onClose={() => setTransfer(false)} accounts={accounts} pockets={pockets} defaultFrom={id} onDone={load} />
       <ConfirmDialog open={deleting} danger loading={busy} title={t("acc.deleteTitle", { name: a.name })} confirmLabel={t("common.delete")}
         message={a.tx_count > 0 ? t("acc.deleteUsed") : t("acc.deleteUnused")}
         onConfirm={remove} onCancel={() => setDeleting(false)} />

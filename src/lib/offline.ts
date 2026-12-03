@@ -9,7 +9,7 @@
  *  - Hanya data transaksi yang disimpan; tidak ada token/kata sandi.
  *  - Saat logout seluruh database akun dihapus (clearLocalData).
  */
-import type { AccountBalance, Category } from "@/lib/types";
+import type { AccountBalance, AllocMethod, Category, Pocket } from "@/lib/types";
 
 export interface QueuedTx {
   client_ref: string; // juga menjadi key
@@ -27,6 +27,13 @@ export interface QueuedTx {
   merchant?: string | null;
   items?: unknown;
   person_name?: string | null; // untuk utang/piutang
+  // alokasi Pocket (opsional; tanpa ini transaksi diperlakukan sebagai metode manual)
+  alloc_method?: AllocMethod | null;
+  alloc_pocket_id?: string | null;
+  alloc_overdraw?: boolean | null;
+  reserve?: { source_account_id: string; source_pocket_id: string | null; amount: number }[] | null;
+  dest_pocket_id?: string | null;
+  use_reservation_ids?: string[] | null;
   created_at: string;
   attempts: number;
   last_error?: string | null;
@@ -64,10 +71,10 @@ export const enqueueTx = (userId: string, item: QueuedTx) => tx(userId, "queue",
 export const removeQueued = (userId: string, ref: string) => tx(userId, "queue", "readwrite", (s) => s.delete(ref));
 export const listQueue = (userId: string) => tx<QueuedTx[]>(userId, "queue", "readonly", (s) => s.getAll());
 
-export async function cacheSet(userId: string, key: "accounts" | "categories", value: unknown) {
+export async function cacheSet(userId: string, key: "accounts" | "categories" | "pockets", value: unknown) {
   try { await tx(userId, "cache", "readwrite", (s) => s.put(value, key)); } catch { /* cache bersifat opsional */ }
 }
-export async function cacheGet<T>(userId: string, key: "accounts" | "categories"): Promise<T | undefined> {
+export async function cacheGet<T>(userId: string, key: "accounts" | "categories" | "pockets"): Promise<T | undefined> {
   try { return await tx<T | undefined>(userId, "cache", "readonly", (s) => s.get(key)); } catch { return undefined; }
 }
 
@@ -78,4 +85,4 @@ export async function clearLocalData(userId: string) {
   });
 }
 
-export type RefData = { accounts: AccountBalance[]; categories: Category[] };
+export type RefData = { accounts: AccountBalance[]; categories: Category[]; pockets: Pocket[] };

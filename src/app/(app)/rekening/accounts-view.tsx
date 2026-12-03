@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 export function AccountsView() {
   const t = useT();
-  const { accounts, ready, reload } = useRef2(true);
+  const { accounts, pockets, ready, reload } = useRef2(true);
   const [editing, setEditing] = useState<Partial<AccountBalance> | null>(null);
   const [transfer, setTransfer] = useState(false);
 
@@ -50,7 +50,7 @@ export function AccountsView() {
       )}
 
       <AccountForm value={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />
-      <TransferModal open={transfer} onClose={() => setTransfer(false)} accounts={active} onDone={reload} />
+      <TransferModal open={transfer} onClose={() => setTransfer(false)} accounts={active} pockets={pockets} onDone={reload} />
     </div>
   );
 }
@@ -67,6 +67,17 @@ function AccountList({ items, muted }: { items: AccountBalance[]; muted?: boolea
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">{a.name}</p>
                 <p className="text-xs text-slate-500">{t(ACCOUNT_TYPE_LABEL[a.type])} · {t("acc.txCount", { n: a.tx_count })}</p>
+                {a.type !== "credit" && (
+                  <>
+                    <p className="mt-0.5 text-xs text-slate-500" data-testid="acc-alloc-line">
+                      {Number(a.pocket_count) > 0 ? t("pk.row", { n: a.pocket_count, amt: formatRupiah(a.unallocated) }) : t("pk.rowNone")}
+                      {Number(a.pocket_count) > 0 && ` · ${t("pk.pct", { pct: Math.round(Number(a.allocated_pct)) })}`}
+                    </p>
+                    {Number(a.overallocated) > 0 && (
+                      <p className="mt-0.5 text-xs font-semibold text-orange-700 dark:text-orange-300">{t("pk.overBadge", { amt: formatRupiah(a.overallocated) })}</p>
+                    )}
+                  </>
+                )}
               </div>
               <p className={cn("tabular shrink-0 text-sm font-semibold", Number(a.balance) < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(a.balance)}</p>
               <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
