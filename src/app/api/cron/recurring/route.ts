@@ -22,5 +22,7 @@ export async function GET(req: Request) {
     const [r] = await q<{ n: number }>("select process_all_due_subscriptions($1::date) as n", [today]);
     return r.n;
   });
-  return NextResponse.json({ ok: true, recorded, today });
+  // alokasi Pocket terjadwal: memindahkan saldo utama ke Pocket bila dananya cukup (tidak membuat transaksi)
+  const allocated = await withOwner(async (q) => (await q<{ n: number }>("select process_all_pocket_schedules($1::date) as n", [today]))[0].n);
+  return NextResponse.json({ ok: true, recorded, allocated, today });
 }

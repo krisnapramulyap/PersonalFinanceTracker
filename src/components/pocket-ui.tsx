@@ -9,7 +9,8 @@ import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
 import { emitDataChanged, useDataChanged } from "@/lib/events";
-import { formatDateTime, formatRupiah } from "@/lib/format";
+import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
+import { toDateInput } from "@/lib/periods";
 import type { AccountBalance, AllocMethod, CcReservation, Pocket } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -23,6 +24,8 @@ export const methodLabel = (m: AllocMethod): MsgKey => METHODS.find((x) => x.key
 const COLORS = ["#059669", "#0ea5e9", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#ef4444", "#f97316", "#eab308", "#64748b"];
 const POCKET_ICONS = ["wallet", "piggy-bank", "house", "plane", "car", "gift", "heart-pulse", "graduation-cap", "shopping-bag", "coffee", "gamepad", "star"];
 const num = (v: unknown) => Number(v ?? 0);
+/** Deskripsi riwayat: penanda sistem "auto:schedule" diterjemahkan sesuai bahasa. */
+const descText = (d: string | null, tx: string | null, t: ReturnType<typeof useT>) => (d === "auto:schedule" ? t("pk.sch.auto") : d || tx || "");
 
 /** Pemilih metode pengurangan alokasi pada pengeluaran dari rekening non-kartu-kredit. Ringkas, tombol segmen + satu baris keterangan. */
 export function AllocationPicker({ account, pockets, amount, method, onMethod, pocketId, onPocket, overdraw, onOverdraw }: {
@@ -356,7 +359,7 @@ export function PocketDetail({ pocket, siblings, unallocated, onClose, onEdit }:
                   <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2">
                     <div className="min-w-0">
                       <p className="truncate font-medium">{t(`pk.mv.${m.movement_type}` as MsgKey)}</p>
-                      <p className="truncate text-xs text-slate-500">{formatDateTime(m.created_at)}{(m.description || m.tx_description) && ` · ${m.description || m.tx_description}`}</p>
+                      <p className="truncate text-xs text-slate-500">{formatDateTime(m.created_at)}{(m.description || m.tx_description) && ` · ${descText(m.description, m.tx_description, t)}`}</p>
                     </div>
                     <p className={cn("tabular shrink-0 font-semibold", num(m.amount) > 0 ? "text-income dark:text-income-dark" : "text-expense dark:text-expense-dark")}>
                       {num(m.amount) > 0 ? "+" : "−"}{formatRupiah(Math.abs(num(m.amount)))}
@@ -463,6 +466,7 @@ export function PocketsSection({ account, pockets, onChanged }: { account: Accou
         </Select>
       </Field>
       <AllocationHistory accountId={account.id} />
+      <SchedulesSection account={account} pockets={pockets} />
       <AllocationEditor open={editor} account={account} pockets={pockets} onClose={() => setEditor(false)} />
       <PocketForm accountId={account.id} value={form} onClose={() => setForm(null)} onSaved={() => { setForm(null); onChanged(); }} />
       <PocketDetail pocket={open} siblings={pockets} unallocated={num(account.unallocated)} onClose={() => setOpenId(null)} onEdit={(p) => { setForm(p); }} />
@@ -500,7 +504,7 @@ export function AllocationHistory({ accountId }: { accountId: string }) {
             <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2">
               <div className="min-w-0">
                 <p className="truncate font-medium">{t(`pk.mv.${m.movement_type}` as MsgKey)} · {m.pocket_name}</p>
-                <p className="truncate text-xs text-slate-500">{formatDateTime(m.created_at)}{(m.description || m.tx_description) && ` · ${m.description || m.tx_description}`}</p>
+                <p className="truncate text-xs text-slate-500">{formatDateTime(m.created_at)}{(m.description || m.tx_description) && ` · ${descText(m.description, m.tx_description, t)}`}</p>
               </div>
               <p className={cn("tabular shrink-0 font-semibold", num(m.amount) > 0 ? "text-income dark:text-income-dark" : "text-expense dark:text-expense-dark")}>
                 {num(m.amount) > 0 ? "+" : "−"}{formatRupiah(Math.abs(num(m.amount)))}
@@ -657,6 +661,120 @@ export function AllocationEditor({ open, account, pockets, onClose }: { open: bo
         {over && <p className="text-xs font-medium text-warning" role="alert">{t("pk.set.over")}</p>}
         <Field label={t("pk.set.note")} htmlFor="ed-note"><Input id="ed-note" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
         <Button className="w-full" onClick={save} loading={busy} disabled={over || !changed.length} data-testid="editor-save">{t("common.save")}</Button>
+      </div>
+    </Modal>
+  );
+}
+
+interface Schedule {
+  id: string; pocket_id: string; pocket_name: string; pocket_color: string; pocket_icon: string; amount: number; period: "weekly" | "monthly";
+  next_run_date: string; on_short: "wait" | "skip"; is_active: boolean; last_status: "done" | "waiting" | "skipped" | "failed" | null;
+}
+
+/** Jadwal alokasi otomatis: pindahkan saldo utama ke Pocket pada tanggal tertentu bila dananya cukup. */
+export function SchedulesSection({ account, pockets }: { account: AccountBalance; pockets: Pocket[] }) {
+  const t = useT();
+  const [rows, setRows] = useState<Schedule[]>([]);
+  const [adding, setAdding] = useState(false);
+  const load = useCallback(() => {
+    api<{ schedules: Schedule[] }>("/api/pocket-schedules", { query: { account: account.id } }).then((r) => setRows(r.schedules)).catch(() => {});
+  }, [account.id]);
+  useEffect(() => { load(); }, [load]);
+  useDataChanged(() => load());
+
+  async function toggle(x: Schedule) {
+    try { await api(`/api/pocket-schedules/${x.id}`, { method: "PATCH", body: { is_active: !x.is_active } }); } catch (e) { return toast.error(friendlyError(e)); }
+    load();
+  }
+  async function remove(x: Schedule) {
+    try { await api(`/api/pocket-schedules/${x.id}`, { method: "DELETE" }); } catch (e) { return toast.error(friendlyError(e)); }
+    toast.success(t("pk.sch.deleted")); load();
+  }
+  async function runNow() {
+    try {
+      const r = await api<{ allocated: number }>("/api/pocket-schedules/run", { method: "POST" });
+      if (r.allocated > 0) toast.success(t("pk.sch.ran", { n: r.allocated })); else toast.info(t("pk.sch.ranNone"));
+      emitDataChanged();
+    } catch (e) { toast.error(friendlyError(e)); }
+  }
+  return (
+    <div className="space-y-3" data-testid="schedules">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("pk.sch.title")}</h3>
+        <div className="flex gap-2">
+          {rows.length > 0 && <Button variant="secondary" className="h-9 px-3 text-xs" onClick={runNow} data-testid="run-schedules">{t("pk.sch.runNow")}</Button>}
+          <Button className="h-9 px-3" onClick={() => setAdding(true)} disabled={pockets.length === 0} data-testid="add-schedule"><Plus className="h-4 w-4" /> {t("pk.sch.add")}</Button>
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">{pockets.length === 0 ? t("pk.sch.noPocket") : t("pk.sch.hint")}</p>
+      {rows.length > 0 && (
+        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm dark:divide-slate-800 dark:border-slate-800">
+          {rows.map((x) => (
+            <li key={x.id} className={cn("flex items-center gap-3 px-3 py-2.5", !x.is_active && "opacity-60")} data-testid="schedule-row">
+              <IconBadge icon={x.pocket_icon} color={x.pocket_color} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{x.pocket_name} · <span className="tabular">{formatRupiah(x.amount)}</span></p>
+                <p className="truncate text-xs text-slate-500">
+                  {t(x.period === "weekly" ? "pk.sch.weekly" : "pk.sch.monthly")} · {x.is_active ? t("pk.sch.next", { date: formatDate(x.next_run_date) }) : t("pk.sch.paused")}
+                  {x.is_active && x.last_status && x.last_status !== "done" && ` · ${t(`pk.sch.st.${x.last_status}` as MsgKey)}`}
+                </p>
+              </div>
+              <button onClick={() => toggle(x)} className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">{x.is_active ? t("pk.sch.pause") : t("pk.sch.resume")}</button>
+              <button onClick={() => remove(x)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("pk.sch.delete")}><Trash2 className="h-4 w-4" /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {rows.length === 0 && pockets.length > 0 && <p className="text-xs text-slate-500">{t("pk.sch.none")}</p>}
+      <ScheduleForm open={adding} pockets={pockets} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} />
+    </div>
+  );
+}
+
+function ScheduleForm({ open, pockets, onClose, onSaved }: { open: boolean; pockets: Pocket[]; onClose: () => void; onSaved: () => void }) {
+  const t = useT();
+  const [pocketId, setPocketId] = useState("");
+  const [amount, setAmount] = useState(0);
+  const [period, setPeriod] = useState<"weekly" | "monthly">("monthly");
+  const [start, setStart] = useState(toDateInput(new Date()));
+  const [onShort, setOnShort] = useState<"wait" | "skip">("wait");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (open) { setPocketId(pockets[0]?.id ?? ""); setAmount(0); setPeriod("monthly"); setStart(toDateInput(new Date())); setOnShort("wait"); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  async function save() {
+    if (!pocketId || amount <= 0) return;
+    setBusy(true);
+    try { await api("/api/pocket-schedules", { body: { pocket_id: pocketId, amount, period, start_date: start, on_short: onShort } }); }
+    catch (e) { setBusy(false); return toast.error(friendlyError(e)); }
+    setBusy(false);
+    toast.success(t("pk.sch.saved")); onSaved();
+  }
+  return (
+    <Modal open={open} onClose={onClose} title={t("pk.sch.add")}>
+      <div className="space-y-4">
+        <p className="text-xs text-slate-500">{t("pk.sch.hint")}</p>
+        <Field label={t("pk.sch.pocket")} htmlFor="sch-pocket">
+          <Select id="sch-pocket" value={pocketId} onChange={(e) => setPocketId(e.target.value)}>
+            {pockets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </Select>
+        </Field>
+        <AmountField id="sch-amount" label={t("pk.sch.amount")} value={amount} onChange={setAmount} />
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={t("pk.sch.period")} htmlFor="sch-period">
+            <Select id="sch-period" value={period} onChange={(e) => setPeriod(e.target.value as "weekly" | "monthly")}>
+              <option value="monthly">{t("pk.sch.monthly")}</option><option value="weekly">{t("pk.sch.weekly")}</option>
+            </Select>
+          </Field>
+          <Field label={t("pk.sch.start")} htmlFor="sch-start"><Input id="sch-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
+        </div>
+        <Field label={t("pk.sch.short")} htmlFor="sch-short">
+          <Select id="sch-short" value={onShort} onChange={(e) => setOnShort(e.target.value as "wait" | "skip")}>
+            <option value="wait">{t("pk.sch.wait")}</option><option value="skip">{t("pk.sch.skip")}</option>
+          </Select>
+        </Field>
+        <Button className="w-full" onClick={save} loading={busy} disabled={amount <= 0 || !pocketId} data-testid="sch-save">{t("common.save")}</Button>
       </div>
     </Modal>
   );
