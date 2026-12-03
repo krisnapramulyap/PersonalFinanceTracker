@@ -2,6 +2,16 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
+    "push.title": "Notifikasi push", "push.desc": "Terima pengingat tagihan, utang, anggaran, dan target di HP atau browser ini, meski aplikasi tertutup.",
+    "push.enable": "Aktifkan di perangkat ini", "push.disable": "Matikan di perangkat ini", "push.test": "Kirim notifikasi uji",
+    "push.on": "Aktif di perangkat ini", "push.off": "Belum aktif di perangkat ini", "push.testSent": "Notifikasi uji dikirim.",
+    "push.enabled": "Notifikasi push diaktifkan.", "push.disabled": "Notifikasi push dimatikan.",
+    "push.denied": "Izin notifikasi diblokir. Aktifkan lewat pengaturan situs di browser Anda.",
+    "push.unsupported": "Browser ini belum mendukung notifikasi push.",
+    "push.ios": "Di iPhone/iPad, pasang aplikasi ke layar utama dulu (Bagikan → Tambah ke Layar Utama), lalu aktifkan dari sana.",
+    "push.notConfigured": "Notifikasi push belum diaktifkan di server.", "push.failed": "Gagal mengaktifkan notifikasi push.",
+    "push.test.title": "Notifikasi uji", "push.test.body": "Notifikasi push berfungsi di perangkat Anda.",
+    "push.summary.title": "Pengingat baru", "push.summary.body": "Ada {n} pengingat baru. Ketuk untuk melihat.",
     "settings.title": "Pengaturan", "settings.appearance": "Tampilan", "settings.theme": "Tema",
     "settings.theme.light": "Terang", "settings.theme.dark": "Gelap", "settings.theme.system": "Otomatis",
     "settings.language": "Bahasa", "settings.language.hint": "Nama kategori & rekening bawaan ikut diterjemahkan.",
@@ -43,6 +53,16 @@ export default defineMessages({
     "backup.t.budgets": "Anggaran", "backup.t.savings_goals": "Target tabungan", "backup.t.savings_movements": "Setoran tabungan", "backup.t.import_history": "Riwayat impor",
   },
   en: {
+    "push.title": "Push notifications", "push.desc": "Get reminders for bills, debts, budgets, and goals on this phone or browser, even when the app is closed.",
+    "push.enable": "Enable on this device", "push.disable": "Turn off on this device", "push.test": "Send a test notification",
+    "push.on": "Enabled on this device", "push.off": "Not enabled on this device", "push.testSent": "Test notification sent.",
+    "push.enabled": "Push notifications enabled.", "push.disabled": "Push notifications turned off.",
+    "push.denied": "Notification permission is blocked. Enable it in your browser's site settings.",
+    "push.unsupported": "This browser doesn't support push notifications.",
+    "push.ios": "On iPhone/iPad, add the app to your Home Screen first (Share → Add to Home Screen), then enable it from there.",
+    "push.notConfigured": "Push notifications aren't enabled on the server yet.", "push.failed": "Couldn't enable push notifications.",
+    "push.test.title": "Test notification", "push.test.body": "Push notifications work on your device.",
+    "push.summary.title": "New reminders", "push.summary.body": "You have {n} new reminders. Tap to view.",
     "settings.title": "Settings", "settings.appearance": "Appearance", "settings.theme": "Theme",
     "settings.theme.light": "Light", "settings.theme.dark": "Dark", "settings.theme.system": "Automatic",
     "settings.language": "Language", "settings.language.hint": "Default category & account names are translated too.",

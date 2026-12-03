@@ -16,6 +16,9 @@ export const EXACT_EN: Record<string, string> = {
   "Format data tidak valid.": "Invalid data format.",
   "Tidak diizinkan.": "Not allowed.",
   "Terjadi kesalahan di server.": "A server error occurred.",
+  // push
+  "Notifikasi push belum dikonfigurasi di server.": "Push notifications aren't configured on the server.",
+  "Belum ada perangkat yang mengaktifkan notifikasi.": "No device has notifications enabled yet.",
   // backup
   "Berkas cadangan dibuat oleh versi aplikasi yang lebih baru.": "The backup file was created by a newer version of the app.",
   "Cadangan terlalu besar.": "The backup is too large.",

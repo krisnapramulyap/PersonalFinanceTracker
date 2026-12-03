@@ -20,6 +20,7 @@ Deploy produksi hanya jalan jika CI lulus. Migrasi database berjalan di langkah 
    | Nama | Environment | Catatan |
    |---|---|---|
    | `CRON_SECRET` | Production, Preview | string acak panjang (mis. `openssl rand -hex 32`); wajib agar cron berjalan |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Production, Preview | pasangan kunci untuk notifikasi push; buat di komputer Anda dengan `npm run vapid`. Kunci privat rahasia. Opsional: `VAPID_SUBJECT` (mis. `mailto:anda@contoh.com`) |
    | `GEMINI_API_KEY` | Production | opsional (tanya-jawab asisten) |
    | `MIGRATE_PREVIEW` = `1` | Preview | **hanya** bila Preview memakai database/branch sendiri; tanpa ini build preview tidak menjalankan migrasi |
 

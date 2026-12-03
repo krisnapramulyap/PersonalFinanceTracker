@@ -8,6 +8,7 @@ import { InstallButton } from "@/components/pwa";
 import { Card, CardTitle } from "@/components/ui";
 import { clearLocalData } from "@/lib/offline";
 import { api } from "@/lib/api";
+import { PushSettings } from "@/components/push-settings";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
@@ -32,6 +33,11 @@ export function SettingsView() {
 
   async function logout() {
     const me = await api<{ id: string }>("/api/auth/me").catch(() => null);
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      const sub = await reg?.pushManager?.getSubscription();
+      if (sub) await api("/api/push", { method: "DELETE", body: { endpoint: sub.endpoint } }).catch(() => {});
+    } catch { /* abaikan */ }
     if (me) await clearLocalData(me.id);
     await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
     toast.success(t("auth.logout.done"));
@@ -85,6 +91,7 @@ export function SettingsView() {
       </Card>
 
       <NotificationPrefs />
+      <PushSettings />
 
       <Card>
         <CardTitle>{t("settings.app")}</CardTitle>

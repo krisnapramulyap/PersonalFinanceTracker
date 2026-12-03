@@ -14,6 +14,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 | 5 | Import mutasi (CSV/XLSX), laporan, ekspor Excel/CSV/PDF, backup/restore | **Selesai & diuji** (unit + browser terhadap build produksi; belum di Vercel sungguhan) |
 | 6 | Pengingat/notifikasi, header keamanan, regresi menyeluruh | **Selesai & diuji** (lihat batasan) |
 | 8 | Dwibahasa Indonesia / Inggris | **Selesai & diuji** (lihat bagian Bahasa) |
+| 9 | Notifikasi push (Web Push) | **Selesai & diuji** (pengiriman ke layanan push sungguhan belum diuji; lihat bagian Notifikasi) |
 
 ## Arsitektur
 
@@ -40,7 +41,8 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 
 - Fungsi SQL `generate_reminders()` membuat pengingat secara **idempoten** (indeks unik, aman dipanggil berulang) untuk: tagihan/cicilan (sesuai `remind_days_before`, termasuk yang terlambat), langganan manual, utang/piutang, anggaran (80% dan terlampaui), target tabungan (tenggat ≤ 30 hari), dan catat harian (opsional, setelah 19.00).
 - Dibuat saat pengguna membuka aplikasi (`GET /api/reminders`, ikon lonceng) dan oleh Vercel Cron `/api/cron/reminders` (`generate_all_reminders()`, juga membersihkan pengingat lama). Halaman `/notifikasi` untuk membaca/menandai; preferensi per jenis di Pengaturan.
-- Batasan: notifikasi hanya **di dalam aplikasi** (belum push/email/WhatsApp — butuh penyedia pengiriman); pengingat tidak otomatis hilang saat tagihan dibayar, tetapi bisa ditandai dibaca.
+- **Push (Web Push)**: Pengaturan → Notifikasi push → "Aktifkan di perangkat ini" (ada tombol uji). Langganan disimpan per perangkat (`push_subscriptions`, maks. 10 per akun). Cron `/api/cron/reminders` (12:00 UTC = 19:00 WIB) mengirim pengingat yang belum dibaca dan belum pernah di-push; lebih dari 3 diringkas jadi satu notifikasi. Isi mengikuti bahasa pengguna. Butuh env `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` (buat dengan `npm run vapid`, isi di Vercel; opsional `VAPID_SUBJECT`). Tanpa kunci, kartu push menampilkan "belum diaktifkan di server". Di iPhone/iPad, aplikasi harus dipasang ke layar utama dulu.
+- Batasan: email/WhatsApp belum ada; pengingat tidak otomatis hilang saat tagihan dibayar, tetapi bisa ditandai dibaca.
 - Keamanan: header HSTS, COOP, dan CSP sebagian (`frame-ancestors`, `base-uri`, `object-src`, `form-action`); CSP `script-src` belum diaktifkan karena akan memutus skrip Next.js/OCR tanpa nonce.
 
 ## Login Google & Lupa Kata Sandi
@@ -75,7 +77,7 @@ npm run dev                  # http://localhost:3000
 ```
 
 Tes: `npm run test:unit` (pemroses kalimat & struk), `npm run test:db` (aturan keuangan, jadwal berulang & RLS; membuat ulang database `sft_test`, atur `TEST_DATABASE_URL` jika perlu).
-Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` … `tahap8.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
+Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` … `tahap9.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
 
 ## Deploy ke Vercel
 
