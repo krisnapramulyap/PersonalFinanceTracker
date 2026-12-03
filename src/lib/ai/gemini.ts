@@ -35,3 +35,20 @@ export function rateLimited(userId: string, max = 20, windowMs = 60_000) {
   hits.set(userId, list);
   return false;
 }
+
+/** Jawaban teks bebas (untuk tanya-jawab). */
+export async function geminiText(prompt: string): Promise<string> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new Error("AI tidak dikonfigurasi");
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": key },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3 } }),
+    signal: AbortSignal.timeout(25_000),
+  });
+  if (!res.ok) throw new Error(`Gemini ${res.status}`);
+  const json = await res.json();
+  const text: string | undefined = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error("Respons AI kosong");
+  return text.trim();
+}

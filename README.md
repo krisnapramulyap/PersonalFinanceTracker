@@ -10,7 +10,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 | 1 | Setup, UI, database + RLS, autentikasi, dashboard, PWA, antrean offline | **Selesai & diuji** |
 | 2 | Riwayat transaksi, kategori, input suara/kalimat, input foto struk (OCR) | **Selesai & diuji** (lihat batasan) |
 | 3 | Rekening, transfer, utang-piutang, tagihan/cicilan, langganan (+ pencatatan otomatis via cron) | **Selesai & diuji** (DB + browser; cron diuji lewat fungsi SQL, belum di Vercel sungguhan) |
-| 4 | Anggaran, target tabungan, AI analyst | Belum |
+| 4 | Anggaran per kategori, target tabungan, AI analyst (analisis otomatis + tanya-jawab opsional) | **Selesai & diuji** (tanya-jawab Gemini belum diuji dengan kunci sungguhan) |
 | 5 | Import mutasi, laporan, ekspor, backup/restore | Belum |
 | 6 | Pengingat, optimasi, keamanan | Belum |
 
@@ -21,6 +21,12 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 - Logika keuangan penting ada di fungsi SQL (`create_transfer`, `create_debt`, `pay_debt`, `pay_bill`, `pay_subscription`, `process_due_subscriptions`, `delete_transaction`) agar atomik dan teruji.
 - Lampiran (foto struk) disimpan di Postgres (maks. 4 MB per berkas, batas body fungsi Vercel).
 - Belum ada reset kata sandi lewat email (butuh penyedia email); rate limiter AI masih per-instance.
+
+## AI Assistant
+
+- **Analisis otomatis** (`/api/insights`, `src/lib/insights.ts`): aturan tetap di atas data nyata — proyeksi pengeluaran, rasio sisa pemasukan, kategori melonjak, anggaran terlampaui, jatuh tempo, langganan, dana cadangan. Tanpa AI eksternal, diuji unit.
+- **Tanya asisten** (`/api/ai/ask`, opsional): aktif bila `GEMINI_API_KEY` terisi. Hanya angka agregat bulan ini yang dikirim (tanpa nama rekening/orang/keterangan), AI hanya membaca dan tidak dapat mengubah data. Tanpa kunci, API mengembalikan 501 dan UI menjelaskannya.
+- Tabungan = alokasi dari saldo rekening (tidak mengubah saldo, bukan pemasukan/pengeluaran); alokasi pada rekening tidak boleh melebihi saldonya.
 
 ## Menjalankan (lokal)
 
@@ -35,7 +41,7 @@ npm run dev                  # http://localhost:3000
 ```
 
 Tes: `npm run test:unit` (pemroses kalimat & struk), `npm run test:db` (aturan keuangan, jadwal berulang & RLS; membuat ulang database `sft_test`, atur `TEST_DATABASE_URL` jika perlu).
-Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs`, `tahap2.cjs`, `tahap3.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
+Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` … `tahap4.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
 
 ## Deploy ke Vercel
 

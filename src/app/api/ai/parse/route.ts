@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { aiEnabled, geminiJson, rateLimited } from "@/lib/ai/gemini";
 import { getSessionUser } from "@/server/auth";
+import { assertSameOrigin, errorResponse } from "@/server/http";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,7 @@ const SCHEMA = {
 };
 
 export async function POST(request: Request) {
+  try { assertSameOrigin(request); } catch (e) { return errorResponse(e); }
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!aiEnabled()) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
