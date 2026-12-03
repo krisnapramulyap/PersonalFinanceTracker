@@ -273,7 +273,7 @@ function DebtDetail({ debt, onClose, onChanged }: { debt: Debt | null; onClose: 
                       <p className="tabular text-sm font-medium">{formatRupiah(p.amount)}</p>
                       <p className="truncate text-xs text-slate-500">{formatDateTime(p.paid_at)} · {p.account_name ?? t("dt.noCashLabel")}{p.note ? ` · ${p.note}` : ""}</p>
                     </div>
-                    <button onClick={() => setDelPay(p)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40" aria-label={t("dt.cancelPay")}><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => setDelPay(p)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40" aria-label={t("dt.cancelPay")}><Trash2 className="h-4 w-4" /></button>
                   </li>
                 ))}
               </ul>

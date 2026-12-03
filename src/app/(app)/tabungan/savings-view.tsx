@@ -213,7 +213,7 @@ function GoalDetail({ goal, onClose, onChanged, onEdit }: { goal: Goal | null; o
                       <p className={cn("tabular text-sm font-semibold", m.kind === "deposit" ? "text-income dark:text-income-dark" : "text-expense dark:text-expense-dark")}>{m.kind === "deposit" ? "+" : "−"}{formatRupiah(m.amount)}</p>
                       <p className="truncate text-xs text-slate-500">{m.kind === "deposit" ? t("sv.depositLabel") : t("sv.withdrawLabel")} · {formatDateTime(m.occurred_at)}</p>
                     </div>
-                    <button onClick={() => undo(m)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40" aria-label={t("sv.undo")}><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => undo(m)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40" aria-label={t("sv.undo")}><Trash2 className="h-4 w-4" /></button>
                   </li>
                 ))}
               </ul>

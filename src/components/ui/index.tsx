@@ -68,7 +68,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 });
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...props }, ref) {
-  return <select ref={ref} className={cn(inputCls, "h-11 pr-8", className)} {...props}>{children}</select>;
+  return <select ref={ref} className={cn(inputCls, "h-11 pl-3 pr-7 text-ellipsis", className)} {...props}>{children}</select>;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...props }, ref) {

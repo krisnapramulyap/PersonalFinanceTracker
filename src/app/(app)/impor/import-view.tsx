@@ -258,7 +258,7 @@ export function ImportView() {
                     <p className="truncate text-sm font-medium">{h.file_name}</p>
                     <p className="truncate text-xs text-slate-500">{formatDateTime(h.created_at)} · {h.account_name ?? t("im.accountGone")} · {t("im.entered", { n: h.imported_count })}{h.skipped_count ? `, ${t("im.skippedN", { n: h.skipped_count })}` : ""}</p>
                   </div>
-                  {Number(h.remaining) > 0 && <button onClick={() => setUndo(h)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40" aria-label={t("im.undoAria", { name: h.file_name })}><Trash2 className="h-4 w-4" /></button>}
+                  {Number(h.remaining) > 0 && <button onClick={() => setUndo(h)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40" aria-label={t("im.undoAria", { name: h.file_name })}><Trash2 className="h-4 w-4" /></button>}
                 </li>
               ))}
             </ul>
