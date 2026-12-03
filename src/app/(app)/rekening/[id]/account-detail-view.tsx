@@ -93,7 +93,7 @@ export function AccountDetailView({ id }: { id: string }) {
       <div className="flex items-center gap-2">
         <Link href="/rekening" className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("common.back")}><ArrowLeft className="h-5 w-5" /></Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-bold">{a.name}</h1>
-        <button onClick={() => setEditing(a)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("acc.editAria")}><Pencil className="h-4 w-4" /></button>
+        <button onClick={() => setEditing(a)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800" aria-label={t("acc.editAria")}><Pencil className="h-4 w-4" /></button>
       </div>
 
       <Card>

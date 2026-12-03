@@ -81,7 +81,7 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
                 onChange={(e) => patch(d.key, { kind: e.target.value as DraftKind, categoryId: "" })}>
                 {(Object.keys(DRAFT_KIND_LABEL) as DraftKind[]).map((k) => <option key={k} value={k}>{t(DRAFT_KIND_LABEL[k])}</option>)}
               </Select>
-              <button onClick={() => setDrafts((ds) => ds.filter((x) => x.key !== d.key))} className="rounded-lg p-2.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40" aria-label={t("rv.discard")}>
+              <button onClick={() => setDrafts((ds) => ds.filter((x) => x.key !== d.key))} className="rounded-lg p-2.5 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40" aria-label={t("rv.discard")}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>

@@ -1,3 +1,4 @@
+import type React from "react";
 import {
   Banknote, Briefcase, CalendarClock, Car, Circle, CircleEllipsis, Clapperboard, CreditCard, Gift,
   GraduationCap, HeartPulse, House, Landmark, Laptop, PiggyBank, Plane, Receipt, ShoppingBag,
@@ -21,21 +22,28 @@ export const ACCOUNT_TYPE_ICON: Record<string, string> = {
   cash: "banknote", bank: "landmark", ewallet: "smartphone", savings: "piggy-bank", credit: "credit-card", other: "wallet",
 };
 
-/** Ikon bulat berwarna untuk kategori / rekening. */
+/**
+ * Lencana ikon untuk kategori / rekening. Warna dasar dari data (bebas), tetapi warna ikon disesuaikan per tema
+ * agar kontrasnya cukup: lebih gelap di mode terang, lebih terang di mode gelap. Latar berupa tint lembut + cincin tipis.
+ */
 export function IconBadge({
-  icon, color, size = "md", className,
-}: { icon?: string | null; color?: string | null; size?: "sm" | "md" | "lg"; className?: string }) {
+  icon, color, size = "md", className, plain,
+}: { icon?: string | null; color?: string | null; size?: "sm" | "md" | "lg"; className?: string; plain?: boolean }) {
   const Icon = ICONS[icon ?? ""] ?? Circle;
-  const c = color ?? "#64748b";
-  const box = size === "sm" ? "h-8 w-8" : size === "lg" ? "h-12 w-12" : "h-10 w-10";
+  const c = /^#[0-9a-f]{6}$/i.test(color ?? "") ? (color as string) : "#64748b";
+  const box = size === "sm" ? "h-8 w-8 rounded-[10px]" : size === "lg" ? "h-12 w-12 rounded-2xl" : "h-10 w-10 rounded-xl";
   const ic = size === "sm" ? "h-4 w-4" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
   return (
     <span
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full", box, className)}
-      style={{ backgroundColor: `${c}1f`, color: c }}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center text-[color-mix(in_srgb,var(--ic)_68%,black)] dark:text-[color-mix(in_srgb,var(--ic)_55%,white)]",
+        !plain && "bg-[color-mix(in_srgb,var(--ic)_13%,white)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--ic)_22%,transparent)] dark:bg-[color-mix(in_srgb,var(--ic)_20%,#0f172a)] dark:ring-[color-mix(in_srgb,var(--ic)_30%,transparent)]",
+        box, className,
+      )}
+      style={{ "--ic": c } as React.CSSProperties}
       aria-hidden
     >
-      <Icon className={ic} />
+      <Icon className={ic} strokeWidth={2} />
     </span>
   );
 }

@@ -81,8 +81,8 @@ export function CategoriesView() {
                 <li key={c.id} className="flex items-center gap-3 px-4 py-3">
                   <IconBadge icon={c.icon} color={c.color} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
-                  <button onClick={() => setEditing(c)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={t("cat.edit", { name: c.name })}><Pencil className="h-4 w-4" /></button>
-                  <button onClick={() => askDelete(c)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40" aria-label={t("cat.delete", { name: c.name })}><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={() => setEditing(c)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800" aria-label={t("cat.edit", { name: c.name })}><Pencil className="h-4 w-4" /></button>
+                  <button onClick={() => askDelete(c)} className="rounded-lg p-2 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40" aria-label={t("cat.delete", { name: c.name })}><Trash2 className="h-4 w-4" /></button>
                 </li>
               ))}
             </ul>
@@ -151,7 +151,7 @@ function CategoryForm({ value, onClose, onSaved }: { value: Partial<Category> | 
             {Object.keys(ICONS).map((k) => (
               <button key={k} onClick={() => setIcon(k)} aria-label={t("cat.iconAria", { k })} aria-pressed={icon === k}
                 className={cn("flex h-10 items-center justify-center rounded-lg border", icon === k ? "border-brand-500 bg-brand-50 dark:bg-brand-950/50" : "border-transparent hover:bg-slate-100 dark:hover:bg-slate-800")}>
-                <IconBadge icon={k} color={icon === k ? color : "#64748b"} size="sm" className="bg-transparent" />
+                <IconBadge icon={k} color={icon === k ? color : "#64748b"} size="sm" plain />
               </button>
             ))}
           </div>
