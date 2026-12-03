@@ -78,3 +78,86 @@ test("struk berbahasa Inggris", () => {
   assert.equal(r.categoryName, "Makanan & Minuman");
   assert.equal(r.paymentMethod, "credit");
 });
+
+test("OCR salah baca satu digit dikoreksi dari jumlah item", () => {
+  const r = parseReceiptText(`APOTEK K24
+30/11/2026 14:32
+PARACETAMOL 500MG 12.400
+VITAMIN C 1000 86.500
+MASKER 10 PCS 30.000
+TOTAL BAYAR 126.900
+DEBIT BCA 128.900`, now);
+  assert.equal(r.total, 128900);
+});
+
+test("total di baris bawah kata TOTAL", () => {
+  const r = parseReceiptText(`SUPERINDO KEMANGGISAN
+27/11/2026
+BERAS 5KG 68.000
+MINYAK GORENG 2L 38.500
+AYAM FILLET 1KG 47.800
+SAYUR CAMPUR 21.000
+BUAH APEL 1KG 70.000
+TOTAL
+245.300
+TUNAI 250.000`, now);
+  assert.equal(r.total, 245300);
+});
+
+test("kata kunci & angka salah baca OCR", () => {
+  const r = parseReceiptText(`TOKO MAJU
+ROTI 15.000
+SUSU 20.000
+T0TAL l35.OOO
+TUNAI 200.000
+KEMBALI 65.000`, now);
+  assert.equal(r.total, 135000);
+});
+
+test("tunai dikurangi kembali dan jumlah item sepakat melawan satu pembacaan", () => {
+  const r = parseReceiptText(`WARUNG
+NASI 25.000
+AYAM 32.000
+TOTAL 75.000
+TUNAI 100.000
+KEMBALI 43.000`, now);
+  assert.equal(r.total, 57000);
+});
+
+test("tanpa kata TOTAL: dari tunai − kembali", () => {
+  const r = parseReceiptText(`KIOS
+PULSA 50.000
+TUNAI 100.000
+KEMBALI 50.000`, now);
+  assert.equal(r.total, 50000);
+});
+
+test("nama toko salah baca dicocokkan ke jaringan toko", () => {
+  assert.equal(parseReceiptText(`PT KENANGAN\n02/12/2026\nKOPI 24.000\nTOTAL 24.000`, now).merchant, "Kopi Kenangan");
+  assert.equal(parseReceiptText(`ALFAMRAT CIPETE\nTOTAL 10.000`, now).merchant, "Alfamart");
+  assert.equal(parseReceiptText(`TOKO SINAR JAYA\nTOTAL 10.000`, now).merchant, "TOKO SINAR JAYA");
+});
+
+test("total yang muncul dua kali tidak dikoreksi oleh jumlah item yang salah baca", () => {
+  const r = parseReceiptText(`KOPI KENANGAN
+KOPI SUSU GULA AREN 24.000
+AMERICANO 18.000
+ROTI BAKAR 16.000
+TOTAL 52.000
+GOPAY 52.000`, now);
+  assert.equal(r.total, 52000);
+  assert.equal(r.totalCheck, "verified");
+});
+
+test("total yang hanya diturunkan dari jumlah item tidak dianggap terverifikasi", () => {
+  const r = parseReceiptText(`TOKO X
+ROTI 15.000
+SUSU 20.000`, now);
+  assert.equal(r.total, 35000);
+  assert.equal(r.totalCheck, "guess");
+  const ok = parseReceiptText(`TOKO X
+ROTI 15.000
+SUSU 20.000
+TOTAL 35.000`, now);
+  assert.equal(ok.totalCheck, "verified");
+});

@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SPEECH_TAG } from "@/i18n/config";
 import type { MsgKey } from "@/i18n/messages";
 import { useLocale, useT } from "@/i18n/provider";
+import { bestAlternative } from "@/lib/nlp/speech-alt";
 
-interface SRResult { 0: { transcript: string }; isFinal: boolean; length: number }
+interface SRResult { [i: number]: { transcript: string; confidence?: number }; isFinal: boolean; length: number }
 interface SREvent { resultIndex: number; results: ArrayLike<SRResult> }
 interface SRInstance {
-  lang: string; continuous: boolean; interimResults: boolean;
+  lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number;
   onresult: ((e: SREvent) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null;
   start(): void; stop(): void; abort(): void;
 }
@@ -50,11 +51,12 @@ export function useSpeech(onFinalText: (text: string) => void) {
     rec.lang = SPEECH_TAG[locale];
     rec.continuous = true;
     rec.interimResults = true;
+    rec.maxAlternatives = 5;
     rec.onresult = (e) => {
       let live = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
-        if (r.isFinal) cbRef.current(r[0].transcript.trim());
+        if (r.isFinal) cbRef.current(bestAlternative(Array.from({ length: r.length }, (_, k) => r[k].transcript)));
         else live += r[0].transcript;
       }
       setInterim(live);

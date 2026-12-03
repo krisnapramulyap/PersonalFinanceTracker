@@ -9,28 +9,61 @@ export interface AmountMatch {
   value: number;
   start: number;
   end: number;
+  /** satuan terbesar yang dipakai (1000 = ribu, 1e6 = juta) untuk menggabungkan "2 juta 500 ribu" */
+  scale?: number;
 }
 
-/** "dua puluh lima" -> 25, "tiga ratus lima puluh" -> 350. Null bila bukan angka berbentuk kata. */
-function wordsToNumber(words: string[]): number | null {
-  let current = 0; // kelompok yang sudah selesai
-  let pending = 0; // satuan terakhir yang menunggu pengali (puluh/ratus/belas)
+/**
+ * Angka berbentuk kata Indonesia dengan satuan majemuk:
+ * "dua ribu lima ratus" -> 2.500, "satu juta dua ratus ribu" -> 1.200.000, "dua setengah juta" -> 2.500.000, "satu koma lima juta" -> 1.500.000.
+ * Null bila urutannya tidak masuk akal (mis. dua satuan tanpa penghubung).
+ */
+export function idWordsToNumber(words: string[]): { value: number; scaled: boolean; scale?: number } | null {
+  const SCALE: Record<string, number> = { ribu: 1_000, seribu: 1_000, juta: 1_000_000, jeti: 1_000_000, sejuta: 1_000_000, miliar: 1_000_000_000, semiliar: 1_000_000_000 };
+  let total = 0;
+  let group = 0; // nilai kelompok di bawah 1.000
+  let pend = 0; // satuan yang menunggu pengali
+  let half = 0;
+  let decimals = "";
+  let inDecimal = false;
+  let scaled = false;
   let seen = false;
+  let lastScale = 0;
+  let prevScale = Infinity;
   for (const w of words) {
-    if (w === "sepuluh") { current += pending + 10; pending = 0; seen = true; }
-    else if (w === "sebelas") { current += pending + 11; pending = 0; seen = true; }
-    else if (w in UNITS && w !== "se") { pending = UNITS[w]; seen = true; }
-    else if (w === "belas") { current += pending + 10; pending = 0; seen = true; }
-    else if (w === "puluh") { current += (pending || 1) * 10; pending = 0; seen = true; }
-    else if (w === "seratus") { current += 100; seen = true; }
-    else if (w === "ratus") { current += (pending || 1) * 100; pending = 0; seen = true; }
+    if (inDecimal && w in UNITS && w !== "se") { decimals += UNITS[w]; seen = true; continue; }
+    if (w in SCALE) {
+      const sc = SCALE[w];
+      if (sc >= prevScale) return null; // urutan skala harus menurun
+      let g = group + pend + half;
+      if (decimals) g += Number(`0.${decimals}`);
+      if (w.startsWith("se") && g === 0) g = 1;
+      else if (g === 0) return null;
+      total += g * sc;
+      group = pend = half = 0; decimals = ""; inDecimal = false; scaled = true; seen = true; lastScale = sc; prevScale = sc;
+      continue;
+    }
+    if (w === "koma") { if (inDecimal || !(group + pend)) return null; inDecimal = true; continue; }
+    if (w === "setengah") { if (half) return null; half = 0.5; seen = true; continue; }
+    if (inDecimal) return null;
+    if (w === "sepuluh") { if (pend) return null; group += 10; seen = true; }
+    else if (w === "sebelas") { if (pend) return null; group += 11; seen = true; }
+    else if (w === "belas") { if (!pend) return null; group += pend + 10; pend = 0; }
+    else if (w === "puluh") { group += (pend || 1) * 10; pend = 0; seen = true; }
+    else if (w === "seratus") { if (pend) return null; group += 100; seen = true; }
+    else if (w === "ratus") { group += (pend || 1) * 100; pend = 0; seen = true; }
+    else if (w in UNITS && w !== "se") { if (pend) return null; pend = UNITS[w]; seen = true; }
     else return null;
   }
-  return seen ? current + pending : null;
+  if (!seen) return null;
+  if (half && !scaled) return null; // "setengah" tanpa satuan
+  const value = total + group + pend;
+  if (value <= 0) return null;
+  return { value, scaled, scale: lastScale || undefined };
 }
 
 const MULT: Record<string, number> = {
-  ribu: 1_000, rb: 1_000, k: 1_000, ceban: 10_000, goban: 50_000, cepe: 100_000, gopek: 500,
+  ribu: 1_000, rb: 1_000, k: 1_000, ceban: 10_000, goban: 50_000, gocap: 50_000, cepe: 100_000, cepek: 100_000, gopek: 500, jeti: 1_000_000,
   juta: 1_000_000, jt: 1_000_000, m: 1_000_000, miliar: 1_000_000_000,
   thousand: 1_000, grand: 1_000, million: 1_000_000, mn: 1_000_000, mil: 1_000_000, billion: 1_000_000_000, bn: 1_000_000_000,
 };
@@ -66,7 +99,7 @@ export function findAmounts(text: string): AmountMatch[] {
   const overlaps = (s: number, e: number) => taken.some(([a, b]) => s < b && e > a);
 
   // 1. angka + satuan opsional: "Rp 1.250.000", "1,5 juta", "20rb"
-  const numRe = /(?:rp\.?\s*)?(\d{1,3}(?:,\d{3})+(?!\d)|\d{1,3}(?:\.\d{3})+|\d+\.\d+|\d+(?:,\d+)?)\s*(ribu|rb|k|juta|jt|miliar|mn|mil|m|ceban|goban|cepe|thousand|grand|million|billion|bn)?(?![a-z0-9])/gi;
+  const numRe = /(?:rp\.?\s*)?(\d{1,3}(?:,\d{3})+(?!\d)|\d{1,3}(?:\.\d{3})+|\d+\.\d+|\d+(?:,\d+)?)\s*(ribu|rb|k|juta|jt|jeti|miliar|mn|mil|m|ceban|goban|gocap|cepek|cepe|thousand|grand|million|billion|bn)?(?![a-z0-9])/gi;
   let m: RegExpExecArray | null;
   while ((m = numRe.exec(lower))) {
     const raw = m[1];
@@ -84,22 +117,31 @@ export function findAmounts(text: string): AmountMatch[] {
     if (!Number.isFinite(n) || n <= 0) continue;
     const start = m.index;
     const end = m.index + m[0].length;
-    out.push({ value: Math.round(n), start, end });
+    out.push({ value: Math.round(n), start, end, scale: unit && MULT[unit] >= 1000 ? MULT[unit] : undefined });
     taken.push([start, end]);
   }
 
-  // 2. angka berbentuk kata: "dua puluh ribu", "setengah juta", "seratus lima puluh ribu"
-  const wordRe = /\b((?:setengah|se|nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|ratus|seratus|seribu)(?:\s+(?:satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|ratus|seratus))*)\s*(ribu|juta|miliar)\b/g;
-  while ((m = wordRe.exec(lower))) {
+  // 2. angka berbentuk kata (ucapan): "dua puluh ribu", "dua ribu lima ratus", "satu juta dua ratus ribu", "dua setengah juta", "satu koma lima juta"
+  const W = "setengah|koma|nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|ratus|ribu|juta|jeti|miliar|seratus|seribu|sejuta|semiliar|dan";
+  const runRe = new RegExp(`\\b(?:${W})(?:\\s+(?:${W}))*\\b`, "g");
+  while ((m = runRe.exec(lower))) {
     const start = m.index;
     const end = m.index + m[0].length;
     if (overlaps(start, end)) continue;
-    const unit = MULT[m[2]];
-    let base: number | null;
-    if (m[1] === "setengah") base = 0.5;
-    else base = wordsToNumber(m[1].split(/\s+/));
-    if (base === null) continue;
-    out.push({ value: Math.round(base * unit), start, end });
+    const r = idWordsToNumber(m[0].split(/\s+/).filter((w) => w !== "dan"));
+    if (!r) continue;
+    if (!r.scaled && r.value < 1000) continue; // "dua porsi" bukan nominal
+    out.push({ value: Math.round(r.value), start, end, scale: r.scale });
+    taken.push([start, end]);
+  }
+  // slang: "goceng" (5.000), "ceban" (10.000), "gocap/goban" (50.000), "cepek" (100.000), "seceng" (1.000), "gopek" (500)
+  const slangRe = /\b(seceng|goceng|gopek|ceban|goban|gocap|cepek)\b/g;
+  while ((m = slangRe.exec(lower))) {
+    const start = m.index;
+    const end = start + m[0].length;
+    if (overlaps(start, end)) continue;
+    const v = ({ seceng: 1000, goceng: 5000, gopek: 500, ceban: 10_000, goban: 50_000, gocap: 50_000, cepek: 100_000 } as Record<string, number>)[m[0]];
+    out.push({ value: v, start, end });
     taken.push([start, end]);
   }
   // 2b. angka berbentuk kata Inggris: "twenty thousand", "half a million", "a hundred thousand"
@@ -113,16 +155,18 @@ export function findAmounts(text: string): AmountMatch[] {
     out.push({ value: Math.round(base * MULT[m[2]]), start, end });
     taken.push([start, end]);
   }
-  // "seribu", "seratus ribu" tertangkap di atas; "setengah juta" juga.
-  const specials = /\b(seribu|sejuta|seratus ribu)\b/g;
-  while ((m = specials.exec(lower))) {
-    const start = m.index;
-    const end = start + m[0].length;
-    if (overlaps(start, end)) continue;
-    const v = m[0] === "seribu" ? 1000 : m[0] === "sejuta" ? 1_000_000 : 100_000;
-    out.push({ value: v, start, end });
-    taken.push([start, end]);
-  }
+  return mergeCompound(out, lower);
+}
 
-  return out.sort((a, b) => a.start - b.start);
+/** "2 juta 500 ribu" -> 2.500.000: dua nominal bersatuan berurutan (besar lalu kecil) digabung. */
+function mergeCompound(list: AmountMatch[], text: string): AmountMatch[] {
+  const sorted = [...list].sort((a, b) => a.start - b.start);
+  const res: AmountMatch[] = [];
+  for (const cur of sorted) {
+    const prev = res[res.length - 1];
+    if (prev && prev.scale && cur.scale && prev.scale > cur.scale && cur.value < prev.scale && /^\s*(?:dan\s+)?$/.test(text.slice(prev.end, cur.start))) {
+      res[res.length - 1] = { value: prev.value + cur.value, start: prev.start, end: cur.end, scale: cur.scale };
+    } else res.push(cur);
+  }
+  return res;
 }
