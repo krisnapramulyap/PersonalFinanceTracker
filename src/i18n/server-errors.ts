@@ -7,6 +7,8 @@ import type { Locale } from "./config";
  */
 export const EXACT_EN: Record<string, string> = {
   // pockets (migrasi 0010 + API)
+  "Tanggal tidak valid": "Invalid date",
+  "Jadwal tidak ditemukan.": "Schedule not found.",
   "Pocket tidak boleh dipilih dua kali.": "A Pocket cannot be selected twice.",
   "Rekening kartu kredit tidak mendukung Pocket": "Credit card accounts do not support Pockets",
   "Rekening tidak ditemukan": "Account not found",

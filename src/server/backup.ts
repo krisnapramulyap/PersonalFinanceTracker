@@ -12,6 +12,7 @@ const TABLES = {
   categories: ["id", "name", "kind", "icon", "color", "sort_order"],
   accounts: ["id", "name", "type", "icon", "color", "initial_balance", "is_active", "sort_order", "default_alloc_method"],
   pockets: ["id", "account_id", "name", "icon", "color", "target_amount", "status", "sort_order"],
+  pocket_schedules: ["id", "pocket_id", "amount", "period", "anchor_day", "next_run_date", "on_short", "is_active", "last_run_date", "last_status"],
   transfers: ["id", "from_account_id", "to_account_id", "amount", "fee", "occurred_at", "description", "note", "client_ref"],
   debts: ["id", "direction", "person_name", "amount", "account_id", "occurred_at", "due_date", "description", "status", "client_ref"],
   debt_payments: ["id", "debt_id", "amount", "account_id", "paid_at", "note", "client_ref"],
@@ -31,12 +32,14 @@ const DEFAULTS: Record<string, Record<string, unknown>> = {
   accounts: { default_alloc_method: "manual" },
   pockets: { icon: "wallet", color: "#059669", status: "active", sort_order: 0 },
   transactions: { alloc_amount: 0, alloc_overdraw: false },
+  pocket_schedules: { on_short: "wait", is_active: true },
 };
 const ORDER = Object.keys(TABLES) as TableName[];
 
 /** Kolom -> tabel yang dirujuk. Id lama dipetakan ke id baru saat pemulihan agar tidak bentrok dengan akun lain. */
 const REFS: Record<string, Partial<Record<string, TableName>>> = {
   pockets: { account_id: "accounts" },
+  pocket_schedules: { pocket_id: "pockets" },
   transfers: { from_account_id: "accounts", to_account_id: "accounts" },
   debts: { account_id: "accounts" },
   debt_payments: { debt_id: "debts", account_id: "accounts" },
@@ -50,7 +53,7 @@ const REFS: Record<string, Partial<Record<string, TableName>>> = {
   savings_goals: { account_id: "accounts" },
   savings_movements: { goal_id: "savings_goals", transfer_id: "transfers" },
 };
-const REQUIRED_REFS = new Set(["transfers.from_account_id", "transfers.to_account_id", "debt_payments.debt_id", "transactions.account_id", "pockets.account_id", "pocket_movements.pocket_id", "cc_reservations.credit_account_id", "cc_reservations.source_account_id", "budgets.category_id", "savings_movements.goal_id"]);
+const REQUIRED_REFS = new Set(["transfers.from_account_id", "transfers.to_account_id", "debt_payments.debt_id", "transactions.account_id", "pockets.account_id", "pocket_schedules.pocket_id", "pocket_movements.pocket_id", "cc_reservations.credit_account_id", "cc_reservations.source_account_id", "budgets.category_id", "savings_movements.goal_id"]);
 
 export interface Backup {
   format: typeof BACKUP_FORMAT;
@@ -112,7 +115,7 @@ export async function restoreBackup(q: Q, b: Backup): Promise<Record<TableName, 
   }
 
   // hapus data lama (urutan menghormati kunci asing; RLS membatasi pada milik pengguna ini)
-  for (const t of ["cc_reservations", "pocket_movements", "pockets", "transactions", "savings_movements", "savings_goals", "budgets", "debt_payments", "debts", "transfers", "bills", "subscriptions", "import_history", "categories", "accounts"]) {
+  for (const t of ["pocket_schedules", "cc_reservations", "pocket_movements", "pockets", "transactions", "savings_movements", "savings_goals", "budgets", "debt_payments", "debts", "transfers", "bills", "subscriptions", "import_history", "categories", "accounts"]) {
     await q(`delete from ${t}`);
   }
 
