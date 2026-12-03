@@ -74,7 +74,7 @@ const iso = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
   // UI
   const bcaId = (await ref()).accounts.find((x) => x.name === "BCA").id;
   await page.goto(BASE + `/rekening/${bcaId}`);
-  await page.waitForSelector("[data-testid=schedules]");
+  await page.waitForSelector("[data-testid=schedule-row]");
   ok((await page.locator("[data-testid=schedule-row]").count()) === 1, "UI: jadwal tampil di detail rekening");
   await page.click("[data-testid=add-schedule]");
   await page.selectOption("#sch-period", "weekly");
