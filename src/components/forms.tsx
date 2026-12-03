@@ -1,0 +1,76 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { Field, Input, Select } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useDataChanged } from "@/lib/events";
+import { formatAmountInput, parseAmount } from "@/lib/format";
+import type { AccountBalance, Category } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+/** Input nominal rupiah dengan pemisah ribuan. */
+export function AmountField({ id, label, value, onChange, hint, autoFocus }: {
+  id: string; label: string; value: number; onChange: (n: number) => void; hint?: string; autoFocus?: boolean;
+}) {
+  return (
+    <Field label={label} htmlFor={id} hint={hint}>
+      <div className="relative">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">Rp</span>
+        <Input id={id} inputMode="numeric" className="pl-10 tabular" placeholder="0" autoFocus={autoFocus}
+          value={formatAmountInput(value)} onChange={(e) => onChange(parseAmount(e.target.value))} />
+      </div>
+    </Field>
+  );
+}
+
+export function AccountSelect({ id, label, accounts, value, onChange, noneLabel, hint, exclude }: {
+  id: string; label: string; accounts: AccountBalance[]; value: string; onChange: (v: string) => void;
+  noneLabel?: string; hint?: string; exclude?: string;
+}) {
+  return (
+    <Field label={label} htmlFor={id} hint={hint}>
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {noneLabel !== undefined && <option value="">{noneLabel}</option>}
+        {noneLabel === undefined && !value && <option value="">Pilih rekening</option>}
+        {accounts.filter((a) => a.id !== exclude).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+      </Select>
+    </Field>
+  );
+}
+
+/** Rekening aktif + kategori; dimuat ulang saat ada data berubah. */
+export function useRef2(all = false) {
+  const [accounts, setAccounts] = useState<AccountBalance[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [ready, setReady] = useState(false);
+  const load = useCallback(() => {
+    api<{ accounts: AccountBalance[]; categories: Category[] }>("/api/ref", { query: all ? { all: 1 } : undefined })
+      .then((d) => { setAccounts(d.accounts); setCategories(d.categories); })
+      .catch(() => {})
+      .finally(() => setReady(true));
+  }, [all]);
+  useEffect(() => { load(); }, [load]);
+  useDataChanged(load);
+  return { accounts, categories, ready, reload: load };
+}
+
+export function Segmented<T extends string>({ items, value, onChange }: { items: { key: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="grid gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} role="tablist">
+      {items.map((i) => (
+        <button key={i.key} role="tab" aria-selected={value === i.key} onClick={() => onChange(i.key)}
+          className={cn("rounded-lg py-2 text-sm font-semibold", value === i.key ? "bg-white shadow-sm dark:bg-slate-700" : "text-slate-500")}>
+          {i.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function DueBadge({ label, tone }: { label: string; tone: "late" | "soon" | "ok" }) {
+  const cls = {
+    late: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
+    soon: "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300",
+    ok: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  }[tone];
+  return <span className={cn("inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", cls)}>{label}</span>;
+}

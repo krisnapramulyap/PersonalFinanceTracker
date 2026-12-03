@@ -1,6 +1,7 @@
 # Smart Finance Tracker
 
-Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind + Supabase), responsif dan bisa dipasang sebagai PWA.
+Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), responsif dan bisa dipasang sebagai PWA.
+**Frontend dan backend sepenuhnya di Vercel** (Next.js API routes + Vercel Cron) dengan database Postgres (Neon via Vercel Marketplace). Tidak memakai Supabase.
 
 ## Status
 
@@ -8,32 +9,41 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind + Supab
 |---|---|---|
 | 1 | Setup, UI, database + RLS, autentikasi, dashboard, PWA, antrean offline | **Selesai & diuji** |
 | 2 | Riwayat transaksi, kategori, input suara/kalimat, input foto struk (OCR) | **Selesai & diuji** (lihat batasan) |
-| 3 | Rekening, transfer, utang-piutang, tagihan, langganan | Belum (logika DB sudah ada) |
+| 3 | Rekening, transfer, utang-piutang, tagihan/cicilan, langganan (+ pencatatan otomatis via cron) | **Selesai & diuji** (DB + browser; cron diuji lewat fungsi SQL, belum di Vercel sungguhan) |
 | 4 | Anggaran, target tabungan, AI analyst | Belum |
 | 5 | Import mutasi, laporan, ekspor, backup/restore | Belum |
 | 6 | Pengingat, optimasi, keamanan | Belum |
 
+## Arsitektur
+
+- `src/app/api/*` — API (Node runtime). Setiap request berjalan dalam **satu transaksi DB** sebagai role `app_user` dengan `app.user_id` terisi, sehingga **Row Level Security** tetap menjamin data antar pengguna terpisah.
+- Autentikasi sendiri: kata sandi di-hash scrypt, sesi = token acak di cookie httpOnly (hanya hash SHA-256-nya disimpan), pembatasan percobaan login di DB, proteksi CSRF berbasis origin.
+- Logika keuangan penting ada di fungsi SQL (`create_transfer`, `create_debt`, `pay_debt`, `pay_bill`, `pay_subscription`, `process_due_subscriptions`, `delete_transaction`) agar atomik dan teruji.
+- Lampiran (foto struk) disimpan di Postgres (maks. 4 MB per berkas, batas body fungsi Vercel).
+- Belum ada reset kata sandi lewat email (butuh penyedia email); rate limiter AI masih per-instance.
+
 ## Menjalankan (lokal)
 
-Butuh Node 20+ dan Docker.
+Butuh Node 20+ dan PostgreSQL 15+.
 
 ```bash
 npm install
-npx supabase start          # database + auth lokal; salin API URL & anon key
-cp .env.example .env.local  # isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY
-npx supabase db reset       # terapkan migrasi di supabase/migrations
-npm run dev                 # http://localhost:3000
+createdb sft
+cp .env.example .env.local   # isi DATABASE_URL, mis. postgresql://user:pass@127.0.0.1:5432/sft
+npm run db:migrate           # menerapkan db/migrations/*.sql
+npm run dev                  # http://localhost:3000
 ```
 
-Tes: `npm run test:unit` (pemroses kalimat & struk), `npm run test:db` (aturan keuangan & RLS, butuh `supabase start`).
-Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` dan `node e2e/tahap2.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
+Tes: `npm run test:unit` (pemroses kalimat & struk), `npm run test:db` (aturan keuangan, jadwal berulang & RLS; membuat ulang database `sft_test`, atur `TEST_DATABASE_URL` jika perlu).
+Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs`, `tahap2.cjs`, `tahap3.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
 
-## Supabase (produksi, gratis)
+## Deploy ke Vercel
 
-1. Buat project di supabase.com. Jalankan isi `supabase/migrations/*.sql` berurutan di SQL Editor (atau `npx supabase link` lalu `npx supabase db push`).
-2. Authentication → URL Configuration: isi Site URL dan Redirect URL (`https://domain-anda/auth/callback`).
-3. Isi `.env.local` / environment hosting dengan URL dan anon key project. Jangan pernah memakai `service_role` key di frontend.
-4. Deploy ke Vercel (plan gratis). PWA butuh HTTPS.
+1. Import repo di Vercel. Di tab **Storage** tambahkan **Neon** (Marketplace) — `DATABASE_URL` terisi otomatis.
+2. Tambahkan env `CRON_SECRET` (string acak panjang). Opsional: `GEMINI_API_KEY`.
+3. Deploy. `vercel-build` menjalankan migrasi (`scripts/migrate.cjs`, memakai `DATABASE_URL_UNPOOLED` bila ada) lalu `next build`.
+4. `vercel.json` mendaftarkan Cron harian `/api/cron/recurring` (00.00 WIB) untuk mencatat langganan otomatis; halaman Langganan juga memprosesnya saat dibuka. Cron Vercel plan gratis dibatasi sekali sehari.
+5. PWA butuh HTTPS (otomatis di Vercel).
 
 ## Aturan perhitungan
 

@@ -2,7 +2,7 @@ import {
   Banknote, Briefcase, CalendarClock, Car, Circle, CircleEllipsis, Clapperboard, CreditCard, Gift,
   GraduationCap, HeartPulse, House, Landmark, Laptop, PiggyBank, Plane, Receipt, ShoppingBag,
   Smartphone, Sparkles, Store, TrendingUp, Utensils, Wallet, Coffee, Fuel, Zap, Wifi, Phone,
-  Droplets, Dumbbell, Baby, Shirt, Gamepad2, Music, Book, Bus, Heart, Star, type LucideIcon,
+  Droplets, Repeat, Dumbbell, Baby, Shirt, Gamepad2, Music, Book, Bus, Heart, Star, type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ export const ICONS: Record<string, LucideIcon> = {
   banknote: Banknote, "piggy-bank": PiggyBank, "credit-card": CreditCard, smartphone: Smartphone,
   coffee: Coffee, fuel: Fuel, zap: Zap, wifi: Wifi, phone: Phone, droplets: Droplets, dumbbell: Dumbbell,
   baby: Baby, shirt: Shirt, gamepad: Gamepad2, music: Music, book: Book, bus: Bus, heart: Heart, star: Star,
-  circle: Circle,
+  repeat: Repeat, circle: Circle,
 };
 
 export const ACCOUNT_TYPE_ICON: Record<string, string> = {
