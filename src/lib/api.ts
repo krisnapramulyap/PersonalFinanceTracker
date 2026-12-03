@@ -1,7 +1,7 @@
 "use client";
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number) { super(message); }
+  constructor(message: string, public status: number, public code?: string) { super(message); }
 }
 
 type Opts = { method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"; body?: unknown; query?: Record<string, string | number | boolean | undefined | null> };
@@ -25,7 +25,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     throw new ApiError("Sesi berakhir. Silakan masuk kembali.", 401);
   }
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError((json as { error?: string }).error ?? `Permintaan gagal (${res.status})`, res.status);
+  if (!res.ok) throw new ApiError((json as { error?: string }).error ?? `Permintaan gagal (${res.status})`, res.status, (json as { code?: string }).code);
   return json as T;
 }
 

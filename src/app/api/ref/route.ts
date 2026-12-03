@@ -8,7 +8,7 @@ export const GET = route(async ({ req, q }) => {
   const [accounts, categories] = await Promise.all([
     q(`select id, name, type, icon, color, initial_balance, balance, is_active, sort_order, tx_count
          from account_balances where ($1::boolean or is_active) order by sort_order, created_at`, [all]),
-    q("select id, name, kind, icon, color, sort_order from categories order by sort_order, name"),
+    q("select id, name, kind, icon, color, sort_order, default_key from categories order by sort_order, name"),
   ]);
   return { accounts, categories };
 });

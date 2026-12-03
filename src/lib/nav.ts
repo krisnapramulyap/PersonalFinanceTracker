@@ -2,28 +2,29 @@ import {
   ArrowLeftRight, Bell, Bot, ChartColumn, FileUp, HandCoins, LayoutDashboard, PiggyBank, Receipt, Repeat, Settings, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
+import type { MsgKey } from "@/i18n/messages";
 
 export interface NavItem {
   href: string;
-  label: string;
-  short?: string;
+  label: MsgKey;
+  short?: MsgKey;
   icon: LucideIcon;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard },
-  { href: "/transaksi", label: "Transaksi", icon: ArrowLeftRight },
-  { href: "/rekening", label: "Rekening", icon: Wallet },
-  { href: "/anggaran", label: "Anggaran", icon: Target },
-  { href: "/utang-piutang", label: "Utang & Piutang", icon: HandCoins },
-  { href: "/tagihan", label: "Tagihan & Cicilan", icon: Receipt },
-  { href: "/langganan", label: "Langganan", icon: Repeat },
-  { href: "/tabungan", label: "Target Tabungan", icon: PiggyBank },
-  { href: "/laporan", label: "Laporan", icon: ChartColumn },
-  { href: "/impor", label: "Import Mutasi", icon: FileUp },
-  { href: "/asisten", label: "AI Assistant", icon: Bot },
-  { href: "/notifikasi", label: "Notifikasi", icon: Bell },
-  { href: "/pengaturan", label: "Pengaturan", icon: Settings },
+  { href: "/dashboard", label: "nav.dashboard", short: "nav.dashboard.short", icon: LayoutDashboard },
+  { href: "/transaksi", label: "nav.transactions", icon: ArrowLeftRight },
+  { href: "/rekening", label: "nav.accounts", icon: Wallet },
+  { href: "/anggaran", label: "nav.budgets", icon: Target },
+  { href: "/utang-piutang", label: "nav.debts", icon: HandCoins },
+  { href: "/tagihan", label: "nav.bills", icon: Receipt },
+  { href: "/langganan", label: "nav.subscriptions", icon: Repeat },
+  { href: "/tabungan", label: "nav.savings", icon: PiggyBank },
+  { href: "/laporan", label: "nav.reports", icon: ChartColumn },
+  { href: "/impor", label: "nav.import", icon: FileUp },
+  { href: "/asisten", label: "nav.assistant", icon: Bot },
+  { href: "/notifikasi", label: "nav.notifications", icon: Bell },
+  { href: "/pengaturan", label: "nav.settings", icon: Settings },
 ];
 
 /** Menu utama di bottom navigation HP (sisanya di "Lainnya"). */

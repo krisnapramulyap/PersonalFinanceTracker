@@ -1,11 +1,13 @@
+import type { MsgKey } from "@/i18n/messages";
+
 export type PeriodKey = "today" | "week" | "month" | "year" | "custom";
 
-export const PERIOD_LABELS: Record<PeriodKey, string> = {
-  today: "Hari ini",
-  week: "Minggu ini",
-  month: "Bulan ini",
-  year: "Tahun ini",
-  custom: "Pilih tanggal",
+export const PERIOD_LABELS: Record<PeriodKey, MsgKey> = {
+  today: "period.today",
+  week: "period.week",
+  month: "period.month",
+  year: "period.year",
+  custom: "period.custom",
 };
 
 export interface DateRange {

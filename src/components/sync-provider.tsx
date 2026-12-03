@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useT } from "@/i18n/provider";
 import { emitDataChanged } from "@/lib/events";
 import { enqueueTx, idbSupported, listQueue, removeQueued, type QueuedTx } from "@/lib/offline";
 import { api } from "@/lib/api";
@@ -53,6 +54,7 @@ const isNetworkError = (e: unknown) => {
 };
 
 export function SyncProvider({ userId, children }: { userId: string; children: ReactNode }) {
+  const t = useT();
   const [online, setOnline] = useState(true);
   const [pending, setPending] = useState(0);
   const [syncing, setSyncing] = useState(false);
@@ -90,11 +92,11 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
       await refreshCount();
     }
     if (sent > 0) {
-      toast.success(`${sent} transaksi offline berhasil disinkronkan.`);
+      toast.success(t("sync.done", { n: sent }));
       emitDataChanged();
     }
-    if (failed > 0) toast.error(`${failed} transaksi gagal disinkronkan. Periksa data lalu coba lagi.`);
-  }, [userId, refreshCount]);
+    if (failed > 0) toast.error(t("sync.failed", { n: failed }));
+  }, [userId, refreshCount, t]);
 
   useEffect(() => {
     setOnline(navigator.onLine);
@@ -114,7 +116,7 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
   const queue = useCallback(async (item: QueuedTx) => {
     await enqueueTx(userId, item);
     await refreshCount();
-  }, [userId, refreshCount]);
+  }, [userId, refreshCount, t]);
 
   const status: Status = !online ? "offline" : syncing ? "syncing" : hasError ? "error" : pending > 0 ? "pending" : "synced";
   const value = useMemo(() => ({ userId, online, pending, status, queue, syncNow }), [userId, online, pending, status, queue, syncNow]);

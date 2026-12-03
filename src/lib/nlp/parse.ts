@@ -1,5 +1,5 @@
 /**
- * Pemroses kalimat transaksi bahasa Indonesia (tanpa AI eksternal, berjalan di perangkat).
+ * Pemroses kalimat transaksi bahasa Indonesia dan Inggris (tanpa AI eksternal, berjalan di perangkat).
  * Dipakai untuk input suara/ketik kalimat. Hasilnya SELALU dikonfirmasi pengguna sebelum disimpan.
  */
 import { findAmounts } from "./amount";
@@ -28,30 +28,32 @@ export interface ParsedItem {
 export interface ParseContext {
   accounts: ParseAccount[];
   now?: Date;
+  /** Bahasa teks bawaan (mis. deskripsi transfer). Kalimat masukan boleh Indonesia atau Inggris. */
+  locale?: "id" | "en";
 }
 
 // ---------------------------------------------------------------- kategori
 const EXPENSE_CATEGORY_KEYWORDS: [string, RegExp][] = [
-  ["Cicilan", /\b(cicilan|cicil|angsuran|kredit motor|kredit mobil|kpr|paylater)\b/],
-  ["Tagihan", /\b(listrik|pln|token|pdam|air bulan|internet|indihome|wifi|pulsa|paket data|telepon|bpjs|tagihan|pajak|asuransi)\b/],
-  ["Transportasi", /\b(bensin|pertalite|pertamax|solar|parkir|tol|ojek|ojol|grab|gojek|gocar|maxim|bus|busway|transjakarta|krl|kereta|mrt|lrt|angkot|taksi|taxi|servis motor|service motor|ganti oli)\b/],
-  ["Makanan & Minuman", /\b(makan|nasi|mie|mi ayam|bakso|soto|sate|ayam|kopi|teh|minum|boba|jus|roti|sarapan|lunch|dinner|resto|restoran|warteg|warung|cafe|kafe|snack|jajan|gofood|grabfood|shopeefood|galon air minum|es krim|martabak|gorengan|bubur|geprek|seblak)\b/],
-  ["Kesehatan", /\b(dokter|obat|apotek|rumah sakit|klinik|vitamin|periksa|rontgen|gigi|medical|checkup|check up)\b/],
-  ["Hiburan", /\b(nonton|bioskop|film|game|netflix|spotify|youtube|konser|karaoke|hiburan|steam|playstation|disney)\b/],
-  ["Pendidikan", /\b(sekolah|kuliah|spp|ukt|buku|kursus|les|seminar|pelatihan|workshop|alat tulis|udemy)\b/],
-  ["Liburan", /\b(liburan|hotel|penginapan|villa|tiket pesawat|tiket kereta|wisata|traveloka|tiket\.com|homestay|resort)\b/],
-  ["Investasi", /\b(saham|reksadana|reksa dana|emas|crypto|kripto|bitcoin|obligasi|deposito|investasi|sbn)\b/],
-  ["Kebutuhan Rumah", /\b(galon|gas elpiji|elpiji|sabun|deterjen|sayur|beras|minyak goreng|perabot|kebutuhan rumah|sewa kos|kontrakan|sewa rumah|perbaikan rumah|belanja bulanan|belanja dapur|alfamart|indomaret|pasar|tisu|pembersih)\b/],
-  ["Belanja", /\b(belanja|baju|kaos|celana|sepatu|tas|jaket|tokopedia|shopee|lazada|blibli|tiktok shop|aksesoris|elektronik|gadget|skincare|kosmetik|parfum|jam tangan)\b/],
+  ["Cicilan", /\b(cicilan|cicil|angsuran|kredit motor|kredit mobil|kpr|paylater|installment|instalment|loan payment|mortgage|car loan|motorbike loan)\b/],
+  ["Tagihan", /\b(listrik|pln|token|pdam|air bulan|internet|indihome|wifi|pulsa|paket data|telepon|bpjs|tagihan|pajak|asuransi|electricity|water bill|utility|utilities|phone bill|insurance|tax|bill|bills|data plan|mobile credit)\b/],
+  ["Transportasi", /\b(bensin|pertalite|pertamax|solar|parkir|tol|ojek|ojol|grab|gojek|gocar|maxim|bus|busway|transjakarta|krl|kereta|mrt|lrt|angkot|taksi|taxi|servis motor|service motor|ganti oli|gas|fuel|petrol|gasoline|parking|toll|uber|lyft|bus fare|train|subway|metro|commute|car service|oil change|ride)\b/],
+  ["Makanan & Minuman", /\b(makan|nasi|mie|mi ayam|bakso|soto|sate|ayam|kopi|teh|minum|boba|jus|roti|sarapan|lunch|dinner|resto|restoran|warteg|warung|cafe|kafe|snack|jajan|gofood|grabfood|shopeefood|galon air minum|es krim|martabak|gorengan|bubur|geprek|seblak|food|eat|ate|meal|rice|noodles|chicken|coffee|tea|drink|juice|bread|breakfast|restaurant|snack|snacks|pizza|burger|groceries|grocery|ice cream|dessert|takeout|takeaway|delivery)\b/],
+  ["Kesehatan", /\b(dokter|obat|apotek|rumah sakit|klinik|vitamin|periksa|rontgen|gigi|medical|checkup|check up|doctor|medicine|pharmacy|hospital|clinic|vitamins|dentist|dental|health|medical)\b/],
+  ["Hiburan", /\b(nonton|bioskop|film|game|netflix|spotify|youtube|konser|karaoke|hiburan|steam|playstation|disney|movie|movies|cinema|games|gaming|concert|entertainment|streaming|hulu|prime video)\b/],
+  ["Pendidikan", /\b(sekolah|kuliah|spp|ukt|buku|kursus|les|seminar|pelatihan|workshop|alat tulis|udemy|school|tuition|college|university|books|book|course|courses|class|seminar|training|stationery|education)\b/],
+  ["Liburan", /\b(liburan|hotel|penginapan|villa|tiket pesawat|tiket kereta|wisata|traveloka|tiket\.com|homestay|resort|vacation|holiday|flight|airfare|plane ticket|train ticket|trip|airbnb|booking|tour|travel)\b/],
+  ["Investasi", /\b(saham|reksadana|reksa dana|emas|crypto|kripto|bitcoin|obligasi|deposito|investasi|sbn|stock|stocks|shares|mutual fund|gold|bonds|deposit|investment|invest|etf)\b/],
+  ["Kebutuhan Rumah", /\b(galon|gas elpiji|elpiji|sabun|deterjen|sayur|beras|minyak goreng|perabot|kebutuhan rumah|sewa kos|kontrakan|sewa rumah|perbaikan rumah|belanja bulanan|belanja dapur|alfamart|indomaret|pasar|tisu|pembersih|household|detergent|soap|cooking oil|furniture|rent|home repair|monthly groceries|tissue|cleaning|supermarket|market)\b/],
+  ["Belanja", /\b(belanja|baju|kaos|celana|sepatu|tas|jaket|tokopedia|shopee|lazada|blibli|tiktok shop|aksesoris|elektronik|gadget|skincare|kosmetik|parfum|jam tangan|shopping|shirt|t-shirt|pants|shoes|bag|jacket|amazon|clothes|clothing|accessories|electronics|cosmetics|perfume|watch|bought|shop)\b/],
 ];
 
 const INCOME_CATEGORY_KEYWORDS: [string, RegExp][] = [
-  ["Gaji", /\b(gaji|gajian|salary|upah bulanan)\b/],
-  ["Bonus", /\b(bonus|thr|insentif|tunjangan)\b/],
-  ["Freelance", /\b(freelance|proyek|project|honor|fee|komisi|jasa)\b/],
-  ["Bisnis", /\b(jualan|jual|menjual|dijual|penjualan|omzet|omset|usaha|dagang|laba|untung)\b/],
-  ["Investasi", /\b(dividen|bunga|profit|keuntungan investasi|cuan)\b/],
-  ["Hadiah", /\b(hadiah|angpao|ang pao|kado|hibah|warisan|cashback|undian|giveaway)\b/],
+  ["Gaji", /\b(gaji|gajian|salary|upah bulanan|wage|wages|paycheck|payday|pay day)\b/],
+  ["Bonus", /\b(bonus|thr|insentif|tunjangan|allowance|incentive)\b/],
+  ["Freelance", /\b(freelance|proyek|project|honor|fee|komisi|jasa|contract work|gig|consulting|commission|royalty)\b/],
+  ["Bisnis", /\b(jualan|jual|menjual|dijual|penjualan|omzet|omset|usaha|dagang|laba|untung|sold|sell|sale|sales|revenue|business)\b/],
+  ["Investasi", /\b(dividen|bunga|profit|keuntungan investasi|cuan|dividend|dividends|interest|investment return|returns|capital gain)\b/],
+  ["Hadiah", /\b(hadiah|angpao|ang pao|kado|hibah|warisan|cashback|undian|giveaway|gift|present|prize|reward|giveaway|inheritance)\b/],
 ];
 
 export function suggestCategoryName(text: string, kind: "income" | "expense"): string | null {
@@ -64,10 +66,11 @@ export function suggestCategoryName(text: string, kind: "income" | "expense"): s
 
 // ---------------------------------------------------------------- tanggal
 const TIME_OF_DAY: [RegExp, [number, number]][] = [
-  [/\bpagi\b/, [7, 0]],
-  [/\bsiang\b/, [12, 30]],
-  [/\bsore\b/, [16, 0]],
-  [/\b(malam|tengah malam)\b/, [20, 0]],
+  [/\b(pagi|morning)\b/, [7, 0]],
+  [/\b(siang|noon|lunchtime)\b/, [12, 30]],
+  [/\bafternoon\b/, [15, 0]],
+  [/\b(sore|evening)\b/, [16, 0]],
+  [/\b(malam|tengah malam|night|tonight)\b/, [20, 0]],
   [/\bsubuh\b/, [5, 0]],
 ];
 
@@ -76,13 +79,13 @@ interface DateHint { dayOffset: number | null; dayOfMonth: number | null; time: 
 function readDateHint(t: string): DateHint {
   const hint: DateHint = { dayOffset: null, dayOfMonth: null, time: null };
   let m: RegExpMatchArray | null;
-  if (/\b(kemarin lusa|lusa kemarin)\b/.test(t)) hint.dayOffset = -2;
-  else if (/\bkemarin\b/.test(t)) hint.dayOffset = -1;
-  else if ((m = t.match(/\b(\d{1,2})\s+hari\s+(?:yang\s+)?lalu\b/))) hint.dayOffset = -Number(m[1]);
-  else if (/\bminggu\s+(?:yang\s+)?lalu\b/.test(t)) hint.dayOffset = -7;
-  else if (/\b(hari ini|tadi|barusan|baru saja|baru aja|sekarang|barusan)\b/.test(t)) hint.dayOffset = 0;
-  if ((m = t.match(/\btanggal\s+(\d{1,2})\b/))) hint.dayOfMonth = Number(m[1]);
-  if (/\b(tadi|kemarin|hari ini|barusan)\b/.test(t) || hint.dayOffset !== null) {
+  if (/\b(kemarin lusa|lusa kemarin|day before yesterday)\b/.test(t)) hint.dayOffset = -2;
+  else if (/\b(kemarin|yesterday)\b/.test(t)) hint.dayOffset = -1;
+  else if ((m = t.match(/\b(\d{1,2})\s+hari\s+(?:yang\s+)?lalu\b/) ?? t.match(/\b(\d{1,2})\s+days?\s+ago\b/))) hint.dayOffset = -Number(m[1]);
+  else if (/\b(minggu\s+(?:yang\s+)?lalu|last week|a week ago)\b/.test(t)) hint.dayOffset = -7;
+  else if (/\b(hari ini|tadi|barusan|baru saja|baru aja|sekarang|today|earlier|just now|this morning|this afternoon|this evening|tonight)\b/.test(t)) hint.dayOffset = 0;
+  if ((m = t.match(/\btanggal\s+(\d{1,2})\b/) ?? t.match(/\b(?:on\s+)?the\s+(\d{1,2})(?:st|nd|rd|th)\b/) ?? t.match(/\bon\s+(\d{1,2})(?:st|nd|rd|th)\b/))) hint.dayOfMonth = Number(m[1]);
+  if (/\b(tadi|kemarin|hari ini|barusan|yesterday|today|earlier|just now|tonight|this (?:morning|afternoon|evening))\b/.test(t) || hint.dayOffset !== null) {
     for (const [re, tm] of TIME_OF_DAY) if (re.test(t)) { hint.time = tm; break; }
   }
   return hint;
@@ -116,8 +119,8 @@ function findAccountMentions(clauseLower: string, accounts: ParseAccount[]): Acc
     if (found.some((f) => f.account.id === account.id)) return;
     const before = t.slice(Math.max(0, index - 22), index);
     const prep: AccountMention["prep"] =
-      /\b(dari|via|pakai|memakai|menggunakan|lewat|dengan|pake)\s+(?:rekening\s+|akun\s+|bank\s+|dompet\s+|e-?wallet\s+)?$/.test(before) ? "from"
-      : /\b(ke|kepada|untuk|masuk ke)\s+(?:rekening\s+|akun\s+|bank\s+|dompet\s+|e-?wallet\s+)?$/.test(before) ? "to"
+      /\b(dari|via|pakai|memakai|menggunakan|lewat|dengan|pake|from|using|with|by|through)\s+(?:my\s+|the\s+)?(?:rekening\s+|akun\s+|bank\s+|dompet\s+|e-?wallet\s+|account\s+)?$/.test(before) ? "from"
+      : /\b(ke|kepada|untuk|masuk ke|to|into|onto)\s+(?:my\s+|the\s+)?(?:rekening\s+|akun\s+|bank\s+|dompet\s+|e-?wallet\s+|account\s+)?$/.test(before) ? "to"
       : null;
     void len;
     found.push({ account, index, prep });
@@ -143,7 +146,7 @@ function findAccountMentions(clauseLower: string, accounts: ParseAccount[]): Acc
 }
 
 // ---------------------------------------------------------------- pemisahan kalimat
-const SEPARATORS = /\s*(?:;|\.\s+|,\s+(?=[a-z])|(?<!hari |minggu |bulan |yang |tahun )\blalu\b|\bkemudian\b|\bterus\b|\bhabis itu\b|\bsetelah itu\b|\bserta\b|\bdan\b)\s*/i;
+const SEPARATORS = /\s*(?:;|\.\s+|,\s+(?=[a-z])|(?<!hari |minggu |bulan |yang |tahun )\blalu\b|\bkemudian\b|\bterus\b|\bhabis itu\b|\bsetelah itu\b|\bserta\b|\bdan\b|\bthen\b|\bafter that\b|\band\b|\balso\b)\s*/i;
 
 export function splitClauses(text: string): string[] {
   const raw = text.replace(/\s+/g, " ").trim().split(SEPARATORS).map((s) => s?.trim()).filter(Boolean) as string[];
@@ -154,7 +157,7 @@ export function splitClauses(text: string): string[] {
     if (hasAmount) {
       out.push(carry ? `${carry} ${seg}` : seg);
       carry = "";
-    } else if (out.length && !carry && /\b(pakai|via|dari|ke|lewat|menggunakan|pake)\b/i.test(seg.slice(0, 8))) {
+    } else if (out.length && !carry && /\b(pakai|via|dari|ke|lewat|menggunakan|pake|using|with|from|to)\b/i.test(seg.slice(0, 8))) {
       out[out.length - 1] += ` ${seg}`; // keterangan rekening milik kalimat sebelumnya
     } else {
       carry = carry ? `${carry} ${seg}` : seg;
@@ -165,19 +168,20 @@ export function splitClauses(text: string): string[] {
 }
 
 // ---------------------------------------------------------------- jenis transaksi
-const LEND_RE = /\b(meminjamkan|minjamkan|pinjamkan|memberi pinjaman|memberikan pinjaman|kasih pinjam(?:an)?|kasih utang|minjami|meminjami|minjamin|pinjami|ngutangin|mengutangi|menghutangi|ngutangi|piutang)\b/;
+const LEND_RE = /\b(meminjamkan|minjamkan|pinjamkan|memberi pinjaman|memberikan pinjaman|kasih pinjam(?:an)?|kasih utang|minjami|meminjami|minjamin|pinjami|ngutangin|mengutangi|menghutangi|ngutangi|piutang|lent|lend|loaned|loan to|lending)\b/;
 const COLLECT_SUBJECT_RE = /(?:^|\s)(?!saya\b|aku\b|gue\b|gw\b|sy\b)([\p{L}]+)\s+(?:sudah\s+|udah\s+|telah\s+)?(?:bayar|membayar|melunasi|mengembalikan|balikin|nyicil|mencicil|membayarkan)\s+(?:utang|hutang|pinjaman|uang)/u;
-const COLLECT_RE = /\b(pelunasan piutang|dilunasi|dikembalikan oleh|pembayaran utang dari|menerima pelunasan|terima pelunasan)\b/;
-const REPAY_RE = /\b(bayar|membayar|melunasi|lunasi|cicil|mencicil|nyicil|membayarkan)\s+(?:utang|hutang|pinjaman)/;
-const BORROW_RE = /\b(meminjam|pinjam|minjam|ngutang|berutang|berhutang|utang|hutang|pinjaman|dipinjami|dipinjamkan|diutangi)\b/;
-const TRANSFER_RE = /\b(transfer|tf|kirim|pindahkan|pindah dana|pindah saldo|top ?up|topup|isi saldo|tarik tunai|setor tunai|tarik|setor)\b/;
-const INCOME_RE = /\b(terima|menerima|diterima|dapat|dapet|mendapat|mendapatkan|gaji|gajian|bonus|thr|dibayar|dibayarkan|pemasukan|cashback|komisi|honor|upah|dividen|bunga|untung|laba|penjualan|jual|menjual|dijual|jualan|hasil|pendapatan|penghasilan|angpao|hadiah|kado|insentif|refund|pengembalian dana)\b/;
-const EXPENSE_RE = /\b(beli|membeli|bayar|membayar|belanja|traktir|donasi|sedekah|sewa|langganan|cicilan|angsuran|ongkos|biaya|parkir|jajan|makan|isi bensin|isi pulsa|servis|service|keluar|habis|pengeluaran|bayarin|top ?up|topup)\b/;
+const COLLECT_SUBJECT_EN_RE = /(?:^|\s)(?!i\b|we\b|saya\b|aku\b)([\p{L}]+)\s+(?:has\s+|already\s+)?(?:paid me back|repaid me|paid back me|returned (?:my|the) (?:money|loan))/u;
+const COLLECT_RE = /\b(pelunasan piutang|dilunasi|dikembalikan oleh|pembayaran utang dari|menerima pelunasan|terima pelunasan|paid me back|repaid me|pays me back|paid back me|returned my (?:money|loan)|debt repayment from)\b/;
+const REPAY_RE = /\b(bayar|membayar|melunasi|lunasi|cicil|mencicil|nyicil|membayarkan)\s+(?:utang|hutang|pinjaman)|\b(?:paid|pay|repaid|repay)\s+(?:back|off)\b|\b(?:repaid|repay|repaying)\b/;
+const BORROW_RE = /\b(meminjam|pinjam|minjam|ngutang|berutang|berhutang|utang|hutang|pinjaman|dipinjami|dipinjamkan|diutangi|borrowed|borrow|borrowing|owe|debt|loan from)\b/;
+const TRANSFER_RE = /\b(transfer|tf|kirim|pindahkan|pindah dana|pindah saldo|top ?up|topup|isi saldo|tarik tunai|setor tunai|tarik|setor|transferred|send|sent|move|moved|withdraw|withdrew|deposit|deposited)\b/;
+const INCOME_RE = /\b(terima|menerima|diterima|dapat|dapet|mendapat|mendapatkan|gaji|gajian|bonus|thr|dibayar|dibayarkan|pemasukan|cashback|komisi|honor|upah|dividen|bunga|untung|laba|penjualan|jual|menjual|dijual|jualan|hasil|pendapatan|penghasilan|angpao|hadiah|kado|insentif|refund|pengembalian dana|received|receive|got|earned|earn|salary|income|sold|sell|revenue|wage|wages|paycheck|dividend|interest|reimbursement)\b/;
+const EXPENSE_RE = /\b(beli|membeli|bayar|membayar|belanja|traktir|donasi|sedekah|sewa|langganan|cicilan|angsuran|ongkos|biaya|parkir|jajan|makan|isi bensin|isi pulsa|servis|service|keluar|habis|pengeluaran|bayarin|top ?up|topup|bought|buy|paid|pay|spent|spend|purchase|purchased|bill|rent|subscription|installment|fee|fare|ate|eat|lunch|dinner|breakfast|coffee|groceries)\b/;
 
 const NAME_STOP = new Set([
   "rekening", "akun", "bank", "dompet", "uang", "rp", "sebesar", "sejumlah", "sebanyak", "untuk", "pakai", "via", "dari", "ke", "kepada",
   "karena", "tanggal", "hari", "tadi", "kemarin", "barusan", "lewat", "dengan", "sebesarnya", "saya", "aku", "yang", "nya", "sudah", "udah",
-  "belum", "lagi", "pada", "sama", "si", "pak", "bu", "mas", "mbak", "bang", "kak", "om", "tante", "teman", "temen", "kakak", "adik",
+  "belum", "lagi", "pada", "sama", "si", "the", "a", "my", "me", "back", "for", "to", "from", "account", "cash", "i", "and", "then", "in", "on", "of", "his", "her", "pak", "bu", "mas", "mbak", "bang", "kak", "om", "tante", "teman", "temen", "kakak", "adik",
 ]);
 const TITLES = new Set(["si", "pak", "bu", "mas", "mbak", "bang", "kak", "om", "tante", "teman", "temen", "kakak", "adik"]);
 
@@ -189,11 +193,14 @@ function extractPerson(clause: string, accounts: ParseAccount[], mode: "to" | "f
   const isName = (w: string) => /^\p{L}{2,}$/u.test(w) && !NAME_STOP.has(w) && !accountWords.has(w);
 
   if (mode === "subject") {
-    const m = COLLECT_SUBJECT_RE.exec(clause.toLowerCase());
+    const low = clause.toLowerCase();
+    const m = COLLECT_SUBJECT_RE.exec(low) ?? COLLECT_SUBJECT_EN_RE.exec(low);
     if (m && isName(m[1])) return titleCase(m[1]);
     return null;
   }
-  const preps = mode === "to" ? ["kepada", "ke", "sama", "pada", "untuk"] : ["dari", "oleh", "sama", "pada"];
+  const preps = mode === "to"
+    ? ["kepada", "ke", "sama", "pada", "untuk", "to", "lent", "lend", "loaned", "back"]
+    : ["dari", "oleh", "sama", "pada", "from", "by"];
   for (let i = 0; i < words.length; i++) {
     if (!preps.includes(words[i])) continue;
     let j = i + 1;
@@ -206,18 +213,19 @@ function extractPerson(clause: string, accounts: ParseAccount[], mode: "to" | "f
 }
 
 // ---------------------------------------------------------------- deskripsi
-const FILLER = /\b(tadi|barusan|baru saja|baru aja|hari ini|kemarin lusa|kemarin|sekarang|saya|aku|gue|gw|sebesar|sejumlah|sebanyak|sudah|udah|telah|pagi|siang|sore|malam|subuh)\b/gi;
+const FILLER = /\b(tadi|barusan|baru saja|baru aja|hari ini|kemarin lusa|kemarin|sekarang|saya|aku|gue|gw|sebesar|sejumlah|sebanyak|sudah|udah|telah|pagi|siang|sore|malam|subuh|yesterday|today|just|earlier|now|i|my|spent|morning|afternoon|evening|tonight|this|day before yesterday|ago)\b/gi;
 
 function buildDescription(clause: string, amountSpan: [number, number], accounts: ParseAccount[]): string {
   let t = clause.slice(0, amountSpan[0]) + " " + clause.slice(amountSpan[1]);
   t = t.replace(/\btanggal\s+\d{1,2}\b/gi, " ").replace(/\b\d{1,2}\s+hari\s+(?:yang\s+)?lalu\b/gi, " ");
+  t = t.replace(/\b(?:on\s+)?the\s+\d{1,2}(?:st|nd|rd|th)\b/gi, " ").replace(/\b\d{1,2}\s+days?\s+ago\b/gi, " ");
   t = t.replace(/\b(rp\.?|idr)\b/gi, " ");
   // buang "pakai cash", "dari Mandiri", "ke rekening BCA" hanya bila itu rekening yang dikenal
   for (const acc of accounts) {
     const key = acc.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    t = t.replace(new RegExp(`\\b(?:pakai|pake|via|dari|lewat|menggunakan|dengan|ke)\\s+(?:rekening\\s+|akun\\s+|bank\\s+)?${key}\\b`, "gi"), " ");
+    t = t.replace(new RegExp(`\\b(?:pakai|pake|via|dari|lewat|menggunakan|dengan|ke|using|with|from|to|by|into)\\s+(?:my\\s+|the\\s+)?(?:rekening\\s+|akun\\s+|bank\\s+|account\\s+)?${key}\\b`, "gi"), " ");
   }
-  t = t.replace(/\b(?:pakai|pake|via|dari|lewat|menggunakan|dengan)\s+(?:uang\s+)?(?:tunai|cash)\b/gi, " ");
+  t = t.replace(/\b(?:pakai|pake|via|dari|lewat|menggunakan|dengan|using|with|from|in|by)\s+(?:uang\s+)?(?:tunai|cash)\b/gi, " ");
   t = t.replace(FILLER, " ").replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "");
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
 }
@@ -258,7 +266,7 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
       kind = "debt_receivable";
       person = extractPerson(clause, ctx.accounts, "to");
       accountId = (fromM ?? mentions[0])?.account.id ?? null;
-    } else if (COLLECT_RE.test(lower) || (COLLECT_SUBJECT_RE.test(lower) && !/\b(saya|aku|gue|gw)\s+(?:sudah\s+)?(?:bayar|membayar|melunasi)/.test(lower))) {
+    } else if (COLLECT_RE.test(lower) || ((COLLECT_SUBJECT_RE.test(lower) || COLLECT_SUBJECT_EN_RE.test(lower)) && !/\b(saya|aku|gue|gw|i)\s+(?:sudah\s+|already\s+)?(?:bayar|membayar|melunasi|paid|repaid)/.test(lower))) {
       kind = "debt_collect";
       person = extractPerson(clause, ctx.accounts, "subject") ?? extractPerson(clause, ctx.accounts, "from");
       accountId = (toM ?? mentions[0])?.account.id ?? null;
@@ -270,12 +278,12 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
       kind = "debt_payable";
       person = extractPerson(clause, ctx.accounts, "from");
       accountId = (toM ?? mentions[0])?.account.id ?? null;
-    } else if (TRANSFER_RE.test(lower) && /\b(transfer|tf|pindah|top ?up|topup|isi saldo|tarik|setor)\b/.test(lower) && mentions.length > 0) {
+    } else if (TRANSFER_RE.test(lower) && /\b(transfer|transferred|tf|pindah|top ?up|topup|isi saldo|tarik|setor|send|sent|move|moved|withdraw|withdrew|deposit|deposited)\b/.test(lower) && mentions.length > 0) {
       kind = "transfer";
-      if (/\btarik tunai\b|\btarik\b/.test(lower)) {
+      if (/\btarik tunai\b|\btarik\b|\bwithdr(?:aw|ew)\b/.test(lower)) {
         toAccountId = cashAcc?.id ?? null;
         accountId = (mentions.find((m) => m.account.id !== cashAcc?.id) ?? fromM)?.account.id ?? null;
-      } else if (/\bsetor tunai\b|\bsetor\b/.test(lower)) {
+      } else if (/\bsetor tunai\b|\bsetor\b|\bdeposit(?:ed)?\b/.test(lower)) {
         accountId = cashAcc?.id ?? null;
         toAccountId = (mentions.find((m) => m.account.id !== cashAcc?.id) ?? toM)?.account.id ?? null;
       } else if (/\b(top ?up|topup|isi saldo)\b/.test(lower)) {
@@ -301,7 +309,7 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
     }
     const catKind = kind === "income" ? "income" : kind === "expense" ? "expense" : null;
     const categoryName = catKind ? suggestCategoryName(clause, catKind) : null;
-    if (kind === "transfer" && !description) description = "Transfer antar rekening";
+    if (kind === "transfer" && !description) description = ctx.locale === "en" ? "Transfer between accounts" : "Transfer antar rekening";
 
     items.push({
       kind, amount: amt.value, description, categoryName, accountId, toAccountId, person, occurredAt, sourceText: clause,

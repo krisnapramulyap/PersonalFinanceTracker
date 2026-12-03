@@ -1,0 +1,146 @@
+import type { Locale } from "./config";
+
+/**
+ * Pesan galat dari server (HttpError, zod, `raise exception` SQL) ditulis dalam bahasa Indonesia di sumbernya.
+ * Saat bahasa permintaan = en, teks diterjemahkan lewat tabel ini (kunci = teks Indonesia persis).
+ * Tes `server-errors.test.ts` memindai seluruh literal di kode/SQL agar tidak ada yang terlewat.
+ */
+export const EXACT_EN: Record<string, string> = {
+  // http.ts
+  "Permintaan ditolak.": "Request rejected.",
+  "Silakan masuk terlebih dahulu.": "Please sign in first.",
+  "Body harus berupa JSON.": "The request body must be JSON.",
+  "Data yang sama sudah tersimpan.": "The same data has already been saved.",
+  "Data masih dipakai oleh data lain, atau referensinya tidak valid.": "The data is still used by other records, or its reference is invalid.",
+  "Data tidak memenuhi aturan validasi.": "The data doesn't meet the validation rules.",
+  "Format data tidak valid.": "Invalid data format.",
+  "Tidak diizinkan.": "Not allowed.",
+  "Terjadi kesalahan di server.": "A server error occurred.",
+  // backup
+  "Berkas cadangan dibuat oleh versi aplikasi yang lebih baru.": "The backup file was created by a newer version of the app.",
+  "Cadangan terlalu besar.": "The backup is too large.",
+  "Konfirmasi penggantian data diperlukan.": "Confirmation to replace data is required.",
+  "Berkas kosong.": "The file is empty.",
+  "Berkas terlalu besar untuk dipulihkan lewat aplikasi (maks. ±4 MB terkompresi).": "The file is too large to restore through the app (max. ~4 MB compressed).",
+  "Berkas terkompresi tidak valid.": "The compressed file is invalid.",
+  "Berkas bukan JSON yang valid.": "The file isn't valid JSON.",
+  // entries
+  "Pilih kategori.": "Select a category.",
+  "Pilih rekening tujuan.": "Select a destination account.",
+  "Isi nama orangnya.": "Enter the person's name.",
+  // bills / subscriptions / savings / debts / accounts / categories
+  "Cicilan terbayar melebihi total cicilan.": "Paid installments exceed the total.",
+  "Tagihan sekali bayar tidak memakai cicilan.": "A one-time bill can't have installments.",
+  "Tagihan tidak ditemukan.": "Bill not found.",
+  "Tidak ada perubahan.": "No changes.",
+  "Langganan tidak ditemukan.": "Subscription not found.",
+  "Target tidak ditemukan.": "Goal not found.",
+  "Rekening tidak ditemukan.": "Account not found.",
+  "Kategori tidak ditemukan.": "Category not found.",
+  "Data tidak ditemukan.": "Data not found.",
+  "Nama kategori sudah dipakai.": "That category name is already in use.",
+  "Nama rekening sudah dipakai.": "That account name is already in use.",
+  "Rekening ini sudah dipakai oleh transaksi atau jadwal. Nonaktifkan saja agar riwayat tetap utuh.": "This account is used by transactions or schedules. Deactivate it instead to keep the history intact.",
+  "Tidak bisa dibatalkan: penarikan setelahnya akan melebihi dana terkumpul.": "Can't be undone: later withdrawals would exceed the collected funds.",
+  // transaksi, lampiran, impor
+  "Transaksi tidak ditemukan atau tidak dapat diubah dari sini.": "Transaction not found or can't be edited from here.",
+  "Parameter filter tidak valid.": "Invalid filter parameters.",
+  "Parameter tidak valid.": "Invalid parameters.",
+  "Format berkas tidak didukung (JPG, PNG, WebP, atau PDF).": "Unsupported file format (JPG, PNG, WebP, or PDF).",
+  "Ukuran berkas maksimal 4 MB.": "File size is limited to 4 MB.",
+  "Transaksi untuk lampiran ini tidak ditemukan.": "The transaction for this attachment wasn't found.",
+  "Lampiran tidak ditemukan.": "Attachment not found.",
+  "Riwayat impor tidak ditemukan.": "Import history not found.",
+  "Format tidak didukung. Gunakan .xlsx atau .csv (simpan ulang berkas .xls sebagai .xlsx).": "Unsupported format. Use .xlsx or .csv (re-save .xls files as .xlsx).",
+  "Berkas Excel tidak bisa dibaca atau rusak.": "The Excel file can't be read or is corrupted.",
+  "Berkas tidak berisi data.": "The file contains no data.",
+  "Tidak ada baris untuk diimpor.": "There are no rows to import.",
+  "Maksimal 2.000 baris per impor.": "A maximum of 2,000 rows per import.",
+  // laporan, ekspor, dasbor
+  "Parameter ekspor tidak valid.": "Invalid export parameters.",
+  "Parameter periode tidak valid.": "Invalid period parameters.",
+  "Parameter bulan tidak valid.": "Invalid month parameter.",
+  "Tanggal akhir harus setelah tanggal awal.": "The end date must be after the start date.",
+  "Zona waktu tidak valid.": "Invalid time zone.",
+  // auth
+  "Terlalu banyak percobaan. Coba lagi nanti.": "Too many attempts. Please try again later.",
+  "Email sudah terdaftar. Silakan masuk.": "That email is already registered. Please sign in.",
+  "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.": "Too many sign-in attempts. Try again in 15 minutes.",
+  "Email atau kata sandi salah.": "Incorrect email or password.",
+  "Terlalu banyak permintaan. Coba lagi dalam 1 jam.": "Too many requests. Try again in 1 hour.",
+  "Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.": "The link is invalid or has expired. Request a new one.",
+  "Jika email terdaftar, tautan untuk mengatur ulang kata sandi telah dikirim.": "If the email is registered, a link to reset the password has been sent.",
+  // AI
+  "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.": "The AI assistant isn't enabled (GEMINI_API_KEY isn't set). The automatic analysis is still available.",
+  "Terlalu banyak pertanyaan. Coba lagi sebentar.": "Too many questions. Try again shortly.",
+  "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.": "The AI assistant can't be reached right now. Try again later.",
+  // zod
+  "Nama tagihan wajib diisi": "Bill name is required",
+  "Nominal harus lebih dari 0": "Amount must be greater than 0",
+  "Tanggal jatuh tempo tidak valid": "Invalid due date",
+  "Tulis pertanyaan Anda.": "Write your question.",
+  "Sebutkan id atau all.": "Provide an id or all.",
+  "Nama wajib diisi": "Name is required",
+  "Email tidak valid": "Invalid email",
+  "Kata sandi minimal 8 karakter": "Password must be at least 8 characters",
+  "Nama kategori wajib diisi": "Category name is required",
+  "Warna tidak valid": "Invalid color",
+  "Bulan tidak valid": "Invalid month",
+  "Nominal anggaran harus lebih dari 0": "Budget amount must be greater than 0",
+  "Nama orang wajib diisi": "Person's name is required",
+  "Nama rekening wajib diisi": "Account name is required",
+  "Nama target wajib diisi": "Goal name is required",
+  "Target harus lebih dari 0": "Target must be greater than 0",
+  "Nama langganan wajib diisi": "Subscription name is required",
+  "Tanggal pembayaran tidak valid": "Invalid payment date",
+  // SQL raise exception
+  "Anggaran hanya bisa dibuat untuk kategori pengeluaran": "Budgets can only be created for expense categories",
+  "Data utang/piutang tidak ditemukan": "Debt/loan record not found",
+  "Hanya pembayaran langganan yang terakhir yang bisa dibatalkan.": "Only the latest subscription payment can be undone.",
+  "Hanya pembayaran tagihan yang terakhir yang bisa dibatalkan.": "Only the latest bill payment can be undone.",
+  "Jenis mutasi tidak valid": "Invalid movement type",
+  "Kategori tidak sesuai dengan jenis transaksi": "The category doesn't match the transaction type",
+  "Langganan ini nonaktif": "This subscription is inactive",
+  "Langganan tidak ditemukan": "Subscription not found",
+  "Nominal pembayaran harus lebih dari 0": "Payment amount must be greater than 0",
+  "Nominal transfer harus lebih dari 0": "Transfer amount must be greater than 0",
+  "Pilih rekening untuk membayar langganan": "Select an account to pay the subscription",
+  "Pilih rekening untuk membayar tagihan": "Select an account to pay the bill",
+  "Rekening asal dan tujuan tidak boleh sama": "The source and destination accounts can't be the same",
+  "Tagihan ini sudah selesai / nonaktif": "This bill is already completed / inactive",
+  "Tagihan tidak ditemukan": "Bill not found",
+  "Target tabungan ini sudah diarsipkan": "This savings goal is already archived",
+  "Target tabungan tidak ditemukan": "Savings goal not found",
+  "Tidak terautentikasi": "Not authenticated",
+  "Transaksi ini terhubung dengan utang/piutang. Kelola dari halaman Utang & Piutang.": "This transaction is linked to a debt/loan. Manage it from the Debts & Loans page.",
+  "Transaksi tidak ditemukan": "Transaction not found",
+};
+
+/** Pesan bervariabel. Hasil `(m) => ...` diterjemahkan dari kecocokan regex pada teks Indonesia. */
+export const PATTERNS_EN: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^Berkas cadangan tidak valid \((.*)\)\.$/s, (m) => `The backup file is invalid (${m[1]}).`],
+  [/^Berkas cadangan tidak valid: ada baris (.+) tanpa id\.$/, (m) => `The backup file is invalid: a row in ${m[1]} has no id.`],
+  [/^Berkas cadangan tidak valid: (.*)$/s, (m) => `The backup file is invalid: ${m[1] === "format salah" ? "wrong format" : m[1]}`],
+  [/^Berkas cadangan tidak konsisten \((.*) merujuk data yang tidak ada\)\.$/, (m) => `The backup file is inconsistent (${m[1]} refers to data that doesn't exist).`],
+  [/^Gagal memulihkan data ([^:]+): (.*)$/s, (m) => `Failed to restore ${m[1]} data: ${m[2] === "data tidak valid" ? "invalid data" : m[2]}`],
+  [/^Tidak ada (utang|piutang) aktif atas nama (.*)\.$/s, (m) => `There is no active ${m[1] === "utang" ? "debt" : "loan"} under the name ${m[2]}.`],
+  [/^Nominal melebihi sisa \((.*)\)\.$/, (m) => `Amount exceeds the remaining balance (${m[1]}).`],
+  [/^Penarikan melebihi dana terkumpul \((.*)\)\.$/, (m) => `Withdrawal exceeds the collected funds (${m[1]}).`],
+  [/^Saldo rekening tidak cukup untuk dialokasikan\. Tersedia (.*)\.$/, (m) => `Account balance isn't enough to allocate. Available: ${m[1]}.`],
+  [/^(.*): tidak valid$/, (m) => `${m[1]}: invalid`],
+];
+
+/** Terjemahkan pesan server; teks yang tidak dikenal dikembalikan apa adanya. */
+export function translateServerMessage(locale: Locale, message: string): string {
+  if (locale === "id") return message;
+  const exact = EXACT_EN[message];
+  if (exact) return exact;
+  for (const [re, fn] of PATTERNS_EN) {
+    const m = message.match(re);
+    if (m) return fn(m);
+  }
+  // pesan zod berformat "path: pesan"
+  const colon = message.match(/^([\w.]+): (.*)$/s);
+  if (colon && EXACT_EN[colon[2]]) return `${colon[1]}: ${EXACT_EN[colon[2]]}`;
+  return message;
+}

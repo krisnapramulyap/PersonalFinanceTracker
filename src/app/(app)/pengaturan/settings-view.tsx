@@ -8,6 +8,9 @@ import { InstallButton } from "@/components/pwa";
 import { Card, CardTitle } from "@/components/ui";
 import { clearLocalData } from "@/lib/offline";
 import { api } from "@/lib/api";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useT } from "@/i18n/provider";
+import type { MsgKey } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 
 type Theme = "light" | "dark" | "system";
@@ -19,6 +22,7 @@ export function applyTheme(t: Theme) {
 }
 
 export function SettingsView() {
+  const t = useT();
   const router = useRouter();
   const [theme, setTheme] = useState<Theme>("system");
 
@@ -30,22 +34,22 @@ export function SettingsView() {
     const me = await api<{ id: string }>("/api/auth/me").catch(() => null);
     if (me) await clearLocalData(me.id);
     await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
-    toast.success("Anda telah keluar.");
+    toast.success(t("auth.logout.done"));
     router.replace("/login");
     router.refresh();
   }
 
   const themes: { key: Theme; label: string; icon: typeof Sun }[] = [
-    { key: "light", label: "Terang", icon: Sun }, { key: "dark", label: "Gelap", icon: Moon }, { key: "system", label: "Otomatis", icon: SunMoon },
+    { key: "light", label: t("settings.theme.light"), icon: Sun }, { key: "dark", label: t("settings.theme.dark"), icon: Moon }, { key: "system", label: t("settings.theme.system"), icon: SunMoon },
   ];
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-xl font-bold">Pengaturan</h1>
+      <h1 className="text-xl font-bold">{t("settings.title")}</h1>
 
       <Card>
-        <CardTitle>Tampilan</CardTitle>
-        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tema">
+        <CardTitle>{t("settings.appearance")}</CardTitle>
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("settings.theme")}>
           {themes.map((t) => (
             <button
               key={t.key}
@@ -61,15 +65,21 @@ export function SettingsView() {
         </div>
       </Card>
 
+      <Card>
+        <CardTitle>{t("settings.language")}</CardTitle>
+        <LanguageSwitcher />
+        <p className="mt-2 text-xs text-slate-500">{t("settings.language.hint")}</p>
+      </Card>
+
       <Card className="p-0 sm:p-0">
         <Link href="/pengaturan/kategori" className="flex items-center gap-3 p-4">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Tags className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">Kategori</span><span className="block text-xs text-slate-500">Tambah, ubah, atau hapus kategori pemasukan & pengeluaran</span></span>
+          <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.categories")}</span><span className="block text-xs text-slate-500">{t("settings.categories.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
         <Link href="/pengaturan/cadangan" className="flex items-center gap-3 border-t border-slate-100 p-4 dark:border-slate-800">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><DatabaseBackup className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">Cadangan & Pemulihan</span><span className="block text-xs text-slate-500">Unduh seluruh data atau pulihkan dari berkas cadangan</span></span>
+          <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.backup")}</span><span className="block text-xs text-slate-500">{t("settings.backup.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
       </Card>
@@ -77,27 +87,28 @@ export function SettingsView() {
       <NotificationPrefs />
 
       <Card>
-        <CardTitle>Aplikasi</CardTitle>
-        <p className="mb-3 flex items-start gap-2 text-sm text-slate-500"><Smartphone className="mt-0.5 h-4 w-4 shrink-0" /> Pasang di layar utama agar terbuka seperti aplikasi biasa dan tetap bisa dipakai saat offline.</p>
+        <CardTitle>{t("settings.app")}</CardTitle>
+        <p className="mb-3 flex items-start gap-2 text-sm text-slate-500"><Smartphone className="mt-0.5 h-4 w-4 shrink-0" /> {t("settings.app.desc")}</p>
         <InstallButton />
       </Card>
 
       <button onClick={logout} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-semibold text-red-600 dark:border-slate-700">
-        <LogOut className="h-4 w-4" /> Keluar
+        <LogOut className="h-4 w-4" /> {t("auth.logout")}
       </button>
     </div>
   );
 }
 
-const PREF_ITEMS: { key: string; label: string; hint: string }[] = [
-  { key: "bills", label: "Tagihan & langganan", hint: "Jatuh tempo tagihan, cicilan, dan langganan manual" },
-  { key: "debts", label: "Utang & piutang", hint: "Mendekati atau melewati jatuh tempo" },
-  { key: "budgets", label: "Anggaran", hint: "Saat terpakai 80% dan saat terlampaui" },
-  { key: "savings", label: "Target tabungan", hint: "Tenggat dalam 30 hari dan belum tercapai" },
-  { key: "daily_log", label: "Pengingat catat harian", hint: "Setelah pukul 19.00 bila belum ada transaksi hari ini" },
+const PREF_ITEMS: { key: string; label: MsgKey; hint: MsgKey }[] = [
+  { key: "bills", label: "settings.notif.bills", hint: "settings.notif.bills.hint" },
+  { key: "debts", label: "settings.notif.debts", hint: "settings.notif.debts.hint" },
+  { key: "budgets", label: "settings.notif.budgets", hint: "settings.notif.budgets.hint" },
+  { key: "savings", label: "settings.notif.savings", hint: "settings.notif.savings.hint" },
+  { key: "daily_log", label: "settings.notif.daily", hint: "settings.notif.daily.hint" },
 ];
 
 function NotificationPrefs() {
+  const t = useT();
   const [prefs, setPrefs] = useState<Record<string, boolean | number> | null>(null);
   useEffect(() => { api<{ notification_prefs: Record<string, boolean | number> }>("/api/preferences").then((r) => setPrefs(r.notification_prefs)).catch(() => {}); }, []);
 
@@ -106,18 +117,18 @@ function NotificationPrefs() {
     const next = !prefs[key];
     setPrefs({ ...prefs, [key]: next });
     try { await api("/api/preferences", { method: "PATCH", body: { [key]: next } }); }
-    catch { setPrefs(prefs); toast.error("Gagal menyimpan pengaturan."); }
+    catch { setPrefs(prefs); toast.error(t("settings.notif.saveFail")); }
   }
 
   return (
     <Card>
-      <CardTitle>Notifikasi</CardTitle>
+      <CardTitle>{t("settings.notif")}</CardTitle>
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
         {PREF_ITEMS.map((i) => (
           <li key={i.key} className="flex items-center gap-3 py-2.5">
             <label htmlFor={`pref-${i.key}`} className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">{i.label}</span>
-              <span className="block text-xs text-slate-500">{i.hint}</span>
+              <span className="block text-sm font-medium">{t(i.label)}</span>
+              <span className="block text-xs text-slate-500">{t(i.hint)}</span>
             </label>
             <input id={`pref-${i.key}`} type="checkbox" role="switch" disabled={!prefs} checked={!!prefs?.[i.key]} onChange={() => toggle(i.key)} className="h-5 w-5 accent-emerald-600" />
           </li>

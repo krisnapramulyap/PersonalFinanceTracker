@@ -70,3 +70,11 @@ test("teks kosong tidak error", () => {
   assert.equal(r.total, null);
   assert.deepEqual(r.items, []);
 });
+
+test("struk berbahasa Inggris", () => {
+  const r = parseReceiptText(["Green Coffee House", "Date: 12/11/2026 14:30", "Latte 2 x 30.000 60.000", "Croissant 25.000", "Subtotal 85.000", "Tax 8.500", "Total Due 93.500", "Cash tendered 100.000", "Change 6.500", "Paid by Visa"].join("\n"), new Date(2026, 11, 2));
+  assert.equal(r.total, 93500);
+  assert.equal(r.merchant, "Green Coffee House");
+  assert.equal(r.categoryName, "Makanan & Minuman");
+  assert.equal(r.paymentMethod, "credit");
+});

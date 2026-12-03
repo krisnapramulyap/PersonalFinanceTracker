@@ -5,6 +5,9 @@ import { ArrowDownRight, ArrowUpRight, FileSpreadsheet, FileText, FileDown } fro
 import { toast } from "sonner";
 import { Button, Card, CardTitle, EmptyState, Input, Skeleton } from "@/components/ui";
 import { IconBadge } from "@/components/category-icon";
+import { useLocale, useT } from "@/i18n/provider";
+import type { MsgKey } from "@/i18n/messages";
+import type { TFn } from "@/i18n/translate";
 import { api } from "@/lib/api";
 import { useDataChanged } from "@/lib/events";
 import { formatCompact, formatDate, formatDayLabel, formatMonthLabel, formatRupiah } from "@/lib/format";
@@ -13,47 +16,50 @@ import type { ExportRow, ReportData } from "@/server/reports";
 import { cn, friendlyError } from "@/lib/utils";
 
 type Key = "month" | "lastmonth" | "3months" | "year" | "custom";
-const OPTIONS: { key: Key; label: string }[] = [
-  { key: "month", label: "Bulan ini" }, { key: "lastmonth", label: "Bulan lalu" }, { key: "3months", label: "3 bulan" },
-  { key: "year", label: "Tahun ini" }, { key: "custom", label: "Pilih tanggal" },
+const OPTIONS: { key: Key; label: MsgKey }[] = [
+  { key: "month", label: "period.month" }, { key: "lastmonth", label: "rp.lastMonth" }, { key: "3months", label: "rp.3months" },
+  { key: "year", label: "period.year" }, { key: "custom", label: "period.custom" },
 ];
 const INCOME = "#059669";
 const EXPENSE = "#dc2626";
 
-function rangeFor(key: Key, custom: { from: string; to: string }) {
+function rangeFor(key: Key, custom: { from: string; to: string }, t: TFn) {
   const n = new Date();
   const first = (y: number, m: number) => new Date(y, m, 1);
   switch (key) {
     case "lastmonth": return { start: first(n.getFullYear(), n.getMonth() - 1), end: first(n.getFullYear(), n.getMonth()), label: formatMonthLabel(`${first(n.getFullYear(), n.getMonth() - 1).getFullYear()}-${String(first(n.getFullYear(), n.getMonth() - 1).getMonth() + 1).padStart(2, "0")}`) };
-    case "3months": return { start: first(n.getFullYear(), n.getMonth() - 2), end: first(n.getFullYear(), n.getMonth() + 1), label: "3 bulan terakhir" };
-    case "year": return { start: first(n.getFullYear(), 0), end: first(n.getFullYear() + 1, 0), label: `Tahun ${n.getFullYear()}` };
+    case "3months": return { start: first(n.getFullYear(), n.getMonth() - 2), end: first(n.getFullYear(), n.getMonth() + 1), label: t("rp.last3") };
+    case "year": return { start: first(n.getFullYear(), 0), end: first(n.getFullYear() + 1, 0), label: t("rp.yearOf", { y: n.getFullYear() }) };
     case "custom": {
       const [fy, fm, fd] = custom.from.split("-").map(Number);
       const [ty, tm, td] = custom.to.split("-").map(Number);
       const s = new Date(fy, fm - 1, fd), e = new Date(ty, tm - 1, td + 1);
-      return { start: s, end: e > s ? e : new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1), label: `${formatDate(custom.from)} s/d ${formatDate(custom.to)}` };
+      return { start: s, end: e > s ? e : new Date(s.getFullYear(), s.getMonth(), s.getDate() + 1), label: t("rp.range", { from: formatDate(custom.from), to: formatDate(custom.to) }) };
     }
     default: return { start: first(n.getFullYear(), n.getMonth()), end: first(n.getFullYear(), n.getMonth() + 1), label: formatMonthLabel(`${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`) };
   }
 }
 
 function Delta({ cur, prev, goodWhenUp }: { cur: number; prev: number; goodWhenUp: boolean }) {
-  if (prev <= 0) return <p className="mt-1 text-xs text-slate-500">Tidak ada pembanding</p>;
+  const t = useT();
+  if (prev <= 0) return <p className="mt-1 text-xs text-slate-500">{t("rp.noCompare")}</p>;
   const pct = ((cur - prev) / prev) * 100;
-  if (Math.abs(pct) < 0.5) return <p className="mt-1 text-xs text-slate-500">Sama dengan periode sebelumnya</p>;
+  if (Math.abs(pct) < 0.5) return <p className="mt-1 text-xs text-slate-500">{t("rp.same")}</p>;
   const up = pct > 0;
   const good = up === goodWhenUp;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
-  return <p className={cn("mt-1 flex items-center gap-0.5 text-xs font-medium", good ? "text-income dark:text-income-dark" : "text-expense dark:text-expense-dark")}><Icon className="h-3.5 w-3.5" />{Math.abs(pct).toFixed(0)}% vs periode sebelumnya</p>;
+  return <p className={cn("mt-1 flex items-center gap-0.5 text-xs font-medium", good ? "text-income dark:text-income-dark" : "text-expense dark:text-expense-dark")}><Icon className="h-3.5 w-3.5" />{t("rp.vsPrev", { pct: Math.abs(pct).toFixed(0) })}</p>;
 }
 
 export function ReportsView() {
+  const t = useT();
+  const locale = useLocale();
   const [key, setKey] = useState<Key>("month");
   const [custom, setCustom] = useState({ from: toDateInput(new Date()), to: toDateInput(new Date()) });
   const [data, setData] = useState<ReportData | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const range = useMemo(() => rangeFor(key, custom), [key, custom]);
+  const range = useMemo(() => rangeFor(key, custom, t), [key, custom, t]);
   const params = useMemo(() => ({ start: range.start.toISOString(), end: range.end.toISOString(), tz: deviceTimeZone() }), [range]);
 
   const load = useCallback(async () => {
@@ -67,13 +73,13 @@ export function ReportsView() {
     try {
       const qs = new URLSearchParams({ ...params, format, label: range.label }).toString();
       const res = await fetch(`/api/export?${qs}`, { credentials: "same-origin" });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Ekspor gagal");
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? t("rp.exportFail"));
       const blob = await res.blob();
       const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? `keuangan.${format}`;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      toast.success(format === "xlsx" ? "File Excel diunduh." : "File CSV diunduh.");
+      toast.success(format === "xlsx" ? t("rp.xlsxDone") : t("rp.csvDone"));
     } catch (e) { toast.error(friendlyError(e)); }
     setBusy(null);
   }
@@ -84,32 +90,32 @@ export function ReportsView() {
     try {
       const { rows } = await api<{ rows: ExportRow[] }>("/api/export", { query: { ...params, format: "json" } });
       const { downloadReportPdf } = await import("@/lib/pdf-report");
-      await downloadReportPdf(data, rows, range.label, `laporan_${toDateInput(range.start)}.pdf`, data.totals.tx_count > rows.length);
-      toast.success("File PDF diunduh.");
+      await downloadReportPdf(data, rows, range.label, t("ex.pdf.file", { d: toDateInput(range.start) }), data.totals.tx_count > rows.length, locale);
+      toast.success(t("rp.pdfDone"));
     } catch (e) { toast.error(friendlyError(e)); }
     setBusy(null);
   }
 
-  const t = data?.totals;
+  const tot = data?.totals;
   const chart = (data?.series ?? []).map((s) => ({ ...s, label: data?.granularity === "day" ? formatDayLabel(s.bucket) : formatMonthLabel(s.bucket, false) }));
   const empty = data && data.totals.tx_count === 0;
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <h1 className="text-xl font-bold">Laporan</h1>
+      <h1 className="text-xl font-bold">{t("rp.title")}</h1>
 
       <div className="-mx-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
         <div className="flex gap-2">
           {OPTIONS.map((o) => (
             <button key={o.key} onClick={() => setKey(o.key)} aria-pressed={key === o.key}
-              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium", key === o.key ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 dark:border-slate-700")}>{o.label}</button>
+              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium", key === o.key ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 dark:border-slate-700")}>{t(o.label)}</button>
           ))}
         </div>
       </div>
       {key === "custom" && (
         <div className="grid grid-cols-2 gap-3">
-          <Input type="date" aria-label="Dari tanggal" value={custom.from} max={custom.to} onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
-          <Input type="date" aria-label="Sampai tanggal" value={custom.to} min={custom.from} onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
+          <Input type="date" aria-label={t("tx.from")} value={custom.from} max={custom.to} onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
+          <Input type="date" aria-label={t("tx.to")} value={custom.to} min={custom.from} onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
         </div>
       )}
       <p className="px-1 text-sm text-slate-500">{range.label}</p>
@@ -117,26 +123,26 @@ export function ReportsView() {
       {!data ? <Skeleton className="h-64" /> : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Card><p className="text-xs text-slate-500">Pemasukan</p><p className="tabular mt-1 truncate text-lg font-bold text-income dark:text-income-dark">{formatRupiah(t!.income)}</p><Delta cur={t!.income} prev={data.previous.income} goodWhenUp /></Card>
-            <Card><p className="text-xs text-slate-500">Pengeluaran</p><p className="tabular mt-1 truncate text-lg font-bold text-expense dark:text-expense-dark">{formatRupiah(t!.expense)}</p><Delta cur={t!.expense} prev={data.previous.expense} goodWhenUp={false} /></Card>
-            <Card><p className="text-xs text-slate-500">Selisih</p><p className={cn("tabular mt-1 truncate text-lg font-bold", t!.net < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(t!.net)}</p><p className="mt-1 text-xs text-slate-500">{t!.savings_rate === null ? "—" : `${t!.savings_rate.toFixed(0)}% dari pemasukan`}</p></Card>
-            <Card><p className="text-xs text-slate-500">Rata-rata/hari</p><p className="tabular mt-1 truncate text-lg font-bold">{formatRupiah(Math.round(t!.avg_daily_expense))}</p><p className="mt-1 text-xs text-slate-500">{t!.tx_count} transaksi</p></Card>
+            <Card><p className="text-xs text-slate-500">{t("common.income")}</p><p className="tabular mt-1 truncate text-lg font-bold text-income dark:text-income-dark">{formatRupiah(tot!.income)}</p><Delta cur={tot!.income} prev={data.previous.income} goodWhenUp /></Card>
+            <Card><p className="text-xs text-slate-500">{t("common.expense")}</p><p className="tabular mt-1 truncate text-lg font-bold text-expense dark:text-expense-dark">{formatRupiah(tot!.expense)}</p><Delta cur={tot!.expense} prev={data.previous.expense} goodWhenUp={false} /></Card>
+            <Card><p className="text-xs text-slate-500">{t("rp.diff")}</p><p className={cn("tabular mt-1 truncate text-lg font-bold", tot!.net < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(tot!.net)}</p><p className="mt-1 text-xs text-slate-500">{tot!.savings_rate === null ? "—" : t("rp.ofIncome", { pct: tot!.savings_rate.toFixed(0) })}</p></Card>
+            <Card><p className="text-xs text-slate-500">{t("rp.avgDaily")}</p><p className="tabular mt-1 truncate text-lg font-bold">{formatRupiah(Math.round(tot!.avg_daily_expense))}</p><p className="mt-1 text-xs text-slate-500">{t("tx.count", { n: tot!.tx_count })}</p></Card>
           </div>
 
           <Card>
-            <CardTitle>Unduh laporan</CardTitle>
+            <CardTitle>{t("rp.download")}</CardTitle>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Button variant="secondary" onClick={() => download("xlsx")} loading={busy === "xlsx"}><FileSpreadsheet className="h-4 w-4" /> Excel (.xlsx)</Button>
               <Button variant="secondary" onClick={() => download("csv")} loading={busy === "csv"}><FileText className="h-4 w-4" /> CSV</Button>
               <Button variant="secondary" onClick={pdf} loading={busy === "pdf"}><FileDown className="h-4 w-4" /> PDF</Button>
             </div>
-            <p className="mt-2 text-xs text-slate-500">Mencakup periode di atas. Transfer & utang tampil di daftar transaksi tetapi tidak dihitung sebagai pemasukan/pengeluaran.</p>
+            <p className="mt-2 text-xs text-slate-500">{t("rp.downloadNote")}</p>
           </Card>
 
-          {empty ? <Card><EmptyState icon={<FileText className="h-6 w-6" />} title="Belum ada transaksi di periode ini" /></Card> : (
+          {empty ? <Card><EmptyState icon={<FileText className="h-6 w-6" />} title={t("rp.empty")} /></Card> : (
             <>
               <Card>
-                <CardTitle>{data.granularity === "day" ? "Per hari" : "Per bulan"}</CardTitle>
+                <CardTitle>{data.granularity === "day" ? t("rp.perDay") : t("rp.perMonth")}</CardTitle>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chart} margin={{ left: -12, right: 4, top: 4 }}>
@@ -145,23 +151,23 @@ export function ReportsView() {
                       <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => formatCompact(Number(v))} width={52} />
                       <Tooltip formatter={(v) => formatRupiah(Number(v))} />
                       <Legend />
-                      <Bar dataKey="income" name="Pemasukan" fill={INCOME} isAnimationActive={false} radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="expense" name="Pengeluaran" fill={EXPENSE} isAnimationActive={false} radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="income" name={t("common.income")} fill={INCOME} isAnimationActive={false} radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="expense" name={t("common.expense")} fill={EXPENSE} isAnimationActive={false} radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </Card>
 
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <CategoryCard title="Pengeluaran per kategori" rows={data.expense_by_category} />
-                <CategoryCard title="Pemasukan per kategori" rows={data.income_by_category} />
+                <CategoryCard title={t("rp.expByCat")} rows={data.expense_by_category} />
+                <CategoryCard title={t("rp.incByCat")} rows={data.income_by_category} />
               </div>
 
               <Card>
-                <CardTitle>Per rekening</CardTitle>
+                <CardTitle>{t("rp.perAccount")}</CardTitle>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[30rem] text-sm">
-                    <thead className="text-left text-xs uppercase tracking-wide text-slate-500"><tr><th className="py-2 pr-2 font-semibold">Rekening</th><th className="px-2 text-right font-semibold">Masuk</th><th className="px-2 text-right font-semibold">Keluar</th><th className="pl-2 text-right font-semibold">Saldo</th></tr></thead>
+                    <thead className="text-left text-xs uppercase tracking-wide text-slate-500"><tr><th className="py-2 pr-2 font-semibold">{t("common.account")}</th><th className="px-2 text-right font-semibold">{t("rp.in")}</th><th className="px-2 text-right font-semibold">{t("rp.out")}</th><th className="pl-2 text-right font-semibold">{t("common.balance")}</th></tr></thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {data.by_account.map((a) => (
                         <tr key={a.id}><td className="py-2 pr-2 font-medium">{a.name}</td><td className="tabular px-2 text-right text-income dark:text-income-dark">{formatRupiah(a.income)}</td><td className="tabular px-2 text-right text-expense dark:text-expense-dark">{formatRupiah(a.expense)}</td><td className="tabular pl-2 text-right font-semibold">{formatRupiah(a.balance)}</td></tr>
@@ -173,11 +179,11 @@ export function ReportsView() {
 
               {data.top_expenses.length > 0 && (
                 <Card>
-                  <CardTitle>Pengeluaran terbesar</CardTitle>
+                  <CardTitle>{t("rp.topExpenses")}</CardTitle>
                   <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                     {data.top_expenses.map((x) => (
                       <li key={x.id} className="flex items-center gap-3 py-2.5">
-                        <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{x.description || x.category_name || "Pengeluaran"}</p><p className="truncate text-xs text-slate-500">{x.category_name ?? "Tanpa kategori"} · {x.account_name} · {formatDate(x.occurred_at)}</p></div>
+                        <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{x.description || x.category_name || t("rp.expenseWord")}</p><p className="truncate text-xs text-slate-500">{x.category_name ?? t("rp.uncategorized")} · {x.account_name} · {formatDate(x.occurred_at)}</p></div>
                         <p className="tabular text-sm font-semibold text-expense dark:text-expense-dark">{formatRupiah(x.amount)}</p>
                       </li>
                     ))}

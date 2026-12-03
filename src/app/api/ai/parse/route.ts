@@ -31,7 +31,7 @@ const SCHEMA = {
 };
 
 export async function POST(request: Request) {
-  try { assertSameOrigin(request); } catch (e) { return errorResponse(e); }
+  try { assertSameOrigin(request); } catch (e) { return await errorResponse(e); }
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!aiEnabled()) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   const text = body?.text?.trim().slice(0, 1000);
   if (!text) return NextResponse.json({ error: "bad_request" }, { status: 400 });
 
-  const prompt = `Kamu asisten pencatat keuangan pribadi. Ubah kalimat berbahasa Indonesia berikut menjadi daftar transaksi.
+  const prompt = `Kamu asisten pencatat keuangan pribadi. Ubah kalimat berikut (bahasa Indonesia atau Inggris, mis. "20k" = 20000, "1.5 million" = 1500000) menjadi daftar transaksi.
 Aturan:
 - Satu kalimat dapat berisi beberapa transaksi; pisahkan.
 - amount = Rupiah bilangan bulat ("20 ribu" = 20000, "7 juta" = 7000000). Jika tidak ada nominal, jangan buat transaksi. JANGAN mengarang nominal.

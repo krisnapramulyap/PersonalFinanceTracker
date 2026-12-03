@@ -1,3 +1,4 @@
+import { getLocale } from "@/i18n/server";
 import { buildInsights } from "@/lib/insights";
 import { collectInsightInput } from "@/server/insights-data";
 import { HttpError, query, route } from "@/server/http";
@@ -10,7 +11,7 @@ export const GET = route(async ({ req, q }) => {
   const tz = query(req).get("tz") || "Asia/Jakarta";
   try {
     const input = await collectInsightInput(q, tz);
-    return { insights: buildInsights(input), summary: input, ai_enabled: aiEnabled() };
+    return { insights: buildInsights(input, await getLocale()), summary: input, ai_enabled: aiEnabled() };
   } catch (e) {
     if ((e as { code?: string }).code === "22023") throw new HttpError(400, "Zona waktu tidak valid.");
     throw e;

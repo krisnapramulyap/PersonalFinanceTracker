@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Download, Share, SquarePlus } from "lucide-react";
+import { rich } from "@/i18n/rich";
+import { useT } from "@/i18n/provider";
 import { Button, Modal } from "@/components/ui";
 
 interface BIPEvent extends Event {
@@ -51,19 +53,20 @@ export function usePwa() {
 
 /** Tombol "Pasang aplikasi": otomatis (Android/Chrome/Edge) atau petunjuk (iPhone/iPad Safari). */
 export function InstallButton({ className }: { className?: string }) {
+  const t = useT();
   const { state, install } = usePwa();
   const [help, setHelp] = useState(false);
   if (state === "installed" || state === "unsupported") return null;
   return (
     <>
       <Button variant="secondary" className={className} onClick={state === "available" ? install : () => setHelp(true)}>
-        <Download className="h-4 w-4" /> Pasang aplikasi
+        <Download className="h-4 w-4" /> {t("pwa.install")}
       </Button>
-      <Modal open={help} onClose={() => setHelp(false)} title="Pasang di iPhone / iPad">
+      <Modal open={help} onClose={() => setHelp(false)} title={t("pwa.ios.title")}>
         <ol className="space-y-4 text-sm">
-          <li className="flex gap-3"><Share className="mt-0.5 h-5 w-5 shrink-0 text-transfer" /> Buka di <b>Safari</b>, lalu ketuk tombol <b>Bagikan</b>.</li>
-          <li className="flex gap-3"><SquarePlus className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /> Pilih <b>Tambah ke Layar Utama</b>.</li>
-          <li className="flex gap-3"><Download className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" /> Ketuk <b>Tambah</b>. Aplikasi akan muncul di layar utama dan terbuka tanpa bilah alamat.</li>
+          <li className="flex gap-3"><Share className="mt-0.5 h-5 w-5 shrink-0 text-transfer" /> <span>{rich(t("pwa.ios.1"))}</span></li>
+          <li className="flex gap-3"><SquarePlus className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" /> <span>{rich(t("pwa.ios.2"))}</span></li>
+          <li className="flex gap-3"><Download className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" /> <span>{rich(t("pwa.ios.3"))}</span></li>
         </ol>
       </Modal>
     </>

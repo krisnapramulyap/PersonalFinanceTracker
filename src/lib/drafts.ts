@@ -1,9 +1,13 @@
+import type { MsgKey } from "@/i18n/messages";
+import { makeT, type TFn } from "@/i18n/translate";
+import { getFormatLocale } from "@/lib/format";
 import type { AccountBalance, Category } from "@/lib/types";
 import type { QueuedTx } from "@/lib/offline";
 import type { DraftKind, ParsedItem } from "@/lib/nlp/parse";
 import type { ParsedReceipt, ReceiptItem } from "@/lib/nlp/receipt";
 import { toDateInput, toTimeInput } from "@/lib/periods";
 import { newClientRef } from "@/lib/utils";
+import { findCategoryId } from "@/lib/category-keys";
 
 /** Satu transaksi hasil suara/foto yang menunggu konfirmasi pengguna. */
 export interface Draft {
@@ -24,14 +28,13 @@ export interface Draft {
   error?: string;
 }
 
-export const DRAFT_KIND_LABEL: Record<DraftKind, string> = {
-  expense: "Pengeluaran", income: "Pemasukan", transfer: "Transfer antar rekening",
-  debt_payable: "Pinjam uang (utang)", debt_receivable: "Pinjamkan uang (piutang)",
-  debt_repay: "Bayar utang", debt_collect: "Terima pelunasan piutang",
+export const DRAFT_KIND_LABEL: Record<DraftKind, MsgKey> = {
+  expense: "draft.expense", income: "draft.income", transfer: "draft.transfer",
+  debt_payable: "draft.debt_payable", debt_receivable: "draft.debt_receivable",
+  debt_repay: "draft.debt_repay", debt_collect: "draft.debt_collect",
 };
 
-const catIdByName = (cats: Category[], name: string | null, kind: "income" | "expense") =>
-  (name ? cats.find((c) => c.kind === kind && c.name.toLowerCase() === name.toLowerCase())?.id : undefined) ?? "";
+const catIdByName = findCategoryId;
 
 export function parsedToDrafts(items: ParsedItem[], accounts: AccountBalance[], cats: Category[], source: Draft["source"]): Draft[] {
   const first = accounts[0]?.id ?? "";
@@ -62,7 +65,7 @@ export function receiptToDraft(r: ParsedReceipt, accounts: AccountBalance[], cat
     key: newClientRef(),
     kind: "expense",
     amount: r.total ?? 0,
-    description: r.merchant ? `Belanja di ${r.merchant}` : "",
+    description: r.merchant ? makeT(getFormatLocale())("dv.shopAt", { merchant: r.merchant }) : "",
     categoryId: catIdByName(cats, r.categoryName, "expense"),
     accountId: accounts[0]?.id ?? "",
     toAccountId: "",
@@ -77,13 +80,13 @@ export function receiptToDraft(r: ParsedReceipt, accounts: AccountBalance[], cat
 }
 
 /** Validasi; mengembalikan pesan error atau null. */
-export function validateDraft(d: Draft): string | null {
-  if (!(d.amount > 0)) return "Nominal belum diisi.";
-  if (!d.accountId) return "Pilih rekening.";
-  if (d.kind === "transfer" && (!d.toAccountId || d.toAccountId === d.accountId)) return "Pilih rekening tujuan yang berbeda.";
-  if ((d.kind === "expense" || d.kind === "income") && !d.categoryId) return "Pilih kategori.";
-  if (d.kind.startsWith("debt_") && !d.person.trim()) return "Isi nama orangnya.";
-  if (Number.isNaN(new Date(`${d.date}T${d.time || "00:00"}`).getTime())) return "Tanggal atau jam tidak valid.";
+export function validateDraft(d: Draft, t: TFn): string | null {
+  if (!(d.amount > 0)) return t("dv.amountMissing");
+  if (!d.accountId) return t("dv.pickAccount");
+  if (d.kind === "transfer" && (!d.toAccountId || d.toAccountId === d.accountId)) return t("dv.diffAccount");
+  if ((d.kind === "expense" || d.kind === "income") && !d.categoryId) return t("dv.pickCategory");
+  if (d.kind.startsWith("debt_") && !d.person.trim()) return t("dv.person");
+  if (Number.isNaN(new Date(`${d.date}T${d.time || "00:00"}`).getTime())) return t("dv.badDate");
   return null;
 }
 

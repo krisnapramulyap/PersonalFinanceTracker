@@ -7,10 +7,12 @@ import { Button, Field, Input } from "@/components/ui";
 import { GoogleButton } from "@/components/google-button";
 import { PasswordInput } from "@/components/password-input";
 import { api } from "@/lib/api";
+import { useT } from "@/i18n/provider";
 import { friendlyError } from "@/lib/utils";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const t = useT();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +21,7 @@ export default function RegisterPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < 8) {
-      toast.error("Kata sandi minimal 8 karakter.");
+      toast.error(t("auth.register.pwShort"));
       return;
     }
     setLoading(true);
@@ -30,28 +32,28 @@ export default function RegisterPage() {
       toast.error(friendlyError(err));
       return;
     }
-    toast.success("Akun berhasil dibuat. Selamat datang!");
+    toast.success(t("auth.register.welcome"));
     router.replace("/dashboard");
     router.refresh();
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <h2 className="text-lg font-semibold">Buat akun</h2>
-      <Suspense><GoogleButton label="Daftar dengan Google" /></Suspense>
-      <Field label="Nama" htmlFor="name">
-        <Input id="name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nama panggilan" />
+      <h2 className="text-lg font-semibold">{t("auth.register.title")}</h2>
+      <Suspense><GoogleButton label={t("auth.register.google")} /></Suspense>
+      <Field label={t("common.name")} htmlFor="name">
+        <Input id="name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("auth.register.namePh")} />
       </Field>
-      <Field label="Email" htmlFor="email">
-        <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" />
+      <Field label={t("auth.email")} htmlFor="email">
+        <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("auth.emailPh")} />
       </Field>
-      <Field label="Kata sandi" htmlFor="password" hint="Minimal 8 karakter.">
+      <Field label={t("auth.password")} htmlFor="password" hint={t("auth.register.pwHint")}>
         <PasswordInput id="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <Button type="submit" loading={loading} className="w-full">Daftar</Button>
+      <Button type="submit" loading={loading} className="w-full">{t("auth.register.submit")}</Button>
       <p className="text-center text-sm text-slate-500">
-        Sudah punya akun?{" "}
-        <Link href="/login" className="font-semibold text-brand-700 hover:underline dark:text-brand-400">Masuk</Link>
+        {t("auth.register.hasAccount")}{" "}
+        <Link href="/login" className="font-semibold text-brand-700 hover:underline dark:text-brand-400">{t("auth.register.signIn")}</Link>
       </p>
     </form>
   );

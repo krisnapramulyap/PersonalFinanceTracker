@@ -6,11 +6,13 @@ import { TxLeadIcon } from "@/components/tx-row";
 import { Button, ConfirmDialog, Modal } from "@/components/ui";
 import { emitDataChanged } from "@/lib/events";
 import { formatDateTime, formatRupiah } from "@/lib/format";
+import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { KIND_LABEL, KIND_SIGN, PAYMENT_METHOD_LABEL, SOURCE_LABEL, type TxDetail } from "@/lib/types";
 import { friendlyError } from "@/lib/utils";
 
 export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; onClose: () => void; onEdit: (tx: TxDetail) => void }) {
+  const t = useT();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [files, setFiles] = useState<{ id: string; name: string; url: string }[]>([]);
@@ -19,7 +21,7 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
     setFiles([]);
     if (!tx || !tx.attachment_count) return;
     api<{ files: { id: string; file_name: string | null }[] }>(`/api/transactions/${tx.id}/attachments`)
-      .then((r) => setFiles(r.files.map((f) => ({ id: f.id, name: f.file_name ?? "Lampiran", url: `/api/attachments/${f.id}` }))))
+      .then((r) => setFiles(r.files.map((f) => ({ id: f.id, name: f.file_name ?? t("txd.attach"), url: `/api/attachments/${f.id}` }))))
       .catch(() => {});
   }, [tx]);
 
@@ -38,30 +40,30 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
       return toast.error(friendlyError(error));
     }
     setBusy(false);
-    toast.success(tx.transfer_id ? "Transfer dihapus (kedua rekening dikembalikan)." : "Transaksi dihapus.");
+    toast.success(tx.transfer_id ? t("txd.deletedTransfer") : t("txd.deleted"));
     setConfirm(false);
     emitDataChanged();
     onClose();
   }
 
   const rows: [string, string | null][] = [
-    ["Jenis", KIND_LABEL[tx.kind]],
-    ["Rekening", tx.account_name],
-    ["Kategori", tx.category_name],
-    ["Waktu", formatDateTime(tx.occurred_at)],
-    ["Toko / pihak", tx.merchant],
-    ["Metode bayar", tx.payment_method ? PAYMENT_METHOD_LABEL[tx.payment_method] ?? tx.payment_method : null],
-    ["Dicatat via", SOURCE_LABEL[tx.source]],
-    ["Catatan", tx.note],
+    [t("common.type"), t(KIND_LABEL[tx.kind])],
+    [t("common.account"), tx.account_name],
+    [t("common.category"), tx.category_name],
+    [t("txd.time"), formatDateTime(tx.occurred_at)],
+    [t("txd.merchant"), tx.merchant],
+    [t("txd.method"), tx.payment_method ? (PAYMENT_METHOD_LABEL[tx.payment_method] ? t(PAYMENT_METHOD_LABEL[tx.payment_method]) : tx.payment_method) : null],
+    [t("txd.source"), t(SOURCE_LABEL[tx.source])],
+    [t("common.note"), tx.note],
   ];
 
   return (
     <>
-      <Modal open onClose={onClose} title="Detail transaksi">
+      <Modal open onClose={onClose} title={t("txd.title")}>
         <div className="space-y-4">
           <div className="flex flex-col items-center gap-2 text-center">
             <TxLeadIcon tx={tx} />
-            <p className="text-sm text-slate-500">{tx.description || tx.category_name || KIND_LABEL[tx.kind]}</p>
+            <p className="text-sm text-slate-500">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
             <p className="tabular text-3xl font-bold">{sign}{formatRupiah(tx.amount)}</p>
           </div>
           <dl className="divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm dark:divide-slate-800 dark:border-slate-800">
@@ -74,7 +76,7 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
           </dl>
           {tx.items && tx.items.length > 0 && (
             <div>
-              <p className="mb-1.5 text-sm font-semibold">Rincian barang</p>
+              <p className="mb-1.5 text-sm font-semibold">{t("txd.items")}</p>
               <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm dark:divide-slate-800 dark:border-slate-800">
                 {tx.items.map((it, i) => (
                   <li key={i} className="flex justify-between gap-3 px-3 py-2">
@@ -87,7 +89,7 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
           )}
           {files.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-sm font-semibold">Lampiran</p>
+              <p className="text-sm font-semibold">{t("txd.attach")}</p>
               {files.map((f) => (
                 <a key={f.id} href={f.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-brand-700 hover:underline dark:text-brand-400">
                   <ExternalLink className="h-4 w-4" /> {f.name}
@@ -95,16 +97,16 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
               ))}
             </div>
           )}
-          {isDebt && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">Transaksi ini terhubung dengan utang/piutang. Ubah atau hapus dari halaman Utang & Piutang.</p>}
-          {tx.transfer_id && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">Menghapus transfer akan menghapus kedua sisinya (dan biaya admin) sekaligus.</p>}
+          {isDebt && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">{t("txd.debtNote")}</p>}
+          {tx.transfer_id && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">{t("txd.transferNote")}</p>}
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="secondary" disabled={!editable} onClick={() => onEdit(tx)}><Pencil className="h-4 w-4" /> Ubah</Button>
-            <Button variant="danger" disabled={isDebt} onClick={() => setConfirm(true)}><Trash2 className="h-4 w-4" /> Hapus</Button>
+            <Button variant="secondary" disabled={!editable} onClick={() => onEdit(tx)}><Pencil className="h-4 w-4" /> {t("common.edit")}</Button>
+            <Button variant="danger" disabled={isDebt} onClick={() => setConfirm(true)}><Trash2 className="h-4 w-4" /> {t("common.delete")}</Button>
           </div>
         </div>
       </Modal>
-      <ConfirmDialog open={confirm} danger loading={busy} title="Hapus transaksi?" confirmLabel="Hapus"
-        message="Saldo rekening akan dihitung ulang otomatis. Tindakan ini tidak dapat dibatalkan." onConfirm={remove} onCancel={() => setConfirm(false)} />
+      <ConfirmDialog open={confirm} danger loading={busy} title={t("txd.deleteTitle")} confirmLabel={t("common.delete")}
+        message={t("txd.deleteMsg")} onConfirm={remove} onCancel={() => setConfirm(false)} />
     </>
   );
 }

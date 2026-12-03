@@ -1,5 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SPEECH_TAG } from "@/i18n/config";
+import type { MsgKey } from "@/i18n/messages";
+import { useLocale, useT } from "@/i18n/provider";
 
 interface SRResult { 0: { transcript: string }; isFinal: boolean; length: number }
 interface SREvent { resultIndex: number; results: ArrayLike<SRResult> }
@@ -16,16 +19,18 @@ const getCtor = (): SRCtor | null => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
 
-const ERRORS: Record<string, string> = {
-  "not-allowed": "Izin mikrofon ditolak. Aktifkan izin mikrofon untuk situs ini di pengaturan browser, atau ketik kalimatnya.",
-  "service-not-allowed": "Pengenalan suara tidak diizinkan di browser ini. Ketik kalimatnya.",
-  "no-speech": "Suara tidak terdengar. Coba lagi dan bicara lebih dekat ke mikrofon.",
-  "audio-capture": "Mikrofon tidak ditemukan.",
-  network: "Pengenalan suara membutuhkan koneksi internet. Ketik kalimatnya atau coba lagi saat online.",
+const ERRORS: Record<string, MsgKey> = {
+  "not-allowed": "sp.notAllowed",
+  "service-not-allowed": "sp.serviceNotAllowed",
+  "no-speech": "sp.noSpeech",
+  "audio-capture": "sp.audioCapture",
+  network: "sp.network",
 };
 
-/** Pengenalan suara bahasa Indonesia (Web Speech API). Tidak tersedia di semua browser → `supported` false. */
+/** Pengenalan suara sesuai bahasa aplikasi (Web Speech API). Tidak tersedia di semua browser → `supported` false. */
 export function useSpeech(onFinalText: (text: string) => void) {
+  const t = useT();
+  const locale = useLocale();
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
@@ -42,7 +47,7 @@ export function useSpeech(onFinalText: (text: string) => void) {
     setError(null);
     setInterim("");
     const rec = new Ctor();
-    rec.lang = "id-ID";
+    rec.lang = SPEECH_TAG[locale];
     rec.continuous = true;
     rec.interimResults = true;
     rec.onresult = (e) => {
@@ -54,11 +59,11 @@ export function useSpeech(onFinalText: (text: string) => void) {
       }
       setInterim(live);
     };
-    rec.onerror = (e) => { if (e.error !== "aborted") setError(ERRORS[e.error] ?? `Pengenalan suara gagal (${e.error}).`); };
+    rec.onerror = (e) => { if (e.error !== "aborted") setError(ERRORS[e.error] ? t(ERRORS[e.error]) : t("sp.failed", { e: e.error })); };
     rec.onend = () => { setListening(false); setInterim(""); };
     recRef.current = rec;
-    try { rec.start(); setListening(true); } catch { setError("Tidak dapat memulai mikrofon."); }
-  }, []);
+    try { rec.start(); setListening(true); } catch { setError(t("sp.cantStart")); }
+  }, [t, locale]);
 
   const stop = useCallback(() => recRef.current?.stop(), []);
   return { supported, listening, interim, error, start, stop };

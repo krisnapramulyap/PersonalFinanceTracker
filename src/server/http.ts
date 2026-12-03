@@ -1,11 +1,13 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError, type ZodType } from "zod";
+import { getLocale } from "@/i18n/server";
+import { translateServerMessage } from "@/i18n/server-errors";
 import { getSessionUser, type SessionUser } from "./auth";
 import { withUser, type Q } from "./db";
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(public status: number, message: string, public code?: string) { super(message); }
 }
 
 export interface Ctx<P> { req: Request; user: SessionUser; q: Q; params: P }
@@ -21,23 +23,25 @@ export function assertSameOrigin(req: Request) {
   if (!ok) throw new HttpError(403, "Permintaan ditolak.");
 }
 
-export function errorResponse(e: unknown) {
-  if (e instanceof HttpError) return NextResponse.json({ error: e.message }, { status: e.status });
+export async function errorResponse(e: unknown) {
+  const loc = await getLocale().catch(() => "id" as const);
+  const tr = (m: string) => translateServerMessage(loc, m);
+  if (e instanceof HttpError) return NextResponse.json({ error: tr(e.message), ...(e.code ? { code: e.code } : {}) }, { status: e.status });
   if (e instanceof ZodError) {
     const i = e.issues[0];
-    return NextResponse.json({ error: `${i?.path?.join(".") || "Data"}: ${i?.message ?? "tidak valid"}` }, { status: 400 });
+    return NextResponse.json({ error: tr(`${i?.path?.join(".") || "Data"}: ${i?.message ?? "tidak valid"}`) }, { status: 400 });
   }
   const pg = e as { code?: string; message?: string };
   switch (pg?.code) {
-    case "P0001": return NextResponse.json({ error: pg.message }, { status: 400 }); // raise exception dari fungsi SQL
-    case "23505": return NextResponse.json({ error: "Data yang sama sudah tersimpan." }, { status: 409 });
-    case "23503": return NextResponse.json({ error: "Data masih dipakai oleh data lain, atau referensinya tidak valid." }, { status: 409 });
-    case "23514": return NextResponse.json({ error: pg.message?.includes("Kategori") ? pg.message : "Data tidak memenuhi aturan validasi." }, { status: 400 });
-    case "22P02": case "22007": case "22003": return NextResponse.json({ error: "Format data tidak valid." }, { status: 400 });
-    case "42501": return NextResponse.json({ error: "Tidak diizinkan." }, { status: 403 });
+    case "P0001": return NextResponse.json({ error: tr(pg.message ?? "") }, { status: 400 }); // raise exception dari fungsi SQL
+    case "23505": return NextResponse.json({ error: tr("Data yang sama sudah tersimpan.") }, { status: 409 });
+    case "23503": return NextResponse.json({ error: tr("Data masih dipakai oleh data lain, atau referensinya tidak valid.") }, { status: 409 });
+    case "23514": return NextResponse.json({ error: tr(pg.message?.includes("Kategori") ? pg.message : "Data tidak memenuhi aturan validasi.") }, { status: 400 });
+    case "22P02": case "22007": case "22003": return NextResponse.json({ error: tr("Format data tidak valid.") }, { status: 400 });
+    case "42501": return NextResponse.json({ error: tr("Tidak diizinkan.") }, { status: 403 });
   }
   console.error("[api]", e);
-  return NextResponse.json({ error: "Terjadi kesalahan di server." }, { status: 500 });
+  return NextResponse.json({ error: tr("Terjadi kesalahan di server.") }, { status: 500 });
 }
 
 /** Pembungkus route terautentikasi: cek origin, sesi, lalu satu transaksi DB sebagai pengguna (RLS aktif). */
@@ -51,7 +55,7 @@ export function route<P = Record<string, string>>(fn: (c: Ctx<P>) => Promise<unk
       const out = await withUser(user.id, (q) => fn({ req, user, q, params }));
       return out instanceof Response ? out : NextResponse.json(out ?? { ok: true });
     } catch (e) {
-      return errorResponse(e);
+      return await errorResponse(e);
     }
   };
 }

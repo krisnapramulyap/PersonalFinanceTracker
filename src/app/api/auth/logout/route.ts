@@ -10,6 +10,6 @@ export async function POST(req: Request) {
     await destroySession();
     return NextResponse.json({ ok: true });
   } catch (e) {
-    return errorResponse(e);
+    return await errorResponse(e);
   }
 }

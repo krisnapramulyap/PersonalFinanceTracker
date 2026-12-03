@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
+import { getT } from "@/i18n/server";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { locale, t } = await getT();
   return {
     id: "/",
     name: "Smart Finance Tracker",
     short_name: "Smart Finance",
-    description: "Catat dan kelola keuangan pribadi — ketik, bicara, atau foto struk.",
-    lang: "id",
+    description: t("meta.description"),
+    lang: locale,
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
@@ -20,8 +22,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Catat transaksi", url: "/dashboard?add=1", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Transaksi", url: "/transaksi", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: t("app.shortcutAdd"), url: "/dashboard?add=1", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: t("tx.title"), url: "/transaksi", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

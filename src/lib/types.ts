@@ -1,3 +1,4 @@
+import type { MsgKey } from "@/i18n/messages";
 export type TxKind =
   | "income" | "expense" | "transfer_in" | "transfer_out"
   | "debt_in" | "debt_out" | "debt_repay" | "debt_collect";
@@ -34,6 +35,7 @@ export interface Category {
   icon: string;
   color: string;
   sort_order: number;
+  default_key?: string | null;
 }
 
 export interface RecentTx {
@@ -76,15 +78,9 @@ export const KIND_SIGN: Record<TxKind, 1 | -1> = {
   expense: -1, transfer_out: -1, debt_out: -1, debt_repay: -1,
 };
 
-export const KIND_LABEL: Record<TxKind, string> = {
-  income: "Pemasukan",
-  expense: "Pengeluaran",
-  transfer_in: "Transfer masuk",
-  transfer_out: "Transfer keluar",
-  debt_in: "Terima pinjaman",
-  debt_out: "Beri pinjaman",
-  debt_repay: "Bayar utang",
-  debt_collect: "Terima pelunasan",
+export const KIND_LABEL: Record<TxKind, MsgKey> = {
+  income: "kind.income", expense: "kind.expense", transfer_in: "kind.transfer_in", transfer_out: "kind.transfer_out",
+  debt_in: "kind.debt_in", debt_out: "kind.debt_out", debt_repay: "kind.debt_repay", debt_collect: "kind.debt_collect",
 };
 
 export interface TxDetail {
@@ -110,9 +106,9 @@ export interface TxDetail {
   attachment_count: number;
 }
 
-export const PAYMENT_METHOD_LABEL: Record<string, string> = {
-  cash: "Tunai", debit: "Kartu debit", credit: "Kartu kredit", transfer: "Transfer bank", qris: "QRIS", ewallet: "E-wallet", other: "Lainnya",
+export const PAYMENT_METHOD_LABEL: Record<string, MsgKey> = {
+  cash: "pay.cash", debit: "pay.debit", credit: "pay.credit", transfer: "pay.transfer", qris: "pay.qris", ewallet: "pay.ewallet", other: "pay.other",
 };
-export const SOURCE_LABEL: Record<TxDetail["source"], string> = {
-  manual: "Manual", voice: "Suara", ocr: "Foto struk", import: "Import mutasi", recurring: "Berulang", system: "Sistem",
+export const SOURCE_LABEL: Record<TxDetail["source"], MsgKey> = {
+  manual: "src.manual", voice: "src.voice", ocr: "src.ocr", import: "src.import", recurring: "src.recurring", system: "src.system",
 };
