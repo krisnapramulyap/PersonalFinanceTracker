@@ -1,5 +1,5 @@
 -- Tes aturan perhitungan keuangan & isolasi data (RLS).
--- Jalankan: npm run test:db   (butuh `supabase start`)
+-- Jalankan: npm run test:db   (butuh Postgres lokal; lihat README)
 -- Seluruh tes dibungkus transaksi dan di-ROLLBACK di akhir.
 \set ON_ERROR_STOP on
 begin;
@@ -12,13 +12,13 @@ end $$;
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin
-  perform set_config('role', 'authenticated', true);
-  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  perform set_config('role', 'app_user', true);
+  perform set_config('app.user_id', uid::text, true);
 end $$;
 
-insert into auth.users (id, email, raw_user_meta_data, aud, role)
-values ('11111111-1111-1111-1111-111111111111', 'a@test.local', '{"full_name":"Budi"}', 'authenticated', 'authenticated'),
-       ('22222222-2222-2222-2222-222222222222', 'b@test.local', '{}', 'authenticated', 'authenticated');
+insert into users (id, email, password_hash)
+values ('11111111-1111-1111-1111-111111111111', 'a@test.local', 'x'),
+       ('22222222-2222-2222-2222-222222222222', 'b@test.local', 'x');
 
 select pg_temp.login('11111111-1111-1111-1111-111111111111');
 
@@ -148,7 +148,7 @@ do $$ begin
   insert into transactions (user_id, account_id, kind, amount)
   values ('11111111-1111-1111-1111-111111111111', (select id from accounts limit 1), 'income', 1);
   raise exception 'GAGAL: menulis atas nama user lain';
-exception when insufficient_privilege or foreign_key_violation then
+exception when insufficient_privilege or foreign_key_violation or check_violation then
   raise notice 'OK   RLS: tidak bisa menulis atas nama user lain';
 end $$;
 

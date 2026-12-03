@@ -1,23 +1,32 @@
 -- =====================================================================
--- Smart Finance Tracker — skema inti
+-- Smart Finance Tracker — skema inti (PostgreSQL standar; berjalan di Neon/Vercel Postgres)
 -- ---------------------------------------------------------------------
+-- Keamanan data: aplikasi terhubung sebagai pemilik skema, lalu SETIAP request berjalan di
+-- dalam transaksi dengan `SET LOCAL ROLE app_user` dan `app.user_id` = pengguna login.
+-- Row Level Security memakai app_uid(), sehingga data antar pengguna terisolasi di level database.
+--
 -- Prinsip pencatatan (basis kas):
 --   * Setiap baris `transactions` mempengaruhi TEPAT SATU rekening.
---   * Saldo rekening = initial_balance + SUM(signed_amount). Tidak ada
---     kolom saldo yang disimpan, sehingga saldo tidak pernah "melenceng".
---   * Hanya kind 'income' dan 'expense' yang dihitung sebagai pemasukan /
---     pengeluaran. Transfer dan arus utang-piutang hanya memindahkan kas.
---   * Operasi multi-baris (transfer, utang, pembayaran utang) dilakukan
---     lewat fungsi RPC sehingga berjalan dalam satu database transaction.
---   * `client_ref` (UUID dari klien) + unique index = idempotensi:
---     tombol simpan yang ditekan dua kali tidak membuat data ganda.
+--   * Saldo rekening = initial_balance + SUM(signed_amount); tidak ada saldo yang disimpan.
+--   * Hanya kind 'income' dan 'expense' yang dihitung sebagai pemasukan / pengeluaran.
+--   * Operasi multi-baris (transfer, utang, bayar tagihan) dilakukan dalam satu transaksi database.
+--   * `client_ref` (UUID dari klien) + unique index = idempotensi.
 -- =====================================================================
 
-create extension if not exists pgcrypto;
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'app_user') then
+    create role app_user nologin;
+  end if;
+end $$;
+-- agar pemilik skema (peran koneksi) boleh `SET ROLE app_user`
+do $$ begin execute format('grant app_user to %I', current_user); exception when others then null; end $$;
 
--- ---------------------------------------------------------------------
--- Helper: updated_at
--- ---------------------------------------------------------------------
+grant usage on schema public to app_user;
+alter default privileges in schema public grant select, insert, update, delete on tables to app_user;
+
+create or replace function public.app_uid() returns uuid
+language sql stable as $$ select nullif(current_setting('app.user_id', true), '')::uuid $$;
+
 create or replace function public.set_updated_at()
 returns trigger language plpgsql as $$
 begin
@@ -26,10 +35,38 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- Autentikasi (hanya dapat diakses peran koneksi, TIDAK oleh app_user)
+-- ---------------------------------------------------------------------
+create table public.users (
+  id            uuid primary key default gen_random_uuid(),
+  email         text not null check (char_length(email) between 3 and 254),
+  password_hash text not null,
+  created_at    timestamptz not null default now()
+);
+create unique index users_email_uq on public.users (lower(email));
+
+create table public.sessions (
+  token_hash text primary key,                 -- SHA-256 dari token acak (token asli hanya ada di cookie)
+  user_id    uuid not null references public.users (id) on delete cascade,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now(),
+  user_agent text
+);
+create index sessions_user_idx on public.sessions (user_id);
+create index sessions_expires_idx on public.sessions (expires_at);
+
+create table public.auth_attempts (
+  id         bigint generated always as identity primary key,
+  key        text not null,                    -- "email|ip"
+  created_at timestamptz not null default now()
+);
+create index auth_attempts_key_idx on public.auth_attempts (key, created_at desc);
+
+-- ---------------------------------------------------------------------
 -- profiles
 -- ---------------------------------------------------------------------
 create table public.profiles (
-  id                 uuid primary key references auth.users (id) on delete cascade,
+  id                 uuid primary key references public.users (id) on delete cascade,
   full_name          text check (char_length(full_name) <= 100),
   avatar_url         text,
   currency           text not null default 'IDR' check (char_length(currency) = 3),
@@ -50,7 +87,7 @@ create trigger profiles_updated_at before update on public.profiles
 -- ---------------------------------------------------------------------
 create table public.accounts (
   id              uuid primary key default gen_random_uuid(),
-  user_id         uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id         uuid not null default public.app_uid() references public.users (id) on delete cascade,
   name            text not null check (char_length(btrim(name)) between 1 and 60),
   type            text not null default 'bank'
                     check (type in ('cash', 'bank', 'ewallet', 'savings', 'credit', 'other')),
@@ -72,7 +109,7 @@ create trigger accounts_updated_at before update on public.accounts
 -- ---------------------------------------------------------------------
 create table public.categories (
   id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id    uuid not null default public.app_uid() references public.users (id) on delete cascade,
   name       text not null check (char_length(btrim(name)) between 1 and 50),
   kind       text not null check (kind in ('income', 'expense')),
   icon       text not null default 'circle',
@@ -89,7 +126,7 @@ create unique index categories_user_kind_name_uq on public.categories (user_id, 
 -- ---------------------------------------------------------------------
 create table public.transfers (
   id              uuid primary key default gen_random_uuid(),
-  user_id         uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id         uuid not null default public.app_uid() references public.users (id) on delete cascade,
   from_account_id uuid not null,
   to_account_id   uuid not null,
   amount          numeric(18, 2) not null check (amount > 0),
@@ -111,7 +148,7 @@ create unique index transfers_client_ref_uq on public.transfers (user_id, client
 -- ---------------------------------------------------------------------
 create table public.debts (
   id           uuid primary key default gen_random_uuid(),
-  user_id      uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id      uuid not null default public.app_uid() references public.users (id) on delete cascade,
   direction    text not null check (direction in ('payable', 'receivable')),
   person_name  text not null check (char_length(btrim(person_name)) between 1 and 80),
   amount       numeric(18, 2) not null check (amount > 0),
@@ -133,7 +170,7 @@ create trigger debts_updated_at before update on public.debts
 
 create table public.debt_payments (
   id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id    uuid not null default public.app_uid() references public.users (id) on delete cascade,
   debt_id    uuid not null,
   amount     numeric(18, 2) not null check (amount > 0),
   account_id uuid,
@@ -153,7 +190,7 @@ create index debt_payments_debt_idx on public.debt_payments (debt_id);
 -- ---------------------------------------------------------------------
 create table public.bills (
   id                 uuid primary key default gen_random_uuid(),
-  user_id            uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id            uuid not null default public.app_uid() references public.users (id) on delete cascade,
   name               text not null check (char_length(btrim(name)) between 1 and 80),
   bill_type          text not null default 'other'
                        check (bill_type in ('vehicle_loan', 'mortgage', 'credit_card', 'electricity',
@@ -180,7 +217,7 @@ create trigger bills_updated_at before update on public.bills
 
 create table public.subscriptions (
   id                 uuid primary key default gen_random_uuid(),
-  user_id            uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id            uuid not null default public.app_uid() references public.users (id) on delete cascade,
   name               text not null check (char_length(btrim(name)) between 1 and 80),
   amount             numeric(18, 2) not null check (amount > 0),
   period             text not null default 'monthly' check (period in ('weekly', 'monthly', 'yearly')),
@@ -206,7 +243,7 @@ create trigger subscriptions_updated_at before update on public.subscriptions
 -- ---------------------------------------------------------------------
 create table public.import_history (
   id             uuid primary key default gen_random_uuid(),
-  user_id        uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id        uuid not null default public.app_uid() references public.users (id) on delete cascade,
   file_name      text not null,
   account_id     uuid,
   row_count      int not null default 0,
@@ -222,7 +259,7 @@ create table public.import_history (
 -- ---------------------------------------------------------------------
 create table public.transactions (
   id              uuid primary key default gen_random_uuid(),
-  user_id         uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id         uuid not null default public.app_uid() references public.users (id) on delete cascade,
   account_id      uuid not null,
   category_id     uuid,
   kind            text not null check (kind in (
@@ -303,9 +340,8 @@ create trigger transactions_check_category before insert or update of category_i
 -- ---------------------------------------------------------------------
 create table public.attachments (
   id             uuid primary key default gen_random_uuid(),
-  user_id        uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id        uuid not null default public.app_uid() references public.users (id) on delete cascade,
   transaction_id uuid,
-  storage_path   text not null,
   file_name      text,
   mime_type      text,
   size_bytes     int,
@@ -313,13 +349,22 @@ create table public.attachments (
   foreign key (transaction_id, user_id) references public.transactions (id, user_id) on delete cascade
 );
 create index attachments_tx_idx on public.attachments (transaction_id);
+create unique index attachments_id_user_uq on public.attachments (id, user_id);
+
+-- Isi berkas dipisah dari metadata agar daftar lampiran tetap ringan. Dilayani lewat /api/attachments/:id.
+create table public.attachment_data (
+  attachment_id uuid primary key,
+  user_id       uuid not null default public.app_uid() references public.users (id) on delete cascade,
+  data          bytea not null check (octet_length(data) <= 4000000),
+  foreign key (attachment_id, user_id) references public.attachments (id, user_id) on delete cascade
+);
 
 -- ---------------------------------------------------------------------
 -- budgets (anggaran per kategori per bulan)
 -- ---------------------------------------------------------------------
 create table public.budgets (
   id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id     uuid not null default public.app_uid() references public.users (id) on delete cascade,
   category_id uuid not null,
   month       date not null check (extract(day from month) = 1),
   amount      numeric(18, 2) not null check (amount > 0),
@@ -338,7 +383,7 @@ create trigger budgets_updated_at before update on public.budgets
 -- ---------------------------------------------------------------------
 create table public.savings_goals (
   id            uuid primary key default gen_random_uuid(),
-  user_id       uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id       uuid not null default public.app_uid() references public.users (id) on delete cascade,
   name          text not null check (char_length(btrim(name)) between 1 and 80),
   target_amount numeric(18, 2) not null check (target_amount > 0),
   target_date   date,
@@ -356,7 +401,7 @@ create trigger savings_goals_updated_at before update on public.savings_goals
 
 create table public.savings_movements (
   id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id     uuid not null default public.app_uid() references public.users (id) on delete cascade,
   goal_id     uuid not null,
   kind        text not null check (kind in ('deposit', 'withdraw')),
   amount      numeric(18, 2) not null check (amount > 0),
@@ -376,7 +421,7 @@ create index savings_movements_goal_idx on public.savings_movements (goal_id, oc
 -- ---------------------------------------------------------------------
 create table public.reminders (
   id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  user_id    uuid not null default public.app_uid() references public.users (id) on delete cascade,
   type       text not null check (type in ('bill', 'subscription', 'debt', 'budget', 'savings', 'daily_log')),
   title      text not null,
   message    text,
@@ -435,24 +480,25 @@ alter table public.subscriptions     enable row level security;
 alter table public.import_history    enable row level security;
 alter table public.transactions      enable row level security;
 alter table public.attachments       enable row level security;
+alter table public.attachment_data   enable row level security;
 alter table public.budgets           enable row level security;
 alter table public.savings_goals     enable row level security;
 alter table public.savings_movements enable row level security;
 alter table public.reminders         enable row level security;
 
-create policy "own profile" on public.profiles for all to authenticated
-  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+create policy "own profile" on public.profiles for all to app_user
+  using (id = (select public.app_uid())) with check (id = (select public.app_uid()));
 
 do $$
 declare t text;
 begin
   foreach t in array array['accounts', 'categories', 'transfers', 'debts', 'debt_payments', 'bills',
-                           'subscriptions', 'import_history', 'transactions', 'attachments', 'budgets',
+                           'subscriptions', 'import_history', 'transactions', 'attachments', 'attachment_data', 'budgets',
                            'savings_goals', 'savings_movements', 'reminders']
   loop
     execute format(
-      'create policy "own rows" on public.%I for all to authenticated
-         using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t);
+      'create policy "own rows" on public.%I for all to app_user
+         using (user_id = (select public.app_uid())) with check (user_id = (select public.app_uid()))', t);
   end loop;
 end $$;
 
@@ -463,7 +509,7 @@ create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   insert into public.profiles (id, full_name)
-  values (new.id, coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1)));
+  values (new.id, split_part(new.email, '@', 1));
 
   insert into public.categories (user_id, name, kind, icon, color, is_default, sort_order)
   select new.id, c.name, c.kind, c.icon, c.color, true, c.ord
@@ -496,7 +542,7 @@ begin
   return new;
 end $$;
 
-create trigger on_auth_user_created after insert on auth.users
+create trigger on_user_created after insert on public.users
   for each row execute function public.handle_new_user();
 
 -- =====================================================================
@@ -522,7 +568,7 @@ declare
   v_desc   text;
 begin
   if p_client_ref is not null then
-    select id into v_id from transfers where user_id = auth.uid() and client_ref = p_client_ref;
+    select id into v_id from transfers where user_id = public.app_uid() and client_ref = p_client_ref;
     if found then return v_id; end if;   -- idempoten
   end if;
   if p_amount is null or p_amount <= 0 then
@@ -547,7 +593,7 @@ begin
 
   if coalesce(p_fee, 0) > 0 then
     select id into v_fee_cat from categories
-     where user_id = auth.uid() and kind = 'expense' and lower(name) = 'biaya admin' limit 1;
+     where user_id = public.app_uid() and kind = 'expense' and lower(name) = 'biaya admin' limit 1;
     insert into transactions (account_id, category_id, kind, amount, occurred_at, description, transfer_id, source, payment_method)
     values (p_from_account, v_fee_cat, 'expense', p_fee, coalesce(p_occurred_at, now()),
             'Biaya admin ' || v_desc, v_id, p_source, 'transfer');
@@ -572,7 +618,7 @@ language plpgsql set search_path = public as $$
 declare v_id uuid;
 begin
   if p_client_ref is not null then
-    select id into v_id from debts where user_id = auth.uid() and client_ref = p_client_ref;
+    select id into v_id from debts where user_id = public.app_uid() and client_ref = p_client_ref;
     if found then return v_id; end if;
   end if;
 
@@ -610,7 +656,7 @@ declare
   v_pay_id    uuid;
 begin
   if p_client_ref is not null then
-    select id into v_pay_id from debt_payments where user_id = auth.uid() and client_ref = p_client_ref;
+    select id into v_pay_id from debt_payments where user_id = public.app_uid() and client_ref = p_client_ref;
     if found then return v_pay_id; end if;
   end if;
 
@@ -670,7 +716,7 @@ create or replace function public.dashboard_summary(
 ) returns jsonb
 language plpgsql stable set search_path = public as $$
 declare
-  v_uid         uuid := auth.uid();
+  v_uid         uuid := public.app_uid();
   v_result      jsonb;
   v_daily       boolean := (p_end - p_start) <= interval '62 days';
   v_month_end   date := (date_trunc('month', now() at time zone p_tz) + interval '1 month')::date;
@@ -779,13 +825,40 @@ begin
   return v_result;
 end $$;
 
--- Fungsi hanya untuk pengguna login
-revoke execute on function public.create_transfer(uuid, uuid, numeric, numeric, timestamptz, text, text, uuid, text) from public, anon;
-revoke execute on function public.create_debt(text, text, numeric, uuid, timestamptz, date, text, uuid, text) from public, anon;
-revoke execute on function public.pay_debt(uuid, numeric, uuid, timestamptz, text, uuid) from public, anon;
-revoke execute on function public.dashboard_summary(timestamptz, timestamptz, text) from public, anon;
-grant execute on function public.create_transfer(uuid, uuid, numeric, numeric, timestamptz, text, text, uuid, text) to authenticated;
-grant execute on function public.create_debt(text, text, numeric, uuid, timestamptz, date, text, uuid, text) to authenticated;
-grant execute on function public.pay_debt(uuid, numeric, uuid, timestamptz, text, uuid) to authenticated;
-grant execute on function public.dashboard_summary(timestamptz, timestamptz, text) to authenticated;
-revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- View untuk riwayat transaksi: nama rekening, kategori, dan jumlah lampiran dalam satu baris.
+create view public.transaction_details with (security_invoker = true) as
+select t.id, t.user_id, t.account_id, t.category_id, t.kind, t.amount, t.signed_amount, t.occurred_at,
+       t.description, t.note, t.payment_method, t.merchant, t.items, t.source, t.transfer_id, t.debt_id,
+       t.bill_id, t.subscription_id, t.created_at,
+       a.name  as account_name,
+       a.color as account_color,
+       c.name  as category_name,
+       c.icon  as category_icon,
+       c.color as category_color,
+       (select count(*) from public.attachments at where at.transaction_id = t.id) as attachment_count
+from public.transactions t
+join public.accounts a on a.id = t.account_id
+left join public.categories c on c.id = t.category_id;
+
+-- Hapus transaksi dengan aman: transfer ikut menghapus kedua sisinya; transaksi utang/piutang
+-- harus dikelola dari halaman Utang & Piutang agar saldo utang tetap konsisten.
+create or replace function public.delete_transaction(p_id uuid) returns void
+language plpgsql set search_path = public as $$
+declare v transactions%rowtype;
+begin
+  select * into v from transactions where id = p_id for update;
+  if not found then raise exception 'Transaksi tidak ditemukan'; end if;
+  if v.debt_id is not null then
+    raise exception 'Transaksi ini terhubung dengan utang/piutang. Kelola dari halaman Utang & Piutang.';
+  end if;
+  if v.transfer_id is not null then
+    delete from transfers where id = v.transfer_id;  -- cascade: semua sisi + biaya admin
+  else
+    delete from transactions where id = p_id;
+  end if;
+end $$;
+
+-- Auth tables tidak boleh disentuh app_user
+revoke all on public.users, public.sessions, public.auth_attempts from app_user;

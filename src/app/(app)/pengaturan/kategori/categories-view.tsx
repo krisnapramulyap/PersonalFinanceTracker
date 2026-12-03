@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ICONS, IconBadge } from "@/components/category-icon";
 import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, Skeleton } from "@/components/ui";
 import { emitDataChanged } from "@/lib/events";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -21,24 +21,31 @@ export function CategoriesView() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error } = await getSupabase().from("categories").select("*").order("sort_order").order("name");
-    if (error) toast.error(friendlyError(error));
-    else setCats((data ?? []) as Category[]);
+    try {
+      setCats((await api<{ categories: Category[] }>("/api/ref")).categories);
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
   }, []);
   useEffect(() => { load(); }, [load]);
 
   async function askDelete(c: Category) {
-    const { count } = await getSupabase().from("transactions").select("id", { count: "exact", head: true }).eq("category_id", c.id);
-    setUsage(count ?? 0);
+    try {
+      setUsage((await api<{ count: number }>(`/api/categories/${c.id}`)).count);
+    } catch { setUsage(0); }
     setDeleting(c);
   }
 
   async function confirmDelete() {
     if (!deleting) return;
     setBusy(true);
-    const { error } = await getSupabase().from("categories").delete().eq("id", deleting.id);
+    try {
+      await api(`/api/categories/${deleting.id}`, { method: "DELETE" });
+    } catch (error) {
+      setBusy(false);
+      return toast.error(friendlyError(error));
+    }
     setBusy(false);
-    if (error) return toast.error(friendlyError(error));
     toast.success("Kategori dihapus.");
     setDeleting(null);
     load();
@@ -111,12 +118,14 @@ function CategoryForm({ value, onClose, onSaved }: { value: Partial<Category> | 
     const clean = name.trim();
     if (!clean) return toast.error("Nama kategori wajib diisi.");
     setSaving(true);
-    const supabase = getSupabase();
-    const { error } = value.id
-      ? await supabase.from("categories").update({ name: clean, icon, color }).eq("id", value.id)
-      : await supabase.from("categories").insert({ name: clean, kind: value.kind, icon, color });
+    try {
+      if (value.id) await api(`/api/categories/${value.id}`, { method: "PATCH", body: { name: clean, icon, color } });
+      else await api("/api/categories", { body: { name: clean, kind: value.kind, icon, color } });
+    } catch (error) {
+      setSaving(false);
+      return toast.error(friendlyError(error));
+    }
     setSaving(false);
-    if (error) return toast.error(error.code === "23505" ? "Nama kategori sudah dipakai." : friendlyError(error));
     toast.success("Kategori tersimpan.");
     onSaved();
   }

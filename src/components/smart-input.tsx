@@ -11,10 +11,9 @@ import { blobToBase64, compressImage } from "@/lib/image";
 import { fromAiItems, fromAiReceipt } from "@/lib/nlp/ai-map";
 import { parseTransactions, type ParsedItem } from "@/lib/nlp/parse";
 import { parseReceiptText, type ParsedReceipt } from "@/lib/nlp/receipt";
-import { cacheGet, cacheSet } from "@/lib/offline";
+import { loadRefData } from "@/lib/ref-data";
 import { recognizeReceipt } from "@/lib/ocr";
 import { useSpeech } from "@/lib/speech";
-import { getSupabase } from "@/lib/supabase/client";
 import type { AccountBalance, Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -36,27 +35,9 @@ function useRefData(active: boolean) {
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
-    (async () => {
-      const supabase = getSupabase();
-      try {
-        const [a, c] = await Promise.all([
-          supabase.from("account_balances").select("*").eq("is_active", true).order("sort_order").order("created_at"),
-          supabase.from("categories").select("*").order("sort_order").order("name"),
-        ]);
-        if (a.error || c.error) throw a.error ?? c.error;
-        if (cancelled) return;
-        setAccounts((a.data ?? []) as AccountBalance[]);
-        setCategories((c.data ?? []) as Category[]);
-        cacheSet(userId, "accounts", a.data);
-        cacheSet(userId, "categories", c.data);
-      } catch {
-        const [la, lc] = await Promise.all([cacheGet<AccountBalance[]>(userId, "accounts"), cacheGet<Category[]>(userId, "categories")]);
-        if (cancelled) return;
-        setAccounts(la ?? []);
-        setCategories(lc ?? []);
-      }
-      if (!cancelled) setReady(true);
-    })();
+    loadRefData(userId)
+      .then((d) => { if (!cancelled) { setAccounts(d.accounts); setCategories(d.categories); setReady(true); } })
+      .catch(() => { if (!cancelled) setReady(true); });
     return () => { cancelled = true; };
   }, [active, userId]);
   return { accounts, categories, ready };

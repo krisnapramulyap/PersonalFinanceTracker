@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { aiEnabled, geminiJson, rateLimited } from "@/lib/ai/gemini";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/server/auth";
 
 export const runtime = "nodejs";
 
@@ -23,8 +23,7 @@ const SCHEMA = {
 };
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!aiEnabled()) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
   if (rateLimited(user.id, 10)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });

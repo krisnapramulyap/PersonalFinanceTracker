@@ -11,7 +11,7 @@ import { Button, Card, EmptyState, Input, Select, Skeleton } from "@/components/
 import { useDataChanged } from "@/lib/events";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { getRange, PERIOD_LABELS, toDateInput, type PeriodKey } from "@/lib/periods";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { KIND_LABEL, KIND_SIGN, type AccountBalance, type Category, type TxDetail, type TxKind } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -54,42 +54,32 @@ export function TransactionsView() {
   }, [search]);
 
   useEffect(() => {
-    const supabase = getSupabase();
-    Promise.all([
-      supabase.from("account_balances").select("*").order("sort_order"),
-      supabase.from("categories").select("*").order("kind").order("sort_order"),
-    ]).then(([a, c]) => {
-      setAccounts((a.data ?? []) as AccountBalance[]);
-      setCategories((c.data ?? []) as Category[]);
-    });
+    api<{ accounts: AccountBalance[]; categories: Category[] }>("/api/ref", { query: { all: 1 } })
+      .then((d) => { setAccounts(d.accounts); setCategories(d.categories); })
+      .catch(() => {});
   }, []);
 
-  const fetchPage = useCallback(async (offset: number) => {
-    let q = getSupabase().from("transaction_details").select("*", { count: "exact" });
-    if (kind === "income") q = q.eq("kind", "income");
-    else if (kind === "expense") q = q.eq("kind", "expense");
-    else if (kind === "transfer") q = q.in("kind", ["transfer_in", "transfer_out"]);
-    else if (kind === "debt") q = q.in("kind", ["debt_in", "debt_out", "debt_repay", "debt_collect"]);
-    if (accountId) q = q.eq("account_id", accountId);
-    if (categoryId) q = q.eq("category_id", categoryId);
-    if (period !== "all") {
-      const { start, end } = getRange(period, custom);
-      q = q.gte("occurred_at", start.toISOString()).lt("occurred_at", end.toISOString());
-    }
-    if (debounced) {
-      const s = debounced.replace(/[,()%*]/g, " ");
-      q = q.or(`description.ilike.%${s}%,merchant.ilike.%${s}%,note.ilike.%${s}%`);
-    }
-    return q.order("occurred_at", { ascending: false }).order("id").range(offset, offset + PAGE - 1);
+  const fetchPage = useCallback((offset: number) => {
+    const range = period !== "all" ? getRange(period, custom) : null;
+    return api<{ rows: TxDetail[]; total: number }>("/api/transactions", {
+      query: {
+        kind, account: accountId, category: categoryId, q: debounced, offset, limit: PAGE,
+        from: range?.start.toISOString(), to: range?.end.toISOString(),
+      },
+    });
   }, [kind, period, custom, accountId, categoryId, debounced]);
 
   const reload = useCallback(async () => {
     const id = ++reqId.current;
-    const { data, count, error } = await fetchPage(0);
-    if (id !== reqId.current) return; // respons usang
-    if (error) toast.error(friendlyError(error));
-    else { setRows((data ?? []) as TxDetail[]); setTotal(count ?? 0); }
-    setLoading(false);
+    try {
+      const r = await fetchPage(0);
+      if (id !== reqId.current) return; // respons usang
+      setRows(r.rows);
+      setTotal(r.total);
+    } catch (error) {
+      if (id === reqId.current) toast.error(friendlyError(error));
+    }
+    if (id === reqId.current) setLoading(false);
   }, [fetchPage]);
 
   useEffect(() => { setLoading(true); reload(); }, [reload]);
@@ -97,10 +87,13 @@ export function TransactionsView() {
 
   async function loadMore() {
     setLoadingMore(true);
-    const { data, error } = await fetchPage(rows.length);
+    try {
+      const r = await fetchPage(rows.length);
+      setRows((cur) => [...cur, ...r.rows]);
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
     setLoadingMore(false);
-    if (error) return toast.error(friendlyError(error));
-    setRows((r) => [...r, ...((data ?? []) as TxDetail[])]);
   }
 
   const catOptions = categories.filter((c) => kind === "all" || kind === "transfer" || kind === "debt" ? true : c.kind === kind);

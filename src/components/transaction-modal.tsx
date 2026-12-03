@@ -6,10 +6,11 @@ import { IconBadge } from "@/components/category-icon";
 import { Button, Field, Input, Modal, Select, Skeleton, Textarea } from "@/components/ui";
 import { useSync, sendQueued } from "@/components/sync-provider";
 import { emitDataChanged } from "@/lib/events";
-import { cacheGet, cacheSet, type QueuedTx } from "@/lib/offline";
+import type { QueuedTx } from "@/lib/offline";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import { toDateInput, toTimeInput } from "@/lib/periods";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
+import { loadRefData } from "@/lib/ref-data";
 import type { AccountBalance, Category, TxDetail } from "@/lib/types";
 import { cn, friendlyError, newClientRef } from "@/lib/utils";
 
@@ -83,40 +84,18 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
       setNote(editTx.note ?? "");
       setShowMore(!!(editTx.note || editTx.payment_method));
     }
-    const supabase = getSupabase();
     const apply = (list: AccountBalance[], cats: Category[]) => {
       setAccounts(list);
       setCategories(cats);
       setAccountId((cur) => (list.some((a) => a.id === cur) ? cur : list[0]?.id ?? ""));
       setToAccountId((cur) => (list.some((a) => a.id === cur) ? cur : list[1]?.id ?? ""));
     };
-    (async () => {
-      try {
-        const [acc, cat] = await Promise.all([
-          supabase.from("account_balances").select("*").eq("is_active", true).order("sort_order").order("created_at"),
-          supabase.from("categories").select("*").order("sort_order").order("name"),
-        ]);
-        if (acc.error || cat.error) throw acc.error ?? cat.error;
-        const list = (acc.data ?? []) as AccountBalance[];
-        const cats = (cat.data ?? []) as Category[];
-        apply(list, cats);
-        cacheSet(userId, "accounts", list);
-        cacheSet(userId, "categories", cats);
-      } catch (err) {
-        // Offline / gagal jaringan: pakai salinan lokal akun ini
-        const [list, cats] = await Promise.all([
-          cacheGet<AccountBalance[]>(userId, "accounts"),
-          cacheGet<Category[]>(userId, "categories"),
-        ]);
-        if (list && cats) {
-          apply(list, cats);
-          toast.info("Mode offline: transaksi akan disinkronkan nanti.");
-        } else {
-          setAccounts([]);
-          toast.error(friendlyError(err));
-        }
-      }
-    })();
+    loadRefData(userId)
+      .then((d) => {
+        apply(d.accounts, d.categories);
+        if (d.fromCache) toast.info("Mode offline: transaksi akan disinkronkan nanti.");
+      })
+      .catch((err) => { setAccounts([]); toast.error(friendlyError(err)); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialTab, editTx]);
 
@@ -156,16 +135,16 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     setSaving(true);
     try {
       if (editTx) {
-        const { error } = await getSupabase().from("transactions").update({
-          account_id: accountId,
-          category_id: categoryId,
-          amount,
-          occurred_at: occurredAt.toISOString(),
-          description: item.description,
-          note: item.note,
-          payment_method: item.payment_method,
-        }).eq("id", editTx.id);
-        if (error) throw error;
+        try {
+          await api(`/api/transactions/${editTx.id}`, { method: "PATCH", body: {
+            account_id: accountId, category_id: categoryId, amount, occurred_at: occurredAt.toISOString(),
+            description: item.description, note: item.note, payment_method: item.payment_method,
+          } });
+        } catch (err) {
+          toast.error(/fetch|network|load failed/i.test((err as Error).message) ? "Tidak dapat mengubah transaksi saat offline." : friendlyError(err));
+          setSaving(false);
+          return;
+        }
         toast.success("Perubahan tersimpan.");
         emitDataChanged();
         onClose();

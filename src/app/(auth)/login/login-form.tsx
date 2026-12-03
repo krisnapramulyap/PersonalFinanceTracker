@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button, Field, Input } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/utils";
 
 export function LoginForm() {
@@ -18,10 +18,11 @@ export function LoginForm() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
-    if (error) {
+    try {
+      await api("/api/auth/login", { body: { email: email.trim(), password } });
+    } catch (err) {
       setLoading(false);
-      toast.error(friendlyError(error));
+      toast.error(friendlyError(err));
       return;
     }
     const next = params.get("next");
@@ -32,11 +33,6 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <h2 className="text-lg font-semibold">Masuk</h2>
-      {params.get("error") && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
-          Tautan login tidak valid atau sudah kedaluwarsa. Silakan coba lagi.
-        </p>
-      )}
       <Field label="Email" htmlFor="email">
         <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" />
       </Field>

@@ -6,6 +6,4 @@ out
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
-supabase/.temp
-supabase/.branches
 public/ocr

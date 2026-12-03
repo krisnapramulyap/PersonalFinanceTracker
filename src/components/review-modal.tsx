@@ -8,7 +8,7 @@ import { DRAFT_KIND_LABEL, draftToQueued, validateDraft, type Draft } from "@/li
 import { emitDataChanged } from "@/lib/events";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import type { DraftKind } from "@/lib/nlp/parse";
-import { getSupabase } from "@/lib/supabase/client";
+import { uploadAttachment } from "@/lib/api";
 import type { AccountBalance, Category } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ const isNetwork = (e: unknown) => /fetch|network|load failed/i.test((e as Error)
 export function ReviewModal({ open, initial, accounts, categories, photo, heading, onClose }: {
   open: boolean; initial: Draft[]; accounts: AccountBalance[]; categories: Category[]; photo?: Blob | null; heading?: string; onClose: () => void;
 }) {
-  const { userId, online, queue } = useSync();
+  const { online, queue } = useSync();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -26,20 +26,12 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
   const patch = (key: string, p: Partial<Draft>) => setDrafts((ds) => ds.map((d) => (d.key === key ? { ...d, ...p, error: undefined } : d)));
 
   async function attachPhoto(d: Draft) {
-    if (!photo) return;
-    const supabase = getSupabase();
-    let txId: string | undefined;
-    if (d.kind === "transfer") {
-      const { data: tr } = await supabase.from("transfers").select("id").eq("client_ref", d.key).maybeSingle();
-      if (tr) txId = (await supabase.from("transactions").select("id").eq("transfer_id", tr.id).eq("kind", "transfer_out").maybeSingle()).data?.id;
-    } else if (!d.kind.startsWith("debt_")) {
-      txId = (await supabase.from("transactions").select("id").eq("client_ref", d.key).maybeSingle()).data?.id;
+    if (!photo || d.kind.startsWith("debt_")) return;
+    try {
+      await uploadAttachment(photo, { ref: d.key, kind: d.kind === "transfer" ? "transfer" : "transaction", name: "struk.jpg" });
+    } catch {
+      toast.error("Transaksi tersimpan, tetapi foto gagal diunggah.");
     }
-    if (!txId) return;
-    const path = `${userId}/${crypto.randomUUID()}.jpg`;
-    const up = await supabase.storage.from("attachments").upload(path, photo, { contentType: "image/jpeg" });
-    if (up.error) return toast.error("Transaksi tersimpan, tetapi foto gagal diunggah.");
-    await supabase.from("attachments").insert({ transaction_id: txId, storage_path: path, file_name: "struk.jpg", mime_type: "image/jpeg", size_bytes: photo.size });
   }
 
   async function saveAll() {

@@ -12,7 +12,7 @@ import { SmartInput, type InputMode } from "@/components/smart-input";
 import type { TxTab } from "@/components/transaction-modal";
 import { clearLocalData } from "@/lib/offline";
 import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
@@ -44,7 +44,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
 
   async function logout() {
     await clearLocalData(userId); // hapus data lokal akun ini dari perangkat
-    await getSupabase().auth.signOut();
+    await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
     toast.success("Anda telah keluar.");
     router.replace("/login");
     router.refresh();

@@ -1,8 +1,30 @@
-import type { NextRequest } from "next/server";
-import { updateSession } from "@/lib/supabase/middleware";
+import { NextResponse, type NextRequest } from "next/server";
 
-export async function middleware(request: NextRequest) {
-  return updateSession(request);
+const PUBLIC = ["/login", "/register", "/offline"];
+
+/**
+ * Pengalihan ringan berdasarkan ADA-nya cookie sesi (middleware tidak mengakses database).
+ * Keabsahan sesi diverifikasi di server: layout aplikasi dan setiap API route.
+ */
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/api/")) return NextResponse.next();
+  const hasSession = !!request.cookies.get("sft_session")?.value;
+  const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/"));
+
+  if (!hasSession && !isPublic) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
+    return NextResponse.redirect(url);
+  }
+  if (hasSession && (pathname === "/login" || pathname === "/register" || pathname === "/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
 }
 
 export const config = {

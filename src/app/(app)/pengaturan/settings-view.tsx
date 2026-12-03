@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { InstallButton } from "@/components/pwa";
 import { Card, CardTitle } from "@/components/ui";
 import { clearLocalData } from "@/lib/offline";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type Theme = "light" | "dark" | "system";
@@ -27,10 +27,9 @@ export function SettingsView() {
   }, []);
 
   async function logout() {
-    const supabase = getSupabase();
-    const { data } = await supabase.auth.getUser();
-    if (data.user) await clearLocalData(data.user.id);
-    await supabase.auth.signOut();
+    const me = await api<{ id: string }>("/api/auth/me").catch(() => null);
+    if (me) await clearLocalData(me.id);
+    await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
     toast.success("Anda telah keluar.");
     router.replace("/login");
     router.refresh();

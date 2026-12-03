@@ -1,16 +1,13 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/server/auth";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
-
   return (
-    <AppShell aiEnabled={!!process.env.GEMINI_API_KEY} userId={user.id} userName={profile?.full_name || user.email?.split("@")[0] || "Pengguna"} email={user.email ?? ""}>
+    <AppShell aiEnabled={!!process.env.GEMINI_API_KEY} userId={user.id} userName={user.name} email={user.email}>
       {children}
     </AppShell>
   );

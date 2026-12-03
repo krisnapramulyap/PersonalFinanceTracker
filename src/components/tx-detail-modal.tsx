@@ -6,7 +6,7 @@ import { TxLeadIcon } from "@/components/tx-row";
 import { Button, ConfirmDialog, Modal } from "@/components/ui";
 import { emitDataChanged } from "@/lib/events";
 import { formatDateTime, formatRupiah } from "@/lib/format";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import { KIND_LABEL, KIND_SIGN, PAYMENT_METHOD_LABEL, SOURCE_LABEL, type TxDetail } from "@/lib/types";
 import { friendlyError } from "@/lib/utils";
 
@@ -18,16 +18,9 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
   useEffect(() => {
     setFiles([]);
     if (!tx || !tx.attachment_count) return;
-    const supabase = getSupabase();
-    (async () => {
-      const { data } = await supabase.from("attachments").select("id, storage_path, file_name").eq("transaction_id", tx.id);
-      const out: { id: string; name: string; url: string }[] = [];
-      for (const a of data ?? []) {
-        const { data: signed } = await supabase.storage.from("attachments").createSignedUrl(a.storage_path, 300);
-        if (signed?.signedUrl) out.push({ id: a.id, name: a.file_name ?? "Lampiran", url: signed.signedUrl });
-      }
-      setFiles(out);
-    })();
+    api<{ files: { id: string; file_name: string | null }[] }>(`/api/transactions/${tx.id}/attachments`)
+      .then((r) => setFiles(r.files.map((f) => ({ id: f.id, name: f.file_name ?? "Lampiran", url: `/api/attachments/${f.id}` }))))
+      .catch(() => {});
   }, [tx]);
 
   if (!tx) return null;
@@ -38,9 +31,13 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
   async function remove() {
     if (!tx) return;
     setBusy(true);
-    const { error } = await getSupabase().rpc("delete_transaction", { p_id: tx.id });
+    try {
+      await api(`/api/transactions/${tx.id}`, { method: "DELETE" });
+    } catch (error) {
+      setBusy(false);
+      return toast.error(friendlyError(error));
+    }
     setBusy(false);
-    if (error) return toast.error(friendlyError(error));
     toast.success(tx.transfer_id ? "Transfer dihapus (kedua rekening dikembalikan)." : "Transaksi dihapus.");
     setConfirm(false);
     emitDataChanged();

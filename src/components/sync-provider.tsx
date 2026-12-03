@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { emitDataChanged } from "@/lib/events";
 import { enqueueTx, idbSupported, listQueue, removeQueued, type QueuedTx } from "@/lib/offline";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 
 type Status = "synced" | "pending" | "syncing" | "offline" | "error";
 
@@ -24,68 +24,27 @@ export const useSync = () => {
   return c;
 };
 
-/** Kirim satu item antrean ke server. Idempoten lewat client_ref. */
+/** Kirim satu item antrean ke server (POST /api/entries). Idempoten lewat client_ref. */
 export async function sendQueued(item: QueuedTx): Promise<void> {
-  const supabase = getSupabase();
-  if (item.kind === "debt_payable" || item.kind === "debt_receivable") {
-    const { error } = await supabase.rpc("create_debt", {
-      p_direction: item.kind === "debt_payable" ? "payable" : "receivable",
-      p_person_name: item.person_name,
-      p_amount: item.amount,
-      p_account_id: item.account_id,
-      p_occurred_at: item.occurred_at,
-      p_due_date: null,
-      p_description: item.description,
-      p_client_ref: item.client_ref,
-      p_source: item.source,
-    });
-    if (error) throw error;
-    return;
-  }
-  if (item.kind === "debt_repay" || item.kind === "debt_collect") {
-    // cari utang/piutang aktif tertua atas nama orang tersebut
-    const direction = item.kind === "debt_repay" ? "payable" : "receivable";
-    const { data, error: findErr } = await supabase.from("debt_balances").select("id, remaining_amount, person_name")
-      .eq("direction", direction).neq("status", "paid").ilike("person_name", (item.person_name ?? "").replace(/[%_]/g, "")).order("occurred_at").limit(1);
-    if (findErr) throw findErr;
-    if (!data?.length) throw new Error(`Tidak ada ${direction === "payable" ? "utang" : "piutang"} aktif atas nama ${item.person_name}.`);
-    const { error } = await supabase.rpc("pay_debt", {
-      p_debt_id: data[0].id, p_amount: item.amount, p_account_id: item.account_id,
-      p_paid_at: item.occurred_at, p_note: item.note, p_client_ref: item.client_ref,
-    });
-    if (error) throw error;
-    return;
-  }
-  if (item.kind === "transfer") {
-    const { error } = await supabase.rpc("create_transfer", {
-      p_from_account: item.account_id,
-      p_to_account: item.to_account_id,
-      p_amount: item.amount,
-      p_fee: item.fee ?? 0,
-      p_occurred_at: item.occurred_at,
-      p_description: item.description,
-      p_note: item.note,
-      p_client_ref: item.client_ref,
-      p_source: item.source,
-    });
-    if (error) throw error;
-    return;
-  }
-  const { error } = await supabase.from("transactions").insert({
-    account_id: item.account_id,
-    category_id: item.category_id ?? null,
-    kind: item.kind,
-    amount: item.amount,
-    occurred_at: item.occurred_at,
-    description: item.description,
-    note: item.note,
-    payment_method: item.payment_method,
-    merchant: item.merchant ?? null,
-    items: item.items ?? null,
-    source: item.source,
-    client_ref: item.client_ref,
+  await api("/api/entries", {
+    body: {
+      client_ref: item.client_ref,
+      kind: item.kind,
+      amount: item.amount,
+      account_id: item.account_id,
+      to_account_id: item.to_account_id ?? null,
+      category_id: item.category_id ?? null,
+      fee: item.fee ?? 0,
+      occurred_at: item.occurred_at,
+      description: item.description,
+      note: item.note,
+      payment_method: item.payment_method,
+      source: item.source,
+      merchant: item.merchant ?? null,
+      items: item.items ?? null,
+      person_name: item.person_name ?? null,
+    },
   });
-  if (error && error.code !== "23505") throw error; // 23505 = sudah tersimpan sebelumnya
 }
 
 const isNetworkError = (e: unknown) => {
