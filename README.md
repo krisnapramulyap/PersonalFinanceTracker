@@ -11,7 +11,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 | 2 | Riwayat transaksi, kategori, input suara/kalimat, input foto struk (OCR) | **Selesai & diuji** (lihat batasan) |
 | 3 | Rekening, transfer, utang-piutang, tagihan/cicilan, langganan (+ pencatatan otomatis via cron) | **Selesai & diuji** (DB + browser; cron diuji lewat fungsi SQL, belum di Vercel sungguhan) |
 | 4 | Anggaran per kategori, target tabungan, AI analyst (analisis otomatis + tanya-jawab opsional) | **Selesai & diuji** (tanya-jawab Gemini belum diuji dengan kunci sungguhan) |
-| 5 | Import mutasi, laporan, ekspor, backup/restore | Belum |
+| 5 | Import mutasi (CSV/XLSX), laporan, ekspor Excel/CSV/PDF, backup/restore | **Selesai & diuji** (unit + browser terhadap build produksi; belum di Vercel sungguhan) |
 | 6 | Pengingat, optimasi, keamanan | Belum |
 
 ## Arsitektur
@@ -27,6 +27,13 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 - **Analisis otomatis** (`/api/insights`, `src/lib/insights.ts`): aturan tetap di atas data nyata — proyeksi pengeluaran, rasio sisa pemasukan, kategori melonjak, anggaran terlampaui, jatuh tempo, langganan, dana cadangan. Tanpa AI eksternal, diuji unit.
 - **Tanya asisten** (`/api/ai/ask`, opsional): aktif bila `GEMINI_API_KEY` terisi. Hanya angka agregat bulan ini yang dikirim (tanpa nama rekening/orang/keterangan), AI hanya membaca dan tidak dapat mengubah data. Tanpa kunci, API mengembalikan 501 dan UI menjelaskannya.
 - Tabungan = alokasi dari saldo rekening (tidak mengubah saldo, bukan pemasukan/pengeluaran); alokasi pada rekening tidak boleh melebihi saldonya.
+
+## Import, Laporan, Backup
+
+- **Import mutasi** (`/impor`): berkas `.csv` (dibaca di browser) atau `.xlsx` (diproses di server, `exceljs`). Kolom dideteksi otomatis dan bisa diubah; kategori disarankan lewat kata kunci; semua baris dapat dicek/diedit sebelum disimpan. Duplikat dicegah lewat hash (`import_hash`) sehingga mengimpor ulang atau berkas tumpang-tindih tidak menggandakan transaksi. Impor dapat dibatalkan dari riwayat. Batas: 4 MB, 5.000 baris dibaca, 2.000 baris per komit.
+- **Laporan** (`/laporan`): ringkasan per periode dengan pembanding periode sebelumnya, per kategori, per rekening, pengeluaran terbesar. Transfer dan utang tidak dihitung sebagai pemasukan/pengeluaran.
+- **Ekspor**: Excel (4 sheet), CSV (UTF-8 BOM), PDF (dibuat di browser, maks. 1.000 baris). Sel yang berawalan `= + - @` diberi awalan `'` untuk mencegah formula-injection.
+- **Backup/Restore** (`/pengaturan/cadangan`): unduh seluruh data sebagai JSON; pemulihan mengganti seluruh data dalam satu transaksi (gagal = data lama utuh) dan memberi id baru, sehingga cadangan dari akun lain bisa dipulihkan. Wajib mengetik "GANTI". Foto struk/lampiran tidak ikut dicadangkan; restore terkompresi maks. ±4 MB (batas Vercel).
 
 ## Menjalankan (lokal)
 
