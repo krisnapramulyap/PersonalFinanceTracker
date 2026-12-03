@@ -132,6 +132,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.click('button[aria-label="Hapus Kucing"]');
   await page.click('[role=dialog] button:has-text("Hapus")');
   await page.waitForSelector("text=Kategori dihapus");
+  await page.waitForSelector("text=Kucing", { state: "detached" }).catch(() => {});
   ok(!(await page.locator("text=Kucing").count()), "kategori dihapus");
 
   // --- Desktop: tabel
