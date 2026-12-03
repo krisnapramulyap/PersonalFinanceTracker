@@ -1,0 +1,179 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: write # komentar URL preview
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  # ---------------------------------------------------------------- CI
+  check:
+    name: Typecheck, tes unit & tes database
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: sft }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - name: Tes database (aturan keuangan, RLS, fungsi SQL)
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/sft_test
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -c "create database sft_test"
+          npm run test:db
+
+  e2e:
+    name: Tes end-to-end (browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: check
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: sft }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/sft
+      SHOTS_DIR: ${{ github.workspace }}/e2e-shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - name: Playwright (hanya untuk tes e2e, tidak masuk package.json)
+        run: |
+          mkdir -p "$SHOTS_DIR"
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Build & migrasi
+        env: { CRON_SECRET: ci-secret }
+        run: npm run vercel-build
+      - name: Jalankan server
+        env: { CRON_SECRET: ci-secret }
+        run: |
+          nohup npx next start -p 3000 > next.log 2>&1 &
+          npx --yes wait-on@8 http-get://localhost:3000/login --timeout 60000
+      - name: Jalankan e2e tahap 1–6
+        run: |
+          for t in 1 2 3 4 5 6; do
+            psql "$DATABASE_URL" -qc "truncate auth_attempts"
+            echo "=== e2e tahap $t"
+            out=$(node e2e/tahap$t.cjs 2>&1) || true
+            echo "$out"
+            if echo "$out" | grep -qE "^GAGAL|GAGAL:|Error browser: \["; then echo "::error::e2e tahap $t gagal"; fail=1; fi
+          done
+          exit ${fail:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-shots-and-logs
+          path: |
+            e2e-shots
+            next.log
+          retention-days: 7
+
+  # ---------------------------------------------------------------- CD
+  # Butuh secret repo: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (lihat docs/DEPLOY_VERCEL.md).
+  # Tanpa secret tersebut (mis. PR dari fork) job deploy dilewati, CI tetap berjalan.
+  preview:
+    name: Deploy preview (Vercel)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    needs: [check, e2e]
+    timeout-minutes: 15
+    environment: preview
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - name: Cek secret Vercel
+        id: gate
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::Secret Vercel belum diisi — deploy preview dilewati."; echo "go=false" >> "$GITHUB_OUTPUT"
+          else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.gate.outputs.go == 'true'
+        run: npm i -g vercel@latest
+      - if: steps.gate.outputs.go == 'true'
+        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
+      - if: steps.gate.outputs.go == 'true'
+        run: vercel build --token="$VERCEL_TOKEN"
+      - if: steps.gate.outputs.go == 'true'
+        id: deploy
+        run: echo "url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.go == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const url = '${{ steps.deploy.outputs.url }}';
+            const marker = '<!-- vercel-preview -->';
+            const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number });
+            const body = `${marker}\n🚀 Preview: ${url}`;
+            const old = comments.find((c) => c.body?.startsWith(marker));
+            if (old) await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+
+  production:
+    name: Deploy produksi (Vercel)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: [check, e2e]
+    timeout-minutes: 20
+    environment: production
+    concurrency: { group: deploy-production, cancel-in-progress: false }
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - name: Cek secret Vercel
+        run: |
+          for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            [ -n "${!v}" ] || { echo "::error::Secret $v belum diisi (lihat docs/DEPLOY_VERCEL.md)"; exit 1; }
+          done
+      - run: npm i -g vercel@latest
+      - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      # `vercel build` menjalankan `npm run vercel-build` = migrasi database lalu next build (DATABASE_URL dari env Vercel)
+      - run: vercel build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy
+        id: deploy
+        run: echo "url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")" >> "$GITHUB_OUTPUT"
+      - name: Smoke test
+        run: |
+          # `vercel curl` melewati Deployment Protection (URL deploy tidak publik secara default)
+          sleep 5
+          code=$(vercel curl /login --deployment "${{ steps.deploy.outputs.url }}" --token="$VERCEL_TOKEN" -- -s -o /dev/null -w '%{http_code}' | tail -1)
+          echo "GET /login -> $code"; [ "$code" = "200" ]
+      - run: 'echo "Produksi - ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"'

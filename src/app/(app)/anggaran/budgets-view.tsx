@@ -1,0 +1,184 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Copy, Plus, Target, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { IconBadge } from "@/components/category-icon";
+import { AmountField, useRef2 } from "@/components/forms";
+import { Button, Card, ConfirmDialog, EmptyState, Field, Modal, Select, Skeleton } from "@/components/ui";
+import { api } from "@/lib/api";
+import { emitDataChanged, useDataChanged } from "@/lib/events";
+import { formatMonthLabel, formatRupiah } from "@/lib/format";
+import { deviceTimeZone } from "@/lib/periods";
+import { cn, friendlyError } from "@/lib/utils";
+
+interface Row { id: string; category_id: string; name: string; icon: string; color: string; amount: number; spent: number; cnt: number }
+interface Unbudgeted { category_id: string | null; name: string; icon: string; color: string; spent: number }
+interface Progress { month: string; total_budget: number; total_spent: number; unbudgeted_spent: number; budgets: Row[]; unbudgeted: Unbudgeted[] }
+
+const ym = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const shift = (m: string, n: number) => { const [y, mo] = m.split("-").map(Number); return ym(new Date(y, mo - 1 + n, 1)); };
+
+function tone(pct: number) {
+  return pct >= 100 ? { bar: "bg-red-500", text: "text-red-600 dark:text-red-400", label: "Melebihi" }
+    : pct >= 80 ? { bar: "bg-orange-500", text: "text-orange-600 dark:text-orange-400", label: "Hampir habis" }
+    : { bar: "bg-brand-500", text: "text-slate-500", label: "Aman" };
+}
+
+export function BudgetsView() {
+  const { categories } = useRef2(false);
+  const [month, setMonth] = useState(ym(new Date()));
+  const [data, setData] = useState<Progress | null>(null);
+  const [editing, setEditing] = useState<{ id?: string; category_id: string; amount: number } | null>(null);
+  const [deleting, setDeleting] = useState<Row | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try { setData(await api<Progress>("/api/budgets", { query: { month, tz: deviceTimeZone() } })); } catch (e) { toast.error(friendlyError(e)); }
+  }, [month]);
+  useEffect(() => { setData(null); load(); }, [load]);
+  useDataChanged(load);
+
+  const isCurrent = month === ym(new Date());
+  const now = new Date();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const totalPct = data && data.total_budget > 0 ? (data.total_spent / data.total_budget) * 100 : 0;
+  const projected = data && isCurrent && now.getDate() >= 3 ? (data.total_spent / now.getDate()) * daysInMonth : null;
+  const budgeted = new Set((data?.budgets ?? []).map((b) => b.category_id));
+  const available = categories.filter((c) => c.kind === "expense" && !budgeted.has(c.id));
+
+  async function copyPrev() {
+    try {
+      const r = await api<{ copied: number }>("/api/budgets/copy", { body: { from: shift(month, -1), to: month } });
+      toast[r.copied ? "success" : "info"](r.copied ? `${r.copied} anggaran disalin dari bulan lalu.` : "Tidak ada anggaran bulan lalu untuk disalin.");
+      load();
+    } catch (e) { toast.error(friendlyError(e)); }
+  }
+
+  async function save() {
+    if (!editing) return;
+    if (!editing.category_id) return toast.error("Pilih kategori.");
+    if (editing.amount <= 0) return toast.error("Nominal anggaran harus lebih dari 0.");
+    setBusy(true);
+    try { await api("/api/budgets", { body: { category_id: editing.category_id, month, amount: editing.amount } }); }
+    catch (e) { setBusy(false); return toast.error(friendlyError(e)); }
+    setBusy(false); setEditing(null);
+    toast.success("Anggaran tersimpan.");
+    emitDataChanged(); load();
+  }
+
+  async function remove() {
+    if (!deleting) return;
+    setBusy(true);
+    try { await api(`/api/budgets/${deleting.id}`, { method: "DELETE" }); } catch (e) { setBusy(false); return toast.error(friendlyError(e)); }
+    setBusy(false); setDeleting(null);
+    toast.success("Anggaran dihapus.");
+    emitDataChanged(); load();
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div className="flex items-center gap-2">
+        <h1 className="flex-1 text-xl font-bold">Anggaran</h1>
+        <Button onClick={() => setEditing({ category_id: available[0]?.id ?? "", amount: 0 })} disabled={available.length === 0}><Plus className="h-4 w-4" /> Tambah</Button>
+      </div>
+
+      <div className="flex items-center justify-between rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <button onClick={() => setMonth(shift(month, -1))} className="rounded-lg p-2 hover:bg-white dark:hover:bg-slate-700" aria-label="Bulan sebelumnya"><ChevronLeft className="h-5 w-5" /></button>
+        <p className="text-sm font-semibold">{formatMonthLabel(month)}</p>
+        <button onClick={() => setMonth(shift(month, 1))} className="rounded-lg p-2 hover:bg-white dark:hover:bg-slate-700" aria-label="Bulan berikutnya"><ChevronRight className="h-5 w-5" /></button>
+      </div>
+
+      {!data ? <Skeleton className="h-64" /> : (
+        <>
+          {data.budgets.length > 0 && (
+            <Card>
+              <div className="flex items-end justify-between gap-2">
+                <div>
+                  <p className="text-sm text-slate-500">Terpakai dari total anggaran</p>
+                  <p className="tabular mt-1 text-2xl font-bold">{formatRupiah(data.total_spent)}</p>
+                </div>
+                <p className="tabular text-right text-sm text-slate-500">dari {formatRupiah(data.total_budget)}<br />
+                  <span className={cn("font-semibold", data.total_budget - data.total_spent < 0 && "text-red-600")}>
+                    {data.total_budget - data.total_spent >= 0 ? `Sisa ${formatRupiah(data.total_budget - data.total_spent)}` : `Lebih ${formatRupiah(data.total_spent - data.total_budget)}`}
+                  </span></p>
+              </div>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tone(totalPct).bar)} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
+              {projected !== null && <p className="mt-2 text-xs text-slate-500">Perkiraan akhir bulan: {formatRupiah(Math.round(projected))}{projected > data.total_budget ? " — melebihi anggaran" : ""}</p>}
+              <p className="mt-1 text-xs text-slate-500">Hanya pengeluaran yang dihitung — transfer, utang, dan tabungan tidak mengurangi anggaran.</p>
+            </Card>
+          )}
+
+          {data.budgets.length === 0 ? (
+            <Card><EmptyState icon={<Target className="h-6 w-6" />} title="Belum ada anggaran bulan ini" description="Tetapkan batas pengeluaran per kategori agar tidak boros."
+              action={<div className="flex flex-wrap justify-center gap-2"><Button onClick={() => setEditing({ category_id: available[0]?.id ?? "", amount: 0 })}>Buat anggaran</Button><Button variant="secondary" onClick={copyPrev}><Copy className="h-4 w-4" /> Salin bulan lalu</Button></div>} /></Card>
+          ) : (
+            <ul className="space-y-2">
+              {data.budgets.map((b) => {
+                const pct = (Number(b.spent) / Number(b.amount)) * 100;
+                const t = tone(pct);
+                return (
+                  <li key={b.id} className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+                    <button className="flex w-full items-center gap-3 text-left" onClick={() => setEditing({ id: b.id, category_id: b.category_id, amount: Number(b.amount) })}>
+                      <IconBadge icon={b.icon} color={b.color} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold">{b.name}</p>
+                        <p className={cn("text-xs", t.text)}>{Math.round(pct)}% · {t.label}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="tabular text-sm font-semibold">{formatRupiah(b.spent)}</p>
+                        <p className="tabular text-xs text-slate-500">dari {formatRupiah(b.amount)}</p>
+                      </div>
+                    </button>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", t.bar)} style={{ width: `${Math.min(100, pct)}%` }} /></div>
+                    <p className="mt-1.5 text-xs text-slate-500">{Number(b.amount) - Number(b.spent) >= 0 ? `Sisa ${formatRupiah(Number(b.amount) - Number(b.spent))}` : `Melebihi ${formatRupiah(Number(b.spent) - Number(b.amount))}`}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {data.unbudgeted.length > 0 && (
+            <section>
+              <h2 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Pengeluaran tanpa anggaran · {formatRupiah(data.unbudgeted_spent)}</h2>
+              <Card className="p-0 sm:p-0">
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {data.unbudgeted.map((u) => (
+                    <li key={u.category_id ?? "none"} className="flex items-center gap-3 px-4 py-3">
+                      <IconBadge icon={u.icon} color={u.color} size="sm" />
+                      <span className="min-w-0 flex-1 truncate text-sm">{u.name}</span>
+                      <span className="tabular text-sm font-medium">{formatRupiah(u.spent)}</span>
+                      {u.category_id && <button className="text-xs font-semibold text-brand-700 dark:text-brand-400" onClick={() => setEditing({ category_id: u.category_id!, amount: 0 })}>Atur</button>}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </section>
+          )}
+          {data.budgets.length > 0 && <Button variant="secondary" className="w-full" onClick={copyPrev}><Copy className="h-4 w-4" /> Salin kategori dari bulan lalu</Button>}
+        </>
+      )}
+
+      <Modal open={!!editing} onClose={() => setEditing(null)} title={editing?.id ? "Ubah anggaran" : "Anggaran baru"}>
+        {editing && (
+          <div className="space-y-4">
+            <Field label="Kategori" htmlFor="bg-cat">
+              <Select id="bg-cat" value={editing.category_id} disabled={!!editing.id} onChange={(e) => setEditing({ ...editing, category_id: e.target.value })}>
+                {!editing.id && !editing.category_id && <option value="">Pilih kategori</option>}
+                {(editing.id ? categories.filter((c) => c.id === editing.category_id) : available).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+            </Field>
+            <AmountField id="bg-amount" label={`Batas pengeluaran ${formatMonthLabel(month)}`} value={editing.amount} onChange={(n) => setEditing({ ...editing, amount: n })} autoFocus />
+            <Button className="w-full" onClick={save} loading={busy}>Simpan</Button>
+            {editing.id && (
+              <Button variant="secondary" className="w-full text-red-600" onClick={() => { const r = data?.budgets.find((b) => b.id === editing.id); setEditing(null); if (r) setDeleting(r); }}>
+                <Trash2 className="h-4 w-4" /> Hapus anggaran
+              </Button>
+            )}
+          </div>
+        )}
+      </Modal>
+      <ConfirmDialog open={!!deleting} danger loading={busy} title={`Hapus anggaran ${deleting?.name}?`} confirmLabel="Hapus"
+        message="Hanya batas anggaran bulan ini yang dihapus. Transaksi tidak berubah." onConfirm={remove} onCancel={() => setDeleting(null)} />
+    </div>
+  );
+}

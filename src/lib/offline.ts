@@ -13,7 +13,7 @@ import type { AccountBalance, Category } from "@/lib/types";
 
 export interface QueuedTx {
   client_ref: string; // juga menjadi key
-  kind: "income" | "expense" | "transfer";
+  kind: "income" | "expense" | "transfer" | "debt_payable" | "debt_receivable" | "debt_repay" | "debt_collect";
   amount: number;
   account_id: string;
   to_account_id?: string | null;
@@ -26,6 +26,7 @@ export interface QueuedTx {
   source: "manual" | "voice" | "ocr";
   merchant?: string | null;
   items?: unknown;
+  person_name?: string | null; // untuk utang/piutang
   created_at: string;
   attempts: number;
   last_error?: string | null;

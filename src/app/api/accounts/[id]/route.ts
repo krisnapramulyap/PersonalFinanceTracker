@@ -1,0 +1,55 @@
+import { z } from "zod";
+import { body, HttpError, route } from "@/server/http";
+
+export const runtime = "nodejs";
+
+const Patch = z.object({
+  name: z.string().trim().min(1, "Nama rekening wajib diisi").max(60).optional(),
+  type: z.enum(["cash", "bank", "ewallet", "savings", "credit", "other"]).optional(),
+  icon: z.string().max(40).optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Warna tidak valid").optional(),
+  initial_balance: z.number().finite().min(-1e12).max(1e12).optional(),
+  is_active: z.boolean().optional(),
+});
+
+/** Detail rekening + ringkasan arus kas untuk halaman riwayat. */
+export const GET = route<{ id: string }>(async ({ q, params }) => {
+  const [acc] = await q(
+    `select id, name, type, icon, color, initial_balance, balance, is_active, tx_count from account_balances where id = $1::uuid`, [params.id]);
+  if (!acc) throw new HttpError(404, "Rekening tidak ditemukan.");
+  const [sum] = await q(
+    `select coalesce(sum(amount) filter (where kind = 'income'), 0) as income,
+            coalesce(sum(amount) filter (where kind = 'expense'), 0) as expense,
+            coalesce(sum(amount) filter (where kind = 'transfer_in'), 0) as transfer_in,
+            coalesce(sum(amount) filter (where kind = 'transfer_out'), 0) as transfer_out
+       from transactions where account_id = $1::uuid`, [params.id]);
+  return { account: acc, summary: sum };
+});
+
+export const PATCH = route<{ id: string }>(async ({ req, q, params }) => {
+  const p = await body(req, Patch);
+  const keys = Object.keys(p) as (keyof typeof p)[];
+  if (!keys.length) throw new HttpError(400, "Tidak ada perubahan.");
+  const sets = keys.map((k, i) => `${k} = $${i + 2}`).join(", ");
+  try {
+    const rows = await q(`update accounts set ${sets} where id = $1::uuid returning id`, [params.id, ...keys.map((k) => p[k])]);
+    if (!rows.length) throw new HttpError(404, "Rekening tidak ditemukan.");
+  } catch (e) {
+    if ((e as { code?: string }).code === "23505") throw new HttpError(409, "Nama rekening sudah dipakai.");
+    throw e;
+  }
+  return { ok: true };
+});
+
+/** Hapus hanya jika belum dipakai; selain itu sarankan menonaktifkan agar riwayat tetap utuh. */
+export const DELETE = route<{ id: string }>(async ({ q, params }) => {
+  const [u] = await q<{ n: number }>(
+    `select (select count(*) from transactions where account_id = $1::uuid)
+          + (select count(*) from debts where account_id = $1::uuid)
+          + (select count(*) from debt_payments where account_id = $1::uuid)
+          + (select count(*) from bills where account_id = $1::uuid)
+          + (select count(*) from subscriptions where account_id = $1::uuid) as n`, [params.id]);
+  if (Number(u.n) > 0) throw new HttpError(409, "Rekening ini sudah dipakai oleh transaksi atau jadwal. Nonaktifkan saja agar riwayat tetap utuh.");
+  await q("delete from accounts where id = $1::uuid", [params.id]);
+  return { ok: true };
+});

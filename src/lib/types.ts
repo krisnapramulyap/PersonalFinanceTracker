@@ -86,3 +86,33 @@ export const KIND_LABEL: Record<TxKind, string> = {
   debt_repay: "Bayar utang",
   debt_collect: "Terima pelunasan",
 };
+
+export interface TxDetail {
+  id: string;
+  account_id: string;
+  category_id: string | null;
+  kind: TxKind;
+  amount: number;
+  occurred_at: string;
+  description: string | null;
+  note: string | null;
+  payment_method: string | null;
+  merchant: string | null;
+  items: { name: string; qty: number; price: number }[] | null;
+  source: "manual" | "voice" | "ocr" | "import" | "recurring" | "system";
+  transfer_id: string | null;
+  debt_id: string | null;
+  account_name: string;
+  account_color: string;
+  category_name: string | null;
+  category_icon: string | null;
+  category_color: string | null;
+  attachment_count: number;
+}
+
+export const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  cash: "Tunai", debit: "Kartu debit", credit: "Kartu kredit", transfer: "Transfer bank", qris: "QRIS", ewallet: "E-wallet", other: "Lainnya",
+};
+export const SOURCE_LABEL: Record<TxDetail["source"], string> = {
+  manual: "Manual", voice: "Suara", ocr: "Foto struk", import: "Import mutasi", recurring: "Berulang", system: "Sistem",
+};

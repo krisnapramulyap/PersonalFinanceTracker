@@ -1,38 +1,73 @@
 # Smart Finance Tracker
 
-Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind + Supabase), responsif dan bisa dipasang sebagai PWA.
+Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), responsif dan bisa dipasang sebagai PWA.
+**Frontend dan backend sepenuhnya di Vercel** (Next.js API routes + Vercel Cron) dengan database Postgres (Neon via Vercel Marketplace). Tidak memakai Supabase.
 
 ## Status
 
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Setup, UI, database + RLS, autentikasi, dashboard, PWA, antrean offline | **Selesai & diuji** |
-| 2 | Riwayat transaksi, kategori, input suara, input foto/OCR | Belum |
-| 3 | Rekening, transfer, utang-piutang, tagihan, langganan | Belum (logika DB sudah ada) |
-| 4 | Anggaran, target tabungan, AI analyst | Belum |
-| 5 | Import mutasi, laporan, ekspor, backup/restore | Belum |
-| 6 | Pengingat, optimasi, keamanan | Belum |
+| 2 | Riwayat transaksi, kategori, input suara/kalimat, input foto struk (OCR) | **Selesai & diuji** (lihat batasan) |
+| 3 | Rekening, transfer, utang-piutang, tagihan/cicilan, langganan (+ pencatatan otomatis via cron) | **Selesai & diuji** (DB + browser; cron diuji lewat fungsi SQL, belum di Vercel sungguhan) |
+| 4 | Anggaran per kategori, target tabungan, AI analyst (analisis otomatis + tanya-jawab opsional) | **Selesai & diuji** (tanya-jawab Gemini belum diuji dengan kunci sungguhan) |
+| 5 | Import mutasi (CSV/XLSX), laporan, ekspor Excel/CSV/PDF, backup/restore | **Selesai & diuji** (unit + browser terhadap build produksi; belum di Vercel sungguhan) |
+| 6 | Pengingat/notifikasi, header keamanan, regresi menyeluruh | **Selesai & diuji** (lihat batasan) |
+
+## Arsitektur
+
+- `src/app/api/*` — API (Node runtime). Setiap request berjalan dalam **satu transaksi DB** sebagai role `app_user` dengan `app.user_id` terisi, sehingga **Row Level Security** tetap menjamin data antar pengguna terpisah.
+- Autentikasi sendiri: kata sandi di-hash scrypt, sesi = token acak di cookie httpOnly (hanya hash SHA-256-nya disimpan), pembatasan percobaan login di DB, proteksi CSRF berbasis origin.
+- Logika keuangan penting ada di fungsi SQL (`create_transfer`, `create_debt`, `pay_debt`, `pay_bill`, `pay_subscription`, `process_due_subscriptions`, `delete_transaction`) agar atomik dan teruji.
+- Lampiran (foto struk) disimpan di Postgres (maks. 4 MB per berkas, batas body fungsi Vercel).
+- Belum ada reset kata sandi lewat email (butuh penyedia email); rate limiter AI masih per-instance.
+
+## AI Assistant
+
+- **Analisis otomatis** (`/api/insights`, `src/lib/insights.ts`): aturan tetap di atas data nyata — proyeksi pengeluaran, rasio sisa pemasukan, kategori melonjak, anggaran terlampaui, jatuh tempo, langganan, dana cadangan. Tanpa AI eksternal, diuji unit.
+- **Tanya asisten** (`/api/ai/ask`, opsional): aktif bila `GEMINI_API_KEY` terisi. Hanya angka agregat bulan ini yang dikirim (tanpa nama rekening/orang/keterangan), AI hanya membaca dan tidak dapat mengubah data. Tanpa kunci, API mengembalikan 501 dan UI menjelaskannya.
+- Tabungan = alokasi dari saldo rekening (tidak mengubah saldo, bukan pemasukan/pengeluaran); alokasi pada rekening tidak boleh melebihi saldonya.
+
+## Import, Laporan, Backup
+
+- **Import mutasi** (`/impor`): berkas `.csv` (dibaca di browser) atau `.xlsx` (diproses di server, `exceljs`). Kolom dideteksi otomatis dan bisa diubah; kategori disarankan lewat kata kunci; semua baris dapat dicek/diedit sebelum disimpan. Duplikat dicegah lewat hash (`import_hash`) sehingga mengimpor ulang atau berkas tumpang-tindih tidak menggandakan transaksi. Impor dapat dibatalkan dari riwayat. Batas: 4 MB, 5.000 baris dibaca, 2.000 baris per komit.
+- **Laporan** (`/laporan`): ringkasan per periode dengan pembanding periode sebelumnya, per kategori, per rekening, pengeluaran terbesar. Transfer dan utang tidak dihitung sebagai pemasukan/pengeluaran.
+- **Ekspor**: Excel (4 sheet), CSV (UTF-8 BOM), PDF (dibuat di browser, maks. 1.000 baris). Sel yang berawalan `= + - @` diberi awalan `'` untuk mencegah formula-injection.
+- **Backup/Restore** (`/pengaturan/cadangan`): unduh seluruh data sebagai JSON; pemulihan mengganti seluruh data dalam satu transaksi (gagal = data lama utuh) dan memberi id baru, sehingga cadangan dari akun lain bisa dipulihkan. Wajib mengetik "GANTI". Foto struk/lampiran tidak ikut dicadangkan; restore terkompresi maks. ±4 MB (batas Vercel).
+
+## Pengingat & Notifikasi
+
+- Fungsi SQL `generate_reminders()` membuat pengingat secara **idempoten** (indeks unik, aman dipanggil berulang) untuk: tagihan/cicilan (sesuai `remind_days_before`, termasuk yang terlambat), langganan manual, utang/piutang, anggaran (80% dan terlampaui), target tabungan (tenggat ≤ 30 hari), dan catat harian (opsional, setelah 19.00).
+- Dibuat saat pengguna membuka aplikasi (`GET /api/reminders`, ikon lonceng) dan oleh Vercel Cron `/api/cron/reminders` (`generate_all_reminders()`, juga membersihkan pengingat lama). Halaman `/notifikasi` untuk membaca/menandai; preferensi per jenis di Pengaturan.
+- Batasan: notifikasi hanya **di dalam aplikasi** (belum push/email/WhatsApp — butuh penyedia pengiriman); pengingat tidak otomatis hilang saat tagihan dibayar, tetapi bisa ditandai dibaca.
+- Keamanan: header HSTS, COOP, dan CSP sebagian (`frame-ancestors`, `base-uri`, `object-src`, `form-action`); CSP `script-src` belum diaktifkan karena akan memutus skrip Next.js/OCR tanpa nonce.
+
+## CI/CD
+
+GitHub Actions (`.github/workflows/ci-cd.yml`): tes + e2e pada setiap PR, deploy preview untuk PR, dan deploy produksi ke Vercel saat merge ke `main`. Langkah menghubungkan Vercel, Neon, dan secrets: [`docs/DEPLOY_VERCEL.md`](docs/DEPLOY_VERCEL.md).
 
 ## Menjalankan (lokal)
 
-Butuh Node 20+ dan Docker.
+Butuh Node 20+ dan PostgreSQL 15+.
 
 ```bash
 npm install
-npx supabase start          # database + auth lokal; salin API URL & anon key
-cp .env.example .env.local  # isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY
-npx supabase db reset       # terapkan migrasi di supabase/migrations
-npm run dev                 # http://localhost:3000
+createdb sft
+cp .env.example .env.local   # isi DATABASE_URL, mis. postgresql://user:pass@127.0.0.1:5432/sft
+npm run db:migrate           # menerapkan db/migrations/*.sql
+npm run dev                  # http://localhost:3000
 ```
 
-Tes aturan keuangan & RLS (27 pemeriksaan): `npm run test:db`.
+Tes: `npm run test:unit` (pemroses kalimat & struk), `npm run test:db` (aturan keuangan, jadwal berulang & RLS; membuat ulang database `sft_test`, atur `TEST_DATABASE_URL` jika perlu).
+Tes browser (butuh app berjalan + Playwright): `node e2e/tahap1.cjs` … `tahap4.cjs` (`SHOTS_DIR=/folder` untuk screenshot).
 
-## Supabase (produksi, gratis)
+## Deploy ke Vercel
 
-1. Buat project di supabase.com. Jalankan isi `supabase/migrations/*.sql` berurutan di SQL Editor (atau `npx supabase link` lalu `npx supabase db push`).
-2. Authentication → URL Configuration: isi Site URL dan Redirect URL (`https://domain-anda/auth/callback`).
-3. Isi `.env.local` / environment hosting dengan URL dan anon key project. Jangan pernah memakai `service_role` key di frontend.
-4. Deploy ke Vercel (plan gratis). PWA butuh HTTPS.
+1. Import repo di Vercel. Di tab **Storage** tambahkan **Neon** (Marketplace) — `DATABASE_URL` terisi otomatis.
+2. Tambahkan env `CRON_SECRET` (string acak panjang). Opsional: `GEMINI_API_KEY`.
+3. Deploy. `vercel-build` menjalankan migrasi (`scripts/migrate.cjs`, memakai `DATABASE_URL_UNPOOLED` bila ada) lalu `next build`.
+4. `vercel.json` mendaftarkan Cron harian `/api/cron/recurring` (00.00 WIB) untuk mencatat langganan otomatis; halaman Langganan juga memprosesnya saat dibuka. Cron Vercel plan gratis dibatasi sekali sehari.
+5. PWA butuh HTTPS (otomatis di Vercel).
 
 ## Aturan perhitungan
 
@@ -41,3 +76,14 @@ Saldo = saldo awal + jumlah `transactions.signed_amount`; tidak ada saldo yang d
 ## Offline & PWA
 
 Service worker menyimpan aset statis dan halaman `/offline`. Transaksi yang dicatat saat offline disimpan di IndexedDB per akun (`sft-<userId>`), disinkronkan otomatis saat online, dan dihapus dari perangkat saat logout. Install: Android/Chrome/Edge lewat tombol "Pasang aplikasi"; iPhone/iPad lewat Safari → Bagikan → Tambah ke Layar Utama.
+
+## Input suara, foto, dan AI
+
+- **Suara/kalimat**: Web Speech API (`id-ID`) mengubah suara jadi teks; pemroses lokal (`src/lib/nlp`) memahami nominal ("20 ribu", "1,5 juta"), tanggal ("kemarin", "tadi pagi"), jenis (pemasukan, pengeluaran, transfer, utang, piutang, bayar utang, pelunasan), kategori, rekening, dan beberapa transaksi dalam satu kalimat. Semua hasil tampil di layar konfirmasi yang bisa diedit; tidak ada yang tersimpan tanpa persetujuan.
+- **Foto struk**: OCR berjalan di perangkat (Tesseract.js, bahasa Indonesia + Inggris). Aset OCR (~24 MB) disalin ke `public/ocr` saat `npm install` (tidak di-commit) dan di-host sendiri. Foto dikompres lalu disimpan sebagai lampiran transaksi.
+- **AI opsional (Gemini)**: isi `GEMINI_API_KEY` (hanya di server) untuk hasil lebih akurat; `GEMINI_MODEL` opsional. Tanpa key, aplikasi memakai pemroses lokal. Jalur Gemini **belum diuji dengan API key nyata**.
+
+### Batasan browser
+- Pengenalan suara: andal di Chrome/Edge (Android & desktop); Safari iOS/macOS terbatas; Firefox tidak mendukung. Chrome mengirim audio ke server Google sehingga perlu internet. Alternatif: ketik kalimat atau pakai dikte pada keyboard HP.
+- OCR struk bersifat perkiraan; foto yang terang, datar, dan tajam memberi hasil terbaik. Selalu periksa nominalnya.
+- Foto hanya bisa diproses saat browser sudah memuat aset OCR (pertama kali butuh internet).

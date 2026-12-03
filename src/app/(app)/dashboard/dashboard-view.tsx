@@ -14,7 +14,7 @@ import { TxRow } from "@/components/tx-row";
 import { useDataChanged } from "@/lib/events";
 import { formatCompact, formatDayLabel, formatMonthLabel, formatRupiah } from "@/lib/format";
 import { deviceTimeZone, getRange, PERIOD_LABELS, toDateInput, type PeriodKey } from "@/lib/periods";
-import { getSupabase } from "@/lib/supabase/client";
+import { api } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -31,13 +31,11 @@ export function DashboardView() {
 
   const load = useCallback(async () => {
     const { start, end } = getRange(period, custom);
-    const { data, error } = await getSupabase().rpc("dashboard_summary", {
-      p_start: start.toISOString(),
-      p_end: end.toISOString(),
-      p_tz: deviceTimeZone(),
-    });
-    if (error) toast.error(friendlyError(error));
-    else setData(data as DashboardSummary);
+    try {
+      setData(await api<DashboardSummary>("/api/dashboard", { query: { start: start.toISOString(), end: end.toISOString(), tz: deviceTimeZone() } }));
+    } catch (error) {
+      toast.error(friendlyError(error));
+    }
     setLoading(false);
   }, [period, custom]);
 

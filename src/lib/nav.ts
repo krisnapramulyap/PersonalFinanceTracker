@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, Bot, ChartColumn, HandCoins, LayoutDashboard, PiggyBank, Receipt, Settings, Target, Wallet,
+  ArrowLeftRight, Bell, Bot, ChartColumn, FileUp, HandCoins, LayoutDashboard, PiggyBank, Receipt, Repeat, Settings, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -16,10 +16,13 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/rekening", label: "Rekening", icon: Wallet },
   { href: "/anggaran", label: "Anggaran", icon: Target },
   { href: "/utang-piutang", label: "Utang & Piutang", icon: HandCoins },
-  { href: "/tagihan", label: "Tagihan & Langganan", icon: Receipt },
+  { href: "/tagihan", label: "Tagihan & Cicilan", icon: Receipt },
+  { href: "/langganan", label: "Langganan", icon: Repeat },
   { href: "/tabungan", label: "Target Tabungan", icon: PiggyBank },
   { href: "/laporan", label: "Laporan", icon: ChartColumn },
+  { href: "/impor", label: "Import Mutasi", icon: FileUp },
   { href: "/asisten", label: "AI Assistant", icon: Bot },
+  { href: "/notifikasi", label: "Notifikasi", icon: Bell },
   { href: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 

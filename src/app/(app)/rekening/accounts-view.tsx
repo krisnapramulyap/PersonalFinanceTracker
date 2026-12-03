@@ -1,0 +1,76 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowLeftRight, ChevronRight, Plus, Wallet } from "lucide-react";
+import { AccountForm, ACCOUNT_TYPE_LABEL } from "@/components/account-form";
+import { ACCOUNT_TYPE_ICON, IconBadge } from "@/components/category-icon";
+import { useRef2 } from "@/components/forms";
+import { TransferModal } from "@/components/transfer-modal";
+import { Button, Card, EmptyState, Skeleton } from "@/components/ui";
+import { formatRupiah } from "@/lib/format";
+import type { AccountBalance } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+export function AccountsView() {
+  const { accounts, ready, reload } = useRef2(true);
+  const [editing, setEditing] = useState<Partial<AccountBalance> | null>(null);
+  const [transfer, setTransfer] = useState(false);
+
+  const active = accounts.filter((a) => a.is_active);
+  const inactive = accounts.filter((a) => !a.is_active);
+  const total = active.reduce((s, a) => s + Number(a.balance), 0);
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <div className="flex items-center gap-2">
+        <h1 className="flex-1 text-xl font-bold">Rekening</h1>
+        <Button variant="secondary" onClick={() => setTransfer(true)} disabled={active.length < 2}><ArrowLeftRight className="h-4 w-4" /> Transfer</Button>
+        <Button onClick={() => setEditing({ type: "bank" })}><Plus className="h-4 w-4" /> Tambah</Button>
+      </div>
+
+      <Card className="bg-gradient-to-br from-brand-600 to-brand-700 text-white dark:from-brand-700 dark:to-brand-800">
+        <p className="text-sm text-white/80">Total saldo ({active.length} rekening aktif)</p>
+        <p className="tabular mt-1 text-3xl font-bold">{formatRupiah(total)}</p>
+      </Card>
+
+      {!ready ? <Skeleton className="h-48" /> : accounts.length === 0 ? (
+        <Card><EmptyState icon={<Wallet className="h-6 w-6" />} title="Belum ada rekening" description="Tambahkan rekening bank, e-wallet, atau uang tunai." /></Card>
+      ) : (
+        <>
+          <AccountList items={active} />
+          {inactive.length > 0 && (
+            <section>
+              <h2 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Nonaktif</h2>
+              <AccountList items={inactive} muted />
+            </section>
+          )}
+        </>
+      )}
+
+      <AccountForm value={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />
+      <TransferModal open={transfer} onClose={() => setTransfer(false)} accounts={active} onDone={reload} />
+    </div>
+  );
+}
+
+function AccountList({ items, muted }: { items: AccountBalance[]; muted?: boolean }) {
+  return (
+    <Card className="p-0 sm:p-0">
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        {items.map((a) => (
+          <li key={a.id}>
+            <Link href={`/rekening/${a.id}`} className={cn("flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/50", muted && "opacity-60")}>
+              <IconBadge icon={ACCOUNT_TYPE_ICON[a.type]} color={a.color} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{a.name}</p>
+                <p className="text-xs text-slate-500">{ACCOUNT_TYPE_LABEL[a.type]} · {a.tx_count} transaksi</p>
+              </div>
+              <p className={cn("tabular shrink-0 text-sm font-semibold", Number(a.balance) < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(a.balance)}</p>
+              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

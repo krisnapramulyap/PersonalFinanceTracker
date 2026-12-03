@@ -3,7 +3,7 @@
  * - Halaman (navigasi): network-first, jatuh ke /offline saat tidak ada koneksi.
  * - Panggilan API Supabase & halaman terautentikasi TIDAK di-cache di sini
  *   (data keuangan pribadi hanya disimpan lokal lewat IndexedDB per akun). */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `sft-static-${VERSION}`;
 const PAGE_CACHE = `sft-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase dsb. langsung ke jaringan
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/ocr/")) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
         const hit = await cache.match(req);
