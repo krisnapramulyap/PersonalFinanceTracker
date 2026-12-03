@@ -51,6 +51,11 @@ export default defineMessages({
     "pk.tf.destPocket": "Alokasikan ke Pocket tujuan (opsional)", "pk.tf.destNone": "Tidak dialokasikan",
     "pk.tf.useRes": "Pakai dana yang disisihkan", "pk.tf.useResHint": "Pembayaran mengurangi saldo rekening sumber dan alokasi Pocket yang dipakai.",
     "pk.tf.resTotal": "Dipakai: {amt}", "pk.tf.resOver": "Total penyisihan melebihi nominal pembayaran.",
+    "pk.set.btn": "Atur alokasi", "pk.set.title": "Atur alokasi Pocket",
+    "pk.set.hint": "Pindahkan uang dari saldo utama (belum dialokasikan) ke masing-masing Pocket, atau atur saldo tiap Pocket secara manual. Semua perubahan disimpan sekaligus dan tercatat di riwayat.",
+    "pk.set.remaining": "Sisa belum dialokasikan", "pk.set.current": "Saat ini: {amt}", "pk.set.all": "Isi sisa", "pk.set.reset": "Kembalikan",
+    "pk.set.over": "Total melebihi saldo belum dialokasikan. Kurangi nominal salah satu Pocket.", "pk.set.none": "Tidak ada perubahan.",
+    "pk.set.saved": "Alokasi diperbarui ({n} Pocket).", "pk.set.note": "Catatan (opsional)", "pk.set.newBal": "Saldo baru",
   },
   en: {
     "pk.title": "Pockets", "pk.add": "Add Pocket", "pk.empty": "No Pockets yet",
@@ -102,5 +107,10 @@ export default defineMessages({
     "pk.tf.destPocket": "Allocate to destination Pocket (optional)", "pk.tf.destNone": "Not allocated",
     "pk.tf.useRes": "Use funds set aside", "pk.tf.useResHint": "The payment reduces the source account balance and the allocation of the Pockets used.",
     "pk.tf.resTotal": "Used: {amt}", "pk.tf.resOver": "Total set-aside exceeds the payment amount.",
+    "pk.set.btn": "Set allocation", "pk.set.title": "Set Pocket allocation",
+    "pk.set.hint": "Move money from the main balance (unallocated) into each Pocket, or set each Pocket's balance manually. All changes are saved together and logged in the history.",
+    "pk.set.remaining": "Unallocated left", "pk.set.current": "Now: {amt}", "pk.set.all": "Fill rest", "pk.set.reset": "Reset",
+    "pk.set.over": "The total exceeds the unallocated balance. Lower one of the Pocket amounts.", "pk.set.none": "No changes.",
+    "pk.set.saved": "Allocation updated ({n} Pockets).", "pk.set.note": "Note (optional)", "pk.set.newBal": "New balance",
   },
 });

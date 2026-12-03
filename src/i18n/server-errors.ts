@@ -7,6 +7,7 @@ import type { Locale } from "./config";
  */
 export const EXACT_EN: Record<string, string> = {
   // pockets (migrasi 0010 + API)
+  "Pocket tidak boleh dipilih dua kali.": "A Pocket cannot be selected twice.",
   "Rekening kartu kredit tidak mendukung Pocket": "Credit card accounts do not support Pockets",
   "Rekening tidak ditemukan": "Account not found",
   "Pocket tidak ditemukan": "Pocket not found",
