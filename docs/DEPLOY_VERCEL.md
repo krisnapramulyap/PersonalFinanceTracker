@@ -66,6 +66,13 @@ Workflow produksi dipicu oleh push ke **`main`**. Repo saat ini baru punya `feat
 4. Di Vercel (Production): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Sensitive), dan `APP_URL=https://<domain-produksi>` bila memakai domain kustom.
 Tombol Google otomatis tampil setelah kedua variabel terisi; di deploy Preview sengaja tidak tampil.
 
-**Resend** (resend.com):
+**Email reset kata sandi** — pilih salah satu penyedia (SMTP didahulukan bila `SMTP_HOST` terisi):
+
+*Opsi A — Gmail SMTP (tanpa domain, bisa ke alamat mana pun):*
+1. Akun Google Anda → Keamanan → aktifkan *Verifikasi 2 langkah* → *Sandi aplikasi* (App passwords) → buat satu (16 karakter).
+2. Di Vercel (Production): `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER=<alamat Gmail Anda>`, `SMTP_PASS=<sandi aplikasi>` (Sensitive). Opsional `EMAIL_FROM="Smart Finance <alamat-gmail-anda>"` (pengirim harus sama dengan `SMTP_USER`). Batas Gmail ±500 email/hari, cukup untuk reset kata sandi.
+3. Redeploy.
+
+*Opsi B — Resend (butuh domain sendiri):*
 1. Buat API key → Vercel (Production): `RESEND_API_KEY` (Sensitive).
-2. Verifikasi domain Anda di Resend → *Domains*, lalu set `EMAIL_FROM="Smart Finance <noreply@domain-anda.com>"`. Tanpa domain, Resend hanya mengizinkan pengirim `onboarding@resend.dev` dan hanya ke email pemilik akun Resend (cukup untuk uji pribadi).
+2. Verifikasi domain Anda di Resend → *Domains*, lalu set `EMAIL_FROM="Smart Finance <noreply@domain-anda.com>"`. Tanpa domain, Resend hanya mengizinkan pengirim `onboarding@resend.dev` dan hanya ke email pemilik akun Resend, sehingga pengguna lain tidak menerima email.
