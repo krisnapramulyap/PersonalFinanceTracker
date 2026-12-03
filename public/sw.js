@@ -3,7 +3,7 @@
  * - Halaman (navigasi): network-first, jatuh ke /offline saat tidak ada koneksi.
  * - Panggilan API Supabase & halaman terautentikasi TIDAK di-cache di sini
  *   (data keuangan pribadi hanya disimpan lokal lewat IndexedDB per akun). */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `sft-static-${VERSION}`;
 const PAGE_CACHE = `sft-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -53,4 +53,32 @@ self.addEventListener("fetch", (event) => {
       }),
     );
   }
+});
+
+/* Notifikasi push: payload JSON {title, body, url, tag} dikirim server (Web Push + VAPID). */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { title: "Smart Finance", body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Smart Finance", {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: data.tag || undefined,
+      data: { url: data.url || "/notifikasi" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/notifikasi";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
 });

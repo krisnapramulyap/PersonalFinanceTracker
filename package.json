@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "vapid": "node scripts/vapid.cjs",
     "test:db": "bash db/tests/run_local.sh",
     "test:unit": "tsx --test \"src/**/*.test.ts\"",
     "test": "npm run test:unit && npm run test:db",
@@ -18,6 +19,7 @@
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/ind": "1.0.0",
+    "@types/web-push": "^3.6.4",
     "clsx": "2.1.1",
     "exceljs": "4.4.0",
     "jspdf": "4.2.1",
@@ -31,6 +33,7 @@
     "server-only": "0.0.1",
     "sonner": "2.0.8",
     "tesseract.js": "7.0.0",
+    "web-push": "^4.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
