@@ -74,6 +74,8 @@ export function SettingsView() {
         </Link>
       </Card>
 
+      <NotificationPrefs />
+
       <Card>
         <CardTitle>Aplikasi</CardTitle>
         <p className="mb-3 flex items-start gap-2 text-sm text-slate-500"><Smartphone className="mt-0.5 h-4 w-4 shrink-0" /> Pasang di layar utama agar terbuka seperti aplikasi biasa dan tetap bisa dipakai saat offline.</p>
@@ -84,5 +86,43 @@ export function SettingsView() {
         <LogOut className="h-4 w-4" /> Keluar
       </button>
     </div>
+  );
+}
+
+const PREF_ITEMS: { key: string; label: string; hint: string }[] = [
+  { key: "bills", label: "Tagihan & langganan", hint: "Jatuh tempo tagihan, cicilan, dan langganan manual" },
+  { key: "debts", label: "Utang & piutang", hint: "Mendekati atau melewati jatuh tempo" },
+  { key: "budgets", label: "Anggaran", hint: "Saat terpakai 80% dan saat terlampaui" },
+  { key: "savings", label: "Target tabungan", hint: "Tenggat dalam 30 hari dan belum tercapai" },
+  { key: "daily_log", label: "Pengingat catat harian", hint: "Setelah pukul 19.00 bila belum ada transaksi hari ini" },
+];
+
+function NotificationPrefs() {
+  const [prefs, setPrefs] = useState<Record<string, boolean | number> | null>(null);
+  useEffect(() => { api<{ notification_prefs: Record<string, boolean | number> }>("/api/preferences").then((r) => setPrefs(r.notification_prefs)).catch(() => {}); }, []);
+
+  async function toggle(key: string) {
+    if (!prefs) return;
+    const next = !prefs[key];
+    setPrefs({ ...prefs, [key]: next });
+    try { await api("/api/preferences", { method: "PATCH", body: { [key]: next } }); }
+    catch { setPrefs(prefs); toast.error("Gagal menyimpan pengaturan."); }
+  }
+
+  return (
+    <Card>
+      <CardTitle>Notifikasi</CardTitle>
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        {PREF_ITEMS.map((i) => (
+          <li key={i.key} className="flex items-center gap-3 py-2.5">
+            <label htmlFor={`pref-${i.key}`} className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">{i.label}</span>
+              <span className="block text-xs text-slate-500">{i.hint}</span>
+            </label>
+            <input id={`pref-${i.key}`} type="checkbox" role="switch" disabled={!prefs} checked={!!prefs?.[i.key]} onChange={() => toggle(i.key)} className="h-5 w-5 accent-emerald-600" />
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }

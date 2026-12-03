@@ -6,6 +6,7 @@ import { LogOut, Menu, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui";
 import { PwaBoot } from "@/components/pwa";
+import { NotificationBell } from "@/components/notification-bell";
 import { SyncBadge } from "@/components/sync-badge";
 import { SyncProvider } from "@/components/sync-provider";
 import { SmartInput, type InputMode } from "@/components/smart-input";
@@ -106,7 +107,8 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
           </div>
         </aside>
 
-        <div className="sticky top-0 z-20 flex justify-end bg-slate-50/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 backdrop-blur sm:px-6 dark:bg-slate-950/90">
+        <div className="sticky top-0 z-20 flex items-center justify-end bg-slate-50/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 backdrop-blur sm:px-6 dark:bg-slate-950/90">
+          <NotificationBell />
           <SyncBadge />
         </div>
         <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-3 sm:px-6 sm:pb-10">{children}</main>

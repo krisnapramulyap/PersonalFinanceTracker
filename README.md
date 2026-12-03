@@ -12,7 +12,7 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 | 3 | Rekening, transfer, utang-piutang, tagihan/cicilan, langganan (+ pencatatan otomatis via cron) | **Selesai & diuji** (DB + browser; cron diuji lewat fungsi SQL, belum di Vercel sungguhan) |
 | 4 | Anggaran per kategori, target tabungan, AI analyst (analisis otomatis + tanya-jawab opsional) | **Selesai & diuji** (tanya-jawab Gemini belum diuji dengan kunci sungguhan) |
 | 5 | Import mutasi (CSV/XLSX), laporan, ekspor Excel/CSV/PDF, backup/restore | **Selesai & diuji** (unit + browser terhadap build produksi; belum di Vercel sungguhan) |
-| 6 | Pengingat, optimasi, keamanan | Belum |
+| 6 | Pengingat/notifikasi, header keamanan, regresi menyeluruh | **Selesai & diuji** (lihat batasan) |
 
 ## Arsitektur
 
@@ -34,6 +34,13 @@ Aplikasi pencatatan keuangan pribadi (Next.js 15 + TypeScript + Tailwind), respo
 - **Laporan** (`/laporan`): ringkasan per periode dengan pembanding periode sebelumnya, per kategori, per rekening, pengeluaran terbesar. Transfer dan utang tidak dihitung sebagai pemasukan/pengeluaran.
 - **Ekspor**: Excel (4 sheet), CSV (UTF-8 BOM), PDF (dibuat di browser, maks. 1.000 baris). Sel yang berawalan `= + - @` diberi awalan `'` untuk mencegah formula-injection.
 - **Backup/Restore** (`/pengaturan/cadangan`): unduh seluruh data sebagai JSON; pemulihan mengganti seluruh data dalam satu transaksi (gagal = data lama utuh) dan memberi id baru, sehingga cadangan dari akun lain bisa dipulihkan. Wajib mengetik "GANTI". Foto struk/lampiran tidak ikut dicadangkan; restore terkompresi maks. ±4 MB (batas Vercel).
+
+## Pengingat & Notifikasi
+
+- Fungsi SQL `generate_reminders()` membuat pengingat secara **idempoten** (indeks unik, aman dipanggil berulang) untuk: tagihan/cicilan (sesuai `remind_days_before`, termasuk yang terlambat), langganan manual, utang/piutang, anggaran (80% dan terlampaui), target tabungan (tenggat ≤ 30 hari), dan catat harian (opsional, setelah 19.00).
+- Dibuat saat pengguna membuka aplikasi (`GET /api/reminders`, ikon lonceng) dan oleh Vercel Cron `/api/cron/reminders` (`generate_all_reminders()`, juga membersihkan pengingat lama). Halaman `/notifikasi` untuk membaca/menandai; preferensi per jenis di Pengaturan.
+- Batasan: notifikasi hanya **di dalam aplikasi** (belum push/email/WhatsApp — butuh penyedia pengiriman); pengingat tidak otomatis hilang saat tagihan dibayar, tetapi bisa ditandai dibaca.
+- Keamanan: header HSTS, COOP, dan CSP sebagian (`frame-ancestors`, `base-uri`, `object-src`, `form-action`); CSP `script-src` belum diaktifkan karena akan memutus skrip Next.js/OCR tanpa nonce.
 
 ## Menjalankan (lokal)
 

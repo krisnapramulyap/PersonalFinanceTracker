@@ -8,3 +8,4 @@ node "$(dirname "$0")/../../scripts/migrate.cjs" >/dev/null
 psql "$DATABASE_URL" -q -o /dev/null -f "$(dirname "$0")/financial_rules.sql"
 psql "$DATABASE_URL" -q -o /dev/null -f "$(dirname "$0")/tahap3.sql"
 psql "$DATABASE_URL" -q -o /dev/null -f "$(dirname "$0")/tahap4.sql"
+psql "$DATABASE_URL" -q -o /dev/null -f "$(dirname "$0")/tahap6.sql"

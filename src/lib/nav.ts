@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, Bot, ChartColumn, FileUp, HandCoins, LayoutDashboard, PiggyBank, Receipt, Repeat, Settings, Target, Wallet,
+  ArrowLeftRight, Bell, Bot, ChartColumn, FileUp, HandCoins, LayoutDashboard, PiggyBank, Receipt, Repeat, Settings, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,6 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/laporan", label: "Laporan", icon: ChartColumn },
   { href: "/impor", label: "Import Mutasi", icon: FileUp },
   { href: "/asisten", label: "AI Assistant", icon: Bot },
+  { href: "/notifikasi", label: "Notifikasi", icon: Bell },
   { href: "/pengaturan", label: "Pengaturan", icon: Settings },
 ];
 

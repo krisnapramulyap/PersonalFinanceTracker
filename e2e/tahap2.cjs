@@ -29,6 +29,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.fill('textarea[aria-label="Kalimat transaksi"]', "Tadi beli nasi goreng 20 ribu dan bensin 50 ribu pakai cash, lalu saya menerima gaji 7 juta");
   await page.click('button:has-text("Proses")');
   await page.waitForSelector("text=Periksa sebelum disimpan");
+  await page.waitForSelector("select[aria-label='Jenis transaksi']");
   const cards = await page.locator("section:has(select[aria-label='Jenis transaksi'])").count();
   ok(cards === 3, `kalimat dipecah menjadi ${cards} transaksi (harus 3)`);
   await page.screenshot({ path: ""+(process.env.SHOTS_DIR||"/tmp")+"/t2-review.png", fullPage: false });
