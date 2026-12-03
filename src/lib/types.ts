@@ -26,6 +26,44 @@ export interface AccountBalance {
   is_active: boolean;
   sort_order: number;
   tx_count: number;
+  // alokasi Pocket (dihitung server)
+  pockets_total: number;
+  pocket_count: number;
+  reserved_total: number;
+  unallocated: number;
+  overallocated: number;
+  allocated_pct: number;
+  default_alloc_method: AllocMethod;
+}
+
+export type AllocMethod = "direct" | "manual" | "unallocated";
+
+export interface Pocket {
+  id: string;
+  account_id: string;
+  name: string;
+  icon: string;
+  color: string;
+  target_amount: number | null;
+  balance: number;
+  status?: "active" | "archived";
+}
+
+export interface CcReservation {
+  id: string;
+  credit_account_id: string;
+  credit_account_name: string;
+  transaction_id: string | null;
+  source_account_id: string;
+  source_account_name: string;
+  source_pocket_id: string | null;
+  source_pocket_name: string | null;
+  amount: number;
+  status: "held" | "used" | "released";
+  payment_transfer_id: string | null;
+  note: string | null;
+  created_at: string;
+  tx_description: string | null;
 }
 
 export interface Category {
@@ -104,6 +142,14 @@ export interface TxDetail {
   category_icon: string | null;
   category_color: string | null;
   attachment_count: number;
+  alloc_method?: AllocMethod | null;
+  alloc_pocket_id?: string | null;
+  alloc_pocket_name?: string | null;
+  alloc_amount?: number;
+  alloc_overdraw?: boolean;
+  alloc_at?: string | null;
+  account_type?: AccountType;
+  reserved_amount?: number;
 }
 
 export const PAYMENT_METHOD_LABEL: Record<string, MsgKey> = {

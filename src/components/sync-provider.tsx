@@ -44,6 +44,12 @@ export async function sendQueued(item: QueuedTx): Promise<void> {
       merchant: item.merchant ?? null,
       items: item.items ?? null,
       person_name: item.person_name ?? null,
+      alloc_method: item.alloc_method ?? null,
+      alloc_pocket_id: item.alloc_pocket_id ?? null,
+      alloc_overdraw: item.alloc_overdraw ?? null,
+      reserve: item.reserve?.length ? item.reserve : null,
+      dest_pocket_id: item.dest_pocket_id ?? null,
+      use_reservation_ids: item.use_reservation_ids?.length ? item.use_reservation_ids : null,
     },
   });
 }

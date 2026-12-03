@@ -10,35 +10,47 @@ export const BACKUP_VERSION = 1;
 /** Tabel yang dicadangkan beserta kolomnya (urutan = urutan pemulihan, sesuai ketergantungan kunci asing). */
 const TABLES = {
   categories: ["id", "name", "kind", "icon", "color", "sort_order"],
-  accounts: ["id", "name", "type", "icon", "color", "initial_balance", "is_active", "sort_order"],
+  accounts: ["id", "name", "type", "icon", "color", "initial_balance", "is_active", "sort_order", "default_alloc_method"],
+  pockets: ["id", "account_id", "name", "icon", "color", "target_amount", "status", "sort_order"],
   transfers: ["id", "from_account_id", "to_account_id", "amount", "fee", "occurred_at", "description", "note", "client_ref"],
   debts: ["id", "direction", "person_name", "amount", "account_id", "occurred_at", "due_date", "description", "status", "client_ref"],
   debt_payments: ["id", "debt_id", "amount", "account_id", "paid_at", "note", "client_ref"],
   bills: ["id", "name", "bill_type", "amount", "next_due_date", "frequency", "account_id", "category_id", "total_installments", "paid_installments", "remind_days_before", "is_active", "note", "anchor_day"],
   subscriptions: ["id", "name", "amount", "period", "next_payment_date", "account_id", "category_id", "auto_record", "remind_days_before", "is_active", "note", "anchor_day"],
   import_history: ["id", "file_name", "account_id", "row_count", "imported_count", "skipped_count"],
-  transactions: ["id", "account_id", "category_id", "kind", "amount", "occurred_at", "description", "note", "payment_method", "merchant", "items", "source", "transfer_id", "debt_id", "debt_payment_id", "bill_id", "subscription_id", "period_date", "import_id", "import_hash", "client_ref"],
+  transactions: ["id", "account_id", "category_id", "kind", "amount", "occurred_at", "description", "note", "payment_method", "merchant", "items", "source", "transfer_id", "debt_id", "debt_payment_id", "bill_id", "subscription_id", "period_date", "import_id", "import_hash", "client_ref", "alloc_method", "alloc_pocket_id", "alloc_amount", "alloc_overdraw", "alloc_at"],
+  cc_reservations: ["id", "credit_account_id", "transaction_id", "source_account_id", "source_pocket_id", "amount", "status", "payment_transfer_id", "note", "closed_at"],
+  pocket_movements: ["id", "pocket_id", "transaction_id", "reservation_id", "group_id", "movement_type", "amount", "description", "created_at"],
   budgets: ["id", "category_id", "month", "amount"],
   savings_goals: ["id", "name", "target_amount", "target_date", "account_id", "icon", "color", "is_archived"],
   savings_movements: ["id", "goal_id", "kind", "amount", "occurred_at", "note", "transfer_id", "client_ref"],
 } as const;
 type TableName = keyof typeof TABLES;
+/** Nilai bawaan untuk kolom wajib yang tidak ada di cadangan lama (sebelum fitur Pocket). */
+const DEFAULTS: Record<string, Record<string, unknown>> = {
+  accounts: { default_alloc_method: "manual" },
+  pockets: { icon: "wallet", color: "#059669", status: "active", sort_order: 0 },
+  transactions: { alloc_amount: 0, alloc_overdraw: false },
+};
 const ORDER = Object.keys(TABLES) as TableName[];
 
 /** Kolom -> tabel yang dirujuk. Id lama dipetakan ke id baru saat pemulihan agar tidak bentrok dengan akun lain. */
 const REFS: Record<string, Partial<Record<string, TableName>>> = {
+  pockets: { account_id: "accounts" },
   transfers: { from_account_id: "accounts", to_account_id: "accounts" },
   debts: { account_id: "accounts" },
   debt_payments: { debt_id: "debts", account_id: "accounts" },
   bills: { account_id: "accounts", category_id: "categories" },
   subscriptions: { account_id: "accounts", category_id: "categories" },
   import_history: { account_id: "accounts" },
-  transactions: { account_id: "accounts", category_id: "categories", transfer_id: "transfers", debt_id: "debts", debt_payment_id: "debt_payments", bill_id: "bills", subscription_id: "subscriptions", import_id: "import_history" },
+  transactions: { account_id: "accounts", category_id: "categories", transfer_id: "transfers", debt_id: "debts", debt_payment_id: "debt_payments", bill_id: "bills", subscription_id: "subscriptions", import_id: "import_history", alloc_pocket_id: "pockets" },
+  cc_reservations: { credit_account_id: "accounts", transaction_id: "transactions", source_account_id: "accounts", source_pocket_id: "pockets", payment_transfer_id: "transfers" },
+  pocket_movements: { pocket_id: "pockets", transaction_id: "transactions", reservation_id: "cc_reservations" },
   budgets: { category_id: "categories" },
   savings_goals: { account_id: "accounts" },
   savings_movements: { goal_id: "savings_goals", transfer_id: "transfers" },
 };
-const REQUIRED_REFS = new Set(["transfers.from_account_id", "transfers.to_account_id", "debt_payments.debt_id", "transactions.account_id", "budgets.category_id", "savings_movements.goal_id"]);
+const REQUIRED_REFS = new Set(["transfers.from_account_id", "transfers.to_account_id", "debt_payments.debt_id", "transactions.account_id", "pockets.account_id", "pocket_movements.pocket_id", "cc_reservations.credit_account_id", "cc_reservations.source_account_id", "budgets.category_id", "savings_movements.goal_id"]);
 
 export interface Backup {
   format: typeof BACKUP_FORMAT;
@@ -51,7 +63,7 @@ export interface Backup {
 export async function createBackup(q: Q): Promise<Backup> {
   const tables = {} as Backup["tables"];
   for (const t of ORDER) {
-    const order = t === "transactions" ? "occurred_at, created_at" : "created_at";
+    const order = t === "transactions" ? "occurred_at, created_at" : "created_at, id";
     tables[t] = await q(`select ${TABLES[t].join(", ")} from ${t} order by ${order}`);
   }
   const [profile] = await q("select full_name, currency, date_format, timezone, theme, notification_prefs from profiles limit 1");
@@ -100,7 +112,7 @@ export async function restoreBackup(q: Q, b: Backup): Promise<Record<TableName, 
   }
 
   // hapus data lama (urutan menghormati kunci asing; RLS membatasi pada milik pengguna ini)
-  for (const t of ["transactions", "savings_movements", "savings_goals", "budgets", "debt_payments", "debts", "transfers", "bills", "subscriptions", "import_history", "categories", "accounts"]) {
+  for (const t of ["cc_reservations", "pocket_movements", "pockets", "transactions", "savings_movements", "savings_goals", "budgets", "debt_payments", "debts", "transfers", "bills", "subscriptions", "import_history", "categories", "accounts"]) {
     await q(`delete from ${t}`);
   }
 
@@ -110,7 +122,7 @@ export async function restoreBackup(q: Q, b: Backup): Promise<Record<TableName, 
     const rows = b.tables[t].map((row) => {
       const out: Record<string, unknown> = {};
       for (const c of cols) {
-        let v = row[c] ?? null;
+        let v = row[c] ?? DEFAULTS[t]?.[c] ?? null;
         if (c === "id") v = maps[t].get(row.id as string) ?? null;
         else if (refs[c] && v !== null) {
           const mapped = maps[refs[c]!].get(String(v));

@@ -23,6 +23,15 @@ export const EntrySchema = z.object({
   merchant: nullableText(120),
   items: z.array(z.object({ name: z.string().max(120), qty: z.number(), price: z.number() })).max(60).nullish(),
   person_name: nullableText(80),
+  // Metode alokasi Pocket untuk pengeluaran dari rekening non-kartu-kredit (opsional: tanpa ini tidak ada perubahan alokasi)
+  alloc_method: z.enum(["direct", "manual", "unallocated"]).nullish(),
+  alloc_pocket_id: z.uuid().nullish(),
+  alloc_overdraw: z.boolean().nullish(),
+  // Penyisihan dana untuk pengeluaran kartu kredit (boleh dari Pocket/rekening mana pun; bukan pembayaran)
+  reserve: z.array(z.object({ source_account_id: z.uuid(), source_pocket_id: z.uuid().nullish(), amount: z.number().positive().max(999_999_999_999) })).max(10).nullish(),
+  // Transfer: alokasikan ulang dana yang masuk ke Pocket rekening tujuan / pakai penyisihan untuk membayar kartu kredit
+  dest_pocket_id: z.uuid().nullish(),
+  use_reservation_ids: z.array(z.uuid()).max(50).nullish(),
 });
 export type Entry = z.infer<typeof EntrySchema>;
 
@@ -31,19 +40,38 @@ export async function saveEntry(q: Q, e: Entry): Promise<void> {
     case "income":
     case "expense": {
       if (!e.category_id) throw new HttpError(400, "Pilih kategori.");
-      await q(
+      const rows = await q<{ id: string }>(
         `insert into transactions (account_id, category_id, kind, amount, occurred_at, description, note, payment_method, merchant, items, source, client_ref)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-         on conflict (user_id, client_ref) where client_ref is not null do nothing`,
+         on conflict (user_id, client_ref) where client_ref is not null do nothing
+         returning id`,
         [e.account_id, e.category_id, e.kind, e.amount, e.occurred_at, e.description, e.note, e.payment_method ?? null, e.merchant,
          e.items ? JSON.stringify(e.items) : null, e.source, e.client_ref]);
+      const txId = rows[0]?.id;
+      if (!txId || e.kind !== "expense") return; // duplikat (sudah tersimpan): jangan mengalokasikan dua kali
+      if (e.alloc_method) {
+        await q("select apply_expense_allocation($1::uuid, $2, $3::uuid, $4)", [txId, e.alloc_method, e.alloc_pocket_id ?? null, e.alloc_overdraw ?? false]);
+      }
+      for (const r of e.reserve ?? []) {
+        await q("select create_cc_reservation($1::uuid, $2::uuid, $3::uuid, $4::numeric, $5::uuid, null)",
+          [e.account_id, r.source_account_id, r.source_pocket_id ?? null, r.amount, txId]);
+      }
       return;
     }
     case "transfer": {
       if (!e.to_account_id) throw new HttpError(400, "Pilih rekening tujuan.");
-      await q(
-        "select create_transfer($1::uuid, $2::uuid, $3::numeric, $4::numeric, $5::timestamptz, $6, $7, $8::uuid, $9)",
+      const before = e.client_ref
+        ? await q<{ id: string }>("select id from transfers where client_ref = $1::uuid", [e.client_ref])
+        : [];
+      const [tr] = await q<{ id: string }>(
+        "select create_transfer($1::uuid, $2::uuid, $3::numeric, $4::numeric, $5::timestamptz, $6, $7, $8::uuid, $9) as id",
         [e.account_id, e.to_account_id, e.amount, e.fee ?? 0, e.occurred_at, e.description, e.note, e.client_ref, e.source]);
+      if (before.length) return; // sudah tersimpan sebelumnya (idempoten)
+      if (e.use_reservation_ids?.length) await q("select use_cc_reservations($1::uuid, $2::uuid[])", [tr.id, e.use_reservation_ids]);
+      if (e.dest_pocket_id) {
+        const [inTx] = await q<{ id: string }>("select id from transactions where transfer_id = $1::uuid and kind = 'transfer_in'", [tr.id]);
+        await q("select pocket_allocate($1::uuid, $2::numeric, null, $3::uuid)", [e.dest_pocket_id, e.amount, inTx?.id ?? null]);
+      }
       return;
     }
     case "debt_payable":

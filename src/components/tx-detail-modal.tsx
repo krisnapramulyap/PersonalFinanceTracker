@@ -8,6 +8,7 @@ import { emitDataChanged } from "@/lib/events";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
+import { methodLabel } from "@/components/pocket-ui";
 import { KIND_LABEL, KIND_SIGN, PAYMENT_METHOD_LABEL, SOURCE_LABEL, type TxDetail } from "@/lib/types";
 import { friendlyError } from "@/lib/utils";
 
@@ -56,6 +57,14 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
     [t("txd.source"), t(SOURCE_LABEL[tx.source])],
     [t("common.note"), tx.note],
   ];
+  if (tx.kind === "expense" && tx.alloc_method) {
+    rows.push([t("pk.tx.method"), t(methodLabel(tx.alloc_method))]);
+    if (tx.alloc_pocket_name) rows.push([t("pk.tx.pocket"), tx.alloc_pocket_name]);
+    if (Number(tx.alloc_amount) > 0) rows.push([t("pk.tx.amount"), formatRupiah(tx.alloc_amount ?? 0)]);
+    if (tx.alloc_at) rows.push([t("pk.tx.at"), formatDateTime(tx.alloc_at)]);
+    if (tx.alloc_overdraw) rows.push([t("pk.tx.overdraw"), "✓"]);
+  }
+  if (tx.kind === "expense" && Number(tx.reserved_amount) > 0) rows.push([t("pk.tx.reserved"), formatRupiah(tx.reserved_amount ?? 0)]);
 
   return (
     <>
