@@ -55,3 +55,16 @@ Workflow produksi dipicu oleh push ke **`main`**. Repo saat ini baru punya `feat
 - Buka `https://<domain>/register` dan buat akun.
 - Cek cron di Vercel → *Settings → Cron Jobs* (`/api/cron/recurring`, `/api/cron/reminders`, harian 17:00/17:30 UTC = 00:00/00:30 WIB). Vercel Hobby hanya mengizinkan cron harian — jadwal ini sudah sesuai.
 - Rollback: Vercel → Deployments → *Promote* deploy sebelumnya. Migrasi bersifat maju-saja; tulis migrasi baru yang kompatibel mundur.
+
+## 6. Login Google & email reset kata sandi
+
+**Google** (console.cloud.google.com → APIs & Services):
+1. *OAuth consent screen*: tipe External, isi nama aplikasi & email; scope cukup `openid`, `email`, `profile` (tidak perlu verifikasi Google untuk scope ini). Sementara berstatus *Testing*, tambahkan akun Anda di *Test users* — atau klik *Publish app*.
+2. *Credentials → Create credentials → OAuth client ID → Web application*.
+3. *Authorized redirect URIs* (harus persis): `https://<domain-produksi>/api/auth/google/callback` (dan `http://localhost:3000/api/auth/google/callback` untuk lokal).
+4. Di Vercel (Production): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Sensitive), dan `APP_URL=https://<domain-produksi>` bila memakai domain kustom.
+Tombol Google otomatis tampil setelah kedua variabel terisi; di deploy Preview sengaja tidak tampil.
+
+**Resend** (resend.com):
+1. Buat API key → Vercel (Production): `RESEND_API_KEY` (Sensitive).
+2. Verifikasi domain Anda di Resend → *Domains*, lalu set `EMAIL_FROM="Smart Finance <noreply@domain-anda.com>"`. Tanpa domain, Resend hanya mengizinkan pengirim `onboarding@resend.dev` dan hanya ke email pemilik akun Resend (cukup untuk uji pribadi).

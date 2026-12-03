@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/login", "/register", "/offline"];
+const PUBLIC = ["/login", "/register", "/forgot-password", "/reset-password", "/offline"];
 
 /**
  * Pengalihan ringan berdasarkan ADA-nya cookie sesi (middleware tidak mengakses database).

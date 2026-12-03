@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button, Field, Input } from "@/components/ui";
+import { GoogleButton } from "@/components/google-button";
 import { PasswordInput } from "@/components/password-input";
 import { api } from "@/lib/api";
 import { friendlyError } from "@/lib/utils";
@@ -33,12 +34,14 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <h2 className="text-lg font-semibold">Masuk</h2>
+      <GoogleButton label="Masuk dengan Google" />
       <Field label="Email" htmlFor="email">
         <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" />
       </Field>
       <Field label="Kata sandi" htmlFor="password">
         <PasswordInput id="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
+      <div className="-mt-2 text-right"><Link href="/forgot-password" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-400">Lupa kata sandi?</Link></div>
       <Button type="submit" loading={loading} className="w-full">Masuk</Button>
       <p className="text-center text-sm text-slate-500">
         Belum punya akun?{" "}
