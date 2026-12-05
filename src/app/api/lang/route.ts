@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     assertSameOrigin(req);
     const { lang } = await body(req, Schema);
     const user = await getSessionUser();
-    if (user) await withUser(user.id, async (q) => { await q("update profiles set language = $1", [lang]); await q("select public.localize_defaults($1)", [lang]); });
+    if (user) await withUser(user.dataId, async (q) => { await q("update profiles set language = $1", [lang]); await q("select public.localize_defaults($1)", [lang]); });
     const res = NextResponse.json({ lang });
     res.cookies.set(LOCALE_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
     return res;

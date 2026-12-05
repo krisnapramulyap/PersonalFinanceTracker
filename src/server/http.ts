@@ -52,7 +52,7 @@ export function route<P = Record<string, string>>(fn: (c: Ctx<P>) => Promise<unk
       const user = await getSessionUser();
       if (!user) throw new HttpError(401, "Silakan masuk terlebih dahulu.");
       const params = await (routeCtx?.params ?? Promise.resolve({} as P));
-      const out = await withUser(user.id, (q) => fn({ req, user, q, params }));
+      const out = await withUser(user.dataId, (q) => fn({ req, user, q, params }), user.id);
       return out instanceof Response ? out : NextResponse.json(out ?? { ok: true });
     } catch (e) {
       return await errorResponse(e);

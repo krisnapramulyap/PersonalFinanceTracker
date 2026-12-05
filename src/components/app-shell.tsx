@@ -16,6 +16,7 @@ import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
 import { api } from "@/lib/api";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useT } from "@/i18n/provider";
+import { useHousehold } from "@/lib/household";
 import { cn } from "@/lib/utils";
 
 const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
@@ -24,6 +25,7 @@ export const useQuickAdd = () => useContext(QuickAddContext);
 
 export function AppShell({ userId, userName, email, aiEnabled, children }: { userId: string; userName: string; email: string; aiEnabled: boolean; children: ReactNode }) {
   const t = useT();
+  const { data: household } = useHousehold();
   const pathname = usePathname();
   const router = useRouter();
   const [addMode, setAddMode] = useState<InputMode>(null);
@@ -115,7 +117,14 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
           <NotificationBell />
           <SyncBadge />
         </div>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-3 sm:px-6 sm:pb-10">{children}</main>
+        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-3 sm:px-6 sm:pb-10">
+          {household?.state === "none" && household.incoming && (
+            <Link href="/pengaturan/gabung" data-testid="hh-banner" className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+              <span>{t("hh.banner", { name: household.incoming.fromName })}</span><span className="shrink-0 font-semibold underline">{t("hh.bannerLink")}</span>
+            </Link>
+          )}
+          {children}
+        </main>
 
         {/* Bottom navigation HP */}
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-900/95">

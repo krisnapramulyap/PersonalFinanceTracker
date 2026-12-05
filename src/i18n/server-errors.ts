@@ -7,6 +7,13 @@ import type { Locale } from "./config";
  */
 export const EXACT_EN: Record<string, string> = {
   // pockets (migrasi 0010 + API)
+  "Terlalu sering mencoba. Coba lagi sebentar.": "Too many attempts. Try again in a moment.",
+  "Akun sudah tergabung di akun gabungan lain.": "The account is already part of another joint account.",
+  "Akun Anda sudah tergabung atau punya undangan aktif. Putuskan dulu bila ingin mengganti.": "Your account is already joined or has an active invitation. Disconnect first to change it.",
+  "Akun dengan email itu tidak ditemukan. Pasangan perlu mendaftar dulu.": "No account with that email was found. Your partner needs to register first.",
+  "Akun itu sudah tergabung atau punya undangan lain.": "That account is already joined or has another invitation.",
+  "Tidak ada undangan untuk Anda.": "There is no invitation for you.",
+  "Tidak ada akun gabungan.": "There is no joint account.",
   "Tanggal tidak valid": "Invalid date",
   "Jadwal tidak ditemukan.": "Schedule not found.",
   "Pocket tidak boleh dipilih dua kali.": "A Pocket cannot be selected twice.",

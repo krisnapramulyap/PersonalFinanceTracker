@@ -4,9 +4,9 @@ import { LoaderCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/provider";
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
+export function Card({ className, children, "data-testid": testId }: { className?: string; children: ReactNode; "data-testid"?: string }) {
   return (
-    <div className={cn("min-w-0 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card sm:p-5 dark:border-slate-800 dark:bg-slate-900", className)}>
+    <div data-testid={testId} className={cn("min-w-0 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card sm:p-5 dark:border-slate-800 dark:bg-slate-900", className)}>
       {children}
     </div>
   );
