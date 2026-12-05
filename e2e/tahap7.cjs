@@ -49,11 +49,13 @@ const mails = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").tri
     page.on("console", (m) => m.type() === "error" && !/40[0-9]|42[0-9]|ERR_INTERNET/.test(m.text()) && errors.push("console: " + m.text()));
     return { ctx, page };
   };
+  // setelah logout lewat API, halaman yang masih terbuka mengalihkan dirinya ke /login; goto bisa bertabrakan (ERR_ABORTED)
+  const gotoLogin = async (p) => { for (let i = 0; i < 3; i++) { try { await p.goto(BASE + "/login"); return; } catch (e) { if (!/ERR_ABORTED|interrupted/.test(String(e))) throw e; await p.waitForTimeout(800); } } await p.goto(BASE + "/login"); };
   const me = async (page) => (await page.request.get(BASE + "/api/auth/me")).json();
 
   // ================= Google: pengguna baru =================
   let { ctx, page } = await newPage();
-  await page.goto(BASE + "/login");
+  await gotoLogin(page);
   await page.waitForSelector("text=Masuk dengan Google");
   ok(true, "tombol Google tampil di halaman masuk (Google dikonfigurasi)");
   await page.screenshot({ path: `${SHOTS}/t7-login.png` });
@@ -67,7 +69,7 @@ const mails = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").tri
 
   // keluar lalu masuk lagi dengan identitas yang sama -> akun yang sama, data tetap
   await page.request.post(BASE + "/api/auth/logout", { data: {} });
-  await page.goto(BASE + "/login");
+  await gotoLogin(page);
   await page.click("text=Masuk dengan Google");
   await page.waitForURL("**/dashboard");
   const u1b = await me(page);
@@ -86,7 +88,7 @@ const mails = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").tri
   await second.page.request.post(BASE + "/api/accounts", { data: { name: "Dompet Lama", type: "cash", initial_balance: 50000 } });
   await second.page.request.post(BASE + "/api/auth/logout", { data: {} });
   current = { sub: "g-lama-" + stamp, email: e2.toUpperCase(), name: "Nama Dari Google" };
-  await second.page.goto(BASE + "/login");
+  await gotoLogin(second.page);
   await second.page.click("text=Masuk dengan Google");
   await second.page.waitForURL("**/dashboard");
   const linked = await me(second.page);
@@ -135,8 +137,7 @@ const mails = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").tri
   ok((await other.page.request.get(BASE + "/api/auth/me")).ok(), "perangkat lain sedang login");
   await f.page.request.post(BASE + "/api/auth/logout", { data: {} });
 
-  await f.page.waitForTimeout(500); // beri waktu navigasi bawaan (redirect setelah logout) selesai sebelum membuka /login
-  await f.page.goto(BASE + "/login").catch(() => f.page.goto(BASE + "/login"));
+  await gotoLogin(f.page);
   await f.page.click("text=Lupa kata sandi?");
   await f.page.waitForURL("**/forgot-password");
   await f.page.fill("#email", e3);
