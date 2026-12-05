@@ -3,14 +3,13 @@ import { defineMessages } from "../define";
 /** Input pintar: pilihan, suara, foto struk, dan modal periksa. */
 export default defineMessages({
   id: {
-    "si.ex5": "Beli sabun 5.500, beli makan siang 18rb, bensin 20rb", "si.ex6": "Pinjamkan Budi 200rb, terima gaji 5jt", "si.ex1": "Tadi beli nasi goreng 20 ribu", "si.ex2": "Bayar listrik 350 ribu dari Mandiri", "si.ex3": "Saya menerima gaji 7 juta", "si.ex4": "Transfer 500 ribu dari BCA ke DANA",
     "si.chooser": "Catat transaksi", "si.type": "Ketik transaksi", "si.typeDesc": "Isi nominal, kategori, dan rekening", "si.scan": "Foto struk",
     "si.scanDesc": "Kamera membaca nominal, toko, dan tanggal", "si.voice": "Suara / kalimat", "si.voiceDesc": "“Tadi beli nasi goreng 20 ribu”",
     "si.speakFirst": "Ucapkan atau ketik transaksi terlebih dahulu.", "si.noAmount": "Nominal tidak ditemukan. Sebutkan jumlahnya, mis. “beli kopi 25 ribu”.",
     "si.catIncome": "pemasukan", "si.catExpense": "pengeluaran",
     "si.stopRec": "Berhenti merekam", "si.startRec": "Mulai bicara", "si.noSpeech": "Browser ini belum mendukung pengenalan suara langsung. Ketik kalimatnya, atau tekan ikon mikrofon pada keyboard HP Anda untuk mendikte.",
     "si.listening": "Mendengarkan… ucapkan transaksi Anda", "si.tapMic": "Ketuk mikrofon lalu bicara",
-    "si.textPh": "Atau ketik di sini, mis. “Tadi beli nasi goreng 20 ribu dan bensin 50 ribu pakai cash”", "si.textAria": "Kalimat transaksi",
+    "si.textPh": "Ketik seperti mencatat biasa, satu transaksi per baris atau mengalir dalam satu kalimat…", "si.textAria": "Kalimat transaksi",
     "si.process": "Proses", "si.reviewFirst": "Anda akan memeriksa hasilnya dulu sebelum disimpan.",
     "si.transferProof": "Transfer (dari bukti transfer)", "si.amountUnclear": "Nominal tidak terbaca jelas. Isi manual di langkah berikutnya.", "si.reviewScan": "Periksa hasil scan",
     "si.ocrLoadFail": "Gagal memuat mesin pembaca teks. Periksa koneksi internet lalu coba lagi.", "si.photoFail": "Foto tidak dapat dibaca. Coba foto yang lebih jelas dan terang.",
@@ -30,14 +29,13 @@ export default defineMessages({
     "si.rec.recording": "Merekam… ucapkan transaksi Anda",
   },
   en: {
-    "si.ex5": "Bought soap 5,500, lunch 18k, fuel 20k", "si.ex6": "Lent Budi 200k, received salary 5m", "si.ex1": "Bought fried rice for 20k earlier", "si.ex2": "Paid electricity 350k from Mandiri", "si.ex3": "I received a 7 million salary", "si.ex4": "Transfer 500k from BCA to DANA",
     "si.chooser": "Record transaction", "si.type": "Type a transaction", "si.typeDesc": "Fill in amount, category, and account", "si.scan": "Receipt photo",
     "si.scanDesc": "The camera reads the amount, merchant, and date", "si.voice": "Voice / sentence", "si.voiceDesc": "“Bought fried rice for 20k earlier”",
     "si.speakFirst": "Say or type a transaction first.", "si.noAmount": "No amount found. Mention the amount, e.g. “bought coffee 25k”.",
     "si.catIncome": "income", "si.catExpense": "expense",
     "si.stopRec": "Stop recording", "si.startRec": "Start speaking", "si.noSpeech": "This browser doesn't support live voice recognition yet. Type your sentence, or tap the microphone on your phone keyboard to dictate.",
     "si.listening": "Listening… say your transaction", "si.tapMic": "Tap the microphone and speak",
-    "si.textPh": "Or type here, e.g. “Bought fried rice for 20k and fuel for 50k, paid cash”", "si.textAria": "Transaction sentence",
+    "si.textPh": "Type like you would jot it down, one transaction per line or flowing in one sentence…", "si.textAria": "Transaction sentence",
     "si.process": "Process", "si.reviewFirst": "You'll review the result before it's saved.",
     "si.transferProof": "Transfer (from transfer receipt)", "si.amountUnclear": "The amount wasn't clear. Fill it in on the next step.", "si.reviewScan": "Review scan result",
     "si.ocrLoadFail": "Couldn't load the text reader. Check your internet connection and try again.", "si.photoFail": "The photo couldn't be read. Try a clearer, brighter photo.",

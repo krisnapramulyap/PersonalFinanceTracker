@@ -8,7 +8,6 @@ import { TransactionModal, type TxTab } from "@/components/transaction-modal";
 import { Button, Modal, Spinner, Textarea } from "@/components/ui";
 import { parsedToDrafts, receiptToDraft, type Draft } from "@/lib/drafts";
 import { useLocale, useT } from "@/i18n/provider";
-import type { MsgKey } from "@/i18n/messages";
 import { blobToBase64, compressImage } from "@/lib/image";
 import { fromAiItems, fromAiReceipt } from "@/lib/nlp/ai-map";
 import { parseTransactions, type ParsedItem } from "@/lib/nlp/parse";
@@ -23,7 +22,6 @@ import { cn } from "@/lib/utils";
 
 export type InputMode = null | "chooser" | "manual" | "voice" | "scan" | "review";
 
-const EXAMPLES: MsgKey[] = ["si.ex5", "si.ex1", "si.ex2", "si.ex3", "si.ex4", "si.ex6"];
 
 /** Memuat rekening & kategori (dengan salinan lokal saat offline). */
 function useRefData(active: boolean) {
@@ -187,13 +185,8 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
           </div>
         )}
 
-        <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("si.textPh")} rows={3} maxLength={1000} aria-label={t("si.textAria")} />
+        <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("si.textPh")} rows={5} maxLength={1000} aria-label={t("si.textAria")} />
 
-        <div className="flex flex-wrap gap-1.5">
-          {EXAMPLES.map((e) => (
-            <button key={e} onClick={() => setText(t(e))} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">{t(e)}</button>
-          ))}
-        </div>
 
         <Button onClick={() => process()} loading={busy} disabled={!ref_.ready} className="w-full"><Sparkles className="h-4 w-4" /> {t("si.process")}</Button>
         <p className="text-center text-xs text-slate-500">{t("si.reviewFirst")}</p>

@@ -17,6 +17,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.click("button[type=submit]");
   await page.waitForURL("**/dashboard");
   await page.waitForSelector("text=Total saldo semua rekening");
+  for (const a of [["Uang Tunai", "cash"], ["BCA", "bank"], ["CC BCA", "credit"], ["Bank DKI", "bank"]]) await page.request.post(BASE + "/api/accounts", { data: { name: a[0], type: a[1], initial_balance: a[1] === "credit" ? 0 : 5000000 }, headers: { origin: BASE } });
   await page.request.post(BASE + "/api/categories", { data: { name: "Kucing", kind: "expense", icon: "heart", color: "#f59e0b" }, headers: { origin: BASE } });
 
   async function openSentence() {
@@ -57,6 +58,26 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   r = await analyse("beli pasir kucing 45rb");
   ok(/Kucing/.test(r[0]?.cat ?? ""), `kategori buatan sendiri dikenali: ${r[0]?.cat}`);
 
+
+  // 4b. catatan mengalir, satu baris satu catatan, persis seperti diketik
+  await openSentence();
+  ok(await page.locator("[role=dialog] button:has-text('Beli sabun')").count() === 0, "tidak ada tombol contoh/rekomendasi");
+  await page.fill('textarea[aria-label="Kalimat transaksi"]', "beli makan ayam\ngoreng 15.000 pake cc bca\ntransfer ke nindya 150.000 untuk pinjaman sementara untuk coaching\nuang masuk dari a 30.000 uang patungan\ntransfer dari bank dki 3.000.000 ke bank dki 3.000.000 kena admin bank 2.500");
+  await page.click('button:has-text("Proses")');
+  await page.waitForSelector("text=Periksa sebelum disimpan");
+  await page.waitForSelector("select[aria-label='Jenis transaksi']");
+  const flow = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] section")].map((s) => ({
+    kind: s.querySelector("select[aria-label='Jenis transaksi']").value,
+    amount: (s.querySelector('input[inputmode="numeric"]')?.value ?? "").replace(/\D/g, ""),
+    person: s.querySelector('input[placeholder="mis. Andi"]')?.value ?? "",
+    selects: [...s.querySelectorAll("select")].map((x) => x.selectedOptions[0]?.textContent ?? ""),
+  })));
+  ok(flow.length === 5, `lima baris menjadi ${flow.length} transaksi`);
+  ok(flow.map((x) => x.kind).join() === "expense,debt_receivable,income,transfer,expense", `jenis: ${flow.map((x) => x.kind)}`);
+  ok(flow.map((x) => x.amount).join() === "15000,150000,30000,3000000,2500", `nominal: ${flow.map((x) => x.amount)}`);
+  ok(flow[0]?.selects.some((t) => /CC BCA/.test(t)), "'pake cc bca' memilih rekening CC BCA");
+  ok(flow[1]?.person === "Nindya", `piutang ke ${flow[1]?.person}`);
+  ok(flow[4]?.selects.some((t) => /Bank DKI/.test(t)), "biaya admin dibebankan ke Bank DKI");
 
   // 5. mikrofon macet: audio tak pernah mulai -> pesan + tombol kembali normal + cadangan terlihat
   await page.addInitScript(() => {

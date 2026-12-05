@@ -203,3 +203,32 @@ test("analis: kategori buatan pengguna dipakai bila disebut", () => {
 test("analis: nominal tunggal dengan 'dan' tetap satu transaksi", () => {
   assert.equal(run("makan nasi goreng dan es teh 25rb").length, 1);
 });
+
+// ---- mengalir: catatan per baris seperti diketik pengguna
+const ACC2 = [
+  { id: "cash", name: "Uang Tunai", type: "cash" }, { id: "bca", name: "BCA", type: "bank" },
+  { id: "ccbca", name: "CC BCA", type: "credit_card" }, { id: "dki", name: "Bank DKI", type: "bank" },
+];
+const flow = `beli makan ayam
+goreng 15.000 pake cc bca
+transfer ke nindya 150.000 untuk pinjaman sementara untuk coaching
+uang masuk dari a 30.000 uang patungan
+transfer dari bank dki 3.000.000 ke bank dki 3.000.000 kena admin bank 2.500`;
+test("mengalir: lima baris contoh pengguna jadi lima transaksi yang tepat", () => {
+  const r = parseTransactions(flow, { accounts: ACC2, now: new Date(2026, 11, 5, 14) });
+  assert.equal(r.length, 5);
+  assert.deepEqual([r[0].kind, r[0].amount, r[0].accountId, r[0].categoryName, r[0].description], ["expense", 15000, "ccbca", "Makanan & Minuman", "Beli makan ayam goreng"]);
+  assert.deepEqual([r[1].kind, r[1].amount, r[1].person, r[1].description], ["debt_receivable", 150000, "Nindya", "Pinjaman sementara untuk coaching"]);
+  assert.deepEqual([r[2].kind, r[2].amount, r[2].accountId], ["income", 30000, null]);
+  assert.deepEqual([r[3].kind, r[3].amount, r[3].accountId], ["transfer", 3000000, "dki"]);
+  assert.deepEqual([r[4].kind, r[4].amount, r[4].accountId, r[4].categoryName], ["expense", 2500, "dki", "Tagihan"]);
+});
+test("mengalir: 'uang masuk' tidak dikira rekening Uang Tunai; 'cc bca' lebih spesifik dari 'bca'", () => {
+  assert.equal(parseTransactions("uang masuk 50rb", { accounts: ACC2 })[0].accountId, null);
+  assert.equal(parseTransactions("beli kopi 20rb pake cc bca", { accounts: ACC2 })[0].accountId, "ccbca");
+  assert.equal(parseTransactions("beli kopi 20rb pake bca", { accounts: ACC2 })[0].accountId, "bca");
+});
+test("mengalir: transfer sebut nominal dua kali = satu transfer; sumber = tujuan dikosongkan", () => {
+  const r = parseTransactions("transfer dari bca 500rb ke cc bca 500rb", { accounts: ACC2 });
+  assert.equal(r.length, 1); assert.deepEqual([r[0].accountId, r[0].toAccountId], ["bca", "ccbca"]);
+});
