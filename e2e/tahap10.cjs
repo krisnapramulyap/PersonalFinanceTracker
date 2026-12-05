@@ -1,5 +1,5 @@
 // E2E Tahap 10: Pocket multi-rekening + metode alokasi fleksibel + penyisihan kartu kredit.
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const SHOTS = process.env.SHOTS_DIR || "/tmp";
 const email = `pocket${Date.now()}@example.com`;

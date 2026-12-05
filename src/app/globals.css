@@ -24,6 +24,32 @@
   }
 }
 
+@layer base {
+  /* Aksesibilitas: indikator fokus yang jelas untuk pengguna keyboard */
+  :focus-visible { outline: 2px solid theme("colors.brand.500"); outline-offset: 2px; }
+  /* teks sekunder di mode gelap: slate-500 kurang kontras di atas latar gelap (WCAG AA) */
+  .dark .text-slate-500 { color: theme("colors.slate.400"); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+}
+
+/* Gerak halus (otomatis nonaktif bila perangkat meminta "kurangi gerakan") */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sft-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes sft-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sft-sheet { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @keyframes sft-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes sft-shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+  .sft-rise { animation: sft-rise .35s ease-out both; }
+  .sft-fade { animation: sft-fade .2s ease-out both; }
+  .sft-sheet { animation: sft-sheet .25s ease-out both; }
+  .sft-pop { animation: sft-pop .35s ease-out both; }
+  .sft-lift { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .sft-lift:hover { transform: translateY(-2px); }
+  .sft-lift:active { transform: translateY(0) scale(0.99); }
+  main > * { animation: sft-rise .3s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
 @layer utilities {
   .tabular { font-variant-numeric: tabular-nums; }
   .no-scrollbar::-webkit-scrollbar { display: none; }

@@ -1,5 +1,5 @@
 // E2E Tahap 11: jadwal alokasi otomatis Pocket (cron /api/cron/recurring butuh CRON_SECRET).
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const SHOTS = process.env.SHOTS_DIR || "/tmp";
 const SECRET = process.env.CRON_SECRET || "ci-secret";

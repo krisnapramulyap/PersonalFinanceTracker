@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CategoryDonut, IncomeExpenseBar } from "@/components/lazy-charts";
 import { ArrowDownRight, ArrowUpRight, FileSpreadsheet, FileText, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card, CardTitle, EmptyState, Input, Skeleton } from "@/components/ui";
@@ -108,7 +108,7 @@ export function ReportsView() {
         <div className="flex gap-2">
           {OPTIONS.map((o) => (
             <button key={o.key} onClick={() => setKey(o.key)} aria-pressed={key === o.key}
-              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium", key === o.key ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 dark:border-slate-700")}>{t(o.label)}</button>
+              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium", key === o.key ? "border-brand-700 bg-brand-700 text-white" : "border-slate-200 dark:border-slate-700")}>{t(o.label)}</button>
           ))}
         </div>
       </div>
@@ -144,17 +144,7 @@ export function ReportsView() {
               <Card>
                 <CardTitle>{data.granularity === "day" ? t("rp.perDay") : t("rp.perMonth")}</CardTitle>
                 <div className="h-64">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chart} margin={{ left: -12, right: 4, top: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#94a3b833" />
-                      <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-                      <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => formatCompact(Number(v))} width={52} />
-                      <Tooltip formatter={(v) => formatRupiah(Number(v))} />
-                      <Legend />
-                      <Bar dataKey="income" name={t("common.income")} fill={INCOME} isAnimationActive={false} radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="expense" name={t("common.expense")} fill={EXPENSE} isAnimationActive={false} radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <IncomeExpenseBar data={chart} incomeName={t("common.income")} expenseName={t("common.expense")} animate={false} />
                 </div>
               </Card>
 
@@ -204,14 +194,7 @@ function CategoryCard({ title, rows }: { title: string; rows: ReportData["expens
     <Card>
       <CardTitle>{title}</CardTitle>
       <div className="h-44">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie data={rows} dataKey="total" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={1} isAnimationActive={false}>
-              {rows.map((r) => <Cell key={r.name} fill={r.color} />)}
-            </Pie>
-            <Tooltip formatter={(v) => formatRupiah(Number(v))} />
-          </PieChart>
-        </ResponsiveContainer>
+        <CategoryDonut data={rows.map((r) => ({ name: r.name, total: Number(r.total), color: r.color }))} inner="55%" outer="85%" animate={false} />
       </div>
       <ul className="mt-2 space-y-2">
         {rows.slice(0, 8).map((r) => (

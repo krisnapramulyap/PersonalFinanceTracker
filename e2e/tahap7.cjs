@@ -1,7 +1,7 @@
 // E2E Tahap 7: login Google (server Google tiruan) + lupa/reset kata sandi (outbox email berkas).
 // Server aplikasi harus berjalan dengan: GOOGLE_CLIENT_ID=cid GOOGLE_CLIENT_SECRET=sec APP_URL=http://localhost:3000
 //   GOOGLE_AUTH_URL=http://localhost:4010/auth GOOGLE_TOKEN_URL=http://localhost:4010/token MAIL_OUTBOX_FILE=$MAIL_OUTBOX_FILE
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const http = require("node:http");
 const fs = require("node:fs");
 const BASE = "http://localhost:3000";

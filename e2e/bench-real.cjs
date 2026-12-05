@@ -1,5 +1,5 @@
 // Uji foto struk sungguhan: node e2e/bench-real.cjs file1.jpg file2.jpg  (OCR_DEBUG=2 untuk teks mentah)
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 (async () => {
   const browser = await chromium.launch();

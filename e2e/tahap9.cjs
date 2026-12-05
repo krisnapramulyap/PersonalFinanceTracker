@@ -1,7 +1,7 @@
 // E2E Tahap 9: notifikasi push. Server harus berjalan dengan
 //   CRON_SECRET=ci-secret VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... PUSH_OUTBOX_FILE=$PUSH_OUTBOX_FILE
 // (kunci VAPID sembarang pasangan yang valid, mis. dari `npm run vapid`). Pengiriman nyata ke FCM/Mozilla tidak diuji.
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const fs = require("node:fs");
 const BASE = "http://localhost:3000";
 const OUTBOX = process.env.PUSH_OUTBOX_FILE || "/tmp/sft-push.jsonl";

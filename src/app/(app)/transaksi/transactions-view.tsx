@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, SearchX, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { useQuickAdd } from "@/components/app-shell";
+import { useQuickAdd } from "@/components/quick-add";
 import { IconBadge } from "@/components/category-icon";
 import { TxDetailModal } from "@/components/tx-detail-modal";
 import { TransactionModal } from "@/components/transaction-modal";
@@ -243,7 +243,7 @@ function Chips<T extends string>({ items, value, onChange }: { items: { key: T; 
             onClick={() => onChange(i.key)}
             className={cn(
               "h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition",
-              value === i.key ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300",
+              value === i.key ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300",
             )}
           >
             {i.label}

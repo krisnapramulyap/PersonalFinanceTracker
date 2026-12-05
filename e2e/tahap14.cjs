@@ -1,5 +1,5 @@
 // E2E Tahap 14: akun gabungan (opsional) — undangan, PERSETUJUAN pasangan, berbagi satu data, putus kapan saja.
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const H = { origin: BASE };
 const stamp = Date.now();

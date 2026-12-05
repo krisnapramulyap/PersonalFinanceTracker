@@ -11,7 +11,7 @@ export const GET = route<{ id: string }>(async ({ q, params }) => {
     headers: {
       "content-type": rows[0].mime_type,
       "content-disposition": `inline; filename="${(rows[0].file_name ?? "lampiran").replace(/[^\w.\-]/g, "_")}"`,
-      "cache-control": "private, max-age=300",
+      "cache-control": "private, max-age=86400, immutable", // isi lampiran tidak pernah berubah (id unik)
       "x-content-type-options": "nosniff",
       "content-security-policy": "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'",
     },

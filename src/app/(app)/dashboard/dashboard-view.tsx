@@ -2,15 +2,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from "recharts";
-import {
   ArrowDownLeft, ArrowUpRight, CalendarClock, HandCoins, PiggyBank, Receipt, Scale, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useQuickAdd } from "@/components/app-shell";
+import { useQuickAdd } from "@/components/quick-add";
 import { Button, Card, CardTitle, EmptyState, Input, Skeleton } from "@/components/ui";
+import { Money } from "@/components/animated-number";
+import { Checklist } from "@/components/checklist";
 import { TxRow } from "@/components/tx-row";
+import { CategoryDonut, IncomeExpenseBar } from "@/components/lazy-charts";
 import { useDataChanged } from "@/lib/events";
 import { formatCompact, formatDayLabel, formatMonthLabel, formatRupiah } from "@/lib/format";
 import { deviceTimeZone, getRange, PERIOD_LABELS, toDateInput, type PeriodKey } from "@/lib/periods";
@@ -19,8 +19,6 @@ import { api } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
-const INCOME = "#059669";
-const EXPENSE = "#dc2626";
 const PERIODS: PeriodKey[] = ["today", "week", "month", "year", "custom"];
 
 export function DashboardView() {
@@ -61,7 +59,7 @@ export function DashboardView() {
                 onClick={() => setPeriod(p)}
                 className={cn(
                   "h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition",
-                  period === p ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700",
+                  period === p ? "bg-brand-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700",
                 )}
               >
                 {t(PERIOD_LABELS[p])}
@@ -78,6 +76,8 @@ export function DashboardView() {
           <Input type="date" value={custom.to} min={custom.from} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="w-auto" aria-label={t("tx.to")} />
         </div>
       )}
+
+      <Checklist onAdd={() => quickAdd()} />
 
       {loading || !data ? <DashboardSkeleton /> : <Content data={data} periodLabel={periodLabel} onAdd={() => quickAdd()} />}
     </div>
@@ -102,15 +102,15 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
       {/* Saldo utama */}
       <section className="rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white shadow-card sm:p-6">
         <p className="flex items-center gap-2 text-sm text-brand-100"><Wallet className="h-4 w-4" /> {t("dash.balance")}</p>
-        <p className="tabular mt-1 text-3xl font-bold sm:text-4xl">{formatRupiah(data.total_balance)}</p>
+        <p className="tabular mt-1 text-3xl font-bold sm:text-4xl"><Money value={data.total_balance} /></p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-white/10 p-3">
             <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowDownLeft className="h-3.5 w-3.5" /> {t("common.income")}</p>
-            <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg">{formatRupiah(data.income)}</p>
+            <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg"><Money value={data.income} /></p>
           </div>
           <div className="rounded-xl bg-white/10 p-3">
             <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowUpRight className="h-3.5 w-3.5" /> {t("common.expense")}</p>
-            <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg">{formatRupiah(data.expense)}</p>
+            <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg"><Money value={data.expense} /></p>
           </div>
         </div>
         <p className="mt-3 text-xs text-brand-100">
@@ -146,17 +146,7 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
             <EmptyState icon={<CalendarClock className="h-5 w-5" />} title={t("dash.noTxPeriod")} />
           ) : (
             <div className="h-60 sm:h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barGap={2}>
-                  <CartesianGrid vertical={false} stroke="currentColor" className="text-slate-200 dark:text-slate-800" />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} interval="preserveStartEnd" minTickGap={16} />
-                  <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => formatCompact(Number(v))} />
-                  <Tooltip cursor={{ fill: "rgba(100,116,139,0.1)" }} content={<MoneyTooltip />} />
-                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="income" name={t("common.income")} fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={22} />
-                  <Bar dataKey="expense" name={t("common.expense")} fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={22} />
-                </BarChart>
-              </ResponsiveContainer>
+              <IncomeExpenseBar data={series} incomeName={t("common.income")} expenseName={t("common.expense")} />
             </div>
           )}
         </Card>
@@ -168,14 +158,7 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
           ) : (
             <>
               <div className="relative mx-auto h-44 w-44">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={data.by_category} dataKey="total" nameKey="name" innerRadius={52} outerRadius={80} paddingAngle={2} stroke="none">
-                      {data.by_category.map((c, i) => <Cell key={c.id ?? i} fill={c.color} />)}
-                    </Pie>
-                    <Tooltip content={<MoneyTooltip />} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <CategoryDonut data={data.by_category.map((c) => ({ name: c.name, total: Number(c.total), color: c.color }))} />
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-[11px] text-slate-500">{t("common.total")}</span>
                   <span className="tabular text-sm font-bold">{formatCompact(catTotal)}</span>
@@ -200,17 +183,7 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
         <Card>
           <CardTitle>{t("dash.compare")}</CardTitle>
           <div className="h-52">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthly} margin={{ top: 4, right: 4, left: -8, bottom: 0 }} barGap={2}>
-                <CartesianGrid vertical={false} stroke="currentColor" className="text-slate-200 dark:text-slate-800" />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748b" }} />
-                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11, fill: "#64748b" }} tickFormatter={(v) => formatCompact(Number(v))} />
-                <Tooltip cursor={{ fill: "rgba(100,116,139,0.1)" }} content={<MoneyTooltip />} />
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="income" name={t("common.income")} fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={18} />
-                <Bar dataKey="expense" name={t("common.expense")} fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={18} />
-              </BarChart>
-            </ResponsiveContainer>
+            <IncomeExpenseBar data={monthly} incomeName={t("common.income")} expenseName={t("common.expense")} barSize={18} />
           </div>
         </Card>
 
@@ -236,27 +209,11 @@ function Stat({ icon: Icon, label, value, tone, href, sub }: {
 }) {
   const color = tone === "income" ? "text-income dark:text-income-dark" : tone === "expense" ? "text-expense dark:text-expense-dark" : tone === "warning" ? "text-warning dark:text-warning-dark" : "text-brand-700 dark:text-brand-400";
   return (
-    <Link href={href} className="rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-card transition hover:border-brand-300 dark:border-slate-800 dark:bg-slate-900">
+    <Link href={href} className="sft-lift rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-card hover:border-brand-300 dark:border-slate-800 dark:bg-slate-900">
       <p className="flex items-center gap-1.5 text-xs text-slate-500"><Icon className={cn("h-4 w-4", color)} /> {label}</p>
       <p className="tabular mt-1 truncate text-lg font-bold">{formatRupiah(value)}</p>
       {sub && <p className="mt-0.5 text-[11px] text-slate-500">{sub}</p>}
     </Link>
-  );
-}
-
-function MoneyTooltip({ active, payload, label }: { active?: boolean; payload?: { name?: string; value?: number; color?: string; payload?: { label?: string } }[]; label?: string }) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-800">
-      {(label ?? payload[0].payload?.label) && <p className="mb-1 font-semibold">{label ?? payload[0].payload?.label}</p>}
-      {payload.map((p, i) => (
-        <p key={i} className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
-          <span className="text-slate-500">{p.name}</span>
-          <span className="tabular ml-auto font-semibold">{formatRupiah(p.value)}</span>
-        </p>
-      ))}
-    </div>
   );
 }
 

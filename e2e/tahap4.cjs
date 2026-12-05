@@ -1,4 +1,4 @@
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const crypto = require("node:crypto");
 const BASE = "http://localhost:3000";
 const email = `uji4${Date.now()}@test.local`;

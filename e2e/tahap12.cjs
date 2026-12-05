@@ -2,7 +2,7 @@
 //  - suara: nominal berbentuk kata majemuk dan slang lewat layar "Suara / kalimat"
 //  - rute transkripsi cadangan (tanpa GEMINI_API_KEY -> ditolak rapi)
 //  - foto struk sulit (miring, bayangan, total di baris bawah, teks kecil) dibaca OCR sungguhan di browser
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const { CASES, html } = require("./lib/receipts.cjs");
 const BASE = "http://localhost:3000";
 const DIR = process.env.SHOTS_DIR || "/tmp";

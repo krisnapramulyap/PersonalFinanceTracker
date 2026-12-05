@@ -495,7 +495,7 @@ export function AllocationHistory({ accountId }: { accountId: string }) {
       <div className="flex flex-wrap gap-1.5">
         {scopes.map((s) => (
           <button key={s} onClick={() => setScope(s)} aria-pressed={scope === s}
-            className={cn("rounded-full px-3 py-1 text-xs font-semibold", scope === s ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300")}>{t(`pk.scope.${s}` as MsgKey)}</button>
+            className={cn("rounded-full px-3 py-1 text-xs font-semibold", scope === s ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300")}>{t(`pk.scope.${s}` as MsgKey)}</button>
         ))}
       </div>
       {rows.length === 0 ? <p className="text-xs text-slate-500">{t("pk.histEmpty")}</p> : (

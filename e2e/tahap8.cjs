@@ -1,5 +1,5 @@
 // E2E Tahap 8: dwibahasa Indonesia / Inggris.
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const SHOTS = process.env.SHOTS_DIR || "/tmp";
 const email = `lang${Date.now()}@example.com`;

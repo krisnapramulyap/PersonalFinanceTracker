@@ -1,6 +1,6 @@
 // E2E Tahap 13: analis ketikan (banyak transaksi per kalimat, kategori otomatis, utang/piutang)
 // dan ketahanan mikrofon (macet -> pesan + cadangan; normal -> hasil diproses; tombol berhenti selalu bekerja).
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const email = `analis${Date.now()}@example.com`;
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
