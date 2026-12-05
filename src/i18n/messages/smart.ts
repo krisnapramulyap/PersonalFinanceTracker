@@ -3,7 +3,7 @@ import { defineMessages } from "../define";
 /** Input pintar: pilihan, suara, foto struk, dan modal periksa. */
 export default defineMessages({
   id: {
-    "si.ex1": "Tadi beli nasi goreng 20 ribu", "si.ex2": "Bayar listrik 350 ribu dari Mandiri", "si.ex3": "Saya menerima gaji 7 juta", "si.ex4": "Transfer 500 ribu dari BCA ke DANA",
+    "si.ex5": "Beli sabun 5.500, beli makan siang 18rb, bensin 20rb", "si.ex6": "Pinjamkan Budi 200rb, terima gaji 5jt", "si.ex1": "Tadi beli nasi goreng 20 ribu", "si.ex2": "Bayar listrik 350 ribu dari Mandiri", "si.ex3": "Saya menerima gaji 7 juta", "si.ex4": "Transfer 500 ribu dari BCA ke DANA",
     "si.chooser": "Catat transaksi", "si.type": "Ketik transaksi", "si.typeDesc": "Isi nominal, kategori, dan rekening", "si.scan": "Foto struk",
     "si.scanDesc": "Kamera membaca nominal, toko, dan tanggal", "si.voice": "Suara / kalimat", "si.voiceDesc": "“Tadi beli nasi goreng 20 ribu”",
     "si.speakFirst": "Ucapkan atau ketik transaksi terlebih dahulu.", "si.noAmount": "Nominal tidak ditemukan. Sebutkan jumlahnya, mis. “beli kopi 25 ribu”.",
@@ -25,12 +25,12 @@ export default defineMessages({
     "dv.amountMissing": "Nominal belum diisi.", "dv.pickAccount": "Pilih rekening.", "dv.diffAccount": "Pilih rekening tujuan yang berbeda.", "dv.pickCategory": "Pilih kategori.",
     "dv.person": "Isi nama orangnya.", "dv.badDate": "Tanggal atau jam tidak valid.", "dv.shopAt": "Belanja di {merchant}",
     "si.blurry": "Foto kurang jelas, periksa semua angka atau foto ulang lebih dekat dan terang.",
-    "si.rec.start": "Rekam suara", "si.rec.stop": "Berhenti & proses", "si.rec.hint": "Pengenalan suara langsung tidak tersedia. Rekam suara Anda, lalu AI menuliskannya.",
+    "si.starting": "Menyalakan mikrofon…", "si.rec.start": "Rekam suara", "si.rec.stop": "Berhenti & proses", "si.rec.hint": "Mikrofon langsung tidak andal? Rekam suara Anda, lalu AI menuliskannya jadi teks.",
     "si.rec.transcribing": "Menuliskan suara…", "si.rec.denied": "Izin mikrofon ditolak.", "si.rec.failed": "Gagal merekam atau menuliskan suara. Coba lagi atau ketik saja.", "si.rec.empty": "Suara tidak terdengar jelas. Coba lagi lebih dekat ke mikrofon.",
     "si.rec.recording": "Merekam… ucapkan transaksi Anda",
   },
   en: {
-    "si.ex1": "Bought fried rice for 20k earlier", "si.ex2": "Paid electricity 350k from Mandiri", "si.ex3": "I received a 7 million salary", "si.ex4": "Transfer 500k from BCA to DANA",
+    "si.ex5": "Bought soap 5,500, lunch 18k, fuel 20k", "si.ex6": "Lent Budi 200k, received salary 5m", "si.ex1": "Bought fried rice for 20k earlier", "si.ex2": "Paid electricity 350k from Mandiri", "si.ex3": "I received a 7 million salary", "si.ex4": "Transfer 500k from BCA to DANA",
     "si.chooser": "Record transaction", "si.type": "Type a transaction", "si.typeDesc": "Fill in amount, category, and account", "si.scan": "Receipt photo",
     "si.scanDesc": "The camera reads the amount, merchant, and date", "si.voice": "Voice / sentence", "si.voiceDesc": "“Bought fried rice for 20k earlier”",
     "si.speakFirst": "Say or type a transaction first.", "si.noAmount": "No amount found. Mention the amount, e.g. “bought coffee 25k”.",
@@ -52,7 +52,7 @@ export default defineMessages({
     "dv.amountMissing": "Amount isn't filled in.", "dv.pickAccount": "Select an account.", "dv.diffAccount": "Select a different destination account.", "dv.pickCategory": "Select a category.",
     "dv.person": "Enter the person's name.", "dv.badDate": "Invalid date or time.", "dv.shopAt": "Shopping at {merchant}",
     "si.blurry": "The photo is unclear. Check every number, or retake it closer and in better light.",
-    "si.rec.start": "Record voice", "si.rec.stop": "Stop & process", "si.rec.hint": "Live speech recognition isn't available. Record your voice and AI will write it down.",
+    "si.starting": "Starting microphone…", "si.rec.start": "Record voice", "si.rec.stop": "Stop & process", "si.rec.hint": "Live microphone not reliable? Record your voice and AI will turn it into text.",
     "si.rec.transcribing": "Writing down your voice…", "si.rec.denied": "Microphone permission was denied.", "si.rec.failed": "Recording or transcribing failed. Try again or just type.", "si.rec.empty": "Couldn't hear clearly. Try again closer to the microphone.",
     "si.rec.recording": "Recording… say your transaction",
   },

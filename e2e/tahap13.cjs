@@ -1,0 +1,86 @@
+// E2E Tahap 13: analis ketikan (banyak transaksi per kalimat, kategori otomatis, utang/piutang)
+// dan ketahanan mikrofon (macet -> pesan + cadangan; normal -> hasil diproses; tombol berhenti selalu bekerja).
+const { chromium, devices } = require("playwright");
+const BASE = "http://localhost:3000";
+const email = `analis${Date.now()}@example.com`;
+const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
+
+(async () => {
+  const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+  const ctx = await browser.newContext({ ...devices["Pixel 7"], permissions: ["microphone"] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("console", (m) => m.type() === "error" && !/40[0-9]|42[0-9]|50[0-9]|ERR_INTERNET/.test(m.text()) && errors.push("console: " + m.text()));
+  await page.goto(BASE + "/register");
+  await page.fill("#name", "Analis"); await page.fill("#email", email); await page.fill("#password", "rahasia123");
+  await page.click("button[type=submit]");
+  await page.waitForURL("**/dashboard");
+  await page.waitForSelector("text=Total saldo semua rekening");
+  await page.request.post(BASE + "/api/categories", { data: { name: "Kucing", kind: "expense", icon: "heart", color: "#f59e0b" }, headers: { origin: BASE } });
+
+  async function openSentence() {
+    await page.goto(BASE + "/dashboard");
+    await page.waitForSelector("text=Total saldo semua rekening");
+    await page.click('button[aria-label="Catat transaksi"]');
+    await page.click("text=Suara / kalimat");
+  }
+  async function analyse(sentence) {
+    await openSentence();
+    await page.fill('textarea[aria-label="Kalimat transaksi"]', sentence);
+    await page.click('button:has-text("Proses")');
+    await page.waitForSelector("text=Periksa sebelum disimpan");
+    await page.waitForSelector("select[aria-label='Jenis transaksi']");
+    return page.evaluate(() => [...document.querySelectorAll("[role=dialog] section")].map((s) => {
+      const sels = [...s.querySelectorAll("select")];
+      const kind = s.querySelector("select[aria-label='Jenis transaksi']").value;
+      const amount = (s.querySelector('input[inputmode="numeric"]')?.value ?? "").replace(/\D/g, "");
+      const cat = sels.map((x) => x.selectedOptions[0]?.textContent ?? "").find((t) => /Kebutuhan|Makanan|Transportasi|Hiburan|Kucing|Tagihan|Gaji|Lainnya/.test(t)) ?? "";
+      const person = s.querySelector('input[placeholder="mis. Andi"]')?.value ?? "";
+      return { kind, amount, cat, person };
+    }));
+  }
+
+  // 1. banyak transaksi, kategori otomatis
+  let r = await analyse("beli sabun 5.500 beli makan 12.000 bensin 20rb");
+  ok(r.length === 3, `3 transaksi dari satu kalimat tanpa pemisah (${r.length})`);
+  ok(r[0]?.amount === "5500" && /Kebutuhan Rumah/.test(r[0].cat), `sabun 5.500 → ${r[0]?.cat}`);
+  ok(r[1]?.amount === "12000" && /Makanan/.test(r[1].cat), `makan 12.000 → ${r[1]?.cat}`);
+  ok(r[2]?.amount === "20000" && /Transportasi/.test(r[2].cat), `bensin 20rb → ${r[2]?.cat}`);
+
+  // 2. campur pengeluaran, pemasukan, piutang
+  r = await analyse("terima gaji 5jt pinjamkan budi 200rb beli kopi 15rb");
+  ok(r.map((x) => x.kind).join() === "income,debt_receivable,expense", `jenis: ${r.map((x) => x.kind)}`);
+  ok(r[1]?.person === "Budi" && r[1]?.amount === "200000", `piutang ke ${r[1]?.person} ${r[1]?.amount}`);
+
+  // 3. kategori buatan pengguna
+  r = await analyse("beli pasir kucing 45rb");
+  ok(/Kucing/.test(r[0]?.cat ?? ""), `kategori buatan sendiri dikenali: ${r[0]?.cat}`);
+
+
+  // 5. mikrofon macet: audio tak pernah mulai -> pesan + tombol kembali normal + cadangan terlihat
+  await page.addInitScript(() => {
+    window.__mode = "stuck";
+    class FakeSR {
+      constructor() { this.continuous = false; }
+      start() { if (window.__mode === "stuck") return; const first = !window.__spoke; window.__spoke = true; setTimeout(() => this.onaudiostart?.(), 50); if (first) setTimeout(() => { this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: "beli kopi 15 ribu" }], { isFinal: true, length: 1 })] }); }, 300); setTimeout(() => this.onend?.(), 700); }
+      stop() { setTimeout(() => this.onend?.(), 50); }
+      abort() {}
+    }
+    window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
+  });
+  await openSentence();
+  await page.click('button[aria-label="Mulai bicara"]');
+  await page.waitForSelector("text=Mikrofon menyala tetapi tidak merekam", { timeout: 15000 }).then(() => ok(true, "mikrofon macet terdeteksi dan dijelaskan (tidak menggantung)"), () => ok(false, "mikrofon macet tidak terdeteksi"));
+  const idle = await page.locator("[role=dialog] button.rounded-full.bg-red-500").count();
+  ok(idle === 0, "tombol mikrofon kembali ke keadaan siap setelah macet");
+
+  // 6. mikrofon normal: hasil ucapan langsung diproses
+  await page.evaluate(() => { window.__mode = "ok"; });
+  await page.click('button[aria-label="Mulai bicara"]');
+  await page.waitForSelector("text=Periksa sebelum disimpan", { timeout: 15000 }).then(() => ok(true, "ucapan 'beli kopi 15 ribu' langsung diproses ke layar periksa"), () => ok(false, "ucapan tidak diproses"));
+
+  errors.length && console.log(errors.join("\n"));
+  ok(errors.length === 0, "tanpa error browser");
+  await browser.close();
+})().catch((e) => { console.log("GAGAL: " + e.message); process.exit(1); });

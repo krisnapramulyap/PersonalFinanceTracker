@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 export type InputMode = null | "chooser" | "manual" | "voice" | "scan" | "review";
 
-const EXAMPLES: MsgKey[] = ["si.ex1", "si.ex2", "si.ex3", "si.ex4"];
+const EXAMPLES: MsgKey[] = ["si.ex5", "si.ex1", "si.ex2", "si.ex3", "si.ex4", "si.ex6"];
 
 /** Memuat rekening & kategori (dengan salinan lokal saat offline). */
 function useRefData(active: boolean) {
@@ -109,7 +109,7 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
     } catch { toast.error(t("si.rec.failed")); }
     setTranscribing(false);
   });
-  const showRecorder = aiEnabled && recorder.supported && (!speech.supported || !!speech.error);
+  const showRecorder = aiEnabled && recorder.supported; // selalu tersedia bila AI aktif; disorot saat mikrofon langsung macet
 
   useEffect(() => { if (open) setText(""); else { stop(); recorder.stop(); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open, stop]);
 
@@ -143,7 +143,7 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
         if (res.ok) items = fromAiItems((await res.json()).items ?? [], accs);
       } catch { /* jatuh ke pemroses lokal */ }
     }
-    if (!items.length) items = parseTransactions(input, { accounts: accs, locale });
+    if (!items.length) items = parseTransactions(input, { accounts: accs, locale, categories: ref_.categories.map((c) => ({ name: c.name, kind: c.kind === "income" ? "income" : "expense" })) });
     setBusy(false);
     if (!items.length) return toast.error(t("si.noAmount"));
     onParsed(parsedToDrafts(items, ref_.accounts, ref_.categories, "voice"));
@@ -167,13 +167,13 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
             </p>
           )}
           <p className="text-sm text-slate-500" aria-live="polite">
-            {speech.listening ? (speech.interim || t("si.listening")) : speech.supported ? t("si.tapMic") : ""}
+            {speech.listening ? (speech.interim || (speech.hearing ? t("si.listening") : t("si.starting"))) : speech.supported ? t("si.tapMic") : ""}
           </p>
           {speech.error && <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">{speech.error}</p>}
         </div>
 
         {showRecorder && (
-          <div className="flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
+          <div className={cn("flex flex-col items-center gap-2 rounded-xl p-3 text-center", speech.stuck ? "bg-brand-50 ring-2 ring-brand-500 dark:bg-brand-950/30" : "bg-slate-50 dark:bg-slate-800/60")}>
             <p className="text-xs text-slate-500">{t("si.rec.hint")}</p>
             {transcribing ? (
               <p className="flex items-center gap-2 text-sm"><Spinner className="h-4 w-4" /> {t("si.rec.transcribing")}</p>

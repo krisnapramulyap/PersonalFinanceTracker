@@ -165,3 +165,41 @@ test("ucapan: angka kata majemuk dan slang dalam kalimat", () => {
   assert.deepEqual(amt("bayar kos 1 juta 500 ribu"), [1_500_000]);
   assert.deepEqual(amt("beli tiket dua setengah juta"), [2_500_000]);
 });
+
+// ---- analis ketikan: banyak transaksi, kategori otomatis, utang/piutang
+const ACC = [{ id: "cash", name: "Uang Tunai", type: "cash" }, { id: "bca", name: "BCA", type: "bank" }, { id: "dana", name: "DANA", type: "ewallet" }];
+const run = (text: string, categories?: { name: string; kind: "income" | "expense" }[]) => parseTransactions(text, { accounts: ACC, now: new Date(2026, 11, 5, 14, 0), categories });
+const sum = (r: ReturnType<typeof run>) => r.map((x) => `${x.kind}:${x.amount}:${x.categoryName ?? x.person ?? ""}`);
+
+test("analis: dua belanja tanpa pemisah masuk kategori masing-masing", () => {
+  assert.deepEqual(sum(run("beli sabun 5.500 beli makan 12.000")), ["expense:5500:Kebutuhan Rumah", "expense:12000:Makanan & Minuman"]);
+});
+test("analis: tanpa kata kerja kedua", () => {
+  assert.deepEqual(sum(run("beli sabun 5.500 makan siang 18rb")), ["expense:5500:Kebutuhan Rumah", "expense:18000:Makanan & Minuman"]);
+});
+test("analis: daftar dipisah koma, nominal di belakang nama", () => {
+  assert.deepEqual(sum(run("sabun 5500, makan 12000, bensin 20000, netflix 54rb")), ["expense:5500:Kebutuhan Rumah", "expense:12000:Makanan & Minuman", "expense:20000:Transportasi", "expense:54000:Hiburan"]);
+});
+test("analis: rekening 'pakai BCA' tetap milik transaksi pertamanya", () => {
+  const r = run("bayar listrik 250rb pakai BCA beli kopi 5rb");
+  assert.equal(r.length, 2);
+  assert.equal(r[0].accountId, "bca"); assert.equal(r[0].categoryName, "Tagihan");
+  assert.equal(r[1].categoryName, "Makanan & Minuman");
+});
+test("analis: campur pengeluaran, pemasukan, dan piutang dalam satu pesan", () => {
+  const r = run("beli bensin 30rb terima gaji 5jt pinjamkan budi 200rb");
+  assert.deepEqual(r.map((x) => x.kind), ["expense", "income", "debt_receivable"]);
+  assert.equal(r[2].person, "Budi");
+});
+test("analis: utang — kasbon, ngutang ke warung, talangin", () => {
+  assert.deepEqual(run("kasbon dari pak joko 500rb").map((x) => [x.kind, x.amount]), [["debt_payable", 500000]]);
+  const w = run("ngutang ke bu sri 50rb"); assert.equal(w[0].kind, "debt_payable"); assert.equal(w[0].person, "Sri");
+  const t = run("nalangin andi 75rb"); assert.equal(t[0].kind, "debt_receivable"); assert.equal(t[0].person, "Andi");
+});
+test("analis: kategori buatan pengguna dipakai bila disebut", () => {
+  const r = run("beli pasir kucing 45rb", [{ name: "Kucing", kind: "expense" }]);
+  assert.equal(r[0].categoryName, "Kucing");
+});
+test("analis: nominal tunggal dengan 'dan' tetap satu transaksi", () => {
+  assert.equal(run("makan nasi goreng dan es teh 25rb").length, 1);
+});
