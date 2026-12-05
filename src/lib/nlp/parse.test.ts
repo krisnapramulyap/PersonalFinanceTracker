@@ -165,3 +165,102 @@ test("ucapan: angka kata majemuk dan slang dalam kalimat", () => {
   assert.deepEqual(amt("bayar kos 1 juta 500 ribu"), [1_500_000]);
   assert.deepEqual(amt("beli tiket dua setengah juta"), [2_500_000]);
 });
+
+// ---- analis ketikan: banyak transaksi, kategori otomatis, utang/piutang
+const ACC = [{ id: "cash", name: "Uang Tunai", type: "cash" }, { id: "bca", name: "BCA", type: "bank" }, { id: "dana", name: "DANA", type: "ewallet" }];
+const run = (text: string, categories?: { name: string; kind: "income" | "expense" }[]) => parseTransactions(text, { accounts: ACC, now: new Date(2026, 11, 5, 14, 0), categories });
+const sum = (r: ReturnType<typeof run>) => r.map((x) => `${x.kind}:${x.amount}:${x.categoryName ?? x.person ?? ""}`);
+
+test("analis: dua belanja tanpa pemisah masuk kategori masing-masing", () => {
+  assert.deepEqual(sum(run("beli sabun 5.500 beli makan 12.000")), ["expense:5500:Kebutuhan Rumah", "expense:12000:Makanan & Minuman"]);
+});
+test("analis: tanpa kata kerja kedua", () => {
+  assert.deepEqual(sum(run("beli sabun 5.500 makan siang 18rb")), ["expense:5500:Kebutuhan Rumah", "expense:18000:Makanan & Minuman"]);
+});
+test("analis: daftar dipisah koma, nominal di belakang nama", () => {
+  assert.deepEqual(sum(run("sabun 5500, makan 12000, bensin 20000, netflix 54rb")), ["expense:5500:Kebutuhan Rumah", "expense:12000:Makanan & Minuman", "expense:20000:Transportasi", "expense:54000:Hiburan"]);
+});
+test("analis: rekening 'pakai BCA' tetap milik transaksi pertamanya", () => {
+  const r = run("bayar listrik 250rb pakai BCA beli kopi 5rb");
+  assert.equal(r.length, 2);
+  assert.equal(r[0].accountId, "bca"); assert.equal(r[0].categoryName, "Tagihan");
+  assert.equal(r[1].categoryName, "Makanan & Minuman");
+});
+test("analis: campur pengeluaran, pemasukan, dan piutang dalam satu pesan", () => {
+  const r = run("beli bensin 30rb terima gaji 5jt pinjamkan budi 200rb");
+  assert.deepEqual(r.map((x) => x.kind), ["expense", "income", "debt_receivable"]);
+  assert.equal(r[2].person, "Budi");
+});
+test("analis: utang — kasbon, ngutang ke warung, talangin", () => {
+  assert.deepEqual(run("kasbon dari pak joko 500rb").map((x) => [x.kind, x.amount]), [["debt_payable", 500000]]);
+  const w = run("ngutang ke bu sri 50rb"); assert.equal(w[0].kind, "debt_payable"); assert.equal(w[0].person, "Sri");
+  const t = run("nalangin andi 75rb"); assert.equal(t[0].kind, "debt_receivable"); assert.equal(t[0].person, "Andi");
+});
+test("analis: kategori buatan pengguna dipakai bila disebut", () => {
+  const r = run("beli pasir kucing 45rb", [{ name: "Kucing", kind: "expense" }]);
+  assert.equal(r[0].categoryName, "Kucing");
+});
+test("analis: nominal tunggal dengan 'dan' tetap satu transaksi", () => {
+  assert.equal(run("makan nasi goreng dan es teh 25rb").length, 1);
+});
+
+// ---- mengalir: catatan per baris seperti diketik pengguna
+const ACC2 = [
+  { id: "cash", name: "Uang Tunai", type: "cash" }, { id: "bca", name: "BCA", type: "bank" },
+  { id: "ccbca", name: "CC BCA", type: "credit_card" }, { id: "dki", name: "Bank DKI", type: "bank" },
+];
+const flow = `beli makan ayam
+goreng 15.000 pake cc bca
+transfer ke nindya 150.000 untuk pinjaman sementara untuk coaching
+uang masuk dari a 30.000 uang patungan
+transfer dari bank dki 3.000.000 ke bank dki 3.000.000 kena admin bank 2.500`;
+test("mengalir: lima baris contoh pengguna jadi lima transaksi yang tepat", () => {
+  const r = parseTransactions(flow, { accounts: ACC2, now: new Date(2026, 11, 5, 14) });
+  assert.equal(r.length, 5);
+  assert.deepEqual([r[0].kind, r[0].amount, r[0].accountId, r[0].categoryName, r[0].description], ["expense", 15000, "ccbca", "Makanan & Minuman", "Beli makan ayam goreng"]);
+  assert.deepEqual([r[1].kind, r[1].amount, r[1].person, r[1].description], ["debt_receivable", 150000, "Nindya", "Pinjaman sementara untuk coaching"]);
+  assert.deepEqual([r[2].kind, r[2].amount, r[2].accountId], ["income", 30000, null]);
+  assert.deepEqual([r[3].kind, r[3].amount, r[3].accountId], ["transfer", 3000000, "dki"]);
+  assert.deepEqual([r[4].kind, r[4].amount, r[4].accountId, r[4].categoryName], ["expense", 2500, "dki", "Tagihan"]);
+});
+test("mengalir: 'uang masuk' tidak dikira rekening Uang Tunai; 'cc bca' lebih spesifik dari 'bca'", () => {
+  assert.equal(parseTransactions("uang masuk 50rb", { accounts: ACC2 })[0].accountId, null);
+  assert.equal(parseTransactions("beli kopi 20rb pake cc bca", { accounts: ACC2 })[0].accountId, "ccbca");
+  assert.equal(parseTransactions("beli kopi 20rb pake bca", { accounts: ACC2 })[0].accountId, "bca");
+});
+test("mengalir: transfer sebut nominal dua kali = satu transfer; sumber = tujuan dikosongkan", () => {
+  const r = parseTransactions("transfer dari bca 500rb ke cc bca 500rb", { accounts: ACC2 });
+  assert.equal(r.length, 1); assert.deepEqual([r[0].accountId, r[0].toAccountId], ["bca", "ccbca"]);
+});
+
+// ---- konfirmasi bila ambigu; kalimat transfer + admin + 'uang masuk sejumlah tersebut'
+const ACC3 = [
+  { id: "cash", name: "Uang Tunai", type: "cash" }, { id: "bca", name: "BCA", type: "bank" },
+  { id: "dki", name: "Bank DKI", type: "bank" }, { id: "bcag", name: "BCA Giro", type: "bank" },
+];
+const p3 = (t: string, acc = ACC3) => parseTransactions(t, { accounts: acc, now: new Date(2026, 11, 5, 14) });
+test("kalimat: trf DKI ke BCA, admin dari DKI-nya, uang masuk BCA sejumlah tersebut = satu transfer + admin, tanpa pemasukan ganda", () => {
+  const r = p3("trf dari bank dki ke bank bca 3.000.000 dan kena admin 2.500 dari bank dkinya, uang masuk ke rekening bca sejumlah tersebut");
+  assert.equal(r.length, 2);
+  assert.deepEqual([r[0].kind, r[0].amount, r[0].accountId, r[0].toAccountId, r[0].ambiguities], ["transfer", 3000000, "dki", "bca", undefined]);
+  assert.deepEqual([r[1].kind, r[1].amount, r[1].accountId], ["expense", 2500, "dki"]);
+});
+test("kalimat: 'uang masuk ke bca sejumlah tersebut' tanpa transfer = pemasukan sebesar nominal sebelumnya", () => {
+  const r = p3("jual barang 50rb, uang masuk ke bca sejumlah tersebut");
+  assert.equal(r.length, 2); assert.deepEqual([r[1].kind, r[1].amount, r[1].accountId], ["income", 50000, "bca"]);
+});
+test("ambigu: tujuan sama dengan sumber / tidak disebut / orang tanpa kata pinjaman", () => {
+  assert.deepEqual(p3("transfer dari bank dki 3jt ke bank dki")[0].ambiguities, [{ field: "toAccountId", reason: "same" }]);
+  assert.deepEqual(p3("transfer dari dki 500rb")[0].ambiguities, [{ field: "toAccountId", reason: "unmatched" }]);
+  const k = p3("transfer ke nindya 150.000")[0];
+  assert.deepEqual([k.kind, k.person, k.ambiguities], ["expense", "Nindya", [{ field: "kind", reason: "personOrLoan" }]]);
+});
+test("ambigu: dua rekening mirip tanpa nama persis; nama persis menang", () => {
+  const two = [{ id: "g", name: "BCA Giro", type: "bank" }, { id: "t", name: "BCA Tabungan", type: "bank" }];
+  assert.deepEqual(p3("beli kopi 20rb pake bca", two)[0].ambiguities, [{ field: "accountId", reason: "multiple", candidates: ["g", "t"] }]);
+  assert.equal(p3("beli kopi 20rb pake bca")[0].ambiguities, undefined);
+  assert.equal(p3("beli kopi 20rb pake bca")[0].accountId, "bca");
+});
+test("kalimat jelas tidak memicu konfirmasi", () => {
+  for (const t of ["beli sabun 5.500", "transfer 500rb dari bca ke bank dki", "terima gaji 5jt ke bca", "pinjamkan budi 200rb"]) for (const i of p3(t)) assert.equal(i.ambiguities, undefined, t);
+});

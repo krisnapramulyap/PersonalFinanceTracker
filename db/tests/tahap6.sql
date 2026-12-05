@@ -24,24 +24,24 @@ create temp table ids as select (select id from accounts where name = 'BCA') as 
 
 -- tagihan: jatuh tempo 2 hari lagi (diingatkan), 20 hari lagi (belum), terlambat 3 hari (diingatkan)
 insert into bills (name, bill_type, amount, next_due_date, frequency, account_id, remind_days_before)
-select 'Listrik', 'electricity', 450000, current_date + 2, 'monthly', bca, 3 from ids;
+select 'Listrik', 'electricity', 450000, (now() at time zone 'Asia/Jakarta')::date + 2, 'monthly', bca, 3 from ids;
 insert into bills (name, bill_type, amount, next_due_date, frequency, account_id, remind_days_before)
-select 'Internet', 'internet', 300000, current_date + 20, 'monthly', bca, 3 from ids;
+select 'Internet', 'internet', 300000, (now() at time zone 'Asia/Jakarta')::date + 20, 'monthly', bca, 3 from ids;
 insert into bills (name, bill_type, amount, next_due_date, frequency, account_id, remind_days_before)
-select 'Air', 'water', 100000, current_date - 3, 'monthly', bca, 3 from ids;
+select 'Air', 'water', 100000, (now() at time zone 'Asia/Jakarta')::date - 3, 'monthly', bca, 3 from ids;
 -- langganan manual jatuh tempo besok (diingatkan); langganan otomatis tidak diingatkan
 insert into subscriptions (name, amount, period, next_payment_date, account_id, auto_record, remind_days_before)
-select 'Netflix', 54000, 'monthly', current_date + 1, bca, false, 3 from ids;
+select 'Netflix', 54000, 'monthly', (now() at time zone 'Asia/Jakarta')::date + 1, bca, false, 3 from ids;
 insert into subscriptions (name, amount, period, next_payment_date, account_id, auto_record, remind_days_before)
-select 'Spotify', 55000, 'monthly', current_date + 1, bca, true, 3 from ids;
+select 'Spotify', 55000, 'monthly', (now() at time zone 'Asia/Jakarta')::date + 1, bca, true, 3 from ids;
 -- utang jatuh tempo 2 hari lagi
-select public.create_debt('payable', 'Budi', 500000, null, now(), current_date + 2, 'Pinjam');
+select public.create_debt('payable', 'Budi', 500000, null, now(), (now() at time zone 'Asia/Jakarta')::date + 2, 'Pinjam');
 -- anggaran 85% terpakai
-insert into budgets (category_id, month, amount) select makan, date_trunc('month', current_date)::date, 1000000 from ids;
+insert into budgets (category_id, month, amount) select makan, date_trunc('month', (now() at time zone 'Asia/Jakarta')::date)::date, 1000000 from ids;
 insert into transactions (account_id, category_id, kind, amount, occurred_at, source)
 select bca, makan, 'expense', 850000, now(), 'manual' from ids;
 -- target tabungan tenggat 10 hari lagi
-insert into savings_goals (name, target_amount, target_date) values ('Liburan', 5000000, current_date + 10);
+insert into savings_goals (name, target_amount, target_date) values ('Liburan', 5000000, (now() at time zone 'Asia/Jakarta')::date + 10);
 
 create temp table r1 as select public.generate_reminders() as n;
 select pg_temp.ok((select n from r1) = 6, 'pertama: 6 pengingat (listrik, air, netflix, utang, anggaran, tabungan)');
@@ -63,7 +63,7 @@ select pg_temp.ok(public.generate_reminders() = 0, 'terlampaui tidak diulang');
 -- preferensi: matikan tagihan, tambah tagihan baru -> tidak diingatkan
 update profiles set notification_prefs = notification_prefs || '{"bills": false}';
 insert into bills (name, bill_type, amount, next_due_date, frequency, account_id, remind_days_before)
-select 'Telepon', 'phone', 90000, current_date + 1, 'monthly', bca, 3 from ids;
+select 'Telepon', 'phone', 90000, (now() at time zone 'Asia/Jakarta')::date + 1, 'monthly', bca, 3 from ids;
 select pg_temp.ok(public.generate_reminders() = 0, 'preferensi tagihan nonaktif dihormati');
 
 -- RLS: pengguna lain tidak melihat pengingat ini

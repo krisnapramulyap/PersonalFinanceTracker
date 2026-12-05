@@ -5,6 +5,7 @@ import { getLocale } from "@/i18n/server";
 import { translateServerMessage } from "@/i18n/server-errors";
 import { getSessionUser, type SessionUser } from "./auth";
 import { withUser, type Q } from "./db";
+import { areaOfApi } from "@/lib/permissions";
 
 export class HttpError extends Error {
   constructor(public status: number, message: string, public code?: string) { super(message); }
@@ -44,6 +45,14 @@ export async function errorResponse(e: unknown) {
   return NextResponse.json({ error: tr("Terjadi kesalahan di server.") }, { status: 500 });
 }
 
+/** Pasangan di akun gabungan hanya boleh mengubah bagian yang diizinkan pemilik data; pemulihan cadangan & preferensi bersama khusus pemilik. */
+function assertCanWrite(req: Request, user: SessionUser) {
+  if (user.household?.role !== "member" || req.method === "GET" || req.method === "HEAD") return;
+  const area = areaOfApi(new URL(req.url).pathname);
+  if (area === "owner-only") throw new HttpError(403, "Hanya pemilik data yang dapat melakukan ini.");
+  if (area && user.household.permissions[area] === "view") throw new HttpError(403, "Anda hanya dapat melihat bagian ini. Minta pemilik data mengubah izin di Pengaturan > Akun gabungan.");
+}
+
 /** Pembungkus route terautentikasi: cek origin, sesi, lalu satu transaksi DB sebagai pengguna (RLS aktif). */
 export function route<P = Record<string, string>>(fn: (c: Ctx<P>) => Promise<unknown>) {
   return async (req: Request, routeCtx: { params: Promise<P> }) => {
@@ -51,8 +60,9 @@ export function route<P = Record<string, string>>(fn: (c: Ctx<P>) => Promise<unk
       assertSameOrigin(req);
       const user = await getSessionUser();
       if (!user) throw new HttpError(401, "Silakan masuk terlebih dahulu.");
+      assertCanWrite(req, user);
       const params = await (routeCtx?.params ?? Promise.resolve({} as P));
-      const out = await withUser(user.id, (q) => fn({ req, user, q, params }));
+      const out = await withUser(user.dataId, (q) => fn({ req, user, q, params }), user.id);
       return out instanceof Response ? out : NextResponse.json(out ?? { ok: true });
     } catch (e) {
       return await errorResponse(e);

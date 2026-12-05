@@ -1,5 +1,5 @@
 // Pengukuran akurasi pembacaan foto struk lewat UI sungguhan (OCR di browser). Server harus berjalan di :3000.
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const { CASES, html } = require("./lib/receipts.cjs");
 const BASE = "http://localhost:3000";
 const DIR = process.env.SHOTS_DIR || "/tmp";

@@ -41,7 +41,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="font-sans">
         <I18nProvider locale={locale}>{children}</I18nProvider>
-        <Toaster position="top-center" richColors closeButton />
+        <Toaster position="top-center" closeButton toastOptions={{ classNames: {
+          // warna sendiri (kontras WCAG AA) menggantikan richColors bawaan yang kontrasnya kurang
+          toast: "!border !border-slate-200 !bg-white !text-slate-900 dark:!border-slate-700 dark:!bg-slate-800 dark:!text-slate-100",
+          success: "[&_[data-icon]]:!text-emerald-700 dark:[&_[data-icon]]:!text-emerald-400",
+          error: "[&_[data-icon]]:!text-red-600 dark:[&_[data-icon]]:!text-red-400",
+        } }} />
       </body>
     </html>
   );

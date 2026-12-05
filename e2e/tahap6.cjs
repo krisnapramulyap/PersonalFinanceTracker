@@ -1,4 +1,4 @@
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const email = `uji6${Date.now()}@test.local`;
 const SHOTS = process.env.SHOTS_DIR || "/tmp";

@@ -1,4 +1,4 @@
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const email = `uji3${Date.now()}@test.local`;
 const SHOTS = process.env.SHOTS_DIR || "/tmp";
@@ -100,6 +100,7 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0
   // dashboard: utang tidak dihitung pemasukan/pengeluaran
   await page.goto(BASE + "/dashboard");
   await page.waitForSelector("text=Total saldo semua rekening");
+  await page.waitForFunction(() => /Rp1[.,][02]97[.,]500/.test(document.body.innerText.replace(/\s/g, "")), null, { timeout: 8000 }).catch(() => {}); // angka dashboard menghitung naik sebentar saat pertama tampil
   t = await main();
   ok(t.includes("Rp1.297.500") || t.includes("Rp1.097.500"), "total saldo memperhitungkan utang (1.297.500 − 200.000 bayar = 1.097.500)");
 
@@ -156,6 +157,7 @@ const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0
 
   await page.goto(BASE + "/rekening");
   await page.waitForSelector("text=Total saldo");
+  await page.waitForFunction(() => document.body.innerText.replace(/\s/g, "").includes("Rp38.000"), null, { timeout: 8000 }).catch(() => {});
   t = await main();
   ok(t.includes("Rp38.000"), "saldo DANA = 200.000 − 3 × 54.000 = Rp38.000");
 

@@ -43,15 +43,13 @@ export const GET = route(async ({ req, q }) => {
     const n = args.length;
     where.push(`(description ilike $${n} or merchant ilike $${n} or note ilike $${n})`);
   }
-  args.push(f.limit, f.offset);
-  const rows = await q<{ total: number }>(
-    `select *, count(*) over()::int as total from transaction_details
-      ${where.length ? "where " + where.join(" and ") : ""}
-      order by occurred_at desc, id limit $${args.length - 1} offset $${args.length}`, args);
-  const total = rows[0]?.total ?? 0;
-  if (!rows.length && f.offset > 0) {
-    const [c] = await q<{ n: number }>(`select count(*)::int as n from transaction_details ${where.length ? "where " + where.join(" and ") : ""}`, args.slice(0, -2));
-    return { rows: [], total: c.n };
-  }
-  return { rows: rows.map(({ total: _t, ...r }) => r), total };
+  const whereSql = where.length ? "where " + where.join(" and ") : "";
+  const rows = await q(
+    `select * from transaction_details ${whereSql} order by occurred_at desc, id limit $${args.length + 1} offset $${args.length + 2}`,
+    [...args, f.limit, f.offset]);
+  // total hanya dihitung bila perlu (halaman penuh atau bukan halaman pertama)
+  const total = f.offset === 0 && rows.length < f.limit
+    ? rows.length
+    : (await q<{ n: number }>(`select count(*)::int as n from transaction_details ${whereSql}`, args))[0].n;
+  return { rows, total };
 });

@@ -88,6 +88,7 @@ export interface RecentTx {
   category_name: string | null;
   category_icon: string | null;
   category_color: string | null;
+  created_by_name?: string | null;
 }
 
 export interface DashboardSummary {
@@ -142,6 +143,7 @@ export interface TxDetail {
   category_icon: string | null;
   category_color: string | null;
   attachment_count: number;
+  created_by_name?: string | null;
   alloc_method?: AllocMethod | null;
   alloc_pocket_id?: string | null;
   alloc_pocket_name?: string | null;

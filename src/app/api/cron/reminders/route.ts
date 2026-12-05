@@ -16,5 +16,6 @@ export async function GET(req: Request) {
   if (!ok) return NextResponse.json({ error: "Tidak diizinkan." }, { status: 401 });
   const created = await withOwner(async (q) => (await q<{ n: number }>("select generate_all_reminders() as n"))[0].n);
   const push = isPushConfigured() ? await pushPendingReminders().catch((e) => { console.error("[push] cron gagal", e); return null; }) : null;
-  return NextResponse.json({ ok: true, created, push });
+  const cleaned = await withOwner(async (q) => (await q("select housekeeping() as h"))[0].h).catch(() => null);
+  return NextResponse.json({ ok: true, created, push, cleaned });
 }

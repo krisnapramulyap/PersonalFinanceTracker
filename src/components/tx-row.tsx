@@ -38,7 +38,7 @@ export function TxRow({ tx }: { tx: RecentTx }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
         <p className="truncate text-xs text-slate-500">
-          {tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name} · {formatDateTime(tx.occurred_at)}
+          {tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name} · {formatDateTime(tx.occurred_at)}{tx.created_by_name ? ` · ${t("hh.by", { name: tx.created_by_name })}` : ""}
         </p>
       </div>
       <p className={cn("tabular shrink-0 text-sm font-semibold", AMOUNT_COLOR[tx.kind])}>

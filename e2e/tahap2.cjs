@@ -1,4 +1,4 @@
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const email = `uji${Date.now()}@test.local`;
 const rp = (s) => s.replace(/\s/g, "");
@@ -128,7 +128,8 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.click('button[aria-label="Ikon heart"]');
   await page.click('button:has-text("Simpan")');
   await page.waitForSelector("text=Kategori tersimpan");
-  ok(await page.locator("text=Kucing").isVisible(), "kategori baru 'Kucing' tampil");
+  await page.waitForSelector("text=Kucing", { timeout: 10000 }).catch(() => {});
+  ok(await page.locator("text=Kucing").first().isVisible(), "kategori baru 'Kucing' tampil");
   await page.click('button[aria-label="Hapus Kucing"]');
   await page.click('[role=dialog] button:has-text("Hapus")');
   await page.waitForSelector("text=Kategori dihapus");

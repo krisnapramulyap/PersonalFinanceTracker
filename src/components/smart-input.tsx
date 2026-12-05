@@ -8,7 +8,6 @@ import { TransactionModal, type TxTab } from "@/components/transaction-modal";
 import { Button, Modal, Spinner, Textarea } from "@/components/ui";
 import { parsedToDrafts, receiptToDraft, type Draft } from "@/lib/drafts";
 import { useLocale, useT } from "@/i18n/provider";
-import type { MsgKey } from "@/i18n/messages";
 import { blobToBase64, compressImage } from "@/lib/image";
 import { fromAiItems, fromAiReceipt } from "@/lib/nlp/ai-map";
 import { parseTransactions, type ParsedItem } from "@/lib/nlp/parse";
@@ -23,7 +22,6 @@ import { cn } from "@/lib/utils";
 
 export type InputMode = null | "chooser" | "manual" | "voice" | "scan" | "review";
 
-const EXAMPLES: MsgKey[] = ["si.ex1", "si.ex2", "si.ex3", "si.ex4"];
 
 /** Memuat rekening & kategori (dengan salinan lokal saat offline). */
 function useRefData(active: boolean) {
@@ -109,7 +107,7 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
     } catch { toast.error(t("si.rec.failed")); }
     setTranscribing(false);
   });
-  const showRecorder = aiEnabled && recorder.supported && (!speech.supported || !!speech.error);
+  const showRecorder = aiEnabled && recorder.supported; // selalu tersedia bila AI aktif; disorot saat mikrofon langsung macet
 
   useEffect(() => { if (open) setText(""); else { stop(); recorder.stop(); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open, stop]);
 
@@ -129,9 +127,10 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
     if (!input) return toast.error(t("si.speakFirst"));
     if (speech.listening) stop();
     setBusy(true);
-    let items: ParsedItem[] = [];
     const accs = ref_.accounts.map((a) => ({ id: a.id, name: a.name, type: a.type }));
-    if (aiEnabled && navigator.onLine) {
+    // analis lokal lebih dulu (paham baris, rekening, utang, dan meminta konfirmasi bila ambigu); Gemini hanya cadangan bila lokal tidak menemukan apa pun
+    let items: ParsedItem[] = parseTransactions(input, { accounts: accs, locale, categories: ref_.categories.map((c) => ({ name: c.name, kind: c.kind === "income" ? "income" : "expense" })) });
+    if (!items.length && aiEnabled && navigator.onLine) {
       try {
         const res = await fetch("/api/ai/parse", {
           method: "POST", headers: { "content-type": "application/json" },
@@ -141,9 +140,8 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
           }),
         });
         if (res.ok) items = fromAiItems((await res.json()).items ?? [], accs);
-      } catch { /* jatuh ke pemroses lokal */ }
+      } catch { /* tidak ada cadangan lagi */ }
     }
-    if (!items.length) items = parseTransactions(input, { accounts: accs, locale });
     setBusy(false);
     if (!items.length) return toast.error(t("si.noAmount"));
     onParsed(parsedToDrafts(items, ref_.accounts, ref_.categories, "voice"));
@@ -167,13 +165,13 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
             </p>
           )}
           <p className="text-sm text-slate-500" aria-live="polite">
-            {speech.listening ? (speech.interim || t("si.listening")) : speech.supported ? t("si.tapMic") : ""}
+            {speech.listening ? (speech.interim || (speech.hearing ? t("si.listening") : t("si.starting"))) : speech.supported ? t("si.tapMic") : ""}
           </p>
           {speech.error && <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">{speech.error}</p>}
         </div>
 
         {showRecorder && (
-          <div className="flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
+          <div className={cn("flex flex-col items-center gap-2 rounded-xl p-3 text-center", speech.stuck ? "bg-brand-50 ring-2 ring-brand-500 dark:bg-brand-950/30" : "bg-slate-50 dark:bg-slate-800/60")}>
             <p className="text-xs text-slate-500">{t("si.rec.hint")}</p>
             {transcribing ? (
               <p className="flex items-center gap-2 text-sm"><Spinner className="h-4 w-4" /> {t("si.rec.transcribing")}</p>
@@ -187,13 +185,8 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
           </div>
         )}
 
-        <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("si.textPh")} rows={3} maxLength={1000} aria-label={t("si.textAria")} />
+        <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("si.textPh")} rows={5} maxLength={1000} aria-label={t("si.textAria")} />
 
-        <div className="flex flex-wrap gap-1.5">
-          {EXAMPLES.map((e) => (
-            <button key={e} onClick={() => setText(t(e))} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">{t(e)}</button>
-          ))}
-        </div>
 
         <Button onClick={() => process()} loading={busy} disabled={!ref_.ready} className="w-full"><Sparkles className="h-4 w-4" /> {t("si.process")}</Button>
         <p className="text-center text-xs text-slate-500">{t("si.reviewFirst")}</p>

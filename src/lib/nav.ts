@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, Bell, Bot, ChartColumn, FileUp, HandCoins, LayoutDashboard, PiggyBank, Receipt, Repeat, Settings, Target, Wallet,
+  ArrowLeftRight, Bell, BookOpen, Bot, ChartColumn, FileUp, HandCoins, LayoutDashboard, PiggyBank, Receipt, Repeat, Settings, Target, Wallet,
   type LucideIcon,
 } from "lucide-react";
 import type { MsgKey } from "@/i18n/messages";
@@ -23,6 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/laporan", label: "nav.reports", icon: ChartColumn },
   { href: "/impor", label: "nav.import", icon: FileUp },
   { href: "/asisten", label: "nav.assistant", icon: Bot },
+  { href: "/panduan", label: "nav.guide", icon: BookOpen },
   { href: "/notifikasi", label: "nav.notifications", icon: Bell },
   { href: "/pengaturan", label: "nav.settings", icon: Settings },
 ];

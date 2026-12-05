@@ -161,3 +161,73 @@ SUSU 20.000
 TOTAL 35.000`, now);
   assert.equal(ok.totalCheck, "verified");
 });
+
+// Struk sungguhan (teks OCR asli dari ponsel, tiga tahap pra-pemrosesan)
+{
+  const guardian1 = `PT DFL Retail Nusantara Tbk
+GUARD KALIBATA CITY 2
+Member :xxx
+PE 00203004 SALONPAS KOYO
+100-10                 3     34. 500
+ZGDS-7223075 Quantity Disc (Abs) “9. 500
+2911269 RENOVIT BOTOL
+308                      l     102. 000
+Total Saving              ~132. 500
+8 Total (Rp)                   174. 500
+purchase                             157. 208
+DPP (VAT Base)                      144. 108
+VAT Amount                  17. 292
+BCA ORIS    1    na    5           174. 500
+Approval Code 210712
+guardianindonesia co. id
+21-07 03/12/2026`;
+  test("Guardian: angka berspasi '174. 500' terbaca, bukan 500", () => {
+    const r = parseReceiptText(guardian1);
+    assert.equal(r.total, 174500);
+    assert.equal(r.totalCheck, "verified");
+    assert.match(r.merchant ?? "", /guardian/i);
+  });
+  test("Guardian: total terpotong '. 500' dipulihkan dari baris QRIS", () => {
+    const r = parseReceiptText(`GUARD KALIBATA CITY 2\nTotal Saving                ;  . 600\nTotal (Rp)                        . 500\nPurchase                               208\nBCA QRIS                           174. 500\nApproval Code 210712`);
+    assert.equal(r.total, 174500);
+  });
+  test("Guardian: hemat 'Total Saving' tidak pernah jadi total", () => {
+    const r = parseReceiptText(`Total Saving   -142. 500\nTotal (Rp)     174.500\nBCA QRIS       174.500`);
+    assert.equal(r.total, 174500);
+  });
+  const jco = (pay: string, sub: string) => `Kalipata Clty Square
+CHK 12576532
+3 Dec'26 20:45 PM
+Take  Away
+1 Donuts 1/2 dzn            64000
+Bax 1/2 Uzi               pis
+QR BNI    ${pay}
+Subtotal                ${sub}
+Payment                    ${sub}
+Chanae Due         TORO
+Delivery: ww. ico. id
+More Info: ww, jeodonuts.coi`;
+  test("J.CO: awalan IDR salah baca ('1064, 000', '1DRG4. 000') jadi 64.000", () => {
+    for (const [pay, sub] of [["1064, 000", "1DRG4. 000"], ["10F64, 000", "10RE4, 000"], ["IDR64,000", "IDR64,000"]]) {
+      const r = parseReceiptText(jco(pay, sub));
+      assert.equal(r.total, 64000, `${pay} / ${sub}`);
+    }
+  });
+  test("J.CO: teks OCR asli (baris Payment terbaca 4.000, Subtotal 64.000)", () => {
+    const r = parseReceiptText(`1 Donuts 1/2 dzn            64000
+OR BNI                 10F64, 000
+Subtotal               1DRG4. 000
+Payment.                INRE4,000
+Change Due         I0DRO
+More Info: www. jcodonuts.com`);
+    assert.equal(r.total, 64000);
+  });
+  test("J.CO: nama toko dari alamat situs di bawah, walau salah satu huruf", () => {
+    assert.match(parseReceiptText(jco("1064, 000", "1DRG4. 000")).merchant ?? "", /J\.CO/i);
+  });
+  test("angka sah tetap utuh: 100.000, 10.500, IDR 1.250.000", () => {
+    assert.equal(parseReceiptText("TOTAL 100.000").total, 100000);
+    assert.equal(parseReceiptText("TOTAL 10.500").total, 10500);
+    assert.equal(parseReceiptText("TOTAL Rp 1.250.000").total, 1250000);
+  });
+}

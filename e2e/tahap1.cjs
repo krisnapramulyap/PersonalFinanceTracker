@@ -1,4 +1,4 @@
-const { chromium, devices } = require("playwright");
+const { chromium, devices } = require("playwright"); require("./lib/no-tour.cjs");
 const BASE = "http://localhost:3000";
 const email = `uji${Date.now()}@test.local`;
 const rp = (s) => s.replace(/\s/g, "");

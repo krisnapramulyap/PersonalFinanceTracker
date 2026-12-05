@@ -3,8 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: true,
+  experimental: { optimizePackageImports: ["lucide-react", "recharts"] },
   async headers() {
     return [
+      // aset statis besar (OCR/ikon) jarang berubah: cache 7 hari + segarkan di latar belakang, supaya buka-ulang cepat dan hemat data
+      { source: "/ocr/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
+      { source: "/icons/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
       {
         source: "/:path*",
         headers: [

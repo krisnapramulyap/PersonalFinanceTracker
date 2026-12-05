@@ -29,14 +29,15 @@ async function run<T>(client: PoolClient, fn: (q: Q) => Promise<T>): Promise<T> 
 /**
  * Menjalankan `fn` dalam SATU transaksi database sebagai pengguna tertentu:
  * `SET LOCAL ROLE app_user` + `app.user_id` → Row Level Security membatasi semua query ke data pengguna ini.
- * Rollback otomatis bila `fn` melempar error.
+ * `userId` = pemilik data (untuk akun gabungan: pemilik), `actorId` = akun yang login. Rollback otomatis bila `fn` melempar error.
  */
-export async function withUser<T>(userId: string, fn: (q: Q) => Promise<T>): Promise<T> {
+export async function withUser<T>(userId: string, fn: (q: Q) => Promise<T>, actorId: string = userId): Promise<T> {
   const client = await pool().connect();
   try {
     await client.query("begin");
     await client.query("set local role app_user");
     await client.query("select set_config('app.user_id', $1, true)", [userId]);
+    await client.query("select set_config('app.actor_id', $1, true)", [actorId]);
     const out = await run(client, fn);
     await client.query("commit");
     return out;

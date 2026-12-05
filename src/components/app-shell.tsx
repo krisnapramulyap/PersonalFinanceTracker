@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { LogOut, Menu, Plus } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Eye, LogOut, Menu, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui";
 import { PwaBoot } from "@/components/pwa";
@@ -14,16 +14,19 @@ import type { TxTab } from "@/components/transaction-modal";
 import { clearLocalData } from "@/lib/offline";
 import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
 import { api } from "@/lib/api";
+import { QuickAddContext } from "@/components/quick-add";
+import { Tour } from "@/components/tour";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useT } from "@/i18n/provider";
+import { useHousehold } from "@/lib/household";
+import { areaOfPage } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
-const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
-/** Membuka modal tambah transaksi dari halaman mana saja. */
-export const useQuickAdd = () => useContext(QuickAddContext);
+export { useQuickAdd } from "@/components/quick-add";
 
 export function AppShell({ userId, userName, email, aiEnabled, children }: { userId: string; userName: string; email: string; aiEnabled: boolean; children: ReactNode }) {
   const t = useT();
+  const { data: household } = useHousehold();
   const pathname = usePathname();
   const router = useRouter();
   const [addMode, setAddMode] = useState<InputMode>(null);
@@ -31,10 +34,15 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
   const [moreOpen, setMoreOpen] = useState(false);
 
   /** Tanpa argumen: tampilkan pilihan Ketik / Foto / Suara. Dengan tab: langsung ke form manual. */
+  const member = household?.state === "active" && household.role === "member" ? household : null;
+  const canAdd = !(member && member.permissions.transactions === "view");
+  const pageArea = areaOfPage(pathname);
+  const viewOnlyHere = !!(member && pageArea && member.permissions[pageArea] === "view");
   const openAdd = useCallback((tab?: TxTab) => {
+    if (!canAdd) { toast.error(t("perm.noAdd")); return; }
     if (tab) { setAddTab(tab); setAddMode("manual"); }
     else { setAddTab("expense"); setAddMode("chooser"); }
-  }, []);
+  }, [canAdd, t]);
 
   // pintasan PWA "Catat transaksi" (/dashboard?add=1)
   useEffect(() => {
@@ -60,6 +68,8 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
     <SyncProvider userId={userId}>
     <QuickAddContext.Provider value={openAdd}>
       <PwaBoot />
+      <Tour onAdd={() => openAdd()} />
+      <a href="#konten" className="sr-only z-[60] rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{t("a11y.skip")}</a>
       <div className="min-h-dvh sm:pl-[4.5rem] lg:pl-64">
         {/* Sidebar desktop */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col border-r border-slate-200/70 bg-white sm:flex lg:w-64 dark:border-slate-800 dark:bg-slate-900">
@@ -71,21 +81,22 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
             </div>
             <span className="hidden font-bold lg:inline">Smart Finance</span>
           </div>
-          <div className="px-3 pb-3 lg:px-4">
+          {canAdd && <div className="px-3 pb-3 lg:px-4">
             <button
               onClick={() => openAdd()}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white shadow-sm shadow-brand-600/30 hover:bg-brand-700"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 text-sm font-semibold text-white shadow-sm shadow-brand-700/30 hover:bg-brand-800"
             >
               <Plus className="h-5 w-5" /> <span className="hidden lg:inline">{t("shell.addTx")}</span>
             </button>
-          </div>
-          <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
+          </div>}
+          <nav aria-label={t("a11y.navMain")} className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 title={t(item.label)}
                 aria-label={t(item.label)}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
                   "flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition lg:justify-start",
                   isActive(item.href)
@@ -115,22 +126,34 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
           <NotificationBell />
           <SyncBadge />
         </div>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-3 sm:px-6 sm:pb-10">{children}</main>
+        <main id="konten" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-3 outline-none sm:px-6 sm:pb-10">
+          {household?.state === "none" && household.incoming && (
+            <Link href="/pengaturan/gabung" data-testid="hh-banner" className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+              <span>{t("hh.banner", { name: household.incoming.fromName })}</span><span className="shrink-0 font-semibold underline">{t("hh.bannerLink")}</span>
+            </Link>
+          )}
+          {viewOnlyHere && member && (
+            <p role="status" data-testid="view-only" className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+              <Eye className="h-4 w-4 shrink-0" /> {t("perm.banner", { name: member.partnerName })}
+            </p>
+          )}
+          {children}
+        </main>
 
         {/* Bottom navigation HP */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-900/95">
+        <nav aria-label={t("a11y.navBottom")} className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden dark:border-slate-800 dark:bg-slate-900/95">
           <div className="mx-auto grid max-w-md grid-cols-5 items-end">
             {NAV_ITEMS.filter((i) => MOBILE_PRIMARY.includes(i.href)).slice(0, 2).map((item) => (
               <BottomLink key={item.href} item={item} active={isActive(item.href)} />
             ))}
             <div className="flex justify-center">
-              <button
+              {canAdd && <button
                 onClick={() => openAdd()}
-                className="-mt-6 mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/40 ring-4 ring-slate-50 active:scale-95 dark:ring-slate-950"
+                className="-mt-6 mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg shadow-brand-700/40 ring-4 ring-slate-50 active:scale-95 dark:ring-slate-950"
                 aria-label={t("shell.addTx.aria")}
               >
                 <Plus className="h-7 w-7" />
-              </button>
+              </button>}
             </div>
             {NAV_ITEMS.filter((i) => MOBILE_PRIMARY.includes(i.href)).slice(2).map((item) => (
               <BottomLink key={item.href} item={item} active={isActive(item.href)} />
