@@ -7,6 +7,9 @@ import type { Locale } from "./config";
  */
 export const EXACT_EN: Record<string, string> = {
   // pockets (migrasi 0010 + API)
+  "Hanya pemilik data yang dapat melakukan ini.": "Only the data owner can do this.",
+  "Anda hanya dapat melihat bagian ini. Minta pemilik data mengubah izin di Pengaturan > Akun gabungan.": "You can only view this section. Ask the data owner to change permissions in Settings > Joint account.",
+  "Hanya pemilik data yang dapat mengatur izin.": "Only the data owner can manage permissions.",
   "Terlalu sering mencoba. Coba lagi sebentar.": "Too many attempts. Try again in a moment.",
   "Akun sudah tergabung di akun gabungan lain.": "The account is already part of another joint account.",
   "Akun Anda sudah tergabung atau punya undangan aktif. Putuskan dulu bila ingin mengganti.": "Your account is already joined or has an active invitation. Disconnect first to change it.",

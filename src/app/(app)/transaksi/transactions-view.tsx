@@ -171,7 +171,7 @@ export function TransactionsView() {
                         <TxLeadIcon tx={tx} />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
-                          <p className="truncate text-xs text-slate-500">{tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name}</p>
+                          <p className="truncate text-xs text-slate-500">{tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name}{tx.created_by_name ? ` · ${t("hh.by", { name: tx.created_by_name })}` : ""}</p>
                         </div>
                         <p className={cn("tabular shrink-0 text-sm font-semibold", amountColor(tx.kind))}>
                           {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{formatRupiah(tx.amount)}
@@ -209,7 +209,7 @@ export function TransactionsView() {
                         <span className="inline-flex items-center gap-2"><IconBadge icon={tx.category_icon} color={tx.category_color} size="sm" />{tx.category_name}</span>
                       ) : <span className="text-slate-500">{t(KIND_LABEL[tx.kind])}</span>}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{tx.account_name}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{tx.account_name}{tx.created_by_name && <span className="block text-xs text-slate-500">{t("hh.by", { name: tx.created_by_name })}</span>}</td>
                     <td className={cn("tabular whitespace-nowrap px-4 py-3 text-right font-semibold", amountColor(tx.kind))}>
                       {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{formatRupiah(tx.amount)}
                     </td>

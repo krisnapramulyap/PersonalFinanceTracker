@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { LogOut, Menu, Plus } from "lucide-react";
+import { Eye, LogOut, Menu, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui";
 import { PwaBoot } from "@/components/pwa";
@@ -19,6 +19,7 @@ import { Tour } from "@/components/tour";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useT } from "@/i18n/provider";
 import { useHousehold } from "@/lib/household";
+import { areaOfPage } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 export { useQuickAdd } from "@/components/quick-add";
@@ -33,10 +34,15 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
   const [moreOpen, setMoreOpen] = useState(false);
 
   /** Tanpa argumen: tampilkan pilihan Ketik / Foto / Suara. Dengan tab: langsung ke form manual. */
+  const member = household?.state === "active" && household.role === "member" ? household : null;
+  const canAdd = !(member && member.permissions.transactions === "view");
+  const pageArea = areaOfPage(pathname);
+  const viewOnlyHere = !!(member && pageArea && member.permissions[pageArea] === "view");
   const openAdd = useCallback((tab?: TxTab) => {
+    if (!canAdd) { toast.error(t("perm.noAdd")); return; }
     if (tab) { setAddTab(tab); setAddMode("manual"); }
     else { setAddTab("expense"); setAddMode("chooser"); }
-  }, []);
+  }, [canAdd, t]);
 
   // pintasan PWA "Catat transaksi" (/dashboard?add=1)
   useEffect(() => {
@@ -75,14 +81,14 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
             </div>
             <span className="hidden font-bold lg:inline">Smart Finance</span>
           </div>
-          <div className="px-3 pb-3 lg:px-4">
+          {canAdd && <div className="px-3 pb-3 lg:px-4">
             <button
               onClick={() => openAdd()}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-700 text-sm font-semibold text-white shadow-sm shadow-brand-700/30 hover:bg-brand-800"
             >
               <Plus className="h-5 w-5" /> <span className="hidden lg:inline">{t("shell.addTx")}</span>
             </button>
-          </div>
+          </div>}
           <nav aria-label={t("a11y.navMain")} className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
             {NAV_ITEMS.map((item) => (
               <Link
@@ -126,6 +132,11 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               <span>{t("hh.banner", { name: household.incoming.fromName })}</span><span className="shrink-0 font-semibold underline">{t("hh.bannerLink")}</span>
             </Link>
           )}
+          {viewOnlyHere && member && (
+            <p role="status" data-testid="view-only" className="mb-3 flex items-center gap-2 rounded-2xl border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+              <Eye className="h-4 w-4 shrink-0" /> {t("perm.banner", { name: member.partnerName })}
+            </p>
+          )}
           {children}
         </main>
 
@@ -136,13 +147,13 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               <BottomLink key={item.href} item={item} active={isActive(item.href)} />
             ))}
             <div className="flex justify-center">
-              <button
+              {canAdd && <button
                 onClick={() => openAdd()}
                 className="-mt-6 mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg shadow-brand-700/40 ring-4 ring-slate-50 active:scale-95 dark:ring-slate-950"
                 aria-label={t("shell.addTx.aria")}
               >
                 <Plus className="h-7 w-7" />
-              </button>
+              </button>}
             </div>
             {NAV_ITEMS.filter((i) => MOBILE_PRIMARY.includes(i.href)).slice(2).map((item) => (
               <BottomLink key={item.href} item={item} active={isActive(item.href)} />

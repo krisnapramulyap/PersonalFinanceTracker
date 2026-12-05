@@ -56,6 +56,7 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
     [t("txd.method"), tx.payment_method ? (PAYMENT_METHOD_LABEL[tx.payment_method] ? t(PAYMENT_METHOD_LABEL[tx.payment_method]) : tx.payment_method) : null],
     [t("txd.source"), t(SOURCE_LABEL[tx.source])],
     [t("common.note"), tx.note],
+    [t("hh.byLabel"), tx.created_by_name ?? null],
   ];
   if (tx.kind === "expense" && tx.alloc_method) {
     rows.push([t("pk.tx.method"), t(methodLabel(tx.alloc_method))]);

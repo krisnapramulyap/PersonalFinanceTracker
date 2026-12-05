@@ -1,3 +1,4 @@
+import { normalizePermissions, type Permissions } from "@/lib/permissions";
 import "server-only";
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -11,7 +12,7 @@ const SESSION_DAYS = 30;
 const N = 16384, R = 8, P = 1;
 
 /** `id` = akun yang login; `dataId` = pemilik data yang diakses (sama dengan `id`, kecuali pasangan di akun gabungan yang sudah disetujui). */
-export interface SessionUser { id: string; email: string; name: string; dataId: string; household: { role: "owner" | "member"; partnerName: string } | null }
+export interface SessionUser { id: string; email: string; name: string; dataId: string; household: { role: "owner" | "member"; partnerName: string; permissions: Permissions } | null }
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
@@ -64,13 +65,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
         where s.token_hash = $1 and s.expires_at > now()`, [sha256(token)]);
     const r = rows[0];
     if (!r) return null;
-    const links = await q<{ owner_id: string; member_id: string; status: string; owner_name: string; member_name: string }>(
-      `select h.owner_id, h.member_id, h.status, coalesce(po.full_name, split_part(uo.email, '@', 1)) as owner_name, coalesce(pm.full_name, split_part(um.email, '@', 1)) as member_name
+    const links = await q<{ owner_id: string; member_id: string; status: string; permissions: unknown; owner_name: string; member_name: string }>(
+      `select h.owner_id, h.member_id, h.status, h.permissions, coalesce(po.full_name, split_part(uo.email, '@', 1)) as owner_name, coalesce(pm.full_name, split_part(um.email, '@', 1)) as member_name
          from household_links h join users uo on uo.id = h.owner_id join users um on um.id = h.member_id
          left join profiles po on po.id = h.owner_id left join profiles pm on pm.id = h.member_id
         where h.status = 'active' and (h.owner_id = $1 or h.member_id = $1)`, [r.id]);
     const link = links[0];
-    const household = link ? (link.member_id === r.id ? { role: "member" as const, partnerName: link.owner_name } : { role: "owner" as const, partnerName: link.member_name }) : null;
+    const household = link ? (link.member_id === r.id ? { role: "member" as const, partnerName: link.owner_name, permissions: normalizePermissions(link.permissions) } : { role: "owner" as const, partnerName: link.member_name, permissions: normalizePermissions(link.permissions) }) : null;
     const dataId = link && link.member_id === r.id ? link.owner_id : r.id;
     if (r.expires_at.getTime() - Date.now() < (SESSION_DAYS / 2) * 86_400_000) {
       await q("update sessions set expires_at = now() + make_interval(days => $2) where token_hash = $1", [sha256(token), SESSION_DAYS]);

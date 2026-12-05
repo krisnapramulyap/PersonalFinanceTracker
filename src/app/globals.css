@@ -46,7 +46,7 @@
   .sft-lift { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
   .sft-lift:hover { transform: translateY(-2px); }
   .sft-lift:active { transform: translateY(0) scale(0.99); }
-  main > * { animation: sft-rise .3s ease-out both; }
+  main > * { animation: sft-rise .3s ease-out backwards; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 

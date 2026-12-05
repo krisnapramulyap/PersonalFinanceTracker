@@ -70,13 +70,61 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok(r.status() === 409, "akun ketiga tidak bisa ikut bergabung");
   ok(!(await names(C)).includes("Tunai Bersama"), "akun ketiga tetap tidak melihat data suami");
 
+  // 3b. "dicatat oleh" + izin per bagian
+  let txs = (await (await A.api.get(BASE + "/api/transactions?limit=20")).json()).rows;
+  const wife = txs.find((x) => x.description === "belanja istri");
+  ok(wife?.created_by_name === "istri", "suami melihat transaksi tercatat 'oleh istri' → " + wife?.created_by_name);
+  const ownId = require("crypto").randomUUID();
+  await A.api.post(BASE + "/api/entries", { data: { client_ref: ownId, account_id: acc.id, category_id: cat.id, kind: "expense", amount: 5000, description: "belanja suami", occurred_at: new Date().toISOString() }, headers: H });
+  txs = (await (await B.api.get(BASE + "/api/transactions?limit=20")).json()).rows;
+  ok(txs.find((x) => x.description === "belanja suami")?.created_by_name === "suami", "istri melihat transaksi tercatat 'oleh suami'");
+  const dash = await (await B.api.get(BASE + `/api/dashboard?start=${new Date(Date.now() - 864e5).toISOString()}&end=${new Date(Date.now() + 864e5).toISOString()}`)).json();
+  ok(dash.recent.some((x) => x.created_by_name === "istri") && dash.recent.some((x) => x.created_by_name === "suami"), "dashboard 'terbaru' juga menampilkan pencatat");
+  await B.page.goto(BASE + "/transaksi");
+  await B.page.waitForSelector("text=belanja istri");
+  ok(await B.page.locator("text=oleh istri").first().isVisible(), "UI riwayat menampilkan 'oleh istri'");
+
+  const patchPerm = (u, permissions) => u.api.patch(BASE + "/api/household", { data: { action: "permissions", permissions }, headers: H });
+  r = await patchPerm(B, { transactions: "view" });
+  ok(r.status() === 404, "pasangan tidak bisa mengatur izin (hanya pemilik)");
+  r = await patchPerm(A, { transactions: "view", budgets: "view" });
+  ok(r.ok() && (await r.json()).permissions.transactions === "view" && (await r.json()).permissions.accounts === "edit", "pemilik mengatur: transaksi & anggaran hanya lihat");
+  const entry = (amount) => ({ client_ref: require("crypto").randomUUID(), account_id: acc.id, category_id: cat.id, kind: "expense", amount, description: "dilarang", occurred_at: new Date().toISOString() });
+  r = await B.api.post(BASE + "/api/entries", { data: entry(1000), headers: H });
+  ok(r.status() === 403, "pasangan hanya-lihat: mencatat transaksi ditolak (403)");
+  ok((await B.api.get(BASE + "/api/transactions?limit=5")).ok(), "pasangan tetap bisa MELIHAT transaksi");
+  r = await B.api.post(BASE + "/api/budgets", { data: { category_id: cat.id, month: new Date().toISOString().slice(0, 7) + "-01", amount: 100000 }, headers: H });
+  ok(r.status() === 403, "anggaran hanya-lihat: ubah ditolak (403)");
+  r = await B.api.post(BASE + "/api/categories", { data: { name: "Kategori Istri", kind: "expense", icon: "tag", color: "#10b981" }, headers: H });
+  ok(r.status() !== 403, "kategori masih bisa diubah (izin edit) → " + r.status());
+  r = await B.api.post(BASE + "/api/backup/restore", { data: {}, headers: H });
+  ok(r.status() === 403, "pemulihan cadangan khusus pemilik");
+  r = await B.api.patch(BASE + "/api/preferences", { data: { bills: false }, headers: H });
+  ok(r.status() === 403, "preferensi notifikasi bersama khusus pemilik");
+  ok((await A.api.post(BASE + "/api/entries", { data: entry(2000), headers: H })).ok(), "pemilik tetap bisa mencatat");
+  await B.page.goto(BASE + "/transaksi");
+  await B.page.waitForSelector('[data-testid="view-only"]');
+  ok(true, "banner 'hanya dapat melihat' tampil di halaman transaksi pasangan");
+  ok(await B.page.locator('button[aria-label="Catat transaksi"]').count() === 0, "tombol + tersembunyi saat transaksi hanya-lihat");
+  await B.page.goto(BASE + "/rekening"); await B.page.waitForSelector("h1");
+  ok(await B.page.locator('[data-testid="view-only"]').count() === 0, "halaman rekening (izin edit) tanpa banner");
+  // pemilik mengubah lewat UI
+  await A.page.goto(BASE + "/pengaturan/gabung");
+  await A.page.waitForSelector('[data-area="transactions"]');
+  await A.page.click('[data-area="transactions"] button[data-mode="edit"]');
+  await A.page.waitForSelector("text=Izin disimpan.");
+  r = await B.api.post(BASE + "/api/entries", { data: entry(3000), headers: H });
+  ok(r.ok(), "setelah pemilik mengembalikan ke 'Bisa ubah' lewat UI, pasangan bisa mencatat lagi");
+  await patchPerm(A, { transactions: "edit", budgets: "edit" });
+
+  const balBeforeLeave = await bal(A);
   // 4. putus kapan saja (istri keluar) → kembali ke data sendiri, data bersama utuh
   await B.page.goto(BASE + "/pengaturan/gabung");
   B.page.on("dialog", (d) => d.accept());
   await B.page.click('button:has-text("Keluar dari akun gabungan")');
   await B.page.waitForSelector('text=Akun gabungan diputus.');
   ok((await names(B)).includes("Dompet Istri") && !(await names(B)).includes("Tunai Bersama"), "setelah keluar: istri kembali ke datanya sendiri");
-  ok((await names(A)).includes("Tunai Bersama") && (await (await A.api.get(BASE + "/api/ref")).json()).accounts.find((a) => a.name === "Tunai Bersama").balance === 960000, "data suami utuh, catatan istri tetap ada");
+  ok((await names(A)).includes("Tunai Bersama") && (await (await A.api.get(BASE + "/api/ref")).json()).accounts.find((a) => a.name === "Tunai Bersama").balance === balBeforeLeave, "data suami utuh, catatan istri tetap ada");
   r = await B.api.get(BASE + "/api/transactions?limit=5");
   ok(!JSON.stringify(await r.json()).includes("belanja istri"), "istri tak lagi melihat transaksi suami");
 
