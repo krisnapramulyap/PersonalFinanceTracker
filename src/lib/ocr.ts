@@ -39,7 +39,7 @@ function grayBlob(gray: Uint8ClampedArray, w: number, h: number): Promise<Blob> 
 
 const RANK = { verified: 3, keyword: 2, guess: 1, none: 0 } as const;
 const score = (p: ParsedReceipt, conf: number) => RANK[p.totalCheck ?? "none"] * 100 + conf + Math.min(p.items.length, 10) * 2 + (p.merchant ? 5 : 0);
-const good = (p: ParsedReceipt, conf: number) => (p.totalCheck === "verified" && conf >= 70) || (p.totalCheck === "keyword" && conf >= 92);
+const good = (p: ParsedReceipt, conf: number) => (p.totalCheck === "verified" && conf >= 35) || (p.totalCheck === "keyword" && conf >= 92);
 
 export async function readReceipt(file: Blob, onProgress?: (pct: number) => void): Promise<ReceiptRead> {
   const img = await decode(file);
