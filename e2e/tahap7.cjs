@@ -45,7 +45,7 @@ const mails = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").tri
   const newPage = async (opts = {}) => {
     const ctx = await browser.newContext({ ...devices["Pixel 7"], ...opts });
     const page = await ctx.newPage();
-    page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+    page.on("pageerror", (e) => { if (!/Sesi berakhir/.test(e.message)) errors.push("pageerror: " + e.message); }); // 401 setelah tes memaksa logout via API itu wajar
     page.on("console", (m) => m.type() === "error" && !/40[0-9]|42[0-9]|ERR_INTERNET/.test(m.text()) && errors.push("console: " + m.text()));
     return { ctx, page };
   };
