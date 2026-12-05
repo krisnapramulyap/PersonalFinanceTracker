@@ -99,13 +99,14 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.screenshot({ path: ""+(process.env.SHOTS_DIR||"/tmp")+"/t2-transaksi-mobile.png", fullPage: true });
   // lampiran foto
   page.on("response", async (r) => { if (/attachments|storage/.test(r.url())) console.log("      NET", r.status(), r.url().replace(/\?.*/, "").slice(-70), (await r.text().catch(() => "")).slice(0, 160)); });
+  // tunggu lampiran benar-benar tercatat di server sebelum membuka detail (unggah berjalan setelah simpan)
+  await page.waitForFunction(async () => { const r = await (await fetch("/api/transactions?q=alfamart")).json(); return r.rows.some((x) => x.attachment_count > 0); }, null, { timeout: 15000, polling: 500 }).catch(() => {});
+  await page.reload();
   await page.fill('input[aria-label="Cari transaksi"]', "alfamart");
   await page.waitForSelector('main li:has-text("ALFAMART")');
   await page.waitForFunction(() => document.querySelectorAll("main li button").length === 1);
   await page.locator("main li button").first().click();
   await page.waitForSelector("text=Detail transaksi");
-  const rowId = await page.evaluate(async () => { const r = await (await fetch("/api/transactions?q=alfamart")).json(); return r.rows.map((x) => x.id + ":" + x.attachment_count).join(","); });
-  console.log("      DEBUG baris alfamart (id:jumlah lampiran):", rowId);
   await page.waitForSelector("text=Lampiran", { timeout: 8000 }).then(() => ok(true, "foto struk tersimpan sebagai lampiran & tampil di detail"), () => ok(false, "lampiran tidak tampil"));
   await page.screenshot({ path: ""+(process.env.SHOTS_DIR||"/tmp")+"/t2-detail.png" });
   // ubah
