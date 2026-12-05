@@ -55,7 +55,7 @@ function withTime(d: Date, text: string, now: Date): Date {
 }
 
 const TOTAL_RE = /\b(grand\s*total|total\s*bayar|total\s*belanja|total\s*pembayaran|total\s*tagihan|jumlah\s*bayar|jumlah\s*total|total\s*due|amount\s*due|balance\s*due|total|jumlah|tagihan|amount|nominal|bayar)\b/i;
-const NOT_TOTAL_RE = /\b(sub\s*total|subtotal|kembali|kembalian|change|tunai|cash|diskon|discount|ppn|pajak|tax|service|hemat|potongan|dpp)\b/i;
+const NOT_TOTAL_RE = /\b(sub\s*total|subtotal|kembali|kembalian|change|tunai|cash|diskon|discount|ppn|pajak|tax|service|hemat|saving|potongan|dpp|purchase|vat)\b/i;
 
 const CATEGORY_HINTS: [string, RegExp][] = [
   ["Makanan & Minuman", /\b(resto|restoran|cafe|kafe|coffee|kopi|bakery|warung|bakso|ayam|mie|nasi|pizza|burger|kfc|mcd|starbucks|food|kitchen|dapur|geprek|sate|boba|tea|teh)\b/i],
@@ -80,6 +80,15 @@ export function fixOcrNumbers(line: string): string {
     const fixed = core.replace(/[OolIS|sBZ]/g, (c) => OCR_DIGIT[c]);
     return /^\d[\d.,]*\d$/.test(fixed) ? tok.replace(core, fixed) : tok;
   });
+}
+
+/** Tesseract sering menulis "174. 500" (spasi setelah pemisah ribuan) dan salah membaca awalan "IDR" ("1DRG4.000", "10RE4,000", "1064,000"). */
+const DIGITLIKE: Record<string, string> = { G: "6", g: "6", S: "5", s: "5", B: "8", b: "8" };
+export function normSeparators(line: string): string {
+  return line
+    .replace(/\b[1Il|][DdOoNn0][RrBbFfEeKk]([A-Za-z]?)(?=\d{0,2}\d?[.,]\s?\d{3}\b)/g, (_m, l: string) => DIGITLIKE[l] ?? "")
+    .replace(/\b[1Il][0Oo](?=\d{2,3}[.,]\s?\d{3}\b)/g, "")
+    .replace(/(\d)\s?([.,])\s+(?=\d{3}(?!\d))/g, "$1$2");
 }
 
 /** Angka uang pada satu baris (setelah koreksi OCR). */
@@ -110,7 +119,7 @@ function levenshtein(a: string, b: string): number {
 const BRANDS = ["Alfamart", "Alfamidi", "Indomaret", "Superindo", "Hypermart", "Giant", "Transmart", "Lotte Mart", "Carrefour", "Ranch Market", "Farmers Market",
   "FamilyMart", "Circle K", "Lawson", "Starbucks", "Kopi Kenangan", "Janji Jiwa", "Fore Coffee", "Tomoro Coffee", "McDonald's", "KFC", "Burger King", "Pizza Hut",
   "Domino's", "HokBen", "Yoshinoya", "Sushi Tei", "Solaria", "Es Teler 77", "Bakmi GM", "Gramedia", "Guardian", "Watsons", "Kimia Farma", "Apotek K24", "Century",
-  "ACE Hardware", "Informa", "Miniso", "Uniqlo", "Matahari", "Pertamina", "Shell", "Tokopedia", "Shopee", "Blue Bird", "CGV", "Warung Makan", "Dunkin", "J.CO", "Chatime"];
+  "ACE Hardware", "Informa", "Miniso", "Uniqlo", "Matahari", "Pertamina", "Shell", "Tokopedia", "Shopee", "Blue Bird", "CGV", "Warung Makan", "Dunkin", "J.CO Donuts", "Chatime", "Boost Juice", "Breadtalk", "Krispy Kreme", "Cinnabon", "Excelso", "Pancious"];
 
 /** Nama toko dari baris awal: perbaiki salah baca OCR dengan mencocokkan ke daftar jaringan toko yang umum. */
 function matchBrand(lines: string[]): string | null {
@@ -128,10 +137,22 @@ function matchBrand(lines: string[]): string | null {
       }
     }
   }
+  // nama jaringan sering hanya tercetak di bagian bawah (situs, email): cari di seluruh teks, toleran satu salah huruf
+  for (const line of lines) {
+    const norm = line.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (norm.length < 6) continue;
+    for (const b of BRANDS) {
+      const bn = b.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (bn.length < 6) continue;
+      const tol = Math.floor(bn.length / 5);
+      for (let i = 0; i + bn.length <= norm.length; i++) if (levenshtein(norm.slice(i, i + bn.length), bn) <= tol) return b;
+    }
+  }
   return null;
 }
 
 export function parseReceiptText(text: string, now: Date = new Date()): ParsedReceipt {
+  text = text.split(/\r?\n/).map(normSeparators).join("\n");
   const lines = text.split(/\r?\n/).map((l) => fixOcrNumbers(l.trim())).filter(Boolean);
   const lower = text.toLowerCase();
   const isTransferProof = /\b(transfer berhasil|transfer successful|transaction successful|transfer receipt|reference no|beneficiary|transaksi berhasil|bukti transfer|berhasil transfer|bi-fast|bifast|no\.?\s*ref|nomor referensi|rekening tujuan|penerima)\b/i.test(text);
@@ -182,6 +203,24 @@ export function parseReceiptText(text: string, now: Date = new Date()): ParsedRe
   let total: number | null = null;
   if (strongOnes.length) total = Math.max(...strongOnes.map((c) => c.value));
   else if (candidates.length) total = Math.max(...candidates.map((c) => c.value));
+  // baris pembayaran non-tunai (QRIS/debit/dll.) memuat jumlah yang sama dengan total; Subtotal sebagai cadangan
+  const PAY_RE = /\b(qris|[o0]ris|qr|debit|kredit|credit|gopay|ovo|dana|shopeepay|linkaja|payment|visa|master|flazz|card|ewallet|bni|bca|bri|mandiri|cimb|permata|jenius)\b/i;
+  const payAmts: number[] = [];
+  const subAmts: number[] = [];
+  for (const line of lines) {
+    const k = kwNorm(line);
+    const nums = moneyTokens(line).filter((n) => n >= 100);
+    if (!nums.length) continue;
+    if (/\b(sub\s*total|subtotal)\b/i.test(k)) subAmts.push(nums[nums.length - 1]);
+    else if (PAY_RE.test(line) && !/\b(approval|ref|trace|batch|mid|tid)\b/i.test(k)) payAmts.push(nums[nums.length - 1]);
+  }
+  // pilih jumlah yang didukung paling banyak sumber; angka terpotong ("4.000") ikut mendukung angka penuh ("64.000")
+  const anchorList = [...payAmts, ...subAmts];
+  const support = (a: number) => anchorList.filter((b) => b === a || String(a).endsWith(String(b))).length;
+  const anchor = anchorList.length ? [...anchorList].sort((a, b) => support(b) - support(a) || b - a)[0] : null;
+  // total terbaca terpotong ("500" dari "174.500") atau tak ada: pakai jumlah di baris pembayaran/subtotal bila akhirannya cocok
+  if (total === null && anchor !== null) total = anchor;
+  else if (total !== null && anchor !== null && anchor !== total && anchor > total && String(anchor).endsWith(String(total))) total = anchor;
   const keywordTotal = total;
   let corrected = false;
 
@@ -232,7 +271,7 @@ export function parseReceiptText(text: string, now: Date = new Date()): ParsedRe
   const agree = (v: number | null) => v !== null && (v === derived || v === itemsSum);
   const totalCheck: ParsedReceipt["totalCheck"] =
     total === null ? "none"
-    : keywordTotal !== null ? (corrected || corroborated || agree(keywordTotal) ? "verified" : strongOnes.length ? "keyword" : "guess")
+    : keywordTotal !== null ? (corrected || corroborated || (anchor !== null && total === anchor && support(anchor) >= 2) || agree(keywordTotal) ? "verified" : strongOnes.length ? "keyword" : "guess")
     : derived && total === derived ? (itemsSum === derived ? "verified" : "keyword")
     : "guess";
   return { merchant: merchant || null, date: findDate(text, now), total, items: items.slice(0, 40), paymentMethod, categoryName, isTransferProof, totalCheck };
