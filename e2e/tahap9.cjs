@@ -10,7 +10,7 @@ const SHOTS = process.env.SHOTS_DIR || "/tmp";
 const email = `push${Date.now()}@example.com`;
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
 const sent = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
-const iso = (d) => { const x = new Date(Date.now() + d * 864e5); return x.toISOString().slice(0, 10); };
+const iso = (d) => new Date(Date.now() + d * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 
 (async () => {
   fs.writeFileSync(OUTBOX, "");

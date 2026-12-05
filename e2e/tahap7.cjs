@@ -135,7 +135,8 @@ const mails = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, "utf8").tri
   ok((await other.page.request.get(BASE + "/api/auth/me")).ok(), "perangkat lain sedang login");
   await f.page.request.post(BASE + "/api/auth/logout", { data: {} });
 
-  await f.page.goto(BASE + "/login");
+  await f.page.waitForTimeout(500); // beri waktu navigasi bawaan (redirect setelah logout) selesai sebelum membuka /login
+  await f.page.goto(BASE + "/login").catch(() => f.page.goto(BASE + "/login"));
   await f.page.click("text=Lupa kata sandi?");
   await f.page.waitForURL("**/forgot-password");
   await f.page.fill("#email", e3);
