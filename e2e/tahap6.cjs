@@ -3,7 +3,7 @@ const BASE = "http://localhost:3000";
 const email = `uji6${Date.now()}@test.local`;
 const SHOTS = process.env.SHOTS_DIR || "/tmp";
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
-const iso = (add) => { const d = new Date(Date.now() + add * 864e5); return d.toISOString().slice(0, 10); };
+const iso = (add) => new Date(Date.now() + add * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 
 (async () => {
   const browser = await chromium.launch();
