@@ -8,6 +8,7 @@ import { DRAFT_KIND_LABEL, draftToQueued, validateDraft, type Draft } from "@/li
 import { emitDataChanged } from "@/lib/events";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import type { DraftKind } from "@/lib/nlp/parse";
+import type { MsgKey } from "@/i18n/messages";
 import { useT } from "@/i18n/provider";
 import { uploadAttachment } from "@/lib/api";
 import type { AccountBalance, Category } from "@/lib/types";
@@ -25,7 +26,9 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
 
   useEffect(() => { if (open) setDrafts(initial); }, [open, initial]);
 
-  const patch = (key: string, p: Partial<Draft>) => setDrafts((ds) => ds.map((d) => (d.key === key ? { ...d, ...p, error: undefined } : d)));
+  // mengubah sebuah kolom (lewat pilihan chip atau isian manual) otomatis menandainya sudah dikonfirmasi
+  const patch = (key: string, p: Partial<Draft>) => setDrafts((ds) => ds.map((d) => (d.key === key ? { ...d, ...p, error: undefined, ambiguities: d.ambiguities?.filter((a) => !(a.field in p)) } : d)));
+  const pending = drafts.reduce((n, d) => n + (d.ambiguities?.length ?? 0), 0);
 
   async function attachPhoto(d: Draft) {
     if (!photo || d.kind.startsWith("debt_")) return;
@@ -37,6 +40,7 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
   }
 
   async function saveAll() {
+    if (pending > 0) return toast.error(t("amb.confirmFirst", { n: pending }));
     setSaving(true);
     let saved = 0, queued = 0;
     const remaining: Draft[] = [];
@@ -85,6 +89,29 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
+
+            {d.ambiguities && d.ambiguities.length > 0 && (
+              <div className="space-y-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30" data-testid="ambiguity">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-800 dark:text-amber-200"><TriangleAlert className="h-4 w-4" /> {t("amb.title")}</p>
+                {d.ambiguities.map((a) => {
+                  const ids = a.candidates ?? accounts.filter((x) => a.field === "toAccountId" ? x.id !== d.accountId : a.field === "accountId" ? x.id !== d.toAccountId : true).map((x) => x.id);
+                  const options: { label: string; value: string }[] = a.field === "kind"
+                    ? (["expense", "debt_receivable"] as DraftKind[]).map((k) => ({ label: t(DRAFT_KIND_LABEL[k]), value: k }))
+                    : ids.map((id) => ({ label: accounts.find((x) => x.id === id)?.name ?? id, value: id }));
+                  return (
+                    <div key={a.field} className="space-y-1.5">
+                      <p className="text-sm text-amber-900 dark:text-amber-100">{t(`amb.${a.field}.${a.reason}` as MsgKey, { person: d.person || "?" })}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {options.map((o) => (
+                          <button key={o.value} type="button" onClick={() => patch(d.key, a.field === "kind" ? { kind: o.value as DraftKind, categoryId: "" } : { [a.field]: o.value } as Partial<Draft>)}
+                            className="rounded-full border border-amber-400 bg-white px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-100">{o.label}</button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             {d.error && <p className="flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {d.error}</p>}
 
@@ -146,9 +173,10 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
           </section>
         ))}
 
+        {pending > 0 && <p className="text-center text-sm font-medium text-amber-700 dark:text-amber-300" role="status">{t("amb.confirmFirst", { n: pending })}</p>}
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
-          <Button onClick={saveAll} loading={saving} disabled={drafts.length === 0}>{drafts.length > 1 ? t("rv.saveN", { n: drafts.length }) : t("common.save")}</Button>
+          <Button onClick={saveAll} loading={saving} disabled={drafts.length === 0 || pending > 0}>{drafts.length > 1 ? t("rv.saveN", { n: drafts.length }) : t("common.save")}</Button>
         </div>
       </div>
     </Modal>

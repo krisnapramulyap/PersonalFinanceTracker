@@ -93,7 +93,7 @@ jobs:
           npx --yes wait-on@8 http-get://localhost:3000/login --timeout 60000
       - name: Jalankan e2e tahap 1–11
         run: |
-          for t in 1 2 3 4 5 6 7 8 9 10 11 12; do
+          for t in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
             psql "$DATABASE_URL" -qc "truncate auth_attempts"
             echo "=== e2e tahap $t"
             out=$(node e2e/tahap$t.cjs 2>&1) || true
