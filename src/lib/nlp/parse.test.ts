@@ -232,3 +232,35 @@ test("mengalir: transfer sebut nominal dua kali = satu transfer; sumber = tujuan
   const r = parseTransactions("transfer dari bca 500rb ke cc bca 500rb", { accounts: ACC2 });
   assert.equal(r.length, 1); assert.deepEqual([r[0].accountId, r[0].toAccountId], ["bca", "ccbca"]);
 });
+
+// ---- konfirmasi bila ambigu; kalimat transfer + admin + 'uang masuk sejumlah tersebut'
+const ACC3 = [
+  { id: "cash", name: "Uang Tunai", type: "cash" }, { id: "bca", name: "BCA", type: "bank" },
+  { id: "dki", name: "Bank DKI", type: "bank" }, { id: "bcag", name: "BCA Giro", type: "bank" },
+];
+const p3 = (t: string, acc = ACC3) => parseTransactions(t, { accounts: acc, now: new Date(2026, 11, 5, 14) });
+test("kalimat: trf DKI ke BCA, admin dari DKI-nya, uang masuk BCA sejumlah tersebut = satu transfer + admin, tanpa pemasukan ganda", () => {
+  const r = p3("trf dari bank dki ke bank bca 3.000.000 dan kena admin 2.500 dari bank dkinya, uang masuk ke rekening bca sejumlah tersebut");
+  assert.equal(r.length, 2);
+  assert.deepEqual([r[0].kind, r[0].amount, r[0].accountId, r[0].toAccountId, r[0].ambiguities], ["transfer", 3000000, "dki", "bca", undefined]);
+  assert.deepEqual([r[1].kind, r[1].amount, r[1].accountId], ["expense", 2500, "dki"]);
+});
+test("kalimat: 'uang masuk ke bca sejumlah tersebut' tanpa transfer = pemasukan sebesar nominal sebelumnya", () => {
+  const r = p3("jual barang 50rb, uang masuk ke bca sejumlah tersebut");
+  assert.equal(r.length, 2); assert.deepEqual([r[1].kind, r[1].amount, r[1].accountId], ["income", 50000, "bca"]);
+});
+test("ambigu: tujuan sama dengan sumber / tidak disebut / orang tanpa kata pinjaman", () => {
+  assert.deepEqual(p3("transfer dari bank dki 3jt ke bank dki")[0].ambiguities, [{ field: "toAccountId", reason: "same" }]);
+  assert.deepEqual(p3("transfer dari dki 500rb")[0].ambiguities, [{ field: "toAccountId", reason: "unmatched" }]);
+  const k = p3("transfer ke nindya 150.000")[0];
+  assert.deepEqual([k.kind, k.person, k.ambiguities], ["expense", "Nindya", [{ field: "kind", reason: "personOrLoan" }]]);
+});
+test("ambigu: dua rekening mirip tanpa nama persis; nama persis menang", () => {
+  const two = [{ id: "g", name: "BCA Giro", type: "bank" }, { id: "t", name: "BCA Tabungan", type: "bank" }];
+  assert.deepEqual(p3("beli kopi 20rb pake bca", two)[0].ambiguities, [{ field: "accountId", reason: "multiple", candidates: ["g", "t"] }]);
+  assert.equal(p3("beli kopi 20rb pake bca")[0].ambiguities, undefined);
+  assert.equal(p3("beli kopi 20rb pake bca")[0].accountId, "bca");
+});
+test("kalimat jelas tidak memicu konfirmasi", () => {
+  for (const t of ["beli sabun 5.500", "transfer 500rb dari bca ke bank dki", "terima gaji 5jt ke bca", "pinjamkan budi 200rb"]) for (const i of p3(t)) assert.equal(i.ambiguities, undefined, t);
+});

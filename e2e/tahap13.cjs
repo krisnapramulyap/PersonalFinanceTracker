@@ -79,6 +79,35 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok(flow[1]?.person === "Nindya", `piutang ke ${flow[1]?.person}`);
   ok(flow[4]?.selects.some((t) => /Bank DKI/.test(t)), "biaya admin dibebankan ke Bank DKI");
 
+  // 4c. kalimat transfer: DKI -> BCA, admin dari DKI, "uang masuk ke bca sejumlah tersebut" bukan pemasukan baru
+  await analyse("trf dari bank dki ke bank bca 3.000.000 dan kena admin 2.500 dari bank dkinya, uang masuk ke rekening bca sejumlah tersebut");
+  ok(await page.locator("[data-testid=ambiguity]").count() === 0, "kalimat jelas: tanpa permintaan konfirmasi");
+  const cards = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] section")].map((s) => ({
+    kind: s.querySelector("select[aria-label='Jenis transaksi']").value,
+    amount: (s.querySelector('input[inputmode="numeric"]')?.value ?? "").replace(/\D/g, ""),
+    selects: [...s.querySelectorAll("select")].map((x) => x.selectedOptions[0]?.textContent ?? ""),
+  })));
+  ok(cards.length === 2 && cards[0].kind === "transfer" && cards[1].kind === "expense", `satu transfer + satu biaya admin (${cards.map((c) => c.kind)})`);
+  ok(cards[0]?.selects.includes("Bank DKI") && cards[0]?.selects.includes("BCA"), "transfer dari Bank DKI ke BCA");
+  ok(cards[1]?.amount === "2500" && cards[1]?.selects.includes("Bank DKI"), "admin 2.500 dibebankan ke Bank DKI");
+  await page.click('button:has-text("Simpan (2)")');
+  await page.waitForSelector("text=2 transaksi tersimpan");
+  const accs = await (await page.request.get(BASE + "/api/ref")).json();
+  const bal = (n) => Number((accs.accounts ?? accs).find((a) => a.name === n)?.balance);
+  ok(bal("Bank DKI") === 1997500 && bal("BCA") === 8000000, `saldo: DKI ${bal("Bank DKI")} (=1.997.500), BCA ${bal("BCA")} (=8.000.000), tanpa pemasukan ganda`);
+
+  // 4d. ambigu -> konfirmasi dulu, simpan terkunci sampai dipilih
+  await analyse("transfer dari bank dki 500rb ke bank dki");
+  ok(await page.locator("[data-testid=ambiguity]").count() === 1, "ambigu: muncul kotak konfirmasi");
+  ok(await page.locator('[role=dialog] button:has-text("Simpan")').last().isDisabled(), "tombol Simpan terkunci sebelum dikonfirmasi");
+  await page.locator('[data-testid=ambiguity] button:has-text("BCA")').first().click();
+  ok(await page.locator("[data-testid=ambiguity]").count() === 0, "memilih tujuan menutup konfirmasi");
+  ok(!(await page.locator('[role=dialog] button:has-text("Simpan")').last().isDisabled()), "tombol Simpan terbuka setelah dikonfirmasi");
+  await analyse("transfer ke nindya 150.000");
+  ok(await page.locator("[data-testid=ambiguity]").count() === 1, "kirim ke orang tanpa kata pinjaman: tanya pengeluaran atau pinjaman");
+  await page.locator('[data-testid=ambiguity] button:has-text("Piutang")').first().click();
+  ok((await page.locator("select[aria-label='Jenis transaksi']").inputValue()) === "debt_receivable", "dipilih piutang: jenis berubah");
+
   // 5. mikrofon macet: audio tak pernah mulai -> pesan + tombol kembali normal + cadangan terlihat
   await page.addInitScript(() => {
     window.__mode = "stuck";

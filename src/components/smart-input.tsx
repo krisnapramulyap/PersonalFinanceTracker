@@ -127,9 +127,10 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
     if (!input) return toast.error(t("si.speakFirst"));
     if (speech.listening) stop();
     setBusy(true);
-    let items: ParsedItem[] = [];
     const accs = ref_.accounts.map((a) => ({ id: a.id, name: a.name, type: a.type }));
-    if (aiEnabled && navigator.onLine) {
+    // analis lokal lebih dulu (paham baris, rekening, utang, dan meminta konfirmasi bila ambigu); Gemini hanya cadangan bila lokal tidak menemukan apa pun
+    let items: ParsedItem[] = parseTransactions(input, { accounts: accs, locale, categories: ref_.categories.map((c) => ({ name: c.name, kind: c.kind === "income" ? "income" : "expense" })) });
+    if (!items.length && aiEnabled && navigator.onLine) {
       try {
         const res = await fetch("/api/ai/parse", {
           method: "POST", headers: { "content-type": "application/json" },
@@ -139,9 +140,8 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
           }),
         });
         if (res.ok) items = fromAiItems((await res.json()).items ?? [], accs);
-      } catch { /* jatuh ke pemroses lokal */ }
+      } catch { /* tidak ada cadangan lagi */ }
     }
-    if (!items.length) items = parseTransactions(input, { accounts: accs, locale, categories: ref_.categories.map((c) => ({ name: c.name, kind: c.kind === "income" ? "income" : "expense" })) });
     setBusy(false);
     if (!items.length) return toast.error(t("si.noAmount"));
     onParsed(parsedToDrafts(items, ref_.accounts, ref_.categories, "voice"));

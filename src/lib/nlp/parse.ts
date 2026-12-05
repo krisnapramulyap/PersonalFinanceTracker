@@ -13,6 +13,14 @@ export type DraftKind =
 
 export interface ParseAccount { id: string; name: string; type: string }
 
+/** Bagian yang tidak bisa dipastikan dari ketikan: UI meminta pengguna memilih sebelum menyimpan. */
+export interface Ambiguity {
+  field: "kind" | "accountId" | "toAccountId" | "person";
+  reason: "unmatched" | "multiple" | "same" | "conflict" | "personOrLoan";
+  /** id rekening yang masuk akal; kosong = semua rekening */
+  candidates?: string[];
+}
+
 export interface ParsedItem {
   kind: DraftKind;
   amount: number;
@@ -23,6 +31,7 @@ export interface ParsedItem {
   person: string | null;
   occurredAt: Date;
   sourceText: string;
+  ambiguities?: Ambiguity[];
 }
 
 export interface ParseContext {
@@ -132,19 +141,19 @@ const norm = (s: string) => s.toLowerCase().replace(/[-_.]/g, "").replace(/\s+/g
 /** Kata pembuka nama rekening yang terlalu umum untuk dipakai sendirian ('uang masuk' bukan rekening Uang Tunai). */
 const GENERIC_FIRST = new Set(["uang", "bank", "kartu", "dompet", "rekening", "akun", "saldo", "dana", "tabungan", "kas", "e", "ewallet"]);
 
-interface AccountMention { account: ParseAccount; index: number; len: number; prep: "from" | "to" | null }
+interface AccountMention { account: ParseAccount; index: number; len: number; prep: "from" | "to" | null; exact?: boolean; alts?: ParseAccount[] }
 
 function findAccountMentions(clauseLower: string, accounts: ParseAccount[]): AccountMention[] {
   const t = norm(clauseLower);
   const found: AccountMention[] = [];
-  const addMention = (account: ParseAccount, index: number, len: number) => {
+  const addMention = (account: ParseAccount, index: number, len: number, exact = false) => {
     if (found.some((f) => f.account.id === account.id)) return;
     const before = t.slice(Math.max(0, index - 22), index);
     const prep: AccountMention["prep"] =
       /\b(dari|via|pakai|memakai|menggunakan|lewat|dengan|pake|from|using|with|by|through)\s+(?:my\s+|the\s+)?(?:rekening\s+|akun\s+|bank\s+|dompet\s+|e-?wallet\s+|account\s+)?$/.test(before) ? "from"
       : /\b(ke|kepada|untuk|masuk ke|to|into|onto)\s+(?:my\s+|the\s+)?(?:rekening\s+|akun\s+|bank\s+|dompet\s+|e-?wallet\s+|account\s+)?$/.test(before) ? "to"
       : null;
-    found.push({ account, index, len, prep });
+    found.push({ account, index, len, prep, exact });
   };
 
   for (const acc of accounts) {
@@ -154,9 +163,9 @@ function findAccountMentions(clauseLower: string, accounts: ParseAccount[]): Acc
     const last = full.split(" ").pop() ?? "";
     const keys = [...new Set([full, first.length >= 3 && !GENERIC_FIRST.has(first) ? first : GENERIC_FIRST.has(first) && last.length >= 3 && !GENERIC_FIRST.has(last) ? last : ""])].filter(Boolean);
     for (const key of keys) {
-      const re = new RegExp(`(?<![a-z0-9])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9])`);
+      const re = new RegExp(`(?<![a-z0-9])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:nya)?(?![a-z0-9])`);
       const m = re.exec(t);
-      if (m) { addMention(acc, m.index, key.length); break; }
+      if (m) { addMention(acc, m.index, key.length, key === full); break; }
     }
     // nama rekening beberapa kata ditulis urutan lain ("kartu kredit bca" vs "bca kartu kredit")
     const words = full.split(" ").filter((w) => w.length >= 2);
@@ -172,14 +181,25 @@ function findAccountMentions(clauseLower: string, accounts: ParseAccount[]): Acc
   }
   // sebutan di dalam sebutan lain yang lebih panjang ('bca' di dalam 'cc bca') dibuang
   const kept = found.filter((a) => !found.some((b) => b !== a && b.len > a.len && a.index >= b.index && a.index + a.len <= b.index + b.len));
-  return kept.sort((a, b) => a.index - b.index);
+  // di tempat yang sama, rekening yang namanya persis disebut mengalahkan yang hanya cocok sebagian kata ("BCA" vs "BCA Giro")
+  for (const a of [...kept]) {
+    if (!a.exact && kept.some((b) => b !== a && b.exact && b.index === a.index)) kept.splice(kept.indexOf(a), 1);
+  }
+  // dua rekening berbeda cocok pada tempat yang sama (mis. "bca" untuk "BCA Tabungan" dan "BCA Giro"): ambigu
+  for (const a of kept) {
+    const same = kept.filter((b) => b !== a && b.index === a.index && b.len === a.len).map((b) => b.account);
+    if (same.length) a.alts = same;
+  }
+  const seen = new Set<string>();
+  const uniq = kept.filter((a) => (seen.has(`${a.index}:${a.len}`) ? false : (seen.add(`${a.index}:${a.len}`), true)));
+  return uniq.sort((a, b) => a.index - b.index);
 }
 
 // ---------------------------------------------------------------- pemisahan kalimat
 const SEPARATORS = /\s*(?:;|\.\s+|,\s+(?=[a-z])|(?<!hari |minggu |bulan |yang |tahun )\blalu\b|\bkemudian\b|\bterus\b|\bhabis itu\b|\bsetelah itu\b|\bserta\b|\bdan\b|\bthen\b|\bafter that\b|\band\b|\balso\b)\s*/i;
 
 /** Setiap baris adalah catatan sendiri; baris tanpa nominal ("beli makan ayam") menyatu dengan baris berikutnya ("goreng 15.000"). */
-export function splitInput(text: string): string[] {
+export function splitInput(text: string, refs: string[] = []): string[] {
   const out: string[] = [];
   let carry = "";
   for (const raw of text.split(/\r?\n+/)) {
@@ -188,18 +208,22 @@ export function splitInput(text: string): string[] {
     const joined = carry ? `${carry} ${line}` : line;
     if (!findAmounts(line).length) { carry = joined; continue; }
     carry = "";
-    out.push(...splitClauses(joined).flatMap(splitByAmounts));
+    out.push(...splitClauses(joined, refs).flatMap(splitByAmounts));
   }
   if (carry && out.length) out[out.length - 1] += ` ${carry}`;
   return out;
 }
 
-export function splitClauses(text: string): string[] {
+/** Klausa tanpa nominal yang merujuk nominal sebelumnya ("uang masuk ke bca sejumlah tersebut"). */
+const REF_RE = /\b(sejumlah|sebesar|senilai|sebanyak|segitu)\b.*\b(tersebut|itu|tadi)\b|\bnominal (yang )?sama\b|\bsegitu\b/i;
+
+export function splitClauses(text: string, refs: string[] = []): string[] {
   const raw = text.replace(/\s+/g, " ").trim().split(SEPARATORS).map((s) => s?.trim()).filter(Boolean) as string[];
   const out: string[] = [];
   let carry = "";
   for (const seg of raw) {
     const hasAmount = findAmounts(seg).length > 0;
+    if (!hasAmount && REF_RE.test(seg)) { refs.push(seg); continue; }
     if (hasAmount) {
       out.push(carry ? `${carry} ${seg}` : seg);
       carry = "";
@@ -317,7 +341,7 @@ function buildDescription(clause: string, amountSpan: [number, number], accounts
   // buang "pakai cash", "dari Mandiri", "ke rekening BCA" hanya bila itu rekening yang dikenal
   for (const acc of accounts) {
     const key = acc.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    t = t.replace(new RegExp(`\\b(?:pakai|pake|via|dari|lewat|menggunakan|dengan|ke|using|with|from|to|by|into)\\s+(?:my\\s+|the\\s+)?(?:rekening\\s+|akun\\s+|bank\\s+|account\\s+)?${key}\\b`, "gi"), " ");
+    t = t.replace(new RegExp(`\\b(?:pakai|pake|via|dari|lewat|menggunakan|dengan|ke|using|with|from|to|by|into)\\s+(?:my\\s+|the\\s+)?(?:rekening\\s+|akun\\s+|bank\\s+|account\\s+)?${key}(?:nya)?\\b`, "gi"), " ");
   }
   t = t.replace(/\b(?:pakai|pake|via|dari|lewat|menggunakan|dengan|using|with|from|in|by)\s+(?:uang\s+)?(?:tunai|cash)\b/gi, " ");
   t = t.replace(FILLER, " ").replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "");
@@ -325,12 +349,22 @@ function buildDescription(clause: string, amountSpan: [number, number], accounts
 }
 
 // ---------------------------------------------------------------- utama
+/** Keterangan dari klausa rujukan: buang kata penunjuk nominal. */
+function buildRefDescription(ref: string): string {
+  const t = ref.replace(/\b(sejumlah|sebesar|senilai|sebanyak)\s+(tersebut|itu|tadi)\b|\bnominal (yang )?sama\b|\bsegitu\b/gi, " ").replace(/\s+/g, " ").trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
+}
+
 export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[] {
   const now = ctx.now ?? new Date();
   const items: ParsedItem[] = [];
   let previousHint: DateHint | null = null;
+  text = text.replace(/\b(trf|tranfer|transver|trnsfr)\b/gi, "transfer"); // singkatan umum
+  const refs: string[] = [];
+  const clauses = splitInput(text, refs);
 
-  for (const clause of splitInput(text)) {
+  for (const clause of clauses) {
+    const amb: Ambiguity[] = [];
     const amounts = findAmounts(clause);
     if (!amounts.length) continue;
     const amt = amounts[0];
@@ -376,9 +410,12 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
     } else if (/\b(?:dari|from)\s+.+?\s+(?:ke|to)\s+.+/.test(lower) && /\b(transfer|tf|pindah|kirim)\b/.test(lower) && findAccountMentions(lower, ctx.accounts).length > 0) {
       kind = "transfer";
       const seg = lower.match(/\b(?:dari|from)\s+(.+?)\s+(?:ke|to)\s+(.+)$/)!;
-      accountId = findAccountMentions(seg[1], ctx.accounts)[0]?.account.id ?? null;
-      toAccountId = findAccountMentions(seg[2], ctx.accounts)[0]?.account.id ?? null;
-      if (accountId && accountId === toAccountId) toAccountId = null; // sumber = tujuan: biarkan pengguna memilih di layar periksa
+      const fm = findAccountMentions(seg[1], ctx.accounts)[0];
+      const tm = findAccountMentions(seg[2], ctx.accounts)[0];
+      if (fm?.alts) amb.push({ field: "accountId", reason: "multiple", candidates: [fm.account.id, ...fm.alts.map((a) => a.id)] });
+      else accountId = fm?.account.id ?? null;
+      if (tm?.alts) amb.push({ field: "toAccountId", reason: "multiple", candidates: [tm.account.id, ...tm.alts.map((a) => a.id)] });
+      else toAccountId = tm?.account.id ?? null;
     } else if (TRANSFER_RE.test(lower) && /\b(transfer|transferred|tf|pindah|top ?up|topup|isi saldo|tarik|setor|send|sent|move|moved|withdraw|withdrew|deposit|deposited)\b/.test(lower) && mentions.length > 0) {
       kind = "transfer";
       if (/\btarik tunai\b|\btarik\b|\bwithdr(?:aw|ew)\b/.test(lower)) {
@@ -392,16 +429,33 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
         accountId = (fromM ?? mentions.find((m) => m.account.id !== toAccountId))?.account.id ?? null;
         if (accountId === toAccountId) accountId = null;
       } else {
-        toAccountId = (toM ?? (mentions.length > 1 ? mentions[mentions.length - 1] : mentions[0]))?.account.id ?? null;
-        accountId = (fromM ?? mentions.find((m) => m.account.id !== toAccountId))?.account.id ?? null;
-        if (accountId === toAccountId) accountId = null;
+        if (mentions.length === 1 && fromM) { accountId = fromM.account.id; toAccountId = null; }
+        else {
+          toAccountId = (toM ?? (mentions.length > 1 ? mentions[mentions.length - 1] : mentions[0]))?.account.id ?? null;
+          accountId = (fromM ?? mentions.find((m) => m.account.id !== toAccountId))?.account.id ?? null;
+          if (accountId === toAccountId) accountId = null;
+        }
       }
     } else if (incomeIdx >= 0 && (expenseIdx < 0 || incomeIdx < expenseIdx)) {
       kind = "income";
       accountId = (toM ?? fromM ?? mentions[0])?.account.id ?? null;
     } else {
       kind = "expense";
-      accountId = (fromM ?? mentions[0])?.account.id ?? null;
+      const m0 = fromM ?? mentions[0];
+      if (m0?.alts) amb.push({ field: "accountId", reason: "multiple", candidates: [m0.account.id, ...m0.alts.map((a) => a.id)] });
+      else accountId = m0?.account.id ?? null;
+      // "kirim/transfer ke <orang>" tanpa kata pinjaman dan tanpa rekening tujuan: pengeluaran biasa atau pinjaman?
+      if (OUT_VERB_RE.test(lower) && mentions.length === 0 && extractPerson(clause, ctx.accounts, "to") !== null) {
+        person = extractPerson(clause, ctx.accounts, "to");
+        amb.push({ field: "kind", reason: "personOrLoan" });
+      }
+    }
+
+    // transfer: dua sisi harus jelas
+    if (kind === "transfer") {
+      if (accountId && accountId === toAccountId) { toAccountId = null; amb.push({ field: "toAccountId", reason: "same" }); }
+      if (!accountId && !amb.some((a) => a.field === "accountId")) amb.push({ field: "accountId", reason: "unmatched" });
+      if (!toAccountId && !amb.some((a) => a.field === "toAccountId")) amb.push({ field: "toAccountId", reason: "unmatched" });
     }
 
     let description = buildDescription(clause, [amt.start, amt.end], ctx.accounts);
@@ -424,7 +478,22 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
 
     items.push({
       kind, amount: amt.value, description, categoryName, accountId, toAccountId, person, occurredAt, sourceText: clause,
+      ...(amb.length ? { ambiguities: amb } : {}),
     });
+  }
+
+  // "uang masuk ke rekening BCA sejumlah tersebut": sisi penerima transfer yang sama (bukan pemasukan baru); tanpa transfer = pemasukan
+  for (const ref of refs) {
+    const m = findAccountMentions(ref.toLowerCase(), ctx.accounts)[0];
+    if (!m || m.alts) continue;
+    const transfer = [...items].reverse().find((i) => i.kind === "transfer");
+    if (transfer) {
+      if (!transfer.toAccountId) { transfer.toAccountId = m.account.id; transfer.ambiguities = transfer.ambiguities?.filter((a) => a.field !== "toAccountId"); }
+      else if (transfer.toAccountId !== m.account.id) (transfer.ambiguities ??= []).push({ field: "toAccountId", reason: "conflict", candidates: [transfer.toAccountId, m.account.id] });
+    } else {
+      const last = items[items.length - 1];
+      if (last) items.push({ ...last, kind: "income", accountId: m.account.id, toAccountId: null, person: null, description: buildRefDescription(ref), categoryName: suggestCategoryName(ref, "income"), sourceText: ref, ambiguities: undefined });
+    }
   }
   return items;
 }

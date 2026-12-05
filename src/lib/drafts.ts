@@ -3,7 +3,7 @@ import { makeT, type TFn } from "@/i18n/translate";
 import { getFormatLocale } from "@/lib/format";
 import type { AccountBalance, Category } from "@/lib/types";
 import type { QueuedTx } from "@/lib/offline";
-import type { DraftKind, ParsedItem } from "@/lib/nlp/parse";
+import type { Ambiguity, DraftKind, ParsedItem } from "@/lib/nlp/parse";
 import type { ParsedReceipt, ReceiptItem } from "@/lib/nlp/receipt";
 import { toDateInput, toTimeInput } from "@/lib/periods";
 import { newClientRef } from "@/lib/utils";
@@ -26,6 +26,8 @@ export interface Draft {
   paymentMethod?: string;
   source: "voice" | "ocr";
   error?: string;
+  /** hal yang tak bisa dipastikan dari ketikan: harus dipilih pengguna sebelum disimpan */
+  ambiguities?: Ambiguity[];
 }
 
 export const DRAFT_KIND_LABEL: Record<DraftKind, MsgKey> = {
@@ -55,6 +57,7 @@ export function parsedToDrafts(items: ParsedItem[], accounts: AccountBalance[], 
       date: toDateInput(p.occurredAt),
       time: toTimeInput(p.occurredAt),
       source,
+      ambiguities: p.ambiguities,
     };
   });
 }
