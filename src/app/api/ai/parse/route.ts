@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { aiEnabled, geminiJson, rateLimited } from "@/lib/ai/gemini";
+import { geminiJson, rateLimited } from "@/lib/ai/gemini";
+import { geminiKeyOf } from "@/server/ai-key";
 import { getSessionUser } from "@/server/auth";
 import { assertSameOrigin, errorResponse } from "@/server/http";
 
@@ -34,7 +35,8 @@ export async function POST(request: Request) {
   try { assertSameOrigin(request); } catch (e) { return await errorResponse(e); }
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  if (!aiEnabled()) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
+  const key = await geminiKeyOf(user.id);
+  if (!key) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
   if (rateLimited(user.id)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
   const body = (await request.json().catch(() => null)) as { text?: string; accounts?: string[]; categories?: string[]; today?: string } | null;
@@ -53,7 +55,7 @@ Aturan:
 Kalimat: """${text}"""`;
 
   try {
-    const out = await geminiJson<{ items: unknown[] }>([{ text: prompt }], SCHEMA);
+    const out = await geminiJson<{ items: unknown[] }>(key, [{ text: prompt }], SCHEMA);
     return NextResponse.json({ items: Array.isArray(out.items) ? out.items.slice(0, 20) : [] });
   } catch {
     return NextResponse.json({ error: "ai_failed" }, { status: 502 });

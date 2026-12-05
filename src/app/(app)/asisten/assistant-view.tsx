@@ -82,7 +82,7 @@ export function AssistantView() {
       <section className="space-y-3">
         <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("ai.ask")}</h2>
         {!aiEnabled ? (
-          <Card><p className="text-sm text-slate-600 dark:text-slate-300">{t("ai.off1")} <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">GEMINI_API_KEY</code> {t("ai.off2")}</p></Card>
+          <Card><p className="text-sm text-slate-600 dark:text-slate-300">{t("ai.off1")} <Link href="/pengaturan/ai" className="font-semibold text-brand-700 underline dark:text-brand-400">{t("ai.off2")}</Link></p></Card>
         ) : (
           <>
             <div className="flex flex-wrap gap-2">

@@ -7,7 +7,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect("/login");
 
   return (
-    <AppShell aiEnabled={!!process.env.GEMINI_API_KEY} userId={user.id} userName={user.name} email={user.email}>
+    <AppShell userId={user.id} userName={user.name} email={user.email}>
       {children}
     </AppShell>
   );

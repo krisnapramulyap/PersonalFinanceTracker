@@ -105,7 +105,11 @@ export const EXACT_EN: Record<string, string> = {
   "Tautan tidak valid atau sudah kedaluwarsa. Minta tautan baru.": "The link is invalid or has expired. Request a new one.",
   "Jika email terdaftar, tautan untuk mengatur ulang kata sandi telah dikirim.": "If the email is registered, a link to reset the password has been sent.",
   // AI
-  "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.": "The AI assistant isn't enabled (GEMINI_API_KEY isn't set). The automatic analysis is still available.",
+  "Asisten AI belum aktif. Tambahkan kunci Gemini Anda di Pengaturan > Asisten AI. Analisis otomatis tetap tersedia.": "The AI assistant isn't on. Add your Gemini key in Settings > AI Assistant. The automatic analysis is still available.",
+  "Format kunci tidak dikenali. Kunci Gemini dari Google AI Studio diawali AIza.": "Unrecognised key format. A Gemini key from Google AI Studio starts with AIza.",
+  "Terlalu sering mencoba. Coba lagi sebentar.": "Too many attempts. Try again in a moment.",
+  "Kunci ditolak Google. Periksa kunci di Google AI Studio.": "Google rejected the key. Check it in Google AI Studio.",
+  "Tidak bisa menghubungi Google untuk memeriksa kunci. Coba lagi nanti.": "Couldn't reach Google to check the key. Try again later.",
   "Terlalu banyak pertanyaan. Coba lagi sebentar.": "Too many questions. Try again shortly.",
   "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.": "The AI assistant can't be reached right now. Try again later.",
   // zod

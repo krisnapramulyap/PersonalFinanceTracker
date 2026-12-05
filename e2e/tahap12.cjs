@@ -1,6 +1,6 @@
 // E2E Tahap 12: akurasi pembaca suara/kalimat dan foto struk.
 //  - suara: nominal berbentuk kata majemuk dan slang lewat layar "Suara / kalimat"
-//  - rute transkripsi cadangan (tanpa GEMINI_API_KEY -> ditolak rapi)
+//  - rute transkripsi cadangan (tanpa kunci Gemini pengguna -> ditolak rapi)
 //  - foto struk sulit (miring, bayangan, total di baris bawah, teks kecil) dibaca OCR sungguhan di browser
 const { chromium, devices } = require("playwright");
 const { CASES, html } = require("./lib/receipts.cjs");
@@ -53,7 +53,7 @@ const REQUIRED = ["bersih", "panjang-kecil", "miring", "bayangan", "kontras-rend
   const anon = await (await browser.newContext()).request.post(BASE + "/api/ai/transcribe", { data: { audio: "AAAA", mime: "audio/webm" }, headers: H });
   ok(anon.status() === 401, "transkripsi tanpa login ditolak (401)");
   const noKey = await page.request.post(BASE + "/api/ai/transcribe", { data: { audio: "AAAA", mime: "audio/webm" }, headers: H });
-  ok(noKey.status() === 501, "tanpa GEMINI_API_KEY → 501 (aplikasi memakai pemroses lokal)");
+  ok(noKey.status() === 501, "tanpa kunci Gemini pengguna → 501 (aplikasi memakai pemroses lokal)");
   const bad = await page.request.post(BASE + "/api/ai/transcribe", { data: { audio: "AAAA", mime: "text/html" }, headers: H });
   ok([400, 501].includes(bad.status()), "tipe audio tidak valid tidak diterima");
 

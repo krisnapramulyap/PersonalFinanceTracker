@@ -1,6 +1,7 @@
 import { getLocale } from "@/i18n/server";
 import { z } from "zod";
-import { aiEnabled, geminiText, rateLimited } from "@/lib/ai/gemini";
+import { geminiText, rateLimited } from "@/lib/ai/gemini";
+import { getUserGeminiKey } from "@/server/ai-key";
 import { collectInsightInput } from "@/server/insights-data";
 import { body, HttpError, route } from "@/server/http";
 
@@ -12,11 +13,12 @@ const Ask = z.object({
 });
 
 /**
- * Tanya asisten (opsional, butuh GEMINI_API_KEY). Hanya MEMBACA: yang dikirim ke AI adalah angka agregat bulan ini
+ * Tanya asisten (opsional, memakai kunci Gemini milik pengguna sendiri). Hanya MEMBACA: yang dikirim ke AI adalah angka agregat bulan ini
  * (tanpa nama rekening, nama orang, atau keterangan transaksi), dan AI tidak punya akses untuk mengubah data.
  */
 export const POST = route(async ({ req, user, q }) => {
-  if (!aiEnabled()) throw new HttpError(501, "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.");
+  const key = await getUserGeminiKey(q);
+  if (!key) throw new HttpError(501, "Asisten AI belum aktif. Tambahkan kunci Gemini Anda di Pengaturan > Asisten AI. Analisis otomatis tetap tersedia.");
   if (rateLimited(user.id, 10)) throw new HttpError(429, "Terlalu banyak pertanyaan. Coba lagi sebentar.");
   const { question, tz } = await body(req, Ask);
   const d = await collectInsightInput(q, tz);
@@ -41,7 +43,7 @@ Data: ${JSON.stringify(context)}
 Pertanyaan: """${question}"""`;
 
   try {
-    return { answer: await geminiText(prompt) };
+    return { answer: await geminiText(key, prompt) };
   } catch {
     throw new HttpError(502, "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.");
   }

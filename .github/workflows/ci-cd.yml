@@ -83,6 +83,7 @@ jobs:
           APP_URL: http://localhost:3000
           GOOGLE_AUTH_URL: http://localhost:4010/auth
           GOOGLE_TOKEN_URL: http://localhost:4010/token
+          GEMINI_BASE_URL: http://127.0.0.1:4020
           MAIL_OUTBOX_FILE: ${{ github.workspace }}/outbox.jsonl
           PUSH_OUTBOX_FILE: ${{ github.workspace }}/push-outbox.jsonl
           # nilai tiruan: pengiriman diganti PUSH_OUTBOX_FILE sehingga kunci tidak dipakai
@@ -93,7 +94,7 @@ jobs:
           npx --yes wait-on@8 http-get://localhost:3000/login --timeout 60000
       - name: Jalankan e2e tahap 1–11
         run: |
-          for t in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+          for t in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
             psql "$DATABASE_URL" -qc "truncate auth_attempts"
             echo "=== e2e tahap $t"
             out=$(node e2e/tahap$t.cjs 2>&1) || true

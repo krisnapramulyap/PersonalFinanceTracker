@@ -16,14 +16,16 @@ import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
 import { api } from "@/lib/api";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useT } from "@/i18n/provider";
+import { useAiStatus } from "@/lib/ai-status";
 import { cn } from "@/lib/utils";
 
 const QuickAddContext = createContext<(tab?: TxTab) => void>(() => {});
 /** Membuka modal tambah transaksi dari halaman mana saja. */
 export const useQuickAdd = () => useContext(QuickAddContext);
 
-export function AppShell({ userId, userName, email, aiEnabled, children }: { userId: string; userName: string; email: string; aiEnabled: boolean; children: ReactNode }) {
+export function AppShell({ userId, userName, email, children }: { userId: string; userName: string; email: string; children: ReactNode }) {
   const t = useT();
+  const { configured: aiEnabled } = useAiStatus();
   const pathname = usePathname();
   const router = useRouter();
   const [addMode, setAddMode] = useState<InputMode>(null);
