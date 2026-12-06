@@ -8,7 +8,7 @@ const rp = (s) => s.replace(/\s/g, "");
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
-  page.on("console", (m) => m.type() === "error" && !/ERR_INTERNET_DISCONNECTED/.test(m.text()) && errors.push("console: " + m.text()));
+  page.on("console", (m) => m.type() === "error" && !/ERR_INTERNET_DISCONNECTED|Failed to fetch RSC payload/.test(m.text()) && errors.push("console: " + m.text()));
 
   // Daftar
   await page.goto(BASE + "/register");

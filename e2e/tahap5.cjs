@@ -58,7 +58,9 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await noOverflow("/impor (pratinjau)");
   await page.click('button:has-text("Impor 5 transaksi")');
   await page.waitForSelector("text=5 transaksi berhasil diimpor");
-  const bal1 = await balanceOf("BCA");
+  // saldo dibaca setelah penulisan di server benar-benar terlihat (hindari membaca sesaat sebelum selesai)
+  let bal1 = await balanceOf("BCA");
+  for (let i = 0; i < 20 && bal1 !== 6916500; i++) { await page.waitForTimeout(500); bal1 = await balanceOf("BCA"); }
   ok(bal1 === 6916500, `saldo BCA setelah impor = 7.000.000 − 25.000 − 18.500 − 2×20.000 = ${bal1}`);
 
   // impor ulang berkas yang sama -> semua ditandai duplikat
