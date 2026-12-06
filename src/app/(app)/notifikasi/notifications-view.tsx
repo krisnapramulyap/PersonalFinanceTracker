@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Bell, CheckCheck, HandCoins, NotebookPen, PiggyBank, Receipt, Repeat, Target, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, CheckCheck, HandCoins, NotebookPen, PiggyBank, Receipt, Repeat, Target, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card, EmptyState, Skeleton } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -19,6 +19,7 @@ const META: Record<string, { icon: LucideIcon; href: string; label: MsgKey }> = 
   budget: { icon: Target, href: "/anggaran", label: "notif.type.budget" },
   savings: { icon: PiggyBank, href: "/tabungan", label: "notif.type.savings" },
   daily_log: { icon: NotebookPen, href: "/transaksi", label: "notif.type.daily_log" },
+  daily_summary: { icon: BarChart3, href: "/dashboard", label: "notif.type.daily_summary" },
 };
 
 const notify = () => window.dispatchEvent(new Event("sft:reminders-changed"));

@@ -4,7 +4,7 @@ import { body, route } from "@/server/http";
 export const runtime = "nodejs";
 
 const Prefs = z.object({
-  bills: z.boolean(), debts: z.boolean(), budgets: z.boolean(), savings: z.boolean(), daily_log: z.boolean(),
+  bills: z.boolean(), debts: z.boolean(), budgets: z.boolean(), savings: z.boolean(), daily_log: z.boolean(), daily_summary: z.boolean(),
   days_before: z.number().int().min(0).max(30),
 }).partial();
 
