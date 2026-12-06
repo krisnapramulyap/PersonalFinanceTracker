@@ -33,7 +33,7 @@ test("areaOfPage memetakan halaman", () => {
 const UNRESTRICTED = new Set([
   "/api/ai/ask", "/api/ai/parse", "/api/ai/receipt", "/api/ai/transcribe", // hitung/analisis saja
   "/api/auth/forgot", "/api/auth/login", "/api/auth/logout", "/api/auth/register", "/api/auth/reset", // akun sendiri
-  "/api/household", "/api/workspaces", "/api/workspaces/switch", "/api/onboarding", "/api/lang", "/api/push", "/api/push/test", "/api/reminders/read", // milik pengguna sendiri
+  "/api/household", "/api/workspaces", "/api/workspaces/switch", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000/members", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000/respond", "/api/onboarding", "/api/lang", "/api/push", "/api/push/test", "/api/reminders/read", // milik pengguna sendiri
   "/api/import/check", "/api/import/parse", // hanya membaca berkas
 ]);
 
