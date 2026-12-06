@@ -3,6 +3,7 @@ import { defineMessages } from "../define";
 /** Import mutasi dan AI Assistant. */
 export default defineMessages({
   id: {
+    "im.template": "Format berkas", "im.tplAuto": "Otomatis (format umum)", "im.tplAutoFound": "Otomatis — terdeteksi {name}", "im.tplGeneric": "Format umum (pilih kolom sendiri)", "im.tplMismatch": "Berkas tidak cocok dengan format ini; memakai format umum.",
     "im.title": "Import Mutasi", "im.fDate": "Tanggal", "im.fDesc": "Keterangan", "im.fDebit": "Debit (uang keluar)", "im.fCredit": "Kredit (uang masuk)", "im.fAmount": "Nominal tunggal", "im.fType": "Jenis (CR/DB)",
     "im.tooBig": "Ukuran berkas maksimal 4 MB.", "im.readFail": "Gagal membaca berkas", "im.truncated": "Berkas besar: hanya 5.000 baris pertama yang dibaca.", "im.badFormat": "Format tidak didukung. Gunakan .csv atau .xlsx.",
     "im.empty": "Berkas kosong.", "im.noDetect": "Kolom belum terdeteksi otomatis. Pilih kolom di bagian \"Kolom\".", "im.pickOne": "Pilih minimal satu baris.", "im.imported": "{n} transaksi diimpor.",
@@ -23,6 +24,7 @@ export default defineMessages({
     "ai.send": "Kirim", "ai.privacy": "Yang dikirim ke AI hanya angka ringkasan bulan ini (tanpa nama rekening, nama orang, atau keterangan transaksi). Asisten hanya membaca — tidak bisa mengubah data.",
   },
   en: {
+    "im.template": "File format", "im.tplAuto": "Automatic (generic format)", "im.tplAutoFound": "Automatic — detected {name}", "im.tplGeneric": "Generic format (pick columns yourself)", "im.tplMismatch": "The file does not match this format; using the generic format.",
     "im.title": "Import Statement", "im.fDate": "Date", "im.fDesc": "Description", "im.fDebit": "Debit (money out)", "im.fCredit": "Credit (money in)", "im.fAmount": "Single amount", "im.fType": "Type (CR/DB)",
     "im.tooBig": "File size is limited to 4 MB.", "im.readFail": "Couldn't read the file", "im.truncated": "Large file: only the first 5,000 rows were read.", "im.badFormat": "Unsupported format. Use .csv or .xlsx.",
     "im.empty": "The file is empty.", "im.noDetect": "Columns weren't detected automatically. Choose them under \"Columns\".", "im.pickOne": "Select at least one row.", "im.imported": "{n} transaction(s) imported.",
