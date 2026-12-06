@@ -61,6 +61,11 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   // saldo dibaca setelah penulisan di server benar-benar terlihat (hindari membaca sesaat sebelum selesai)
   let bal1 = await balanceOf("BCA");
   for (let i = 0; i < 20 && bal1 !== 6916500; i++) { await page.waitForTimeout(500); bal1 = await balanceOf("BCA"); }
+  if (bal1 !== 6916500) {
+    const refd = await get("/api/ref");
+    console.log("      DIAG rekening:", JSON.stringify(refd.accounts.map((a) => [a.name, a.balance, a.tx_count])));
+    console.log("      DIAG riwayat impor:", JSON.stringify(await get("/api/import/history")).slice(0, 400));
+  }
   ok(bal1 === 6916500, `saldo BCA setelah impor = 7.000.000 − 25.000 − 18.500 − 2×20.000 = ${bal1}`);
 
   // impor ulang berkas yang sama -> semua ditandai duplikat
