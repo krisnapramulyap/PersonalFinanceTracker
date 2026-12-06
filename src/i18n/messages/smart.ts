@@ -3,8 +3,8 @@ import { defineMessages } from "../define";
 /** Input pintar: pilihan, suara, foto struk, dan modal periksa. */
 export default defineMessages({
   id: {
-    "si.chooser": "Catat transaksi", "si.type": "Ketik transaksi", "si.typeDesc": "Isi nominal, kategori, dan rekening", "si.scan": "Foto struk",
-    "si.scanDesc": "Kamera membaca nominal, toko, dan tanggal", "si.voice": "Suara / kalimat", "si.voiceDesc": "“Tadi beli nasi goreng 20 ribu”",
+    "si.chooser": "Catat transaksi", "si.type": "Ketik transaksi", "si.typeDesc": "Form manual: pilih nominal, kategori, dan rekening", "si.scan": "Foto struk",
+    "si.scanDesc": "Kamera membaca nominal, toko, dan tanggal", "si.voice": "Suara / kalimat", "si.voiceDesc": "Ketik bebas atau ucapkan: “beli makan 15.000 pakai BCA”",
     "si.speakFirst": "Ucapkan atau ketik transaksi terlebih dahulu.", "si.noAmount": "Nominal tidak ditemukan. Sebutkan jumlahnya, mis. “beli kopi 25 ribu”.",
     "si.catIncome": "pemasukan", "si.catExpense": "pengeluaran",
     "si.stopRec": "Berhenti merekam", "si.startRec": "Mulai bicara", "si.noSpeech": "Browser ini belum mendukung pengenalan suara langsung. Ketik kalimatnya, atau tekan ikon mikrofon pada keyboard HP Anda untuk mendikte.",
@@ -34,8 +34,8 @@ export default defineMessages({
     "si.rec.recording": "Merekam… ucapkan transaksi Anda",
   },
   en: {
-    "si.chooser": "Record transaction", "si.type": "Type a transaction", "si.typeDesc": "Fill in amount, category, and account", "si.scan": "Receipt photo",
-    "si.scanDesc": "The camera reads the amount, merchant, and date", "si.voice": "Voice / sentence", "si.voiceDesc": "“Bought fried rice for 20k earlier”",
+    "si.chooser": "Record transaction", "si.type": "Type a transaction", "si.typeDesc": "Manual form: pick amount, category, and account", "si.scan": "Receipt photo",
+    "si.scanDesc": "The camera reads the amount, merchant, and date", "si.voice": "Voice / sentence", "si.voiceDesc": "Type freely or speak: “lunch 15,000 with BCA”",
     "si.speakFirst": "Say or type a transaction first.", "si.noAmount": "No amount found. Mention the amount, e.g. “bought coffee 25k”.",
     "si.catIncome": "income", "si.catExpense": "expense",
     "si.stopRec": "Stop recording", "si.startRec": "Start speaking", "si.noSpeech": "This browser doesn't support live voice recognition yet. Type your sentence, or tap the microphone on your phone keyboard to dictate.",
