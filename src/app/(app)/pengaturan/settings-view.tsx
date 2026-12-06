@@ -117,6 +117,7 @@ const PREF_ITEMS: { key: string; label: MsgKey; hint: MsgKey }[] = [
   { key: "budgets", label: "settings.notif.budgets", hint: "settings.notif.budgets.hint" },
   { key: "savings", label: "settings.notif.savings", hint: "settings.notif.savings.hint" },
   { key: "daily_log", label: "settings.notif.daily", hint: "settings.notif.daily.hint" },
+  { key: "daily_summary", label: "settings.notif.summary", hint: "settings.notif.summary.hint" },
 ];
 
 function NotificationPrefs() {
