@@ -69,9 +69,16 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p2.screenshot({ path: (process.env.SHOTS_DIR||"/tmp")+"/receipt.png" });
   await p2.close();
 
-  // diagnostik unggah lampiran: tampilkan status/isi respons POST /api/attachments dan toast yang muncul
-  page.on("response", async (r) => { if (r.request().method() === "POST" && /\/api\/attachments\?/.test(r.url())) console.log("      UNGGAH LAMPIRAN", r.status(), (await r.text().catch(() => "")).slice(0, 200)); });
-  page.on("requestfailed", (r) => { if (/\/api\/attachments/.test(r.url())) console.log("      UNGGAH GAGAL", r.failure()?.errorText); });
+  // diagnostik: rekam respons /api/attachments dari dalam halaman (Playwright tidak melihat permintaan lewat service worker)
+  await page.evaluate(() => {
+    window.__att = [];
+    const orig = window.fetch.bind(window);
+    window.fetch = async (...a) => {
+      const u = String(a[0] && a[0].url ? a[0].url : a[0]);
+      try { const r = await orig(...a); if (/\/api\/attachments\?/.test(u)) { const c = r.clone(); window.__att.push(r.status + " " + (await c.text()).slice(0, 160)); } return r; }
+      catch (e) { if (/\/api\/attachments\?/.test(u)) window.__att.push("ERR " + e); throw e; }
+    };
+  });
   await page.click('button[aria-label="Catat transaksi"]');
   await page.click("text=Foto struk");
   await page.waitForSelector('text=Ambil foto');
@@ -102,7 +109,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.screenshot({ path: ""+(process.env.SHOTS_DIR||"/tmp")+"/t2-transaksi-mobile.png", fullPage: true });
   // lampiran foto
   page.on("response", async (r) => { if (/attachments|storage/.test(r.url())) console.log("      NET", r.status(), r.url().replace(/\?.*/, "").slice(-70), (await r.text().catch(() => "")).slice(0, 160)); });
-  console.log("      TOAST setelah simpan:", (await page.locator("[data-sonner-toast]").allInnerTexts()).join(" | "));
+  console.log("      TOAST setelah simpan:", (await page.locator("[data-sonner-toast]").allInnerTexts()).join(" | "), "| UNGGAH:", JSON.stringify(await page.evaluate(() => window.__att ?? "tidak ada")));
   // tunggu lampiran benar-benar tercatat di server sebelum membuka detail (unggah berjalan setelah simpan)
   await page.waitForFunction(async () => { const r = await (await fetch("/api/transactions?q=alfamart")).json(); return r.rows.some((x) => x.attachment_count > 0); }, null, { timeout: 15000, polling: 500 }).catch(() => {});
   await page.reload();
