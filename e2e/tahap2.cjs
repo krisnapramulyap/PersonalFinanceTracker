@@ -37,6 +37,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.locator("[role=dialog] section").nth(0).locator('input[inputmode="numeric"]').fill("25000");
   await page.click('button:has-text("Simpan (3)")');
   await page.waitForSelector("text=3 transaksi tersimpan");
+  await page.waitForSelector("[role=dialog]", { state: "detached" });
   await page.waitForTimeout(600);
   let text = rp(await page.locator("main").innerText());
   ok(text.includes("Rp6.925.000"), "saldo = 7.000.000 - 25.000 - 50.000 = Rp6.925.000 (koreksi pengguna dipakai)");
@@ -50,6 +51,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok((await page.locator("select[aria-label='Jenis transaksi']").inputValue()) === "debt_receivable", "terdeteksi sebagai piutang");
   ok((await page.locator('input[placeholder="mis. Andi"]').inputValue()) === "Andi", "nama orang = Andi");
   await page.click('button:has-text("Simpan")');
+  await page.waitForSelector("[role=dialog]", { state: "detached" }); // dialog tertutup = simpan (termasuk unggah lampiran) selesai
   await page.waitForSelector("text=1 transaksi tersimpan");
   await page.waitForTimeout(600);
   text = rp(await page.locator("main").innerText());
@@ -93,12 +95,16 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   const catSel = await page.locator("[role=dialog] section").nth(0).locator("select").nth(1).inputValue();
   if (!catSel) await page.locator("[role=dialog] section").nth(0).locator("select").nth(1).selectOption({ label: "Kebutuhan Rumah" });
   await page.click('button:has-text("Simpan")');
+  page.on("requestfailed", (r) => console.log("      REQFAIL", r.method(), r.url().slice(-60), r.failure()?.errorText));
+  page.on("response", (r) => { if (r.status() >= 400) console.log("      HTTP", r.status(), r.url().slice(-60)); });
+  await page.waitForSelector("[role=dialog]", { state: "detached", timeout: 30000 }).catch(() => {}); // simpan + unggah lampiran selesai
   await page.waitForSelector("text=1 transaksi tersimpan", { timeout: 15000 }).catch(async () => {
     console.log("      DEBUG toast/dialog:", (await page.locator("[data-sonner-toast]").allInnerTexts()).join(" | "), "||", (await page.locator("[role=dialog]").innerText().catch(() => "")).slice(0, 400));
     await page.screenshot({ path: ""+(process.env.SHOTS_DIR||"/tmp")+"/debug.png" });
     throw new Error("simpan hasil scan gagal");
   });
 
+  console.log("      TOAST:", (await page.locator("[data-sonner-toast]").allInnerTexts()).join(" | "));
   console.log("      UNGGAH LAMPIRAN (dari halaman):", JSON.stringify(await page.evaluate(() => window.__att ?? "tidak ada")));
   // --- Riwayat transaksi
   await page.goto(BASE + "/transaksi");
