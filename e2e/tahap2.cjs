@@ -99,6 +99,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
     throw new Error("simpan hasil scan gagal");
   });
 
+  console.log("      UNGGAH LAMPIRAN (dari halaman):", JSON.stringify(await page.evaluate(() => window.__att ?? "tidak ada")));
   // --- Riwayat transaksi
   await page.goto(BASE + "/transaksi");
   await page.waitForSelector("main li button");
