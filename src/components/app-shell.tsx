@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Eye, LogOut, Menu, Plus } from "lucide-react";
+import { Eye, EyeOff, LogOut, Menu, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui";
 import { PwaBoot } from "@/components/pwa";
@@ -17,9 +17,11 @@ import { api } from "@/lib/api";
 import { QuickAddContext } from "@/components/quick-add";
 import { Tour } from "@/components/tour";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { AppLock } from "@/components/app-lock";
 import { useT } from "@/i18n/provider";
 import { useHousehold } from "@/lib/household";
 import { areaOfPage } from "@/lib/permissions";
+import { setAmountsHidden } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export { useQuickAdd } from "@/components/quick-add";
@@ -33,6 +35,20 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
   const [addTab, setAddTab] = useState<TxTab>("expense");
   const [moreOpen, setMoreOpen] = useState(false);
 
+  // sembunyikan nominal: disimpan per perangkat; `key` pada konten memaksa seluruh angka dirender ulang
+  const [hideAmounts, setHideAmounts] = useState(false);
+  useEffect(() => {
+    try { if (localStorage.getItem("sft-hide-amounts") === "1") { setAmountsHidden(true); setHideAmounts(true); } } catch { /* mode privat */ }
+  }, []);
+  const toggleHide = useCallback(() => {
+    setHideAmounts((cur) => {
+      const next = !cur;
+      setAmountsHidden(next);
+      try { localStorage.setItem("sft-hide-amounts", next ? "1" : "0"); } catch { /* abaikan */ }
+      return next;
+    });
+  }, []);
+
   /** Tanpa argumen: tampilkan pilihan Ketik / Foto / Suara. Dengan tab: langsung ke form manual. */
   const member = household?.state === "active" && household.role === "member" ? household : null;
   const canAdd = !(member && member.permissions.transactions === "view");
@@ -44,10 +60,11 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
     else { setAddTab("expense"); setAddMode("chooser"); }
   }, [canAdd, t]);
 
-  // pintasan PWA "Catat transaksi" (/dashboard?add=1)
+  // pintasan PWA (/dashboard?add=1 | voice | scan)
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("add") === "1") {
-      setAddMode("chooser");
+    const add = new URLSearchParams(window.location.search).get("add");
+    if (add) {
+      setAddMode(add === "voice" ? "voice" : add === "scan" ? "scan" : "chooser");
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);
@@ -70,7 +87,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
       <PwaBoot />
       <Tour onAdd={() => openAdd()} />
       <a href="#konten" className="sr-only z-[60] rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{t("a11y.skip")}</a>
-      <div className="min-h-dvh sm:pl-[4.5rem] lg:pl-64">
+      <div id="app-shell" className="min-h-dvh sm:pl-[4.5rem] lg:pl-64">
         {/* Sidebar desktop */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col border-r border-slate-200/70 bg-white sm:flex lg:w-64 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-center gap-2.5 px-3 py-5 lg:justify-start lg:px-5">
@@ -122,6 +139,13 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
         </aside>
 
         <div className="sticky top-0 z-20 flex items-center justify-end bg-slate-50/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-1 backdrop-blur sm:px-6 dark:bg-slate-950/90">
+          <button
+            type="button" onClick={toggleHide} data-testid="hide-amounts" aria-pressed={hideAmounts}
+            aria-label={t(hideAmounts ? "privacy.show" : "privacy.hide")} title={t(hideAmounts ? "privacy.show" : "privacy.hide")}
+            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          >
+            {hideAmounts ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          </button>
           <LanguageSwitcher compact />
           <NotificationBell />
           <SyncBadge />
@@ -137,7 +161,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
               <Eye className="h-4 w-4 shrink-0" /> {t("perm.banner", { name: member.partnerName })}
             </p>
           )}
-          {children}
+          <div key={hideAmounts ? "h" : "v"}>{children}</div>
         </main>
 
         {/* Bottom navigation HP */}
@@ -195,6 +219,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
 
         <SmartInput mode={addMode} manualTab={addTab} aiEnabled={aiEnabled} onMode={setAddMode} />
       </div>
+      <AppLock userId={userId} onForgot={logout} />
     </QuickAddContext.Provider>
     </SyncProvider>
   );
