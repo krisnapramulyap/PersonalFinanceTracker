@@ -25,7 +25,10 @@ export function AppLock({ userId, onForgot }: { userId: string; onForgot: () => 
   const lock = useCallback(() => { if (hasPin(userId)) { setPin(""); setErr(false); setLocked(true); setAttr(true); } }, [userId]);
 
   useEffect(() => {
-    if (hasPin(userId)) lock(); else setAttr(false);
+    // setelah berpindah ruang halaman dimuat ulang oleh aplikasi sendiri: jangan minta PIN lagi
+    let skip = false;
+    try { skip = sessionStorage.getItem("sft-skip-lock") === "1"; sessionStorage.removeItem("sft-skip-lock"); } catch { /* abaikan */ }
+    if (hasPin(userId) && !skip) lock(); else setAttr(false);
     const onVis = () => {
       if (document.visibilityState === "hidden") { hiddenAt.current = Date.now(); return; }
       const at = hiddenAt.current; hiddenAt.current = null;

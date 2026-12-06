@@ -18,9 +18,10 @@ import settings from "./settings";
 import shell from "./shell";
 import pockets from "./pockets";
 import guide from "./guide";
+import workspaces from "./workspaces";
 
 // Tambahkan berkas pesan baru di sini; kunci id & en dipastikan sama oleh defineMessages + tes paritas.
-const files = [common, auth, shell, settings, labels, accounts, tx, entry, smart, dashboard, money, recurring, savings, reports, tools, offline, insights, exportsMsgs, pockets, guide] as const;
+const files = [common, auth, shell, settings, labels, accounts, tx, entry, smart, dashboard, money, recurring, savings, reports, tools, offline, insights, exportsMsgs, pockets, guide, workspaces] as const;
 
 type Union<T> = (T extends unknown ? (x: T) => void : never) extends (x: infer I) => void ? I : never;
 type IdAll = Union<(typeof files)[number]["id"]>;
