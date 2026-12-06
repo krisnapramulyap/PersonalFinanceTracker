@@ -37,7 +37,10 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
 
   // buat ruang Bisnis dan pindah (halaman dimuat ulang, tanpa logout)
   await a.click('[data-testid="ws-switcher"]');
-  await a.fill('[data-testid="ws-name"]', "Warung Kopi");
+  // mengetik per karakter: fokus tidak boleh loncat (regresi: input hanya menerima 1 karakter)
+  await a.click('[data-testid="ws-name"]');
+  await a.keyboard.type("Warung Kopi", { delay: 30 });
+  ok((await a.inputValue('[data-testid="ws-name"]')) === "Warung Kopi", "nama ruang bisa diketik utuh karakter demi karakter");
   await a.click('[data-testid="ws-kind-business"]');
   await Promise.all([a.waitForNavigation({ url: "**/dashboard" }), a.click('[data-testid="ws-create"]')]);
   await a.waitForSelector('[data-testid="ws-active-name"]');

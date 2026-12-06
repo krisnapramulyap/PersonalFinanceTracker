@@ -87,6 +87,9 @@ export function Skeleton({ className }: { className?: string }) {
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
+  // onClose sering berupa fungsi baru di tiap render; jangan jadikan dependensi efek (efek ulang = fokus loncat saat mengetik)
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     // aksesibilitas: fokus masuk ke dialog, Tab berputar di dalamnya, dan fokus kembali ke pemicu saat ditutup
@@ -94,7 +97,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     const focusables = () => Array.from(box.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? []);
     if (!box.current?.contains(document.activeElement)) (focusables().find((el) => el.dataset.autofocus !== undefined) ?? focusables()[1] ?? focusables()[0] ?? box.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return onClose();
+      if (e.key === "Escape") return onCloseRef.current();
       if (e.key !== "Tab") return;
       const f = focusables();
       if (f.length === 0) return;
@@ -110,7 +113,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       document.body.style.overflow = prev;
       opener?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
