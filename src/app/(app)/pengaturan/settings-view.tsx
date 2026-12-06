@@ -85,6 +85,11 @@ export function SettingsView({ lockId }: { lockId: string }) {
           <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.categories")}</span><span className="block text-xs text-slate-500">{t("settings.categories.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
+        <Link href="/pengaturan/ruang" className="flex items-center gap-3 border-t border-slate-100 p-4 dark:border-slate-800">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Users className="h-5 w-5" /></span>
+          <span className="flex-1"><span className="block text-sm font-semibold">{t("ws.manage")}</span><span className="block text-xs text-slate-500">{t("ws.settings.desc")}</span></span>
+          <ChevronRight className="h-5 w-5 text-slate-400" />
+        </Link>
         <Link href="/pengaturan/gabung" className="flex items-center gap-3 border-t border-slate-100 p-4 dark:border-slate-800">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Users className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.hh")}</span><span className="block text-xs text-slate-500">{t("settings.hh.desc")}</span></span>

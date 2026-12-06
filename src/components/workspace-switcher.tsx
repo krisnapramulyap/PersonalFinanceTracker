@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Briefcase, Check, ChevronDown, User, Users } from "lucide-react";
@@ -25,13 +26,14 @@ export function WorkspaceSwitcher({ active }: { active: WorkspaceInfoClient }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<WorkspaceInfoClient[] | null>(null);
+  const [invites, setInvites] = useState(0);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<"shared" | "business">("business");
 
   useEffect(() => {
     if (!open) return;
-    api<{ list: WorkspaceInfoClient[] }>("/api/workspaces").then((r) => setList(r.list)).catch(() => toast.error(t("ws.fail")));
+    api<{ list: WorkspaceInfoClient[]; invitations?: unknown[] }>("/api/workspaces").then((r) => { setList(r.list); setInvites(r.invitations?.length ?? 0); }).catch(() => toast.error(t("ws.fail")));
   }, [open, t]);
 
   const label = (w: WorkspaceInfoClient) => (w.kind === "personal" ? t("ws.personal") : w.name);
@@ -90,6 +92,11 @@ export function WorkspaceSwitcher({ active }: { active: WorkspaceInfoClient }) {
             );
           })}
         </ul>
+
+        <Link href="/pengaturan/ruang" onClick={() => setOpen(false)} data-testid="ws-manage-link" className="mt-3 flex items-center justify-between rounded-xl bg-slate-100 px-3 py-2.5 text-sm font-medium dark:bg-slate-800">
+          <span>{t("ws.manage")}</span>
+          {invites > 0 && <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">{invites}</span>}
+        </Link>
 
         <form className="mt-4 space-y-2 border-t border-slate-200 pt-4 dark:border-slate-700" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void create(); }}>
           <p className="text-sm font-semibold">{t("ws.create")}</p>

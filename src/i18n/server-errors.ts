@@ -11,6 +11,13 @@ export const EXACT_EN: Record<string, string> = {
   "Nama ruang maksimal 60 karakter.": "Space name can be at most 60 characters.",
   "Ruang tidak ditemukan.": "Space not found.",
   "Maksimal 10 ruang yang Anda miliki.": "You can own at most 10 spaces.",
+  "Hanya pemilik ruang yang dapat melakukan ini.": "Only the space owner can do this.",
+  "Akun dengan email itu tidak ditemukan. Orangnya perlu mendaftar dulu.": "No account with that email was found. They need to sign up first.",
+  "Akun itu sudah menjadi anggota atau sudah diundang ke ruang ini.": "That account is already a member or has already been invited to this space.",
+  "Satu ruang maksimal 10 anggota.": "A space can have at most 10 members.",
+  "Anggota tidak ditemukan.": "Member not found.",
+  "Anda bukan anggota ruang ini.": "You are not a member of this space.",
+  "Nama ruang yang diketik tidak sama.": "The typed space name doesn't match.",
   // pockets (migrasi 0010 + API)
   "Hanya pemilik data yang dapat melakukan ini.": "Only the data owner can do this.",
   "Anda hanya dapat melihat bagian ini. Minta pemilik data mengubah izin di Pengaturan > Akun gabungan.": "You can only view this section. Ask the data owner to change permissions in Settings > Joint account.",
