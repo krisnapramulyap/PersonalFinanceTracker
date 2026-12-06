@@ -2,9 +2,9 @@
 import type { ReportData, ExportRow } from "@/server/reports";
 import type { Locale } from "@/i18n/config";
 import { makeT } from "@/i18n/translate";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiahRaw } from "@/lib/format";
 
-const rp = (n: number, locale: Locale = "id") => formatRupiah(n, locale).replace(/ /g, " ").replace(/−/g, "-");
+const rp = (n: number, locale: Locale = "id") => formatRupiahRaw(n, locale).replace(/ /g, " ").replace(/−/g, "-");
 
 /** Membuat PDF laporan di browser (data tidak dikirim ke pihak ketiga). jsPDF dimuat hanya saat dibutuhkan. */
 export async function downloadReportPdf(report: ReportData, rows: ExportRow[], periodLabel: string, filename: string, truncated: boolean, locale: Locale = "id") {

@@ -6,8 +6,19 @@ export const setFormatLocale = (l: Locale) => { current = l; };
 export const getFormatLocale = () => current;
 const tag = (l?: Locale) => INTL_TAG[l ?? current];
 
-/** id: Rp1.250.000 — en: Rp1,250,000 (mata uang tetap Rupiah) */
+/** Mode "sembunyikan nominal": seluruh angka Rupiah di layar diganti topeng. Diatur AppShell (klien); di server selalu false. */
+let hidden = false;
+export const MASK = "Rp•••";
+export const setAmountsHidden = (v: boolean) => { hidden = v; };
+export const areAmountsHidden = () => hidden;
+
+/** id: Rp1.250.000 — en: Rp1,250,000 (mata uang tetap Rupiah). Menjadi "Rp•••" saat nominal disembunyikan. */
 export function formatRupiah(value: number | string | null | undefined, locale?: Locale): string {
+  return hidden ? MASK : formatRupiahRaw(value, locale);
+}
+
+/** Selalu menampilkan angka asli (untuk ekspor PDF yang memang diminta pengguna). */
+export function formatRupiahRaw(value: number | string | null | undefined, locale?: Locale): string {
   const n = Number(value ?? 0);
   const out = new Intl.NumberFormat(tag(locale), { style: "currency", currency: "IDR", maximumFractionDigits: 0, currencyDisplay: "narrowSymbol" })
     .format(Number.isFinite(n) ? n : 0).replace(/\s/g, "");
@@ -16,6 +27,7 @@ export function formatRupiah(value: number | string | null | undefined, locale?:
 
 /** id: 1,3 jt — en: 1.3M — untuk sumbu grafik */
 export function formatCompact(value: number, locale?: Locale): string {
+  if (hidden) return "•••";
   const l = locale ?? current;
   const out = new Intl.NumberFormat(tag(l), { notation: "compact", maximumFractionDigits: 1 }).format(value);
   return l === "id" ? out.replace(/(\d)\s*(rb|jt|M|T)\b/, "$1 $2") : out;
