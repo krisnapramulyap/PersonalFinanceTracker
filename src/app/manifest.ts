@@ -23,6 +23,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     ],
     shortcuts: [
       { name: t("app.shortcutAdd"), url: "/dashboard?add=1", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: t("app.shortcutVoice"), url: "/dashboard?add=voice", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: t("app.shortcutScan"), url: "/dashboard?add=scan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: t("tx.title"), url: "/transaksi", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
