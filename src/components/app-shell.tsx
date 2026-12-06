@@ -44,10 +44,11 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
     else { setAddTab("expense"); setAddMode("chooser"); }
   }, [canAdd, t]);
 
-  // pintasan PWA "Catat transaksi" (/dashboard?add=1)
+  // pintasan PWA (/dashboard?add=1 | voice | scan)
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("add") === "1") {
-      setAddMode("chooser");
+    const add = new URLSearchParams(window.location.search).get("add");
+    if (add) {
+      setAddMode(add === "voice" ? "voice" : add === "scan" ? "scan" : "chooser");
       window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);
