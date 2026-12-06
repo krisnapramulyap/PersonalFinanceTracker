@@ -38,7 +38,7 @@ export function ImportView() {
   const [history, setHistory] = useState<Hist[] | null>(null);
   const [undo, setUndo] = useState<Hist | null>(null);
 
-  useEffect(() => { if (!account && accounts[0]) setAccount(accounts[0].id); }, [accounts, account]);
+  useEffect(() => { if (accounts[0]) setAccount((cur) => cur || accounts[0].id); }, [accounts]); // update fungsional: jangan menimpa pilihan pengguna
 
   const loadHistory = useCallback(() => {
     api<{ rows: Hist[] }>("/api/import/history").then((r) => setHistory(r.rows)).catch(() => setHistory([]));

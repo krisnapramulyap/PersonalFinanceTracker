@@ -127,7 +127,7 @@ function DebtForm({ open, defaultDir, onClose, onSaved }: { open: boolean; defau
     setDir(defaultDir); setPerson(""); setAmount(0); setDue(""); setDesc(""); setMoveCash(false);
     setDate(toDateInput(new Date())); setRef(newClientRef());
   }, [open, defaultDir]);
-  useEffect(() => { if (!account && accounts[0]) setAccount(accounts[0].id); }, [accounts, account]);
+  useEffect(() => { if (accounts[0]) setAccount((cur) => cur || accounts[0].id); }, [accounts]); // update fungsional: jangan menimpa pilihan pengguna
 
   async function save() {
     if (!person.trim()) return toast.error(t("dt.nameReq"));
@@ -196,7 +196,7 @@ function DebtDetail({ debt, onClose, onChanged }: { debt: Debt | null; onClose: 
     try { setData(await api(`/api/debts/${id}`)); } catch (e) { toast.error(friendlyError(e)); }
   }, [id]);
   useEffect(() => { setData(null); setAmount(0); setRef(newClientRef()); load(); }, [load]);
-  useEffect(() => { if (!account && accounts[0]) setAccount(accounts[0].id); }, [accounts, account]);
+  useEffect(() => { if (accounts[0]) setAccount((cur) => cur || accounts[0].id); }, [accounts]); // update fungsional: jangan menimpa pilihan pengguna
 
   const d = data?.debt ?? debt;
   if (!d) return <Modal open={false} onClose={onClose} title="" children={null} />;

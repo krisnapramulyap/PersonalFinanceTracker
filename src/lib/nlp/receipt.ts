@@ -38,7 +38,7 @@ function findDate(text: string, now: Date): Date | null {
   }
   m = text.match(/\b(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/);
   if (m) return withTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])), text, now);
-  m = text.toLowerCase().match(/\b(\d{1,2})\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun[i]?|jul[i]?|agu(?:stus)?|agt|aug|sep(?:t(?:ember)?)?|okt(?:ober)?|oct|nov(?:ember)?|des(?:ember)?|dec)[a-z]*\.?\s+(\d{2,4})\b/);
+  m = text.toLowerCase().match(/\b(\d{1,2})\s+(jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|may|jun[i]?|jul[i]?|agu(?:stus)?|agt|aug|sep(?:t(?:ember)?)?|okt(?:ober)?|oct|nov(?:ember)?|des(?:ember)?|dec)[a-z]*\.?\s*['’`´]?\s*(\d{2,4})\b/); // "3 Dec 2026", "3 Dec'26"
   if (m) {
     let y = Number(m[3]);
     if (y < 100) y += 2000;
@@ -54,6 +54,7 @@ function withTime(d: Date, text: string, now: Date): Date {
   return d.getTime() > now.getTime() ? now : d;
 }
 
+const NON_ITEM_RE = /\b(no\.?|tanggal|tgl|date|cashier|receipt|invoice|phone|address|kasir|struk|nota|telp|npwp|alamat|jl\.?|debit|kredit|credit|qris|gopay|ovo|dana|shopeepay|linkaja|visa|mastercard|flazz|tapcash|brizzi)\b/i;
 const TOTAL_RE = /\b(grand\s*total|total\s*bayar|total\s*belanja|total\s*pembayaran|total\s*tagihan|jumlah\s*bayar|jumlah\s*total|total\s*due|amount\s*due|balance\s*due|total|jumlah|tagihan|amount|nominal|bayar)\b/i;
 const NOT_TOTAL_RE = /\b(sub\s*total|subtotal|kembali|kembalian|change|tunai|cash|diskon|discount|ppn|pajak|tax|service|hemat|saving|potongan|dpp|purchase|vat)\b/i;
 
@@ -160,7 +161,7 @@ export function parseReceiptText(text: string, now: Date = new Date()): ParsedRe
   // item: "NAMA  2 x 15.000  30.000" | "NAMA  30.000" | "2 NAMA 30.000"
   const items: ReceiptItem[] = [];
   for (const line of lines) {
-    if (TOTAL_RE.test(line) || NOT_TOTAL_RE.test(line) || /\b(no\.?|tanggal|tgl|date|cashier|receipt|invoice|phone|address|kasir|struk|nota|telp|npwp|alamat|jl\.?|debit|kredit|credit|qris|gopay|ovo|dana|shopeepay|linkaja|visa|mastercard|flazz|tapcash|brizzi)\b/i.test(line)) continue;
+    if (TOTAL_RE.test(line) || NOT_TOTAL_RE.test(line) || NON_ITEM_RE.test(line)) continue;
     let m = line.match(/^(.+?)\s+(\d{1,3})\s*[xX@]\s*([\d.,]+)\s+([\d.,]+)$/);
     if (m) {
       const price = parseMoney(m[4]);
@@ -221,6 +222,20 @@ export function parseReceiptText(text: string, now: Date = new Date()): ParsedRe
   // total terbaca terpotong ("500" dari "174.500") atau tak ada: pakai jumlah di baris pembayaran/subtotal bila akhirannya cocok
   if (total === null && anchor !== null) total = anchor;
   else if (total !== null && anchor !== null && anchor !== total && anchor > total && String(anchor).endsWith(String(total))) total = anchor;
+  // satu digit di depan jumlah sering hilang pada baris berawalan mata uang ("IDR64,000" terbaca "IDR4,000"):
+  // jumlah polos tanpa pemisah di baris item ("64000") yang berakhiran sama dan kelipatan 100 dipakai sebagai angka penuh
+  if (total !== null) {
+    const bare: number[] = [];
+    for (const line of lines) {
+      if (TOTAL_RE.test(line) || NOT_TOTAL_RE.test(line) || PAY_RE.test(line) || NON_ITEM_RE.test(line) || /\d:\d|\d[-/]\d{1,2}[-/]\d/.test(line)) continue;
+      if (!/[a-z]{3,}.*\s\d{4,7}$/i.test(line)) continue; // hanya baris item: ada nama, jumlah di ujung kanan
+      for (const tok of line.match(/(?<![\d.,])\d{4,7}(?![\d.,])/g) ?? []) {
+        const v = Number(tok);
+        if (v > total && v % 100 === 0 && String(v).endsWith(String(total)) && String(v).length - String(total).length === 1) bare.push(v);
+      }
+    }
+    if (bare.length) total = Math.max(...bare);
+  }
   const keywordTotal = total;
   let corrected = false;
 
