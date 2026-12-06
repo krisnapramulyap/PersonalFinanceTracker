@@ -9,6 +9,7 @@ import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
 import { api, ApiError } from "@/lib/api";
 import { emitDataChanged } from "@/lib/events";
+import { applyTemplate, detectTemplate, TEMPLATES, type TemplateId } from "@/lib/import/templates";
 import { detectMapping, normalizeRows, parseCsv, suggestCategory, type Mapping } from "@/lib/import/statement";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { deviceTimeZone } from "@/lib/periods";
@@ -29,7 +30,10 @@ export function ImportView() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [account, setAccount] = useState("");
   const [fileName, setFileName] = useState("");
+  const [raw, setRaw] = useState<string[][] | null>(null);
+  const [tpl, setTpl] = useState<TemplateId | "auto">("auto");
   const [table, setTable] = useState<string[][] | null>(null);
+  const [detectedTpl, setDetectedTpl] = useState<TemplateId>("generic");
   const [map, setMap] = useState<Mapping | null>(null);
   const [year, setYear] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
@@ -80,8 +84,10 @@ export function ImportView() {
         if (json.truncated) toast.warning(t("im.truncated"));
       } else throw new Error(t("im.badFormat"));
       if (!grid.length) throw new Error(t("im.empty"));
-      const m = detectMapping(grid);
-      setFileName(file.name); setTable(grid); setMap(m);
+      const det = detectTemplate(grid);
+      const applied = applyTemplate(grid, det);
+      const m = detectMapping(applied.grid);
+      setFileName(file.name); setRaw(grid); setTpl("auto"); setDetectedTpl(det); setTable(applied.grid); setMap(m);
       if (m.date < 0 || (m.debit < 0 && m.credit < 0 && m.amount < 0)) toast.warning(t("im.noDetect"));
     } catch (e) {
       toast.error(friendlyError(e));
@@ -90,7 +96,15 @@ export function ImportView() {
     if (fileInput.current) fileInput.current.value = "";
   }
 
-  function reset() { setTable(null); setMap(null); setRows([]); setFileName(""); setResult(null); setYear(""); }
+  function pickTemplate(v: TemplateId | "auto") {
+    if (!raw) return;
+    setTpl(v);
+    const applied = applyTemplate(raw, v === "auto" ? detectedTpl : v);
+    setTable(applied.grid); setMap(detectMapping(applied.grid));
+    if (v !== "auto" && v !== "generic" && applied.id === "generic") toast.warning(t("im.tplMismatch"));
+  }
+
+  function reset() { setRaw(null); setTpl("auto"); setTable(null); setMap(null); setRows([]); setFileName(""); setResult(null); setYear(""); }
 
   const chosen = rows.filter((r) => r.include);
   const totals = useMemo(() => ({
@@ -172,6 +186,12 @@ export function ImportView() {
               <Button variant="secondary" className="h-9" onClick={reset}>{t("im.change")}</Button>
             </div>
             <AccountSelect id="im-acc2" label={t("im.destAccount")} accounts={accounts} value={account} onChange={setAccount} />
+            <label className="mt-3 block text-xs font-medium text-slate-600 dark:text-slate-300">{t("im.template")}
+              <Select className="mt-1 h-10" data-testid="im-template" value={tpl} onChange={(e) => pickTemplate(e.target.value as TemplateId | "auto")} aria-label={t("im.template")}>
+                <option value="auto">{detectedTpl === "generic" ? t("im.tplAuto") : t("im.tplAutoFound", { name: TEMPLATES.find((x) => x.id === detectedTpl)?.name ?? "" })}</option>
+                {TEMPLATES.map((x) => <option key={x.id} value={x.id}>{x.id === "generic" ? t("im.tplGeneric") : x.name}</option>)}
+              </Select>
+            </label>
             <details className="mt-3 text-sm">
               <summary className="cursor-pointer font-medium text-brand-700 dark:text-brand-400">{t("im.detected")}</summary>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
