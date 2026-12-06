@@ -8,7 +8,7 @@ import { InstallButton } from "@/components/pwa";
 import { Button, Card, CardTitle, Input } from "@/components/ui";
 import { LOCK_CHANGED, LOCK_NOW } from "@/components/app-lock";
 import { getAutoLock, hasPin, removePin, setAutoLock, setPin, validPin, verifyPin } from "@/lib/app-lock";
-import { clearLocalData } from "@/lib/offline";
+import { clearAllWorkspaceData } from "@/lib/workspace-clear";
 import { api } from "@/lib/api";
 import { PushSettings } from "@/components/push-settings";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -40,7 +40,7 @@ export function SettingsView({ lockId }: { lockId: string }) {
       const sub = await reg?.pushManager?.getSubscription();
       if (sub) await api("/api/push", { method: "DELETE", body: { endpoint: sub.endpoint } }).catch(() => {});
     } catch { /* abaikan */ }
-    if (me) await clearLocalData(me.id);
+    if (me) await clearAllWorkspaceData(me.id);
     await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
     toast.success(t("auth.logout.done"));
     router.replace("/login");

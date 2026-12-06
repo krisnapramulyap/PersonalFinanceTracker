@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 };
 
 // Pasang kelas tema sebelum render agar tidak berkedip
-const themeScript = `(function(){try{var t=localStorage.getItem('sft-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}try{for(var k in localStorage){if(k.indexOf('sft-pin:')===0){document.documentElement.dataset.lock='1';break}}}catch(e){}})()`;
+const themeScript = `(function(){try{var t=localStorage.getItem('sft-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}try{if(sessionStorage.getItem('sft-skip-lock')!=='1')for(var k in localStorage){if(k.indexOf('sft-pin:')===0){document.documentElement.dataset.lock='1';break}}}catch(e){}})()`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale } = await getT();

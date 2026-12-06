@@ -11,13 +11,14 @@ import { SyncBadge } from "@/components/sync-badge";
 import { SyncProvider } from "@/components/sync-provider";
 import { SmartInput, type InputMode } from "@/components/smart-input";
 import type { TxTab } from "@/components/transaction-modal";
-import { clearLocalData } from "@/lib/offline";
+import { clearAllWorkspaceData } from "@/lib/workspace-clear";
 import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
 import { api } from "@/lib/api";
 import { QuickAddContext } from "@/components/quick-add";
 import { Tour } from "@/components/tour";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { AppLock } from "@/components/app-lock";
+import { WorkspaceSwitcher, type WorkspaceInfoClient } from "@/components/workspace-switcher";
 import { useT } from "@/i18n/provider";
 import { useHousehold } from "@/lib/household";
 import { areaOfPage } from "@/lib/permissions";
@@ -26,7 +27,7 @@ import { cn } from "@/lib/utils";
 
 export { useQuickAdd } from "@/components/quick-add";
 
-export function AppShell({ userId, userName, email, aiEnabled, children }: { userId: string; userName: string; email: string; aiEnabled: boolean; children: ReactNode }) {
+export function AppShell({ userId, accountId, userName, email, aiEnabled, workspace, children }: { userId: string; accountId: string; userName: string; email: string; aiEnabled: boolean; workspace: WorkspaceInfoClient; children: ReactNode }) {
   const t = useT();
   const { data: household } = useHousehold();
   const pathname = usePathname();
@@ -50,7 +51,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
   }, []);
 
   /** Tanpa argumen: tampilkan pilihan Ketik / Foto / Suara. Dengan tab: langsung ke form manual. */
-  const member = household?.state === "active" && household.role === "member" ? household : null;
+  const member = workspace.role === "member" ? { permissions: workspace.permissions, partnerName: workspace.ownerName } : null;
   const canAdd = !(member && member.permissions.transactions === "view");
   const pageArea = areaOfPage(pathname);
   const viewOnlyHere = !!(member && pageArea && member.permissions[pageArea] === "view");
@@ -72,7 +73,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   async function logout() {
-    await clearLocalData(userId); // hapus data lokal akun ini dari perangkat
+    await clearAllWorkspaceData(userId); // hapus data lokal semua ruang akun ini dari perangkat
     await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
     toast.success(t("auth.logout.done"));
     router.replace("/login");
@@ -146,6 +147,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
           >
             {hideAmounts ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
           </button>
+          <WorkspaceSwitcher active={workspace} />
           <LanguageSwitcher compact />
           <NotificationBell />
           <SyncBadge />
@@ -219,7 +221,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
 
         <SmartInput mode={addMode} manualTab={addTab} aiEnabled={aiEnabled} onMode={setAddMode} />
       </div>
-      <AppLock userId={userId} onForgot={logout} />
+      <AppLock userId={accountId} onForgot={logout} />
     </QuickAddContext.Provider>
     </SyncProvider>
   );

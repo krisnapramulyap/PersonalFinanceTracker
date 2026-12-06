@@ -6,6 +6,11 @@ import type { Locale } from "./config";
  * Tes `server-errors.test.ts` memindai seluruh literal di kode/SQL agar tidak ada yang terlewat.
  */
 export const EXACT_EN: Record<string, string> = {
+  // workspace (ruang keuangan)
+  "Nama ruang wajib diisi.": "Space name is required.",
+  "Nama ruang maksimal 60 karakter.": "Space name can be at most 60 characters.",
+  "Ruang tidak ditemukan.": "Space not found.",
+  "Maksimal 10 ruang yang Anda miliki.": "You can own at most 10 spaces.",
   // pockets (migrasi 0010 + API)
   "Hanya pemilik data yang dapat melakukan ini.": "Only the data owner can do this.",
   "Anda hanya dapat melihat bagian ini. Minta pemilik data mengubah izin di Pengaturan > Akun gabungan.": "You can only view this section. Ask the data owner to change permissions in Settings > Joint account.",

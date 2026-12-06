@@ -9,5 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   const user = await getSessionUser();
-  return <SettingsView lockId={user?.dataId ?? ""} />;
+  return <SettingsView lockId={user?.id ?? ""} />;
 }

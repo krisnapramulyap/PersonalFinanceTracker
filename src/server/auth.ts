@@ -4,6 +4,7 @@ import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "no
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { withOwner } from "./db";
+import { loadWorkspaces, pickActive, type WorkspaceInfo } from "./workspace-data";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number, opts: object) => Promise<Buffer>;
 
@@ -11,8 +12,8 @@ export const SESSION_COOKIE = "sft_session";
 const SESSION_DAYS = 30;
 const N = 16384, R = 8, P = 1;
 
-/** `id` = akun yang login; `dataId` = pemilik data yang diakses (sama dengan `id`, kecuali pasangan di akun gabungan yang sudah disetujui). */
-export interface SessionUser { id: string; email: string; name: string; dataId: string; household: { role: "owner" | "member"; partnerName: string; permissions: Permissions } | null }
+/** `id` = akun yang login; `dataId` = pemilik data pada ruang (workspace) aktif: akun sendiri (Pribadi), ruang tambahan, atau ruang pemilik akun gabungan. */
+export interface SessionUser { id: string; email: string; name: string; dataId: string; household: { role: "owner" | "member"; partnerName: string; permissions: Permissions } | null; workspace: WorkspaceInfo }
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
@@ -59,24 +60,23 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token || token.length < 20) return null;
   return withOwner(async (q) => {
-    const rows = await q<{ id: string; email: string; name: string | null; expires_at: Date }>(
-      `select u.id, u.email, p.full_name as name, s.expires_at
+    const rows = await q<{ id: string; email: string; name: string | null; expires_at: Date; workspace_id: string | null }>(
+      `select u.id, u.email, p.full_name as name, s.expires_at, s.workspace_id
          from sessions s join users u on u.id = s.user_id left join profiles p on p.id = u.id
         where s.token_hash = $1 and s.expires_at > now()`, [sha256(token)]);
     const r = rows[0];
     if (!r) return null;
-    const links = await q<{ owner_id: string; member_id: string; status: string; permissions: unknown; owner_name: string; member_name: string }>(
-      `select h.owner_id, h.member_id, h.status, h.permissions, coalesce(po.full_name, split_part(uo.email, '@', 1)) as owner_name, coalesce(pm.full_name, split_part(um.email, '@', 1)) as member_name
-         from household_links h join users uo on uo.id = h.owner_id join users um on um.id = h.member_id
-         left join profiles po on po.id = h.owner_id left join profiles pm on pm.id = h.member_id
-        where h.status = 'active' and (h.owner_id = $1 or h.member_id = $1)`, [r.id]);
-    const link = links[0];
-    const household = link ? (link.member_id === r.id ? { role: "member" as const, partnerName: link.owner_name, permissions: normalizePermissions(link.permissions) } : { role: "owner" as const, partnerName: link.member_name, permissions: normalizePermissions(link.permissions) }) : null;
-    const dataId = link && link.member_id === r.id ? link.owner_id : r.id;
+    const wl = await loadWorkspaces(q, r.id);
+    const workspace = pickActive(wl, r.workspace_id);
+    // `household` (kompatibel dengan akun gabungan lama): izin berlaku bila saya anggota ruang aktif; pemilik akun gabungan lama tetap tercatat saat di ruang Pribadi
+    const household = workspace.role === "member"
+      ? { role: "member" as const, partnerName: workspace.ownerName, permissions: workspace.permissions }
+      : workspace.id === r.id && wl.legacyOwnerPartner ? { role: "owner" as const, partnerName: wl.legacyOwnerPartner.name, permissions: wl.legacyOwnerPartner.permissions } : null;
+    const dataId = workspace.id;
     if (r.expires_at.getTime() - Date.now() < (SESSION_DAYS / 2) * 86_400_000) {
       await q("update sessions set expires_at = now() + make_interval(days => $2) where token_hash = $1", [sha256(token), SESSION_DAYS]);
     }
-    return { id: r.id, email: r.email, name: r.name || r.email.split("@")[0], dataId, household };
+    return { id: r.id, email: r.email, name: r.name || r.email.split("@")[0], dataId, household, workspace };
   });
 }
 
@@ -91,3 +91,16 @@ export async function tooManyAttempts(key: string, max = 8, windowMin = 15): Pro
 }
 export const recordAttempt = (key: string) => withOwner((q) => q("insert into auth_attempts (key) values ($1)", [key]));
 export const clearAttempts = (key: string) => withOwner((q) => q("delete from auth_attempts where key = $1", [key]));
+
+/** Ganti ruang aktif sesi ini. Hanya ruang yang sah untuk akun ini (Pribadi, akun gabungan, atau keanggotaan aktif). */
+export async function setActiveWorkspace(userId: string, workspaceId: string): Promise<WorkspaceInfo | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  return withOwner(async (q) => {
+    const wl = await loadWorkspaces(q, userId);
+    const target = wl.list.find((w) => w.id === workspaceId);
+    if (!target) return null;
+    await q("update sessions set workspace_id = $2 where token_hash = $1 and user_id = $3", [sha256(token), target.id, userId]);
+    return target;
+  });
+}
