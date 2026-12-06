@@ -12,7 +12,7 @@ export default defineMessages({
     "sp.stuck": "Mikrofon menyala tetapi tidak merekam (sering terjadi di browser dalam-aplikasi). Pakai tombol Rekam di bawah, atau ketik kalimatnya.", "sp.noSpeech": "Suara tidak terdengar. Coba lagi dan bicara lebih dekat ke mikrofon.", "sp.audioCapture": "Mikrofon tidak ditemukan.", "sp.network": "Pengenalan suara membutuhkan koneksi internet. Ketik kalimatnya atau coba lagi saat online.",
     "sp.failed": "Pengenalan suara gagal ({e}).", "sp.cantStart": "Tidak dapat memulai mikrofon.",
     "img.unsupported": "Format gambar tidak didukung. Gunakan JPG, PNG, atau WebP.", "img.noCanvas": "Browser tidak dapat memproses gambar.", "img.fail": "Gagal memproses gambar.",
-    "app.shortcutAdd": "Catat transaksi",
+    "app.shortcutAdd": "Catat transaksi", "app.shortcutVoice": "Catat dengan kalimat / suara", "app.shortcutScan": "Scan struk",
   },
   en: {
     "off.title": "Offline", "off.heading": "You're offline",
@@ -25,6 +25,6 @@ export default defineMessages({
     "sp.stuck": "The microphone is on but nothing is being recorded (common in in-app browsers). Use the Record button below, or type your sentence.", "sp.noSpeech": "No speech was heard. Try again and speak closer to the microphone.", "sp.audioCapture": "No microphone found.", "sp.network": "Voice recognition needs an internet connection. Type your sentence or try again when online.",
     "sp.failed": "Voice recognition failed ({e}).", "sp.cantStart": "Couldn't start the microphone.",
     "img.unsupported": "Unsupported image format. Use JPG, PNG, or WebP.", "img.noCanvas": "This browser can't process images.", "img.fail": "Failed to process the image.",
-    "app.shortcutAdd": "Record transaction",
+    "app.shortcutAdd": "Record transaction", "app.shortcutVoice": "Record by sentence / voice", "app.shortcutScan": "Scan receipt",
   },
 });

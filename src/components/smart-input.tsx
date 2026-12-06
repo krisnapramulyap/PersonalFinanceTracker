@@ -186,6 +186,7 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
         )}
 
         <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("si.textPh")} rows={5} maxLength={1000} aria-label={t("si.textAria")} />
+        <p className="text-xs text-slate-500" data-testid="multi-tip">{t("si.multiTip")}</p>
 
 
         <Button onClick={() => process()} loading={busy} disabled={!ref_.ready} className="w-full"><Sparkles className="h-4 w-4" /> {t("si.process")}</Button>
