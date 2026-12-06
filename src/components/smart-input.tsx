@@ -63,9 +63,9 @@ export function SmartInput({ mode, manualTab, aiEnabled, onMode }: { mode: Input
 function Chooser({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (m: InputMode) => void }) {
   const t = useT();
   const options = [
+    { mode: "voice" as const, icon: Mic, title: t("si.voice"), desc: t("si.voiceDesc"), tone: "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300" },
     { mode: "manual" as const, icon: PenLine, title: t("si.type"), desc: t("si.typeDesc"), tone: "bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300" },
     { mode: "scan" as const, icon: Camera, title: t("si.scan"), desc: t("si.scanDesc"), tone: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" },
-    { mode: "voice" as const, icon: Mic, title: t("si.voice"), desc: t("si.voiceDesc"), tone: "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300" },
   ];
   return (
     <Modal open={open} onClose={onClose} title={t("si.chooser")}>
