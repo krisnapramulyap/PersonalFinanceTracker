@@ -281,7 +281,8 @@ const REPAY_RE = /\b(bayar|membayar|melunasi|lunasi|cicil|mencicil|nyicil|membay
 const OUT_VERB_RE = /\b(transfer|tf|kirim|kirimin|transferin|setor)\b/;
 const LOAN_WORD_RE = /\b(pinjam|pinjaman|dipinjam|utang|hutang|kasbon)\b/;
 const BORROW_RE = /\b(kasbon|ngebon|bon|meminjam|pinjam|minjam|ngutang|berutang|berhutang|utang|hutang|pinjaman|dipinjami|dipinjamkan|diutangi|borrowed|borrow|borrowing|owe|debt|loan from)\b/;
-const TRANSFER_RE = /\b(transfer|tf|kirim|pindahkan|pindah dana|pindah saldo|top ?up|topup|isi saldo|tarik tunai|setor tunai|tarik|setor|transferred|send|sent|move|moved|withdraw|withdrew|deposit|deposited)\b/;
+const SPEND_WORD_RE = /\b(beli|membeli|bayar|membayar|belanja|makan|minum|bought|buy|paid|pay|spent|sewa|servis|parkir|donasi|traktir|bayarin|cicil|pinjam|utang|hutang|piutang)\b/;
+const TRANSFER_RE = /\b(transfer|tf|kirim|pindahkan|pindah dana|pindah saldo|top ?up|topup|isi saldo|tarik tunai|ambil tunai|ambil uang|setor tunai|tarik|setor|transferred|send|sent|move|moved|withdraw|withdrew|deposit|deposited)\b/;
 const INCOME_RE = /\b(uang masuk|dana masuk|saldo masuk|kiriman|transferan|ditransfer|terima|menerima|diterima|dapat|dapet|mendapat|mendapatkan|gaji|gajian|bonus|thr|dibayar|dibayarkan|pemasukan|cashback|komisi|honor|upah|dividen|bunga|untung|laba|penjualan|jual|menjual|dijual|jualan|hasil|pendapatan|penghasilan|angpao|hadiah|kado|insentif|refund|pengembalian dana|received|receive|got|earned|earn|salary|income|sold|sell|revenue|wage|wages|paycheck|dividend|interest|reimbursement)\b/;
 const EXPENSE_RE = /\b(beli|membeli|bayar|membayar|belanja|traktir|donasi|sedekah|sewa|langganan|cicilan|angsuran|ongkos|biaya|parkir|jajan|makan|isi bensin|isi pulsa|servis|service|keluar|habis|pengeluaran|bayarin|top ?up|topup|bought|buy|paid|pay|spent|spend|purchase|purchased|bill|rent|subscription|installment|fee|fare|ate|eat|lunch|dinner|breakfast|coffee|groceries)\b/;
 
@@ -407,7 +408,7 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
       kind = "debt_payable";
       person = extractPerson(clause, ctx.accounts, "from") ?? extractPerson(clause, ctx.accounts, "to");
       accountId = (toM ?? mentions[0])?.account.id ?? null;
-    } else if (/\b(?:dari|from)\s+.+?\s+(?:ke|to)\s+.+/.test(lower) && /\b(transfer|tf|pindah|kirim)\b/.test(lower) && findAccountMentions(lower, ctx.accounts).length > 0) {
+    } else if (/\b(?:dari|from)\s+.+?\s+(?:ke|to)\s+.+/.test(lower) && /\b(transfer|tf|pindah|pindahin|pindahkan|memindahkan|mindahin|kirim)\b/.test(lower) && findAccountMentions(lower, ctx.accounts).length > 0) {
       kind = "transfer";
       const seg = lower.match(/\b(?:dari|from)\s+(.+?)\s+(?:ke|to)\s+(.+)$/)!;
       const fm = findAccountMentions(seg[1], ctx.accounts)[0];
@@ -416,9 +417,24 @@ export function parseTransactions(text: string, ctx: ParseContext): ParsedItem[]
       else accountId = fm?.account.id ?? null;
       if (tm?.alts) amb.push({ field: "toAccountId", reason: "multiple", candidates: [tm.account.id, ...tm.alts.map((a) => a.id)] });
       else toAccountId = tm?.account.id ?? null;
-    } else if (TRANSFER_RE.test(lower) && /\b(transfer|transferred|tf|pindah|top ?up|topup|isi saldo|tarik|setor|send|sent|move|moved|withdraw|withdrew|deposit|deposited)\b/.test(lower) && mentions.length > 0) {
+    } else if (!SPEND_WORD_RE.test(lower) && (() => {
+      const sg = lower.match(/(?:\b(?:dari|from)\s+)?(\S.*?)\s+(?:ke|to)\s+(.+)$/);
+      if (!sg) return false;
+      const a = findAccountMentions(sg[1], ctx.accounts)[0], b = findAccountMentions(sg[2], ctx.accounts)[0];
+      return !!a && !!b && a.account.id !== b.account.id;
+    })()) {
+      // "dari BCA ke Dana 100rb" / "BCA ke Dana 100rb": dua rekening milik sendiri = transfer, walau tanpa kata "transfer"
       kind = "transfer";
-      if (/\btarik tunai\b|\btarik\b|\bwithdr(?:aw|ew)\b/.test(lower)) {
+      const sg = lower.match(/(?:\b(?:dari|from)\s+)?(\S.*?)\s+(?:ke|to)\s+(.+)$/)!;
+      const fm = findAccountMentions(sg[1], ctx.accounts)[0];
+      const tm = findAccountMentions(sg[2], ctx.accounts)[0];
+      if (fm?.alts) amb.push({ field: "accountId", reason: "multiple", candidates: [fm.account.id, ...fm.alts.map((a) => a.id)] });
+      else accountId = fm?.account.id ?? null;
+      if (tm?.alts) amb.push({ field: "toAccountId", reason: "multiple", candidates: [tm.account.id, ...tm.alts.map((a) => a.id)] });
+      else toAccountId = tm?.account.id ?? null;
+    } else if (TRANSFER_RE.test(lower) && /\b(transfer|transferred|tf|pindah|top ?up|topup|isi saldo|tarik|ambil tunai|ambil uang|setor|send|sent|move|moved|withdraw|withdrew|deposit|deposited)\b/.test(lower) && mentions.length > 0) {
+      kind = "transfer";
+      if (/\btarik tunai\b|\btarik\b|\bambil (?:tunai|uang)\b|\bwithdr(?:aw|ew)\b/.test(lower)) {
         toAccountId = cashAcc?.id ?? null;
         accountId = (mentions.find((m) => m.account.id !== cashAcc?.id) ?? fromM)?.account.id ?? null;
       } else if (/\bsetor tunai\b|\bsetor\b|\bdeposit(?:ed)?\b/.test(lower)) {

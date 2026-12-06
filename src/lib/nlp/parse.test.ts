@@ -264,3 +264,19 @@ test("ambigu: dua rekening mirip tanpa nama persis; nama persis menang", () => {
 test("kalimat jelas tidak memicu konfirmasi", () => {
   for (const t of ["beli sabun 5.500", "transfer 500rb dari bca ke bank dki", "terima gaji 5jt ke bca", "pinjamkan budi 200rb"]) for (const i of p3(t)) assert.equal(i.ambiguities, undefined, t);
 });
+
+// transfer antar rekening tanpa kata "transfer", dan penarikan tunai
+const XF = (text: string) => parseTransactions(text, { accounts: ACC, now: new Date(2026, 11, 5, 14, 0) }).map((x) => `${x.kind}:${x.amount}:${x.accountId ?? "-"}>${x.toAccountId ?? "-"}`);
+test("transfer: dua rekening milik sendiri tanpa kata 'transfer'", () => {
+  assert.deepEqual(XF("dari bca ke dana 100rb"), ["transfer:100000:bca>dana"]);
+  assert.deepEqual(XF("bca ke dana 100rb"), ["transfer:100000:bca>dana"]);
+  assert.deepEqual(XF("mindahin 100rb dari bca ke dana"), ["transfer:100000:bca>dana"]);
+  assert.deepEqual(XF("pindahin 250rb dari bca ke uang tunai"), ["transfer:250000:bca>cash"]);
+});
+test("transfer: kalimat belanja dengan 'ke' tetap pengeluaran", () => {
+  assert.deepEqual(XF("beli tiket ke bandung 200rb pake bca"), ["expense:200000:bca>-"]);
+});
+test("tarik tunai / ambil uang di ATM: dari bank ke tunai", () => {
+  assert.deepEqual(XF("tarik tunai 500rb dari bca"), ["transfer:500000:bca>cash"]);
+  assert.deepEqual(XF("ambil uang di atm 500rb dari bca"), ["transfer:500000:bca>cash"]);
+});
