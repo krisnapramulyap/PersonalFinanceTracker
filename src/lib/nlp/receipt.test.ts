@@ -231,3 +231,23 @@ More Info: www. jcodonuts.com`);
     assert.equal(parseReceiptText("TOTAL Rp 1.250.000").total, 1250000);
   });
 }
+
+test("struk J.CO: digit depan hilang di baris IDR, angka polos di baris item dipakai", () => {
+  const text = [
+    "J.CO", "Kalibata City Square", "CHK 12576592", "3 Dec'26 20:45 PM", "Take Away",
+    "1 Donuts 1/2 dzn 64000", "Box 1/2 Dzn", "QR BNI IDR4,000", "**65",
+    "Subtotal IDR4,000", "Payment IDR4,000", "Change Due IDRO", "Check Closed", "3 Dec'26 20:45 PM",
+  ].join("\n");
+  const r = parseReceiptText(text, new Date(2026, 11, 6, 12, 43));
+  assert.equal(r.total, 64000);
+  assert.equal(r.date?.getDate(), 3);
+  assert.equal(r.date?.getMonth(), 11);
+  assert.equal(r.date?.getFullYear(), 2026);
+});
+
+test("angka polos tidak dipakai bila bukan baris item atau tidak berakhiran sama", () => {
+  const a = parseReceiptText(["TOKO ABC", "Total 4.000", "Tunai 5.000", "Kembali 1.000", "Telp 0815 8898 64000"].join("\n"), new Date(2026, 11, 6));
+  assert.equal(a.total, 4000);
+  const b = parseReceiptText(["TOKO ABC", "Kopi susu 25000", "Total Rp4.000"].join("\n"), new Date(2026, 11, 6));
+  assert.equal(b.total, 4000);
+});
