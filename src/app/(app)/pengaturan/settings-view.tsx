@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ChevronRight, DatabaseBackup, LogOut, Users, Moon, Smartphone, Sun, SunMoon, Tags } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ChevronRight, DatabaseBackup, Lock, LogOut, Users, Moon, Smartphone, Sun, SunMoon, Tags } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { InstallButton } from "@/components/pwa";
-import { Card, CardTitle } from "@/components/ui";
+import { Button, Card, CardTitle, Input } from "@/components/ui";
+import { LOCK_CHANGED, LOCK_NOW } from "@/components/app-lock";
+import { getAutoLock, hasPin, removePin, setAutoLock, setPin, validPin, verifyPin } from "@/lib/app-lock";
 import { clearLocalData } from "@/lib/offline";
 import { api } from "@/lib/api";
 import { PushSettings } from "@/components/push-settings";
@@ -22,7 +24,7 @@ export function applyTheme(t: Theme) {
   document.documentElement.classList.toggle("dark", dark);
 }
 
-export function SettingsView() {
+export function SettingsView({ lockId }: { lockId: string }) {
   const t = useT();
   const router = useRouter();
   const [theme, setTheme] = useState<Theme>("system");
@@ -95,6 +97,7 @@ export function SettingsView() {
         </Link>
       </Card>
 
+      <AppLockSettings userId={lockId} />
       <NotificationPrefs />
       <PushSettings />
 
@@ -146,6 +149,79 @@ function NotificationPrefs() {
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+const AUTO_LOCK_OPTIONS = [0, 1, 5, 15] as const;
+
+function AppLockSettings({ userId }: { userId: string }) {
+  const t = useT();
+  const [enabled, setEnabled] = useState(false);
+  const [auto, setAuto] = useState(1);
+  const [mode, setMode] = useState<null | "set" | "change" | "off">(null);
+  const [cur, setCur] = useState("");
+  const [a, setA] = useState("");
+  const [b, setB] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const refresh = useCallback(() => { setEnabled(hasPin(userId)); setAuto(getAutoLock(userId)); }, [userId]);
+  useEffect(() => { refresh(); }, [refresh]);
+  const close = () => { setMode(null); setCur(""); setA(""); setB(""); };
+  const digits = (v: string) => v.replace(/\D/g, "").slice(0, 6);
+
+  async function save() {
+    if (!userId) return;
+    setBusy(true);
+    try {
+      if (mode === "off") {
+        if (!(await verifyPin(userId, cur))) { toast.error(t("lock.wrong")); return; }
+        removePin(userId); toast.success(t("lock.disabled"));
+      } else {
+        if (mode === "change" && !(await verifyPin(userId, cur))) { toast.error(t("lock.wrong")); return; }
+        if (!validPin(a)) { toast.error(t("lock.invalid")); return; }
+        if (a !== b) { toast.error(t("lock.mismatch")); return; }
+        await setPin(userId, a, mode === "set" ? 1 : getAutoLock(userId));
+        toast.success(t("lock.saved"));
+      }
+      window.dispatchEvent(new Event(LOCK_CHANGED));
+      refresh(); close();
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <Card data-testid="lock-settings">
+      <CardTitle>{t("lock.settings")}</CardTitle>
+      <p className="mb-3 flex items-start gap-2 text-sm text-slate-500"><Lock className="mt-0.5 h-4 w-4 shrink-0" /> {t("lock.settings.desc")}</p>
+      {!mode && !enabled && <Button onClick={() => setMode("set")} data-testid="lock-enable">{t("lock.enable")}</Button>}
+      {!mode && enabled && (
+        <div className="space-y-3">
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span>{t("lock.auto")}</span>
+            <select value={auto} onChange={(e) => { const v = Number(e.target.value); setAuto(v); setAutoLock(userId, v); }} aria-label={t("lock.auto")} className="h-10 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-900">
+              {AUTO_LOCK_OPTIONS.map((m) => <option key={m} value={m}>{m === 0 ? t("lock.auto.now") : t("lock.auto.min", { n: m })}</option>)}
+            </select>
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => window.dispatchEvent(new Event(LOCK_NOW))} data-testid="lock-now">{t("lock.now")}</Button>
+            <Button variant="secondary" onClick={() => setMode("change")}>{t("lock.change")}</Button>
+            <Button variant="secondary" onClick={() => setMode("off")} data-testid="lock-disable">{t("lock.disable")}</Button>
+          </div>
+        </div>
+      )}
+      {mode && (
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+          {(mode === "change" || mode === "off") && <Input type="password" inputMode="numeric" autoComplete="off" value={cur} onChange={(e) => setCur(digits(e.target.value))} placeholder={t("lock.current")} aria-label={t("lock.current")} data-testid="lock-cur" />}
+          {mode !== "off" && <>
+            <Input type="password" inputMode="numeric" autoComplete="off" value={a} onChange={(e) => setA(digits(e.target.value))} placeholder={t("lock.new")} aria-label={t("lock.new")} data-testid="lock-new" />
+            <Input type="password" inputMode="numeric" autoComplete="off" value={b} onChange={(e) => setB(digits(e.target.value))} placeholder={t("lock.confirm")} aria-label={t("lock.confirm")} data-testid="lock-confirm" />
+          </>}
+          <div className="flex gap-2">
+            <Button type="submit" loading={busy} data-testid="lock-save">{t("lock.save")}</Button>
+            <Button type="button" variant="secondary" onClick={close}>{t("lock.cancel")}</Button>
+          </div>
+        </form>
+      )}
     </Card>
   );
 }

@@ -58,3 +58,6 @@
 
 /* Recharts: hilangkan outline fokus kotak pada SVG */
 .recharts-wrapper *:focus { outline: none; }
+
+/* Kunci aplikasi: sembunyikan isi aplikasi sejak sebelum hidrasi selama PIN belum dimasukkan */
+html[data-lock="1"] #app-shell { visibility: hidden; }
