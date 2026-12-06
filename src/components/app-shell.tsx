@@ -17,6 +17,7 @@ import { api } from "@/lib/api";
 import { QuickAddContext } from "@/components/quick-add";
 import { Tour } from "@/components/tour";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { AppLock } from "@/components/app-lock";
 import { useT } from "@/i18n/provider";
 import { useHousehold } from "@/lib/household";
 import { areaOfPage } from "@/lib/permissions";
@@ -86,7 +87,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
       <PwaBoot />
       <Tour onAdd={() => openAdd()} />
       <a href="#konten" className="sr-only z-[60] rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">{t("a11y.skip")}</a>
-      <div className="min-h-dvh sm:pl-[4.5rem] lg:pl-64">
+      <div id="app-shell" className="min-h-dvh sm:pl-[4.5rem] lg:pl-64">
         {/* Sidebar desktop */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-[4.5rem] flex-col border-r border-slate-200/70 bg-white sm:flex lg:w-64 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-center gap-2.5 px-3 py-5 lg:justify-start lg:px-5">
@@ -218,6 +219,7 @@ export function AppShell({ userId, userName, email, aiEnabled, children }: { use
 
         <SmartInput mode={addMode} manualTab={addTab} aiEnabled={aiEnabled} onMode={setAddMode} />
       </div>
+      <AppLock userId={userId} onForgot={logout} />
     </QuickAddContext.Provider>
     </SyncProvider>
   );
