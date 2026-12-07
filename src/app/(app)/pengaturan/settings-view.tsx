@@ -55,7 +55,7 @@ export function SettingsView({ lockId }: { lockId: string }) {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-xl font-bold">{t("settings.title")}</h1>
 
-      <Card>
+      <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
         <CardTitle>{t("settings.appearance")}</CardTitle>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("settings.theme")}>
           {themes.map((t) => (
@@ -71,46 +71,46 @@ export function SettingsView({ lockId }: { lockId: string }) {
             </button>
           ))}
         </div>
-      </Card>
+      </section>
 
-      <Card>
+      <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
         <CardTitle>{t("settings.language")}</CardTitle>
         <LanguageSwitcher />
         <p className="mt-2 text-xs text-slate-500">{t("settings.language.hint")}</p>
-      </Card>
+      </section>
 
-      <Card className="p-0 sm:p-0">
-        <Link href="/pengaturan/kategori" className="flex items-center gap-3 p-4">
+      <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
+        <Link href="/pengaturan/kategori" className="flex items-center gap-3 py-4">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Tags className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.categories")}</span><span className="block text-xs text-slate-500">{t("settings.categories.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
-        <Link href="/pengaturan/ruang" className="flex items-center gap-3 border-t border-slate-100 p-4 dark:border-slate-800">
+        <Link href="/pengaturan/ruang" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Users className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold">{t("ws.manage")}</span><span className="block text-xs text-slate-500">{t("ws.settings.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
-        <Link href="/pengaturan/gabung" className="flex items-center gap-3 border-t border-slate-100 p-4 dark:border-slate-800">
+        <Link href="/pengaturan/gabung" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Users className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.hh")}</span><span className="block text-xs text-slate-500">{t("settings.hh.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
-        <Link href="/pengaturan/cadangan" className="flex items-center gap-3 border-t border-slate-100 p-4 dark:border-slate-800">
+        <Link href="/pengaturan/cadangan" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><DatabaseBackup className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.backup")}</span><span className="block text-xs text-slate-500">{t("settings.backup.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
-      </Card>
+      </section>
 
       <AppLockSettings userId={lockId} />
       <NotificationPrefs />
       <PushSettings />
 
-      <Card>
+      <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
         <CardTitle>{t("settings.app")}</CardTitle>
         <p className="mb-3 flex items-start gap-2 text-sm text-slate-500"><Smartphone className="mt-0.5 h-4 w-4 shrink-0" /> {t("settings.app.desc")}</p>
         <InstallButton />
-      </Card>
+      </section>
 
       <button onClick={logout} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-semibold text-red-600 dark:border-slate-700">
         <LogOut className="h-4 w-4" /> {t("auth.logout")}
@@ -142,7 +142,7 @@ function NotificationPrefs() {
   }
 
   return (
-    <Card>
+    <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
       <CardTitle>{t("settings.notif")}</CardTitle>
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
         {PREF_ITEMS.map((i) => (
@@ -155,7 +155,7 @@ function NotificationPrefs() {
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   );
 }
 
@@ -196,7 +196,7 @@ function AppLockSettings({ userId }: { userId: string }) {
   }
 
   return (
-    <Card data-testid="lock-settings">
+    <section data-testid="lock-settings" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
       <CardTitle>{t("lock.settings")}</CardTitle>
       <p className="mb-3 flex items-start gap-2 text-sm text-slate-500"><Lock className="mt-0.5 h-4 w-4 shrink-0" /> {t("lock.settings.desc")}</p>
       {!mode && !enabled && <Button onClick={() => setMode("set")} data-testid="lock-enable">{t("lock.enable")}</Button>}
@@ -228,6 +228,6 @@ function AppLockSettings({ userId }: { userId: string }) {
           </div>
         </form>
       )}
-    </Card>
+    </section>
   );
 }
