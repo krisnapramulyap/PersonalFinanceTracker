@@ -100,6 +100,11 @@ export function SettingsView({ lockId }: { lockId: string }) {
           <span className="flex-1"><span className="block text-sm font-semibold">{t("aiset.title")}</span><span className="block text-xs text-slate-500">{t("aiset.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
+        <Link href="/pengaturan/perangkat" data-testid="settings-devices-link" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Smartphone className="h-5 w-5" /></span>
+          <span className="flex-1"><span className="block text-sm font-semibold">{t("dev.title")}</span><span className="block text-xs text-slate-500">{t("dev.menuDesc")}</span></span>
+          <ChevronRight className="h-5 w-5 text-slate-400" />
+        </Link>
         <Link href="/pengaturan/cadangan" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><DatabaseBackup className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.backup")}</span><span className="block text-xs text-slate-500">{t("settings.backup.desc")}</span></span>

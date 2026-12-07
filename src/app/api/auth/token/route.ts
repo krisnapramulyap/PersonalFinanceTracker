@@ -9,15 +9,16 @@ export const runtime = "nodejs";
 const Schema = z.object({
   email: z.string().trim().toLowerCase().max(254),
   password: z.string().min(1).max(200),
+  device_name: z.string().trim().max(80).optional(),
 });
 
 /**
  * Masuk untuk klien native (iOS): mengembalikan token sesi untuk header `Authorization: Bearer <token>`.
- * Tanpa cookie. Memakai pembatas percobaan yang sama dengan login web. Keluar: POST /api/auth/logout dengan token yang sama.
+ * Tanpa cookie. Token akses berumur 1 jam; perbarui lewat POST /api/auth/refresh dengan `refresh_token` (dirotasi tiap pakai). Memakai pembatas percobaan yang sama dengan login web. Keluar: POST /api/auth/logout dengan token yang sama.
  */
 export async function POST(req: Request) {
   try {
-    const { email, password } = await body(req, Schema);
+    const { email, password, device_name } = await body(req, Schema);
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
     const key = `login|${email}|${ip}`;
     if (await tooManyAttempts(key)) throw new HttpError(429, "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.");
@@ -30,9 +31,9 @@ export async function POST(req: Request) {
       throw new HttpError(401, "Email atau kata sandi salah.");
     }
     await clearAttempts(key);
-    const { token, expires } = await createSession(u.id, req.headers.get("user-agent"), "token");
+    const { token, expires, refreshToken, refreshExpires } = await createSession(u.id, req.headers.get("user-agent"), "token", device_name);
     return NextResponse.json(
-      { token, token_type: "Bearer", expires_at: expires.toISOString(), user: { id: u.id, email, name: u.name ?? email.split("@")[0] } },
+      { token, token_type: "Bearer", expires_at: expires.toISOString(), refresh_token: refreshToken, refresh_expires_at: refreshExpires?.toISOString(), user: { id: u.id, email, name: u.name ?? email.split("@")[0] } },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {
