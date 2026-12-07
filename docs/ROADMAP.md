@@ -10,13 +10,13 @@ Status: ✅ selesai · 🔄 berjalan · ⏳ belum
 | 3 | Redesign Web/PWA seluruh halaman | 🔄 Dashboard, navigasi mobile, Rekening (+detail/Pocket), Transaksi, Anggaran, Tabungan, Utang/Piutang, Tagihan, Langganan, Laporan selesai. Sisa: Pengaturan, kartu kredit sebagai halaman sendiri, auth, onboarding |
 | 4 | Modul keuangan inti (kartu kredit & reservasi sebagai entitas, refund, penyesuaian saldo, subkategori) | ⏳ (sebagian sudah ada: akun, Pocket, anggaran, tabungan, utang, tagihan) |
 | 5 | Gemini BYOK: halaman Pengaturan AI, kunci sesi/terenkripsi dengan persetujuan, arsitektur provider | ⏳ — butuh migrasi (persetujuan) |
-| 6 | Input cerdas: teks, OCR, suara, draf + dampak keuangan | ⏳ (parser/OCR/suara dasar sudah ada) |
-| 7 | AI Financial Analyst (tool terkontrol, bukan SQL bebas) | ⏳ |
+| 6 | Input cerdas: teks, OCR, suara, draf + dampak keuangan | ✅ Pratinjau dampak saldo, peringatan saldo negatif, deteksi duplikat (menahan simpan sampai dikonfirmasi) |
+| 7 | AI Financial Analyst (tool terkontrol, bukan SQL bebas) | ✅ 4 alat baca-saja (daftar putih, parameter dijepit), sumber data ditampilkan; belum diuji dengan kunci Gemini sungguhan |
 | 8 | Investasi (portofolio, transaksi, harga, impor) | 🔄 Sudah (migrasi 0019): rekening tipe Investasi, posisi manual + nilai pasar, kekayaan bersih pada nilai pasar, halaman `/investasi`, API `/api/investments`, sinkron + cadangan. Beli/jual = transfer (bukan pengeluaran). Belum: harga otomatis, transaksi per aset (unit/harga), impor broker |
 | 9 | Integrasi email bank (Gmail/Microsoft Graph, Inbox transaksi tertunda) | ⏳ — butuh OAuth |
 | 10 | PWA & offline: service worker, IndexedDB, antrean operasi, konflik | ⏳ |
 | 11 | Kesiapan iOS: kontrak API, OIDC-PKCE, `if_version`, daftar sesi, token desain, `IOS_INTEGRATION_GUIDE` | 🔄 Sudah: spesifikasi OpenAPI 3.1 (`docs/openapi.json`, sinkron dijaga tes), token desain + tes, pemetaan SF Symbols + tes, ikon master 1024, panduan integrasi. Belum: skema respons rinci, OIDC-PKCE, refresh token, `if_version`, daftar sesi (butuh migrasi) |
-| 12 | QA & rilis: regresi keuangan, visual, aksesibilitas, keamanan, performa | ⏳ |
+| 12 | QA & rilis: regresi keuangan, visual, aksesibilitas, keamanan, performa | 🔄 Regresi otomatis: 170 tes unit, tes SQL tahap 3–24, e2e tahap 1–45 hijau lokal/CI (tahap 7 & 9 butuh env CI). Belum: uji di HP asli, mode gelap halaman baru, audit aksesibilitas/performa formal, uji produksi |
 
 Aturan lintas fase: tanpa migrasi produksi atau deploy produksi tanpa persetujuan; tanpa bangun ulang; fitur AI selalu opsional dengan fallback manual.
 
