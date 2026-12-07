@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatCompact, formatRupiah } from "@/lib/format";
 
-const INCOME = "#059669";
+const INCOME = "#47745D";
 const EXPENSE = "#dc2626";
 
 export function IncomeExpenseBar({ data, incomeName, expenseName, barSize = 22, animate = true }: {

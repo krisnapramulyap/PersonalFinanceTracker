@@ -20,7 +20,7 @@ const OPTIONS: { key: Key; label: MsgKey }[] = [
   { key: "month", label: "period.month" }, { key: "lastmonth", label: "rp.lastMonth" }, { key: "3months", label: "rp.3months" },
   { key: "year", label: "period.year" }, { key: "custom", label: "period.custom" },
 ];
-const INCOME = "#059669";
+const INCOME = "#47745D";
 const EXPENSE = "#dc2626";
 
 function rangeFor(key: Key, custom: { from: string; to: string }, t: TFn) {

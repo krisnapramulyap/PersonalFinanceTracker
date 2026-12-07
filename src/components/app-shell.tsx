@@ -94,7 +94,7 @@ export function AppShell({ userId, accountId, userName, email, aiEnabled, worksp
           <div className="flex items-center justify-center gap-2.5 px-3 py-5 lg:justify-start lg:px-5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600">
               <svg viewBox="0 0 64 64" className="h-6 w-6" aria-hidden>
-                <path d="M14 42l11-12 8 7 15-17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M42 18H25a6 6 0 0 0-6 6v2a6 6 0 0 0 6 6h14a6 6 0 0 1 6 6v2a6 6 0 0 1-6 6H20" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /><circle cx="47" cy="18" r="4.5" fill="#fff" />
               </svg>
             </div>
             <span className="hidden font-bold lg:inline">Smart Finance</span>
