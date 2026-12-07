@@ -1,4 +1,5 @@
 "use client";
+import { aiHeaders, useUserAiActive } from "@/lib/ai-key";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, ImagePlus, Keyboard, Mic, MicOff, PenLine, ScanLine, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -40,7 +41,9 @@ function useRefData(active: boolean) {
   return { accounts, categories, ready };
 }
 
-export function SmartInput({ mode, manualTab, aiEnabled, onMode }: { mode: InputMode; manualTab: TxTab; aiEnabled: boolean; onMode: (m: InputMode) => void }) {
+export function SmartInput({ mode, manualTab, aiEnabled: serverAi, onMode }: { mode: InputMode; manualTab: TxTab; aiEnabled: boolean; onMode: (m: InputMode) => void }) {
+  const userAi = useUserAiActive();
+  const aiEnabled = serverAi || userAi; // kunci server atau kunci milik pengguna (BYOK sesi)
   const ref = useRefData(mode !== null && mode !== "manual");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [photo, setPhoto] = useState<Blob | null>(null);
@@ -99,7 +102,7 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
   const recorder = useRecorder(async ({ base64, mime }) => {
     setTranscribing(true);
     try {
-      const res = await fetch("/api/ai/transcribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio: base64, mime, lang: locale }) });
+      const res = await fetch("/api/ai/transcribe", { method: "POST", headers: { "content-type": "application/json", ...aiHeaders() }, body: JSON.stringify({ audio: base64, mime, lang: locale }) });
       const out = res.ok ? ((await res.json()) as { text?: string }) : null;
       if (!out) toast.error(t("si.rec.failed"));
       else if (!out.text) toast.info(t("si.rec.empty"));
@@ -133,7 +136,7 @@ function VoiceModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolea
     if (!items.length && aiEnabled && navigator.onLine) {
       try {
         const res = await fetch("/api/ai/parse", {
-          method: "POST", headers: { "content-type": "application/json" },
+          method: "POST", headers: { "content-type": "application/json", ...aiHeaders() },
           body: JSON.stringify({
             text: input, accounts: accs.map((a) => a.name), today: new Date().toISOString().slice(0, 10),
             categories: ref_.categories.map((c) => `${c.name} (${c.kind === "income" ? t("si.catIncome") : t("si.catExpense")})`),
@@ -217,7 +220,7 @@ function ScanModal({ open, onClose, ref_, aiEnabled, onParsed }: { open: boolean
       if (aiEnabled && navigator.onLine) {
         try {
           const res = await fetch("/api/ai/receipt", {
-            method: "POST", headers: { "content-type": "application/json" },
+            method: "POST", headers: { "content-type": "application/json", ...aiHeaders() },
             body: JSON.stringify({ image: await blobToBase64(image), categories: ref_.categories.filter((c) => c.kind === "expense").map((c) => c.name) }),
           });
           if (res.ok) parsed = fromAiReceipt(await res.json());

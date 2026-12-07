@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, DatabaseBackup, Lock, LogOut, Users, Moon, Smartphone, Sun, SunMoon, Tags } from "lucide-react";
+import { ChevronRight, DatabaseBackup, Sparkles, Lock, LogOut, Users, Moon, Smartphone, Sun, SunMoon, Tags } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { InstallButton } from "@/components/pwa";
@@ -93,6 +93,11 @@ export function SettingsView({ lockId }: { lockId: string }) {
         <Link href="/pengaturan/gabung" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Users className="h-5 w-5" /></span>
           <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.hh")}</span><span className="block text-xs text-slate-500">{t("settings.hh.desc")}</span></span>
+          <ChevronRight className="h-5 w-5 text-slate-400" />
+        </Link>
+        <Link href="/pengaturan/ai" data-testid="settings-ai-link" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Sparkles className="h-5 w-5" /></span>
+          <span className="flex-1"><span className="block text-sm font-semibold">{t("aiset.title")}</span><span className="block text-xs text-slate-500">{t("aiset.desc")}</span></span>
           <ChevronRight className="h-5 w-5 text-slate-400" />
         </Link>
         <Link href="/pengaturan/cadangan" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">

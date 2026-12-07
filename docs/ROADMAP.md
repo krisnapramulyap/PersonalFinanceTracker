@@ -23,3 +23,8 @@ Aturan lintas fase: tanpa migrasi produksi atau deploy produksi tanpa persetujua
 ## Catatan Phase 10 (PWA/offline)
 - Selesai: SW v4, precache halaman offline + asetnya, retry antrean terbatas, **cuplikan baca-saja** (saldo/kekayaan bersih, pemasukan/pengeluaran bulan berjalan, transaksi terakhir) di layar offline, bercap waktu, di IndexedDB per ruang dan dihapus saat keluar. Tidak ada halaman/API keuangan di Cache Storage SW.
 - Belum: halaman aplikasi penuh saat offline (navigasi offline selalu ke layar cuplikan), suntingan offline, penanganan konflik antar perangkat (`if_version`), background sync, pembaruan SW dengan prompt muat ulang.
+
+## Catatan Phase 5 (Gemini BYOK)
+- Selesai: **mode sesi**: halaman Pengaturan → AI & Kecerdasan (`/pengaturan/ai`): kunci milik pengguna di sessionStorage tab (bukan localStorage), uji koneksi + pilih model, status (belum dikonfigurasi/aktif/tidak valid/kuota/model/gagal), matikan/hapus, info privasi dan biaya. Header `x-ai-key`/`x-ai-model` hanya ke `/api/ai/*` dan diteruskan ke Google tanpa disimpan/dicatat/dipantulkan. Dihapus saat keluar.
+- Masih memakai `GEMINI_API_KEY` server bila pengguna tidak punya kunci sendiri (perilaku lama) — belum dihapus agar fitur yang ada tidak putus; keputusan menghapusnya di tangan pengguna.
+- Belum: mode "ingat kunci" terenkripsi di server (butuh migrasi + rahasia enkripsi + persetujuan eksplisit), arsitektur provider (AIProvider/GeminiProvider), keluaran terstruktur dengan validasi skema di semua jalur, pelacak penggunaan.
