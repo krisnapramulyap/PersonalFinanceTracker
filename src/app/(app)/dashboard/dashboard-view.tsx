@@ -17,6 +17,12 @@ import { deviceTimeZone, getRange, PERIOD_LABELS, toDateInput, type PeriodKey } 
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
+
+interface NetWorth {
+  assets: { accounts: number; receivables: number; total: number };
+  liabilities: { credit_cards: number; borrowed: number; total: number };
+  net_worth: number;
+}
 import { cn, friendlyError } from "@/lib/utils";
 
 const PERIODS: PeriodKey[] = ["today", "week", "month", "year", "custom"];
@@ -27,12 +33,17 @@ export function DashboardView() {
   const [period, setPeriod] = useState<PeriodKey>("month");
   const [custom, setCustom] = useState({ from: toDateInput(new Date()), to: toDateInput(new Date()) });
   const [data, setData] = useState<DashboardSummary | null>(null);
+  const [nw, setNw] = useState<NetWorth | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     const { start, end } = getRange(period, custom);
     try {
-      setData(await api<DashboardSummary>("/api/dashboard", { query: { start: start.toISOString(), end: end.toISOString(), tz: deviceTimeZone() } }));
+      const [d, n] = await Promise.all([
+        api<DashboardSummary>("/api/dashboard", { query: { start: start.toISOString(), end: end.toISOString(), tz: deviceTimeZone() } }),
+        api<NetWorth>("/api/net-worth").catch(() => null), // kegagalan angka tambahan tidak boleh memblokir dashboard
+      ]);
+      setData(d); setNw(n);
     } catch (error) {
       toast.error(friendlyError(error));
     }
@@ -79,12 +90,12 @@ export function DashboardView() {
 
       <Checklist onAdd={() => quickAdd()} />
 
-      {loading || !data ? <DashboardSkeleton /> : <Content data={data} periodLabel={periodLabel} onAdd={() => quickAdd()} />}
+      {loading || !data ? <DashboardSkeleton /> : <Content data={data} nw={nw} periodLabel={periodLabel} onAdd={() => quickAdd()} />}
     </div>
   );
 }
 
-function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodLabel: string; onAdd: () => void }) {
+function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw: NetWorth | null; periodLabel: string; onAdd: () => void }) {
   const t = useT();
   const isEmpty = data.recent.length === 0 && data.total_balance === 0;
   const series = useMemo(
@@ -99,24 +110,20 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
 
   return (
     <>
-      {/* Saldo utama */}
-      <section className="rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white shadow-card sm:p-6">
-        <p className="flex items-center gap-2 text-sm text-brand-100"><Wallet className="h-4 w-4" /> {t("dash.balance")}</p>
-        <p className="tabular mt-1 text-3xl font-bold sm:text-4xl"><Money value={data.total_balance} /></p>
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-xl bg-white/10 p-3">
-            <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowDownLeft className="h-3.5 w-3.5" /> {t("common.income")}</p>
-            <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg"><Money value={data.income} /></p>
-          </div>
-          <div className="rounded-xl bg-white/10 p-3">
-            <p className="flex items-center gap-1 text-xs text-brand-100"><ArrowUpRight className="h-3.5 w-3.5" /> {t("common.expense")}</p>
-            <p className="tabular mt-0.5 truncate text-base font-semibold sm:text-lg"><Money value={data.expense} /></p>
-          </div>
-        </div>
-        <p className="mt-3 text-xs text-brand-100">
-          {t("dash.net", { period: periodLabel })}{" "}
-          <b className="tabular text-white">{data.net >= 0 ? "+" : "−"}{formatRupiah(Math.abs(data.net))}</b>
-        </p>
+      {/* Kekayaan bersih: angka utama. Pocket dan tabungan tidak ditambahkan (dananya sudah ada di saldo rekening). */}
+      <section className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900" data-testid="net-worth">
+        <p className="text-sm text-slate-500">{t("dash.netWorth")}</p>
+        <p className="tabular mt-1 text-3xl font-semibold tracking-tight sm:text-4xl"><Money value={nw ? nw.net_worth : data.total_balance} /></p>
+        {nw && (
+          <p className="tabular mt-1 text-sm text-slate-500">
+            {t("dash.assets")} {formatRupiah(nw.assets.total)} · {t("dash.liabilities")} {formatRupiah(nw.liabilities.total)}
+          </p>
+        )}
+        <dl className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-3">
+          <Flow icon={ArrowDownLeft} label={t("common.income")} value={`+${formatRupiah(data.income)}`} tone="income" />
+          <Flow icon={ArrowUpRight} label={t("common.expense")} value={`−${formatRupiah(data.expense)}`} tone="expense" />
+          <Flow icon={Scale} label={t("dash.net", { period: periodLabel }).replace(/:$/, "")} value={`${data.net >= 0 ? "+" : "−"}${formatRupiah(Math.abs(data.net))}`} />
+        </dl>
       </section>
 
       {isEmpty && (
@@ -130,13 +137,17 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
         </Card>
       )}
 
-      {/* Ringkasan */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={PiggyBank} label={t("dash.saved")} value={data.savings_total} href="/tabungan" />
-        <Stat icon={HandCoins} label={t("dash.debt")} value={data.debt_payable} tone="expense" href="/utang-piutang" />
-        <Stat icon={Scale} label={t("dash.receivable")} value={data.debt_receivable} tone="income" href="/utang-piutang" />
-        <Stat icon={Receipt} label={t("dash.unpaid")} value={data.unpaid_bills} tone="warning" href="/tagihan"
-          sub={data.unpaid_bills_count ? t("dash.unpaidSub", { n: data.unpaid_bills_count }) : t("dash.none")} />
+      {/* Posisi keuangan: daftar bergaris, bukan deretan kartu */}
+      <section className="rounded-2xl border border-slate-200/70 bg-white px-5 dark:border-slate-800 dark:bg-slate-900" aria-label={t("dash.position")}>
+        <h2 className="pt-4 text-sm font-semibold">{t("dash.position")}</h2>
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          <Row icon={Wallet} label={t("dash.balance")} value={formatRupiah(data.total_balance)} href="/rekening" />
+          <Row icon={Scale} label={t("dash.receivable")} value={formatRupiah(data.debt_receivable)} tone="income" href="/utang-piutang" />
+          <Row icon={HandCoins} label={t("dash.debt")} value={formatRupiah(data.debt_payable)} tone="expense" href="/utang-piutang" />
+          <Row icon={PiggyBank} label={t("dash.saved")} value={formatRupiah(data.savings_total)} href="/tabungan" note={t("dash.savedNote")} />
+          <Row icon={Receipt} label={t("dash.unpaid")} value={formatRupiah(data.unpaid_bills)} tone="warning" href="/tagihan"
+            note={data.unpaid_bills_count ? t("dash.unpaidSub", { n: data.unpaid_bills_count }) : t("dash.none")} />
+        </ul>
       </section>
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -204,16 +215,28 @@ function Content({ data, periodLabel, onAdd }: { data: DashboardSummary; periodL
   );
 }
 
-function Stat({ icon: Icon, label, value, tone, href, sub }: {
-  icon: typeof Wallet; label: string; value: number; tone?: "income" | "expense" | "warning"; href: string; sub?: string;
-}) {
-  const color = tone === "income" ? "text-income dark:text-income-dark" : tone === "expense" ? "text-expense dark:text-expense-dark" : tone === "warning" ? "text-warning dark:text-warning-dark" : "text-brand-700 dark:text-brand-400";
+function Flow({ icon: Icon, label, value, tone }: { icon: typeof Wallet; label: string; value: string; tone?: "income" | "expense" }) {
+  const color = tone === "income" ? "text-income dark:text-income-dark" : tone === "expense" ? "text-expense dark:text-expense-dark" : "text-slate-900 dark:text-slate-100";
   return (
-    <Link href={href} className="sft-lift rounded-2xl border border-slate-200/70 bg-white p-3.5 shadow-card hover:border-brand-300 dark:border-slate-800 dark:bg-slate-900">
-      <p className="flex items-center gap-1.5 text-xs text-slate-500"><Icon className={cn("h-4 w-4", color)} /> {label}</p>
-      <p className="tabular mt-1 truncate text-lg font-bold">{formatRupiah(value)}</p>
-      {sub && <p className="mt-0.5 text-[11px] text-slate-500">{sub}</p>}
-    </Link>
+    <div className="flex items-center justify-between gap-3 border-t border-slate-100 py-2.5 first:border-t-0 sm:block sm:border-t-0 sm:py-0 dark:border-slate-800">
+      <dt className="flex items-center gap-1.5 text-xs text-slate-500"><Icon className="h-3.5 w-3.5" aria-hidden /> {label}</dt>
+      <dd className={cn("tabular text-base font-semibold sm:mt-0.5", color)}>{value}</dd>
+    </div>
+  );
+}
+
+function Row({ icon: Icon, label, value, tone, href, note }: {
+  icon: typeof Wallet; label: string; value: string; tone?: "income" | "expense" | "warning"; href: string; note?: string;
+}) {
+  const color = tone === "income" ? "text-income dark:text-income-dark" : tone === "expense" ? "text-expense dark:text-expense-dark" : tone === "warning" ? "text-warning dark:text-warning-dark" : "";
+  return (
+    <li>
+      <Link href={href} className="flex items-center gap-3 py-3 hover:text-brand-700 dark:hover:text-brand-400">
+        <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+        <span className="min-w-0 flex-1"><span className="block truncate text-sm">{label}</span>{note && <span className="block truncate text-[11px] text-slate-500">{note}</span>}</span>
+        <span className={cn("tabular text-sm font-semibold", color)}>{value}</span>
+      </Link>
+    </li>
   );
 }
 
