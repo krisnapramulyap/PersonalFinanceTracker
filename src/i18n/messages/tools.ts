@@ -21,7 +21,8 @@ export default defineMessages({
     "ai.title": "AI Assistant", "ai.auto": "Analisis otomatis bulan ini", "ai.detail": "Lihat detail →", "ai.autoNote": "Dihitung langsung dari data Anda dengan aturan tetap — bukan tebakan AI. Angka dan saran bersifat umum, bukan nasihat keuangan profesional.",
     "ai.ask": "Tanya asisten", "ai.off1": "Tanya-jawab bebas belum aktif. Pemilik aplikasi perlu mengisi", "ai.off2": "di pengaturan server. Analisis otomatis di atas tetap berfungsi tanpa AI.",
     "ai.s1": "Bagaimana kondisi keuangan saya bulan ini?", "ai.s2": "Di kategori mana saya paling boros?", "ai.s3": "Apa yang bisa dihemat bulan ini?", "ai.question": "Pertanyaan", "ai.placeholder": "mis. Kenapa pengeluaran saya naik?",
-    "ai.send": "Kirim", "ai.privacy": "Yang dikirim ke AI hanya angka ringkasan bulan ini (tanpa nama rekening, nama orang, atau keterangan transaksi). Asisten hanya membaca — tidak bisa mengubah data.",
+    "ai.send": "Kirim", "ai.privacy": "Yang dikirim ke AI hanya angka ringkasan (total per kategori, arus kas bulanan, nama toko, saldo per jenis rekening), tanpa nama rekening, nama orang, atau keterangan transaksi. Asisten hanya membaca dari alat yang dibatasi — tidak bisa mengubah data.",
+    "ai.toolsUsed": "Data dipakai: {list}", "ai.tool.category_totals": "total per kategori", "ai.tool.cashflow_by_month": "arus kas bulanan", "ai.tool.top_merchants": "toko terbesar", "ai.tool.balances_summary": "saldo per jenis rekening",
   },
   en: {
     "im.template": "File format", "im.tplAuto": "Automatic (generic format)", "im.tplAutoFound": "Automatic — detected {name}", "im.tplGeneric": "Generic format (pick columns yourself)", "im.tplMismatch": "The file does not match this format; using the generic format.",
@@ -42,6 +43,7 @@ export default defineMessages({
     "ai.title": "AI Assistant", "ai.auto": "Automatic analysis this month", "ai.detail": "View details →", "ai.autoNote": "Calculated directly from your data with fixed rules — not AI guesses. Figures and tips are general, not professional financial advice.",
     "ai.ask": "Ask the assistant", "ai.off1": "Free-form Q&A isn't enabled. The app owner needs to set", "ai.off2": "in the server settings. The automatic analysis above still works without AI.",
     "ai.s1": "How are my finances this month?", "ai.s2": "Which category am I overspending on?", "ai.s3": "What can I save on this month?", "ai.question": "Question", "ai.placeholder": "e.g. Why did my spending go up?",
-    "ai.send": "Send", "ai.privacy": "Only this month's summary figures are sent to the AI (no account names, people's names, or transaction descriptions). The assistant is read-only — it can't change your data.",
+    "ai.send": "Send", "ai.privacy": "Only summary figures are sent to the AI (category totals, monthly cash flow, merchant names, balances by account type), without account names, people's names, or transaction descriptions. The assistant only reads through restricted tools — it can't change your data.",
+    "ai.toolsUsed": "Data used: {list}", "ai.tool.category_totals": "category totals", "ai.tool.cashflow_by_month": "monthly cash flow", "ai.tool.top_merchants": "top merchants", "ai.tool.balances_summary": "balances by account type",
   },
 });
