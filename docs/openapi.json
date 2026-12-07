@@ -2333,6 +2333,127 @@
         }
       }
     },
+    "/investment-trades/{id}": {
+      "delete": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "DELETE /api/investment-trades/{id}",
+        "operationId": "delete_api_investment_trades_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/investments/{id}/prices": {
+      "get": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "GET /api/investments/{id}/prices",
+        "operationId": "get_api_investments_id_prices",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "POST /api/investments/{id}/prices",
+        "operationId": "post_api_investments_id_prices",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
     "/investments/{id}": {
       "patch": {
         "tags": [
@@ -2396,6 +2517,126 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/investments/{id}/trades": {
+      "get": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "GET /api/investments/{id}/trades",
+        "operationId": "get_api_investments_id_trades",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "POST /api/investments/{id}/trades",
+        "operationId": "post_api_investments_id_trades",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/investments/import": {
+      "post": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "POST /api/investments/import",
+        "operationId": "post_api_investments_import",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK"
@@ -4118,11 +4359,53 @@
       }
     },
     "/transactions/{id}": {
+      "get": {
+        "tags": [
+          "Transaksi"
+        ],
+        "summary": "Versi baris (untuk kontrol bentrok pada PATCH)",
+        "operationId": "get_api_transactions_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Tidak ditemukan"
+          }
+        }
+      },
       "patch": {
         "tags": [
           "Transaksi"
         ],
-        "summary": "PATCH /api/transactions/{id}",
+        "summary": "Ubah pemasukan/pengeluaran; if_version (dari GET) mencegah menimpa perubahan perangkat lain",
         "operationId": "patch_api_transactions_id",
         "parameters": [
           {
@@ -4148,18 +4431,11 @@
           "200": {
             "description": "OK"
           },
-          "400": {
-            "description": "Parameter tidak valid",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "404": {
+            "description": "Tidak ditemukan"
           },
-          "401": {
-            "description": "Belum masuk / token tidak valid"
+          "409": {
+            "description": "Sudah diubah di perangkat lain (if_version tidak cocok)"
           }
         }
       },
