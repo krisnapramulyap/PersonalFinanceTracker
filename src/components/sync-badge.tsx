@@ -20,7 +20,7 @@ export function SyncBadge({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={clickable ? syncNow : undefined}
+      onClick={clickable ? () => syncNow(true) : undefined}
       disabled={!clickable}
       aria-live="polite"
       className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium", cfg.cls, className)}

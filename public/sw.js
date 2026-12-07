@@ -1,17 +1,28 @@
 /* Service worker Smart Finance Tracker.
  * - Aset statis (/_next/static, ikon): cache-first.
  * - Halaman (navigasi): network-first, jatuh ke /offline saat tidak ada koneksi.
- * - Panggilan API Supabase & halaman terautentikasi TIDAK di-cache di sini
- *   (data keuangan pribadi hanya disimpan lokal lewat IndexedDB per akun). */
-const VERSION = "v3";
+ * - /api/* dan halaman terautentikasi TIDAK di-cache di sini (tanpa cache publik untuk data keuangan);
+ *   data offline hanya disimpan lokal lewat IndexedDB per akun dan dihapus saat keluar. */
+const VERSION = "v4"; // naikkan saat ikon/aset tak-berhash berubah agar cache lama dibuang
 const STATIC_CACHE = `sft-static-${VERSION}`;
 const PAGE_CACHE = `sft-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
 
+/* Simpan halaman /offline beserta seluruh aset /_next/static yang dipakainya, supaya halaman itu
+ * benar-benar berfungsi (tombol, gaya) saat tidak ada koneksi. */
+async function precacheOffline() {
+  const pages = await caches.open(PAGE_CACHE);
+  const res = await fetch(new Request(OFFLINE_URL, { cache: "reload" }));
+  if (!res.ok) throw new Error("offline page unavailable");
+  const html = await res.clone().text();
+  await pages.put(OFFLINE_URL, res);
+  const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s\\)]+\.(?:js|css)/g) || [])];
+  const statics = await caches.open(STATIC_CACHE);
+  await Promise.all(assets.map((a) => statics.add(a).catch(() => {})));
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(PAGE_CACHE).then((c) => c.add(new Request(OFFLINE_URL, { cache: "reload" }))).then(() => self.skipWaiting()),
-  );
+  event.waitUntil(precacheOffline().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -30,9 +41,21 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Supabase dsb. langsung ke jaringan
+  if (url.origin !== self.location.origin) return; // lintas-origin langsung ke jaringan
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/ocr/")) {
+  // Ikon/merek tak-berhash: tampilkan cache lalu perbarui di latar (stale-while-revalidate) supaya ikon baru tidak macet.
+  if (url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/")) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        const hit = await cache.match(req);
+        const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      }),
+    );
+    return;
+  }
+
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/ocr/")) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
         const hit = await cache.match(req);

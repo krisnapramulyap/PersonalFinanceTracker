@@ -5,6 +5,7 @@ import { useT } from "@/i18n/provider";
 import { emitDataChanged } from "@/lib/events";
 import { enqueueTx, idbSupported, listQueue, removeQueued, type QueuedTx } from "@/lib/offline";
 import { api } from "@/lib/api";
+import { shouldAttempt, shouldNotifyFailure } from "@/lib/sync-policy";
 
 type Status = "synced" | "pending" | "syncing" | "offline" | "error";
 
@@ -15,7 +16,8 @@ interface SyncCtx {
   status: Status;
   /** Simpan ke antrean lokal (dipakai saat offline / gagal jaringan). */
   queue: (item: QueuedTx) => Promise<void>;
-  syncNow: () => Promise<void>;
+  /** manual=true: coba juga item yang berulang kali ditolak server. */
+  syncNow: (manual?: boolean) => Promise<void>;
 }
 
 const Ctx = createContext<SyncCtx | null>(null);
@@ -72,15 +74,20 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
     try { setPending((await listQueue(userId)).length); } catch { /* abaikan */ }
   }, [userId]);
 
-  const syncNow = useCallback(async () => {
+  const syncNow = useCallback(async (manual = false) => {
     if (running.current || !idbSupported() || !navigator.onLine) return;
     running.current = true;
     setSyncing(true);
     let sent = 0;
     let failed = 0;
+    let notify = false;
     try {
       const items = (await listQueue(userId)).sort((a, b) => a.created_at.localeCompare(b.created_at));
-      for (const item of items) {
+      const due = items.filter((i) => shouldAttempt(i, manual));
+      // item yang sudah menyerah (percobaan otomatis habis) tetap dihitung sebagai galat agar terlihat
+      failed += items.length - due.length;
+      notify = shouldNotifyFailure(due.map((i) => i.attempts), manual);
+      for (const item of due) {
         try {
           await sendQueued(item);
           await removeQueued(userId, item.client_ref);
@@ -101,7 +108,7 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
       toast.success(t("sync.done", { n: sent }));
       emitDataChanged();
     }
-    if (failed > 0) toast.error(t("sync.failed", { n: failed }));
+    if (failed > 0 && notify) toast.error(t("sync.failed", { n: failed }));
   }, [userId, refreshCount, t]);
 
   useEffect(() => {
