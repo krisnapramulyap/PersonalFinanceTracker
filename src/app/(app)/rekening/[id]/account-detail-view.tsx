@@ -2,20 +2,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ArrowLeftRight, Pencil, Power, Trash2, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Pencil, Power, Scale, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { AccountForm, ACCOUNT_TYPE_LABEL } from "@/components/account-form";
 import { ACCOUNT_TYPE_ICON, IconBadge } from "@/components/category-icon";
-import { useRef2 } from "@/components/forms";
+import { AmountField, useRef2 } from "@/components/forms";
 import { AllocationSummary, PocketsSection, ReservationsSection } from "@/components/pocket-ui";
 import { TransactionModal } from "@/components/transaction-modal";
 import { TransferModal } from "@/components/transfer-modal";
 import { TxDetailModal } from "@/components/tx-detail-modal";
 import { AMOUNT_COLOR, TxLeadIcon } from "@/components/tx-row";
-import { Button, Card, ConfirmDialog, EmptyState, Skeleton } from "@/components/ui";
+import { Button, Card, ConfirmDialog, EmptyState, Modal, Skeleton } from "@/components/ui";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { useDataChanged } from "@/lib/events";
+import { adjustmentPlan } from "@/lib/adjust";
+import { emitDataChanged, useDataChanged } from "@/lib/events";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { KIND_LABEL, KIND_SIGN, type AccountBalance, type TxDetail } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
@@ -38,6 +39,7 @@ export function AccountDetailView({ id }: { id: string }) {
   const [editingTx, setEditingTx] = useState<TxDetail | null>(null);
   const [editing, setEditing] = useState<Partial<AccountBalance> | null>(null);
   const [transfer, setTransfer] = useState(false);
+  const [adjusting, setAdjusting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -113,6 +115,7 @@ export function AccountDetailView({ id }: { id: string }) {
         </dl>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Button variant="secondary" onClick={() => setTransfer(true)} disabled={!a.is_active || accounts.length < 2}><ArrowLeftRight className="h-4 w-4" /> {t("common.transfer")}</Button>
+          {a.type !== "credit" && <Button variant="secondary" data-testid="adjust-open" onClick={() => setAdjusting(true)} disabled={!a.is_active}><Scale className="h-4 w-4" /> {t("acc.adjust")}</Button>}
           <Button variant="secondary" onClick={toggleActive}><Power className="h-4 w-4" /> {a.is_active ? t("acc.deactivate") : t("acc.activate")}</Button>
           <Button variant="secondary" className="col-span-2 text-red-600 sm:col-span-1" onClick={() => setDeleting(true)}><Trash2 className="h-4 w-4" /> {t("common.delete")}</Button>
         </div>
@@ -153,6 +156,7 @@ export function AccountDetailView({ id }: { id: string }) {
       <TxDetailModal tx={selected} onClose={() => setSelected(null)} onEdit={(tx) => { setSelected(null); setEditingTx(tx); }} />
       <TransactionModal open={!!editingTx} editTx={editingTx} onClose={() => setEditingTx(null)} />
       <AccountForm value={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
+      <AdjustModal open={adjusting} account={a} onClose={() => setAdjusting(false)} onDone={() => { setAdjusting(false); emitDataChanged(); load(); }} />
       <TransferModal open={transfer} onClose={() => setTransfer(false)} accounts={accounts} pockets={pockets} defaultFrom={id} onDone={load} />
       <ConfirmDialog open={deleting} danger loading={busy} title={t("acc.deleteTitle", { name: a.name })} confirmLabel={t("common.delete")}
         message={a.tx_count > 0 ? t("acc.deleteUsed") : t("acc.deleteUnused")}
@@ -167,5 +171,38 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: str
       <dt className="truncate text-xs text-slate-500">{label}</dt>
       <dd className={cn("tabular truncate font-semibold", tone)}>{formatRupiah(value)}</dd>
     </div>
+  );
+}
+
+function AdjustModal({ open, account, onClose, onDone }: { open: boolean; account: AccountBalance; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const [actual, setActual] = useState(0);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open) setActual(Math.max(0, Number(account.balance))); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
+  const plan = adjustmentPlan({ balance: Number(account.balance), initial_balance: Number(account.initial_balance), pockets_total: Number(account.pockets_total ?? 0) }, actual);
+  async function save() {
+    if (plan.diff === 0) return onClose();
+    setBusy(true);
+    try {
+      await api(`/api/accounts/${account.id}`, { method: "PATCH", body: { initial_balance: plan.newInitial } });
+      toast.success(t("acc.adjust.done"));
+      onDone();
+    } catch (e) { toast.error(friendlyError(e)); }
+    setBusy(false);
+  }
+  return (
+    <Modal open={open} onClose={onClose} title={t("acc.adjust.title", { name: account.name })}>
+      <div className="space-y-4" data-testid="adjust-form">
+        <p className="text-sm text-slate-600 dark:text-slate-300">{t("acc.adjust.intro")}</p>
+        <p className="tabular text-sm">{t("acc.adjust.current")}: <b>{formatRupiah(account.balance)}</b></p>
+        <AmountField id="adj-actual" label={t("acc.adjust.actual")} value={actual} onChange={setActual} autoFocus />
+        <p data-testid="adjust-diff" className={cn("tabular text-sm font-semibold", plan.diff > 0 && "text-income dark:text-income-dark", plan.diff < 0 && "text-expense dark:text-expense-dark")}>
+          {plan.diff === 0 ? t("acc.adjust.same") : t("acc.adjust.diff", { amt: `${plan.diff > 0 ? "+" : "−"}${formatRupiah(Math.abs(plan.diff))}` })}
+        </p>
+        {plan.overallocated > 0 && <p className="text-sm text-warning dark:text-warning-dark">{t("acc.adjust.over", { amt: formatRupiah(plan.overallocated) })}</p>}
+        <p className="text-xs text-slate-500">{t("acc.adjust.note")}</p>
+        <Button className="w-full" onClick={save} loading={busy} disabled={plan.diff === 0} data-testid="adjust-save">{t("acc.adjust.save")}</Button>
+      </div>
+    </Modal>
   );
 }
