@@ -2,7 +2,7 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
-    "tx.title": "Transaksi", "tx.searchPh": "Cari keterangan, toko, catatan…", "tx.searchAria": "Cari transaksi",
+    "tx.title": "Transaksi", "tx.searchPh": "Cari keterangan, toko, catatan…", "tx.searchAria": "Cari transaksi", "tx.filters": "Filter transaksi",
     "tx.f.debt": "Utang", "tx.from": "Dari tanggal", "tx.to": "Sampai tanggal",
     "tx.filterAccount": "Filter rekening", "tx.allAccounts": "Semua rekening", "tx.filterCategory": "Filter kategori", "tx.allCategories": "Semua kategori",
     "tx.in": "masuk", "tx.out": "keluar", "tx.noMatch": "Tidak ada transaksi yang cocok", "tx.noMatchDesc": "Coba ubah filter atau kata pencarian.",
@@ -16,7 +16,7 @@ export default defineMessages({
     "txd.deleteTitle": "Hapus transaksi?", "txd.deleteMsg": "Saldo rekening akan dihitung ulang otomatis. Tindakan ini tidak dapat dibatalkan.",
   },
   en: {
-    "tx.title": "Transactions", "tx.searchPh": "Search description, merchant, note…", "tx.searchAria": "Search transactions",
+    "tx.title": "Transactions", "tx.searchPh": "Search description, merchant, note…", "tx.searchAria": "Search transactions", "tx.filters": "Transaction filters",
     "tx.f.debt": "Debts", "tx.from": "From date", "tx.to": "To date",
     "tx.filterAccount": "Filter by account", "tx.allAccounts": "All accounts", "tx.filterCategory": "Filter by category", "tx.allCategories": "All categories",
     "tx.in": "in", "tx.out": "out", "tx.noMatch": "No matching transactions", "tx.noMatchDesc": "Try changing the filters or search term.",

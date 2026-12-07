@@ -5,7 +5,7 @@ import { formatDateTime, formatRupiah } from "@/lib/format";
 import { KIND_LABEL, KIND_SIGN, type RecentTx, type TxKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const AMOUNT_COLOR: Record<TxKind, string> = {
+export const AMOUNT_COLOR: Record<TxKind, string> = {
   income: "text-income dark:text-income-dark",
   expense: "text-expense dark:text-expense-dark",
   transfer_in: "text-transfer dark:text-transfer-dark",
