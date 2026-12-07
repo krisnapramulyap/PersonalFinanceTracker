@@ -1,4 +1,5 @@
 "use client";
+import { useUserAiActive } from "@/lib/ai-key";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Bot, CheckCircle2, Info, OctagonAlert, Send, Sparkles } from "lucide-react";
@@ -23,7 +24,9 @@ const SUGGESTIONS: MsgKey[] = ["ai.s1", "ai.s2", "ai.s3"];
 export function AssistantView() {
   const t = useT();
   const [insights, setInsights] = useState<Insight[] | null>(null);
-  const [aiEnabled, setAiEnabled] = useState(false);
+  const [serverAi, setAiEnabled] = useState(false);
+  const userAi = useUserAiActive();
+  const aiEnabled = serverAi || userAi;
   const [question, setQuestion] = useState("");
   const [chat, setChat] = useState<{ q: string; a: string }[]>([]);
   const [asking, setAsking] = useState(false);
