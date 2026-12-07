@@ -11,7 +11,7 @@ import { AllocationSummary, PocketsSection, ReservationsSection } from "@/compon
 import { TransactionModal } from "@/components/transaction-modal";
 import { TransferModal } from "@/components/transfer-modal";
 import { TxDetailModal } from "@/components/tx-detail-modal";
-import { TxLeadIcon } from "@/components/tx-row";
+import { AMOUNT_COLOR, TxLeadIcon } from "@/components/tx-row";
 import { Button, Card, ConfirmDialog, EmptyState, Skeleton } from "@/components/ui";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
@@ -97,7 +97,7 @@ export function AccountDetailView({ id }: { id: string }) {
         <button onClick={() => setEditing(a)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800" aria-label={t("acc.editAria")}><Pencil className="h-4 w-4" /></button>
       </div>
 
-      <Card>
+      <section data-testid="acc-detail-head" className="space-y-4 border-b border-slate-200/70 pb-5 dark:border-slate-800">
         <div className="flex items-center gap-3">
           <IconBadge icon={ACCOUNT_TYPE_ICON[a.type]} color={a.color} size="lg" />
           <div className="min-w-0">
@@ -105,32 +105,32 @@ export function AccountDetailView({ id }: { id: string }) {
             <p className="tabular text-2xl font-bold">{formatRupiah(a.balance)}</p>
           </div>
         </div>
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <Stat label={t("acc.statInitial")} value={a.initial_balance} />
           <Stat label={t("common.income")} value={s.income} tone="text-income dark:text-income-dark" />
           <Stat label={t("common.expense")} value={s.expense} tone="text-expense dark:text-expense-dark" />
           <Stat label={t("acc.statTransfer")} value={Number(s.transfer_in) - Number(s.transfer_out)} tone="text-transfer dark:text-transfer-dark" />
         </dl>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Button variant="secondary" onClick={() => setTransfer(true)} disabled={!a.is_active || accounts.length < 2}><ArrowLeftRight className="h-4 w-4" /> {t("common.transfer")}</Button>
           <Button variant="secondary" onClick={toggleActive}><Power className="h-4 w-4" /> {a.is_active ? t("acc.deactivate") : t("acc.activate")}</Button>
           <Button variant="secondary" className="col-span-2 text-red-600 sm:col-span-1" onClick={() => setDeleting(true)}><Trash2 className="h-4 w-4" /> {t("common.delete")}</Button>
         </div>
-      </Card>
+      </section>
 
       {a.type === "credit" ? (
-        <Card><ReservationsSection account={a} accounts={accounts} pockets={pockets} /></Card>
+        <section data-testid="acc-detail-pockets" className="border-b border-slate-200/70 pb-5 dark:border-slate-800"><ReservationsSection account={a} accounts={accounts} pockets={pockets} /></section>
       ) : (
-        <Card className="space-y-4">
+        <section data-testid="acc-detail-pockets" className="space-y-4 border-b border-slate-200/70 pb-5 dark:border-slate-800">
           <AllocationSummary account={a} />
           <PocketsSection account={a} pockets={pockets.filter((p) => p.account_id === a.id)} onChanged={load} />
-        </Card>
+        </section>
       )}
 
       <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("acc.history", { n: total })}</h2>
-      <Card className="p-0 sm:p-0">
+      <div data-testid="acc-detail-history">
         {rows.length === 0 ? <EmptyState icon={<Wallet className="h-5 w-5" />} title={t("acc.noTx")} /> : (
-          <ul className="divide-y divide-slate-100 px-3 dark:divide-slate-800">
+          <ul className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
             {rows.map((tx) => (
               <li key={tx.id}>
                 <button onClick={() => setSelected(tx)} className="flex w-full items-center gap-3 py-3 text-left">
@@ -139,7 +139,7 @@ export function AccountDetailView({ id }: { id: string }) {
                     <p className="truncate text-sm font-medium">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
                     <p className="truncate text-xs text-slate-500">{t(KIND_LABEL[tx.kind])} · {formatDateTime(tx.occurred_at)}</p>
                   </div>
-                  <p className={cn("tabular shrink-0 text-sm font-semibold", KIND_SIGN[tx.kind] > 0 ? "text-income dark:text-income-dark" : "text-expense dark:text-expense-dark")}>
+                  <p className={cn("tabular shrink-0 text-sm font-semibold", AMOUNT_COLOR[tx.kind])}>
                     {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{formatRupiah(tx.amount)}
                   </p>
                 </button>
@@ -147,7 +147,7 @@ export function AccountDetailView({ id }: { id: string }) {
             ))}
           </ul>
         )}
-      </Card>
+      </div>
       {rows.length < total && <Button variant="secondary" className="w-full" onClick={more}>{t("acc.more", { n: total - rows.length })}</Button>}
 
       <TxDetailModal tx={selected} onClose={() => setSelected(null)} onEdit={(tx) => { setSelected(null); setEditingTx(tx); }} />
