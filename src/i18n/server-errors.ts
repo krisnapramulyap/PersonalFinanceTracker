@@ -92,6 +92,7 @@ export const EXACT_EN: Record<string, string> = {
   "Langganan tidak ditemukan.": "Subscription not found.",
   "Target tidak ditemukan.": "Goal not found.",
   "Aset tidak ditemukan.": "Asset not found.",
+  "Data kartu hanya bisa dicatat pada rekening bertipe Kartu kredit.": "Card details can only be recorded on a Credit card account.",
   "Nama aset wajib diisi": "Asset name is required.",
   "Posisi investasi hanya bisa dicatat pada rekening bertipe Investasi.": "Holdings can only be recorded on an Investment account.",
   "Rekening tidak ditemukan.": "Account not found.",
