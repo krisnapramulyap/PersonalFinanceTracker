@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button, Field, Input, Select } from "@/components/ui";
 import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
+import { api } from "@/lib/api";
 import { aiDisabledByUser, clearAiKey, getAiKey, getAiModel, maskKey, saveAiKey, setAiDisabled, setAiModel } from "@/lib/ai-key";
 
 type Status = "none" | "ok" | "invalid_key" | "rate_limited" | "quota_exceeded" | "model_unavailable" | "failed" | "checking";
@@ -24,9 +25,14 @@ export function AiSettingsView() {
   const [models, setModels] = useState<string[]>([]);
   const [off, setOff] = useState(false);
   const [status, setStatus] = useState<Status>("none");
+  const [vault, setVault] = useState<{ available: boolean; stored: boolean; hint: string | null }>({ available: false, stored: false, hint: null });
+  const [remember, setRemember] = useState(false);
 
   useEffect(() => {
     setSaved(getAiKey()); setModel(getAiModel() || DEFAULT_MODEL); setOff(aiDisabledByUser());
+    api<{ available: boolean; stored: boolean; hint: string | null; model: string | null }>("/api/ai/key").then((v) => {
+      setVault(v); if (v.stored && v.model && !getAiModel()) setModel(v.model);
+    }).catch(() => {});
   }, []);
 
   async function check(key: string, mdl: string) {
@@ -47,11 +53,15 @@ export function AiSettingsView() {
     const st = await check(key, model);
     if (st === "invalid_key") return toast.error(t("aiset.st.invalid"));
     saveAiKey(key, model); // disimpan di sesi tab ini saja
+    if (remember && vault.available) {
+      try { const v = await api<{ available: boolean; stored: boolean; hint: string | null }>("/api/ai/key", { method: "PUT", body: { key, model } }); setVault(v); toast.success(t("aiset.serverSaved")); }
+      catch { toast.error(t("aiset.serverFailed")); }
+    }
     setSaved(key); setInput(""); setShow(false); setOff(false); setAiDisabled(false);
     toast.success(t("aiset.saved"));
   }
   async function retest() { const k = getAiKey(); if (k) await check(k, model); }
-  function remove() { clearAiKey(); setSaved(null); setInput(""); setModels([]); setStatus("none"); setOff(false); toast.success(t("aiset.removed")); }
+  function remove() { if (vault.stored) api("/api/ai/key", { method: "DELETE" }).then(() => setVault((v) => ({ ...v, stored: false, hint: null }))).catch(() => {}); clearAiKey(); setSaved(null); setInput(""); setModels([]); setStatus("none"); setOff(false); toast.success(t("aiset.removed")); }
   function toggle() { const next = !off; setAiDisabled(next); setOff(next); }
   function pickModel(m: string) { setModel(m); setAiModel(m); }
 
@@ -65,7 +75,7 @@ export function AiSettingsView() {
 
       <section data-testid="ai-status" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
         <p className="text-sm text-slate-500">{t("aiset.statusLabel")}</p>
-        <p className="mt-1 text-base font-semibold" aria-live="polite">{saved ? (active ? t("aiset.active") : t("aiset.off")) : t("aiset.notConfigured")}</p>
+        <p className="mt-1 text-base font-semibold" aria-live="polite">{saved ? (active ? t("aiset.active") : t("aiset.off")) : vault.stored ? t("aiset.storedOnServer") : t("aiset.notConfigured")}</p>
         {saved && <p className="mt-1 text-xs text-slate-500">{t("aiset.key")}: <span className="tabular" data-testid="ai-masked">{maskKey(saved)}</span> · {t(STATUS_LABEL[status])}</p>}
         <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{t("aiset.optional")}</p>
       </section>
@@ -83,11 +93,18 @@ export function AiSettingsView() {
             {[...new Set([model, DEFAULT_MODEL, ...models])].map((m) => <option key={m} value={m}>{m}</option>)}
           </Select>
         </Field>
+        {vault.available ? (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" data-testid="ai-remember" className="mt-1" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <span>{t("aiset.remember")}<span className="block text-xs text-slate-500">{t("aiset.rememberHint")}</span></span>
+          </label>
+        ) : <p className="text-xs text-slate-500">{t("aiset.serverOff")}</p>}
+        {vault.stored && <p data-testid="ai-server-stored" className="text-xs text-slate-500">{t("aiset.storedOnServer")}: <span className="tabular">••••{vault.hint}</span></p>}
         <div className="flex flex-wrap gap-2">
           <Button onClick={saveAndTest} disabled={!input.trim() || status === "checking"} loading={status === "checking" && !!input.trim()} data-testid="ai-save">{t("aiset.saveTest")}</Button>
           {saved && <Button variant="secondary" onClick={retest} disabled={status === "checking"}>{t("aiset.test")}</Button>}
           {saved && <Button variant="secondary" onClick={toggle}>{off ? t("aiset.enable") : t("aiset.disable")}</Button>}
-          {saved && <Button variant="secondary" className="text-red-600" onClick={remove} data-testid="ai-remove">{t("aiset.remove")}</Button>}
+          {(saved || vault.stored) && <Button variant="secondary" className="text-red-600" onClick={remove} data-testid="ai-remove">{t("aiset.remove")}</Button>}
         </div>
         {status !== "none" && status !== "checking" && <p data-testid="ai-test-result" className="text-sm" role="status">{t(STATUS_LABEL[status])}</p>}
       </section>

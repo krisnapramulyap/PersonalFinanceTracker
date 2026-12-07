@@ -132,6 +132,9 @@ export const EXACT_EN: Record<string, string> = {
   // AI
   "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.": "The AI assistant isn't enabled (GEMINI_API_KEY isn't set). The automatic analysis is still available.",
   "Terlalu banyak pertanyaan. Coba lagi sebentar.": "Too many questions. Try again shortly.",
+  "Format kunci tidak valid.": "Invalid key format.",
+  "Penyimpanan kunci di server belum diaktifkan.": "Server-side key storage is not enabled.",
+  "Terlalu banyak permintaan. Coba lagi sebentar.": "Too many requests. Try again shortly.",
   "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.": "The AI assistant can't be reached right now. Try again later.",
   // zod
   "Nama tagihan wajib diisi": "Bill name is required",

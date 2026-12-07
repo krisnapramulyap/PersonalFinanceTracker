@@ -1,6 +1,7 @@
 import { getLocale } from "@/i18n/server";
 import { z } from "zod";
-import { aiEnabled, geminiJson, geminiText, rateLimited, userAiConfig } from "@/lib/ai/gemini";
+import { aiConfigFor } from "@/server/ai-vault";
+import { aiEnabled, geminiJson, geminiText, rateLimited } from "@/lib/ai/gemini";
 import { normalizePlan, PLAN_SCHEMA } from "@/lib/ai-tools";
 import { runAiTool } from "@/server/ai-tools";
 import { collectInsightInput } from "@/server/insights-data";
@@ -18,7 +19,7 @@ const Ask = z.object({
  * (tanpa nama rekening, nama orang, atau keterangan transaksi), dan AI tidak punya akses untuk mengubah data.
  */
 export const POST = route(async ({ req, user, q }) => {
-  const cfg = userAiConfig(req);
+  const cfg = await aiConfigFor(req, user.id);
   if (!aiEnabled(cfg)) throw new HttpError(501, "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.");
   if (rateLimited(user.id, 10)) throw new HttpError(429, "Terlalu banyak pertanyaan. Coba lagi sebentar.");
   const { question, tz } = await body(req, Ask);
