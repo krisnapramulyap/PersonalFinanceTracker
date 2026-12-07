@@ -35,9 +35,12 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.goto(BASE + "/dashboard").catch(() => {});
   const body = await p.locator("body").innerText();
   ok(/offline|koneksi|internet/i.test(body), "navigasi offline menampilkan halaman offline");
-  ok(!/Rp\s?\d/.test(body), "halaman offline tidak menampilkan nominal keuangan");
+  const outside = await p.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll("[data-testid=offline-snapshot]").forEach((e) => e.remove()); return c.innerText || c.textContent || ""; });
+  ok(!/Rp\s?\d/.test(outside), "nominal hanya muncul di cuplikan berlabel (baca-saja), tidak di bagian lain halaman offline");
   await ctx.setOffline(false);
-  await p.goto(BASE + "/dashboard");
+  // halaman offline mengalihkan sendiri ke /dashboard saat online; hindari balapan dengan goto
+  await p.goto(BASE + "/dashboard").catch(() => {});
+  await p.waitForURL("**/dashboard", { timeout: 15000 });
   await p.waitForSelector("h1, [data-testid=net-worth]", { timeout: 15000 });
   ok(true, "pulih saat online");
   ok(errors.length === 0, "tanpa galat halaman " + errors.join("|"));

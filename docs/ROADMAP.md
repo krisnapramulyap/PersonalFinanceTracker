@@ -19,3 +19,7 @@ Status: ✅ selesai · 🔄 berjalan · ⏳ belum
 | 12 | QA & rilis: regresi keuangan, visual, aksesibilitas, keamanan, performa | ⏳ |
 
 Aturan lintas fase: tanpa migrasi produksi atau deploy produksi tanpa persetujuan; tanpa bangun ulang; fitur AI selalu opsional dengan fallback manual.
+
+## Catatan Phase 10 (PWA/offline)
+- Selesai: SW v4, precache halaman offline + asetnya, retry antrean terbatas, **cuplikan baca-saja** (saldo/kekayaan bersih, pemasukan/pengeluaran bulan berjalan, transaksi terakhir) di layar offline, bercap waktu, di IndexedDB per ruang dan dihapus saat keluar. Tidak ada halaman/API keuangan di Cache Storage SW.
+- Belum: halaman aplikasi penuh saat offline (navigasi offline selalu ke layar cuplikan), suntingan offline, penanganan konflik antar perangkat (`if_version`), background sync, pembaruan SW dengan prompt muat ulang.

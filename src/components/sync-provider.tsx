@@ -3,7 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { useT } from "@/i18n/provider";
 import { emitDataChanged } from "@/lib/events";
-import { enqueueTx, idbSupported, listQueue, removeQueued, type QueuedTx } from "@/lib/offline";
+import { enqueueTx, idbSupported, LAST_USER_KEY, listQueue, removeQueued, snapSet, type QueuedTx } from "@/lib/offline";
+import { deviceTimeZone, getRange } from "@/lib/periods";
+import { useDataChanged } from "@/lib/events";
 import { api } from "@/lib/api";
 import { shouldAttempt, shouldNotifyFailure } from "@/lib/sync-policy";
 
@@ -68,6 +70,24 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
   const [syncing, setSyncing] = useState(false);
   const [hasError, setHasError] = useState(false);
   const running = useRef(false);
+  const lastSnap = useRef(0);
+
+  /** Simpan cuplikan baca-saja (bulan berjalan) untuk layar offline. Paling sering sekali per 60 dtk. */
+  const refreshSnapshot = useCallback(async (force = false) => {
+    if (!idbSupported() || !navigator.onLine) return;
+    if (!force && Date.now() - lastSnap.current < 60_000) return;
+    lastSnap.current = Date.now();
+    try { localStorage.setItem(LAST_USER_KEY, userId); } catch { /* mode privat */ }
+    try {
+      const r = getRange("month");
+      const [d, nw] = await Promise.all([
+        api("/api/dashboard", { query: { start: r.start.toISOString(), end: r.end.toISOString(), tz: deviceTimeZone() } }),
+        api("/api/net-worth").catch(() => null),
+      ]);
+      await snapSet(userId, "dashboard", d);
+      if (nw) await snapSet(userId, "net-worth", nw);
+    } catch { /* gagal diam-diam; cuplikan lama tetap ada */ }
+  }, [userId]);
 
   const refreshCount = useCallback(async () => {
     if (!idbSupported()) return;
@@ -114,17 +134,19 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
   useEffect(() => {
     setOnline(navigator.onLine);
     refreshCount().then(() => syncNow());
-    const up = () => { setOnline(true); syncNow(); };
+    refreshSnapshot(true);
+    const up = () => { setOnline(true); syncNow(); refreshSnapshot(true); };
     const down = () => setOnline(false);
     window.addEventListener("online", up);
     window.addEventListener("offline", down);
-    const timer = setInterval(() => syncNow(), 60_000); // jaga-jaga bila event online terlewat
+    const timer = setInterval(() => { syncNow(); refreshSnapshot(); }, 60_000); // jaga-jaga bila event online terlewat
     return () => {
       window.removeEventListener("online", up);
       window.removeEventListener("offline", down);
       clearInterval(timer);
     };
-  }, [refreshCount, syncNow]);
+  }, [refreshCount, syncNow, refreshSnapshot]);
+  useDataChanged(() => { refreshSnapshot(true); });
 
   const queue = useCallback(async (item: QueuedTx) => {
     await enqueueTx(userId, item);

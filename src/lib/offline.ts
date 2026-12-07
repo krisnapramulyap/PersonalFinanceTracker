@@ -86,3 +86,19 @@ export async function clearLocalData(userId: string) {
 }
 
 export type RefData = { accounts: AccountBalance[]; categories: Category[]; pockets: Pocket[] };
+
+/**
+ * Cuplikan baca-saja untuk layar offline (data terakhir yang berhasil dimuat).
+ * Disimpan di IndexedDB per ruang (sama seperti antrean), tidak pernah di Cache Storage/service worker,
+ * dan ikut terhapus saat keluar (clearLocalData). Selalu bercap waktu agar tidak tampak seperti data terbaru.
+ */
+export type SnapKey = "dashboard" | "net-worth";
+export interface Snap<T> { at: string; data: T }
+export const LAST_USER_KEY = "sft-last-data-id";
+
+export async function snapSet(userId: string, key: SnapKey, data: unknown) {
+  try { await tx(userId, "cache", "readwrite", (s) => s.put({ at: new Date().toISOString(), data } satisfies Snap<unknown>, `snap:${key}`)); } catch { /* opsional */ }
+}
+export async function snapGet<T>(userId: string, key: SnapKey): Promise<Snap<T> | undefined> {
+  try { return await tx<Snap<T> | undefined>(userId, "cache", "readonly", (s) => s.get(`snap:${key}`)); } catch { return undefined; }
+}
