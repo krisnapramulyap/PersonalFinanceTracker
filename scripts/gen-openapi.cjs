@@ -40,6 +40,8 @@ const OVERRIDES = {
       { name: "offset", in: "query", schema: { type: "integer", minimum: 0 } }, { name: "limit", in: "query", schema: { type: "integer", minimum: 1, maximum: 100, default: 40 } },
     ],
   },
+  "GET /api/transactions/{id}": { summary: "Versi baris (untuk kontrol bentrok pada PATCH)", responses: { 200: { description: "OK", content: json({ type: "object", properties: { id: { type: "string", format: "uuid" }, version: { type: "string" } } }) }, 404: { description: "Tidak ditemukan" } } },
+  "PATCH /api/transactions/{id}": { summary: "Ubah pemasukan/pengeluaran; if_version (dari GET) mencegah menimpa perubahan perangkat lain", responses: { 200: { description: "OK" }, 404: { description: "Tidak ditemukan" }, 409: { description: "Sudah diubah di perangkat lain (if_version tidak cocok)" } } },
   "POST /api/entries": { summary: "Catat transaksi (idempoten lewat client_ref)" },
   "GET /api/accounts": { summary: "Daftar rekening beserta saldo turunan" },
   "POST /api/ai/ask": { summary: "Tanya Analis Keuangan AI (baca-saja; kunci Gemini milik pengguna lewat header x-ai-key)", parameters: [{ name: "x-ai-key", in: "header", required: false, schema: { type: "string" } }, { name: "x-ai-model", in: "header", required: false, schema: { type: "string" } }] },
