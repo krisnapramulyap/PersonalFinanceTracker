@@ -12,7 +12,7 @@ import type { AccountBalance, AccountType } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, MsgKey> = {
-  cash: "acctype.cash", bank: "acctype.bank", ewallet: "acctype.ewallet", savings: "acctype.savings", credit: "acctype.credit", other: "acctype.other",
+  cash: "acctype.cash", bank: "acctype.bank", ewallet: "acctype.ewallet", savings: "acctype.savings", credit: "acctype.credit", investment: "acctype.investment", other: "acctype.other",
 };
 const COLORS = ["#059669", "#0ea5e9", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#ef4444", "#f97316", "#eab308", "#64748b"];
 

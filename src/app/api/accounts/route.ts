@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 
 const Account = z.object({
   name: z.string().trim().min(1, "Nama rekening wajib diisi").max(60),
-  type: z.enum(["cash", "bank", "ewallet", "savings", "credit", "other"]),
+  type: z.enum(["cash", "bank", "ewallet", "savings", "credit", "investment", "other"]),
   icon: z.string().max(40).default("wallet"),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Warna tidak valid").default("#059669"),
   initial_balance: z.number().finite().min(-1e12).max(1e12).default(0),

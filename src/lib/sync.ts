@@ -2,6 +2,7 @@
 export const SYNC_TABLES = [
   "accounts", "categories", "transactions", "transfers", "pockets", "pocket_movements", "pocket_schedules",
   "cc_reservations", "budgets", "savings_goals", "savings_movements", "debts", "debt_payments", "bills", "subscriptions",
+  "investment_holdings",
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 

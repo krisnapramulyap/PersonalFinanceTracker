@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 
 const Patch = z.object({
   name: z.string().trim().min(1, "Nama rekening wajib diisi").max(60).optional(),
-  type: z.enum(["cash", "bank", "ewallet", "savings", "credit", "other"]).optional(),
+  type: z.enum(["cash", "bank", "ewallet", "savings", "credit", "investment", "other"]).optional(),
   icon: z.string().max(40).optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Warna tidak valid").optional(),
   initial_balance: z.number().finite().min(-1e12).max(1e12).optional(),
