@@ -122,14 +122,14 @@ export function ReportsView() {
 
       {!data ? <Skeleton className="h-64" /> : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Card><p className="text-xs text-slate-500">{t("common.income")}</p><p className="tabular mt-1 truncate text-lg font-bold text-income dark:text-income-dark">{formatRupiah(tot!.income)}</p><Delta cur={tot!.income} prev={data.previous.income} goodWhenUp /></Card>
-            <Card><p className="text-xs text-slate-500">{t("common.expense")}</p><p className="tabular mt-1 truncate text-lg font-bold text-expense dark:text-expense-dark">{formatRupiah(tot!.expense)}</p><Delta cur={tot!.expense} prev={data.previous.expense} goodWhenUp={false} /></Card>
-            <Card><p className="text-xs text-slate-500">{t("rp.diff")}</p><p className={cn("tabular mt-1 truncate text-lg font-bold", tot!.net < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(tot!.net)}</p><p className="mt-1 text-xs text-slate-500">{tot!.savings_rate === null ? "—" : t("rp.ofIncome", { pct: tot!.savings_rate.toFixed(0) })}</p></Card>
-            <Card><p className="text-xs text-slate-500">{t("rp.avgDaily")}</p><p className="tabular mt-1 truncate text-lg font-bold">{formatRupiah(Math.round(tot!.avg_daily_expense))}</p><p className="mt-1 text-xs text-slate-500">{t("tx.count", { n: tot!.tx_count })}</p></Card>
+          <div data-testid="rp-kpi" className="grid grid-cols-2 gap-x-4 gap-y-5 border-b border-slate-200/70 pb-5 lg:grid-cols-4 dark:border-slate-800">
+            <div className="min-w-0"><p className="text-xs text-slate-500">{t("common.income")}</p><p className="tabular mt-1 truncate text-lg font-bold text-income dark:text-income-dark">{formatRupiah(tot!.income)}</p><Delta cur={tot!.income} prev={data.previous.income} goodWhenUp /></div>
+            <div className="min-w-0"><p className="text-xs text-slate-500">{t("common.expense")}</p><p className="tabular mt-1 truncate text-lg font-bold text-expense dark:text-expense-dark">{formatRupiah(tot!.expense)}</p><Delta cur={tot!.expense} prev={data.previous.expense} goodWhenUp={false} /></div>
+            <div className="min-w-0"><p className="text-xs text-slate-500">{t("rp.diff")}</p><p className={cn("tabular mt-1 truncate text-lg font-bold", tot!.net < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(tot!.net)}</p><p className="mt-1 text-xs text-slate-500">{tot!.savings_rate === null ? "—" : t("rp.ofIncome", { pct: tot!.savings_rate.toFixed(0) })}</p></div>
+            <div className="min-w-0"><p className="text-xs text-slate-500">{t("rp.avgDaily")}</p><p className="tabular mt-1 truncate text-lg font-bold">{formatRupiah(Math.round(tot!.avg_daily_expense))}</p><p className="mt-1 text-xs text-slate-500">{t("tx.count", { n: tot!.tx_count })}</p></div>
           </div>
 
-          <Card>
+          <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800">
             <CardTitle>{t("rp.download")}</CardTitle>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <Button variant="secondary" onClick={() => download("xlsx")} loading={busy === "xlsx"}><FileSpreadsheet className="h-4 w-4" /> Excel (.xlsx)</Button>
@@ -137,23 +137,23 @@ export function ReportsView() {
               <Button variant="secondary" onClick={pdf} loading={busy === "pdf"}><FileDown className="h-4 w-4" /> PDF</Button>
             </div>
             <p className="mt-2 text-xs text-slate-500">{t("rp.downloadNote")}</p>
-          </Card>
+          </section>
 
-          {empty ? <Card><EmptyState icon={<FileText className="h-6 w-6" />} title={t("rp.empty")} /></Card> : (
+          {empty ? <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800"><EmptyState icon={<FileText className="h-6 w-6" />} title={t("rp.empty")} /></section> : (
             <>
-              <Card>
+              <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800">
                 <CardTitle>{data.granularity === "day" ? t("rp.perDay") : t("rp.perMonth")}</CardTitle>
                 <div className="h-64">
                   <IncomeExpenseBar data={chart} incomeName={t("common.income")} expenseName={t("common.expense")} animate={false} />
                 </div>
-              </Card>
+              </section>
 
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <CategoryCard title={t("rp.expByCat")} rows={data.expense_by_category} />
                 <CategoryCard title={t("rp.incByCat")} rows={data.income_by_category} />
               </div>
 
-              <Card>
+              <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800">
                 <CardTitle>{t("rp.perAccount")}</CardTitle>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[30rem] text-sm">
@@ -165,10 +165,10 @@ export function ReportsView() {
                     </tbody>
                   </table>
                 </div>
-              </Card>
+              </section>
 
               {data.top_expenses.length > 0 && (
-                <Card>
+                <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800">
                   <CardTitle>{t("rp.topExpenses")}</CardTitle>
                   <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                     {data.top_expenses.map((x) => (
@@ -178,7 +178,7 @@ export function ReportsView() {
                       </li>
                     ))}
                   </ul>
-                </Card>
+                </section>
               )}
             </>
           )}
@@ -191,7 +191,7 @@ export function ReportsView() {
 function CategoryCard({ title, rows }: { title: string; rows: ReportData["expense_by_category"] }) {
   if (!rows.length) return null;
   return (
-    <Card>
+    <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800">
       <CardTitle>{title}</CardTitle>
       <div className="h-44">
         <CategoryDonut data={rows.map((r) => ({ name: r.name, total: Number(r.total), color: r.color }))} inner="55%" outer="85%" animate={false} />
@@ -206,6 +206,6 @@ function CategoryCard({ title, rows }: { title: string; rows: ReportData["expens
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   );
 }
