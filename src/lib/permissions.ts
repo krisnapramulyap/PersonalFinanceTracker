@@ -14,7 +14,8 @@ export function normalizePermissions(raw: unknown): Permissions {
 
 /** Bagian aplikasi untuk sebuah rute API (hanya untuk pemeriksaan tulis). null = tidak dibatasi izin. */
 export function areaOfApi(pathname: string): Area | "owner-only" | null {
-  const p = pathname.replace(/\/+$/, "");
+  // /api/v1/* adalah alias /api/* (lihat next.config.ts); izin identik
+  const p = pathname.replace(/\/+$/, "").replace(/^\/api\/v1(?=\/)/, "/api");
   if (p === "/api/backup/restore" || p === "/api/preferences") return "owner-only";
   if (/^\/api\/(entries|transactions|attachments)(\/|$)/.test(p) || /^\/api\/import\/(commit|[0-9a-f-]{36})$/.test(p)) return "transactions";
   if (/^\/api\/(accounts|pockets|pocket-schedules|allocations|reservations)(\/|$)/.test(p)) return "accounts";
