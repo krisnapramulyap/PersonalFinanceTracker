@@ -57,14 +57,14 @@ export function NotificationsView() {
       {items === null ? (
         <div className="space-y-2"><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></div>
       ) : items.length === 0 ? (
-        <Card><EmptyState icon={<Bell className="h-6 w-6" />} title={t("notif.empty")} description={t("notif.emptyDesc")} /></Card>
+        <EmptyState icon={<Bell className="h-6 w-6" />} title={t("notif.empty")} description={t("notif.emptyDesc")} />
       ) : (
-        <ul className="space-y-2">
+        <ul data-testid="notif-list" className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
           {items.map((r) => {
             const m = META[r.type] ?? META.bill;
             return (
               <li key={r.id}>
-                <Card className={cn("flex items-start gap-3 !p-3", !r.is_read && "border-brand-300 bg-brand-50/50 dark:border-brand-800 dark:bg-brand-950/30")}>
+                <div className={cn("flex items-start gap-3 py-3", !r.is_read && "-mx-3 rounded-lg bg-brand-50/60 px-3 dark:bg-brand-950/30")}>
                   <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/60"><m.icon className="h-[18px] w-[18px]" /></span>
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 text-sm font-semibold">
@@ -78,7 +78,7 @@ export function NotificationsView() {
                       <button onClick={() => mark(r.id, !r.is_read)} className="hover:underline">{r.is_read ? t("notif.markUnread") : t("notif.markRead")}</button>
                     </p>
                   </div>
-                </Card>
+                </div>
               </li>
             );
           })}

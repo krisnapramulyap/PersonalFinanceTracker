@@ -25,7 +25,10 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
 
   const out = await p.request.post(BASE + "/api/auth/logout", { headers: { origin: BASE } });
   ok(out.ok(), "keluar");
-  await p.goto(BASE + "/login");
+  // aplikasi bisa mengalihkan sendiri ke /login setelah keluar; hindari balapan dengan goto
+  await p.goto(BASE + "/login").catch(() => {});
+  await p.waitForURL("**/login");
+  await p.waitForSelector("#email");
   await p.fill("#email", email); await p.fill("#password", "rahasia123");
   await p.click("button[type=submit]");
   await p.waitForURL("**/dashboard");
