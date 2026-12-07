@@ -12,7 +12,7 @@ import { SyncProvider } from "@/components/sync-provider";
 import { SmartInput, type InputMode } from "@/components/smart-input";
 import type { TxTab } from "@/components/transaction-modal";
 import { clearAllWorkspaceData } from "@/lib/workspace-clear";
-import { MOBILE_PRIMARY, NAV_ITEMS } from "@/lib/nav";
+import { MOBILE_PRIMARY, MORE_GROUPS, NAV_ITEMS } from "@/lib/nav";
 import { api } from "@/lib/api";
 import { QuickAddContext } from "@/components/quick-add";
 import { Tour } from "@/components/tour";
@@ -175,7 +175,7 @@ export function AppShell({ userId, accountId, userName, email, aiEnabled, worksp
             <div className="flex justify-center">
               {canAdd && <button
                 onClick={() => openAdd()}
-                className="-mt-6 mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg shadow-brand-700/40 ring-4 ring-slate-50 active:scale-95 dark:ring-slate-950"
+                className="-mt-6 mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-sm ring-4 ring-slate-50 active:scale-95 dark:ring-slate-950"
                 aria-label={t("shell.addTx.aria")}
               >
                 <Plus className="h-7 w-7" />
@@ -186,32 +186,39 @@ export function AppShell({ userId, accountId, userName, email, aiEnabled, worksp
             ))}
             <button
               onClick={() => setMoreOpen(true)}
+              aria-haspopup="dialog"
               className={cn(
-                "flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium",
+                "flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium",
                 NAV_ITEMS.some((i) => !MOBILE_PRIMARY.includes(i.href) && isActive(i.href)) ? "text-brand-700 dark:text-brand-400" : "text-slate-500",
               )}
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden />
               {t("nav.more")}
             </button>
           </div>
         </nav>
 
         <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title={t("nav.menu")}>
-          <div className="grid grid-cols-3 gap-2">
-            {NAV_ITEMS.filter((i) => !MOBILE_PRIMARY.includes(i.href)).map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMoreOpen(false)}
-                className={cn(
-                  "flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium",
-                  isActive(item.href) ? "bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300" : "bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
-                )}
-              >
-                <item.icon className="h-5 w-5" />
-                {t(item.label)}
-              </Link>
+          <div className="space-y-4" data-testid="more-menu">
+            {MORE_GROUPS.map((g) => (
+              <section key={g.title} aria-label={t(g.title)}>
+                <h3 className="px-1 pb-1 text-xs font-medium uppercase tracking-wide text-slate-500">{t(g.title)}</h3>
+                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
+                  {g.hrefs.map((href) => NAV_ITEMS.find((i) => i.href === href)).filter((i): i is NonNullable<typeof i> => !!i).map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setMoreOpen(false)}
+                        aria-current={isActive(item.href) ? "page" : undefined}
+                        className={cn("flex min-h-11 items-center gap-3 px-3 text-sm", isActive(item.href) ? "font-semibold text-brand-700 dark:text-brand-400" : "text-slate-700 dark:text-slate-200")}
+                      >
+                        <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+                        {t(item.label)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
           </div>
           <button onClick={logout} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-3 text-sm font-medium text-red-600 dark:border-slate-700">
@@ -232,9 +239,10 @@ function BottomLink({ item, active }: { item: (typeof NAV_ITEMS)[number]; active
   return (
     <Link
       href={item.href}
-      className={cn("flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium", active ? "text-brand-700 dark:text-brand-400" : "text-slate-500")}
+      aria-current={active ? "page" : undefined}
+      className={cn("flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 text-[11px]", active ? "font-semibold text-brand-700 dark:text-brand-400" : "font-medium text-slate-500")}
     >
-      <item.icon className="h-5 w-5" />
+      <item.icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.75} aria-hidden />
       {t(item.short ?? item.label)}
     </Link>
   );

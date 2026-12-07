@@ -29,4 +29,11 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Menu utama di bottom navigation HP (sisanya di "Lainnya"). */
-export const MOBILE_PRIMARY = ["/dashboard", "/transaksi", "/laporan"];
+export const MOBILE_PRIMARY = ["/dashboard", "/transaksi", "/rekening"];
+
+/** Pengelompokan menu "Lainnya" di HP. Setiap menu di luar MOBILE_PRIMARY harus ada tepat di satu kelompok (dijaga tes). */
+export const MORE_GROUPS: { title: MsgKey; hrefs: string[] }[] = [
+  { title: "nav.group.finance", hrefs: ["/anggaran", "/utang-piutang", "/tagihan", "/langganan", "/tabungan"] },
+  { title: "nav.group.tools", hrefs: ["/laporan", "/impor", "/asisten"] },
+  { title: "nav.group.account", hrefs: ["/panduan", "/notifikasi", "/pengaturan"] },
+];
