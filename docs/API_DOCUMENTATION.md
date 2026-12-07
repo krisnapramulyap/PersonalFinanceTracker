@@ -1,6 +1,7 @@
 # API
 
 ## Dasar
+- Spesifikasi OpenAPI 3.1: `docs/openapi.json` (dibuat dari rute oleh `node scripts/gen-openapi.cjs`; tes `openapi.test.ts` gagal bila tidak sinkron).
 - Semua rute ada di `/api/*`. `/api/v1/*` adalah alias yang dilayani rute yang sama (rewrite di `next.config.ts`); klien native memakai `/api/v1`.
 - Format: JSON. Galat: `{ "error": "pesan", "code"?: "..." }` dengan status HTTP yang sesuai (400 validasi, 401 belum masuk, 403 izin, 409 konflik/duplikat, 429 terlalu banyak percobaan).
 - Isolasi data: setiap request berjalan di satu transaksi sebagai `app_user` dengan RLS; ID pengguna tidak pernah diambil dari klien.
