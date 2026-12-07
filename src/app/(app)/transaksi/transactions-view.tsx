@@ -6,7 +6,7 @@ import { useQuickAdd } from "@/components/quick-add";
 import { IconBadge } from "@/components/category-icon";
 import { TxDetailModal } from "@/components/tx-detail-modal";
 import { TransactionModal } from "@/components/transaction-modal";
-import { TxLeadIcon } from "@/components/tx-row";
+import { AMOUNT_COLOR, TxLeadIcon } from "@/components/tx-row";
 import { Button, Card, EmptyState, Input, Select, Skeleton } from "@/components/ui";
 import { useDataChanged } from "@/lib/events";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
@@ -25,10 +25,7 @@ const KIND_FILTERS: { key: KindFilter; label: MsgKey }[] = [
 ];
 const PERIODS: (PeriodKey | "all")[] = ["all", "today", "week", "month", "year", "custom"];
 
-const amountColor = (k: TxKind) =>
-  k === "income" ? "text-income dark:text-income-dark"
-  : k === "expense" ? "text-expense dark:text-expense-dark"
-  : k.startsWith("transfer") ? "text-transfer dark:text-transfer-dark" : "";
+const amountColor = (k: TxKind) => AMOUNT_COLOR[k];
 
 export function TransactionsView() {
   const t = useT();
@@ -114,7 +111,7 @@ export function TransactionsView() {
     <div className="min-w-0 space-y-4">
       <h1 className="text-xl font-bold">{t("tx.title")}</h1>
 
-      <Card className="space-y-3">
+      <section data-testid="tx-filters" aria-label={t("tx.filters")} className="space-y-3 border-b border-slate-200/70 pb-4 dark:border-slate-800">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("tx.searchPh")} className="pl-10" aria-label={t("tx.searchAria")} />
@@ -141,7 +138,7 @@ export function TransactionsView() {
             {catOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{kind === "all" ? ` (${c.kind === "income" ? t("tx.in") : t("tx.out")})` : ""}</option>)}
           </Select>
         </div>
-      </Card>
+      </section>
 
       {loading ? (
         <div className="space-y-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-16" />)}</div>
@@ -155,16 +152,16 @@ export function TransactionsView() {
         </Card>
       ) : (
         <>
-          <p className="text-xs text-slate-500">{t("tx.count", { n: total })}</p>
+          <p data-testid="tx-count" className="tabular text-xs text-slate-500" aria-live="polite">{t("tx.count", { n: total })}</p>
 
           {/* HP: daftar per hari */}
-          <div className="space-y-4 sm:hidden">
+          <div data-testid="tx-list" className="space-y-5 sm:hidden">
             {groups.map((g) => (
               <section key={g.day}>
-                <h3 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {formatDate(g.items[0].occurred_at, { weekday: "long", day: "numeric", month: "long" })}
                 </h3>
-                <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200/70 bg-white px-3 shadow-card dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                <ul className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
                   {g.items.map((tx) => (
                     <li key={tx.id}>
                       <button onClick={() => setSelected(tx)} className="flex w-full items-center gap-3 py-3 text-left">
@@ -185,7 +182,7 @@ export function TransactionsView() {
           </div>
 
           {/* Tablet & desktop: tabel */}
-          <Card className="hidden overflow-x-auto p-0 sm:block sm:p-0">
+          <div data-testid="tx-table" className="hidden overflow-x-auto rounded-xl border border-slate-200/70 sm:block dark:border-slate-800">
             <table className="w-full text-sm">
               <thead className="border-b border-slate-100 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800">
                 <tr>
@@ -217,7 +214,7 @@ export function TransactionsView() {
                 ))}
               </tbody>
             </table>
-          </Card>
+          </div>
 
           {rows.length < total && (
             <Button variant="secondary" className="w-full" onClick={loadMore} loading={loadingMore}>
@@ -241,6 +238,7 @@ function Chips<T extends string>({ items, value, onChange }: { items: { key: T; 
           <button
             key={i.key}
             onClick={() => onChange(i.key)}
+            aria-pressed={value === i.key}
             className={cn(
               "h-9 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition",
               value === i.key ? "bg-brand-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300",
