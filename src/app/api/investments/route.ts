@@ -21,13 +21,17 @@ export const GET = route(async ({ q }) => {
     `select h.id, h.account_id, a.name as account_name, h.name, h.asset_type, h.symbol, h.units, h.cost_basis, h.market_value,
             h.market_value - h.cost_basis as gain,
             case when h.cost_basis > 0 then round((h.market_value - h.cost_basis) / h.cost_basis * 100, 2) end as gain_pct,
-            h.valued_at, h.note, h.is_active
+            h.valued_at, h.note, h.is_active,
+            pos.realized, pos.dividends, (select count(*)::int from investment_trades t where t.holding_id = h.id) as trade_count
        from investment_holdings h join accounts a on a.id = h.account_id
+       left join lateral public.investment_position(h.id) pos on true
       order by h.is_active desc, h.market_value desc limit 500`);
   const accounts = await q(
     "select id, name, balance from account_balances where type = 'investment' and is_active order by sort_order, name");
   const [nw] = await q<{ inv: unknown }>("select public.net_worth()->'investment' as inv");
-  return { holdings, accounts, summary: nw.inv };
+  const [tot] = await q<{ realized: number; dividends: number }>(
+    "select coalesce(sum(pos.realized), 0)::float as realized, coalesce(sum(pos.dividends), 0)::float as dividends from investment_holdings h, lateral public.investment_position(h.id) pos");
+  return { holdings, accounts, summary: { ...(nw.inv as object), realized: tot.realized, dividends: tot.dividends } };
 });
 
 export const POST = route(async ({ req, q }) => {

@@ -13,6 +13,7 @@ import { emitDataChanged, useDataChanged } from "@/lib/events";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { toDateInput } from "@/lib/periods";
 import { cn, friendlyError } from "@/lib/utils";
+import { ImportModal, TradesModal } from "./investment-trades";
 
 const TYPES = ["stock", "mutual_fund", "bond", "gold", "crypto", "deposit", "other"] as const;
 type AssetType = (typeof TYPES)[number];
@@ -20,9 +21,10 @@ type AssetType = (typeof TYPES)[number];
 interface Holding {
   id: string; account_id: string; account_name: string; name: string; asset_type: AssetType; symbol: string | null; units: number | null;
   cost_basis: number; market_value: number; gain: number; gain_pct: number | null; valued_at: string; note: string | null; is_active: boolean;
+  realized: number; dividends: number; trade_count: number;
 }
 interface InvAccount { id: string; name: string; balance: number }
-interface Resp { holdings: Holding[]; accounts: InvAccount[]; summary: { market_value: number; cost: number; unrealized: number } }
+interface Resp { holdings: Holding[]; accounts: InvAccount[]; summary: { market_value: number; cost: number; unrealized: number; realized: number; dividends: number } }
 
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatRupiah(Math.abs(n))}`;
 const gainColor = (n: number) => (n > 0 ? AMOUNT_COLOR.income : n < 0 ? AMOUNT_COLOR.expense : "");
@@ -32,6 +34,8 @@ export function InvestmentsView() {
   const [data, setData] = useState<Resp | null>(null);
   const [editing, setEditing] = useState<Partial<Holding> | null>(null);
   const [deleting, setDeleting] = useState<Holding | null>(null);
+  const [trading, setTrading] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const load = useCallback(async () => {
     try { setData(await api<Resp>("/api/investments")); } catch (e) { toast.error(friendlyError(e)); }
@@ -55,6 +59,7 @@ export function InvestmentsView() {
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-2">
         <h1 className="flex-1 text-xl font-bold">{t("inv.title")}</h1>
+        {data && data.accounts.length > 0 && <Button variant="secondary" onClick={() => setImporting(true)} data-testid="inv-import">{t("inv.import")}</Button>}
         {data && data.accounts.length > 0 && <Button onClick={() => setEditing({ asset_type: "other", account_id: data.accounts[0].id })} data-testid="inv-add"><Plus className="h-4 w-4" /> {t("common.add")}</Button>}
       </div>
 
@@ -68,6 +73,8 @@ export function InvestmentsView() {
             <p className="tabular mt-1 text-2xl font-bold" data-testid="inv-mv">{formatRupiah(s?.market_value ?? 0)}</p>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
               <div><dt className="text-xs text-slate-500">{t("inv.cost")}</dt><dd className="tabular font-semibold" data-testid="inv-cost">{formatRupiah(s?.cost ?? 0)}</dd></div>
+              <div><dt className="text-xs text-slate-500">{t("inv.realized")}</dt><dd className={cn("tabular font-semibold", gainColor(s?.realized ?? 0))} data-testid="inv-realized">{signed(s?.realized ?? 0)}</dd></div>
+              <div><dt className="text-xs text-slate-500">{t("inv.dividends")}</dt><dd className="tabular font-semibold">{formatRupiah(s?.dividends ?? 0)}</dd></div>
               <div><dt className="text-xs text-slate-500">{t("inv.unrealized")}</dt><dd className={cn("tabular font-semibold", gainColor(s?.unrealized ?? 0))} data-testid="inv-unrealized">{signed(s?.unrealized ?? 0)}</dd></div>
             </dl>
             <p className="mt-3 text-xs text-slate-500">{t("inv.note")}</p>
@@ -93,6 +100,7 @@ export function InvestmentsView() {
                     </div>
                   </div>
                   <div className="mt-2 flex gap-2 text-xs">
+                    <button onClick={() => setTrading(h.id)} data-testid="inv-trades" className="rounded-md px-2 py-1 font-medium text-brand-700 hover:bg-slate-50 dark:text-brand-300 dark:hover:bg-slate-800">{t("inv.t.open")}{h.trade_count > 0 ? ` (${h.trade_count})` : ""}</button>
                     <button onClick={() => setEditing(h)} className="rounded-md px-2 py-1 text-brand-700 hover:bg-slate-50 dark:text-brand-300 dark:hover:bg-slate-800">{t("common.edit")}</button>
                     <button onClick={() => toggle(h)} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">{h.is_active ? t("inv.deactivate") : t("inv.activate")}</button>
                     <button onClick={() => setDeleting(h)} className="rounded-md px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">{t("inv.delete")}</button>
@@ -116,6 +124,8 @@ export function InvestmentsView() {
         </>
       )}
 
+      <TradesModal holding={data?.holdings.find((h) => h.id === trading) ?? null} onClose={() => setTrading(null)} onChanged={load} />
+      <ImportModal open={importing} accountId={data?.accounts[0]?.id ?? ""} accounts={data?.accounts ?? []} onClose={() => setImporting(false)} onDone={load} />
       <HoldingForm value={editing} accounts={data?.accounts ?? []} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
       <ConfirmDialog open={!!deleting} title={t("inv.delTitle")} message={t("inv.delMsg")} confirmLabel={t("inv.delete")} danger onConfirm={remove} onCancel={() => setDeleting(null)} />
     </div>

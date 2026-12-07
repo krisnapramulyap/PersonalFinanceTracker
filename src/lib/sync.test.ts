@@ -33,5 +33,5 @@ test("daftar tabel sinkronisasi sama dengan migrasi", async () => {
   for (const n of names) assert.ok((SYNC_TABLES as readonly string[]).includes(n), `${n} hilang dari SYNC_TABLES`);
   const { readdirSync } = await import("node:fs");
   const all = readdirSync("db/migrations").map((f) => readFileSync("db/migrations/" + f, "utf8")).join("\n");
-  for (const t of SYNC_TABLES.filter((x) => !names.includes(x))) assert.ok(all.includes(`${t}_sync_stamp`), `${t} belum punya trigger sync_stamp`);
+  for (const t of SYNC_TABLES.filter((x) => !names.includes(x))) assert.ok(all.includes(`${t}_sync_stamp`) || new RegExp(`foreach t in array array\\[[^\\]]*'${t}'[^\\]]*\\][\\s\\S]*sync_stamp`).test(all), `${t} belum punya trigger sync_stamp`);
 });

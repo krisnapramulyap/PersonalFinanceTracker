@@ -32,7 +32,11 @@
 - Upsert idempoten (kunci `table`+`id`), aman diputar ulang. Tabel: accounts, categories, transactions, transfers, pockets, pocket_movements, pocket_schedules, cc_reservations, budgets, savings_goals, savings_movements, debts, debt_payments, bills, subscriptions. Saldo rekening/pocket/utang adalah turunan; klien menghitungnya dari baris ini, atau memakai `/api/ref` dan `/api/dashboard`.
 - Tombstone disimpan 180 hari. Bila sinkronisasi terakhir lebih lama, lakukan sinkronisasi penuh (`since=0`).
 - **Keterbatasan:** nomor diberikan saat penulisan, bukan saat commit. Dua transaksi yang bersamaan bisa ter-commit tidak berurutan dan satu perubahan terlewat sementara. Klien sebaiknya melakukan sinkronisasi penuh berkala (mis. harian).
+- Kontrol bentrok ubah transaksi: `GET /api/v1/transactions/{id}` → `{id, version}`; kirim `if_version` pada `PATCH`. Bila baris sudah diubah perangkat lain → **409** (tidak menimpa). Tanpa `if_version` perilaku lama (tanpa kontrol). Versi = `updated_at` (tanpa migrasi); baru untuk transaksi pemasukan/pengeluaran.
 - Penulisan dari klien tetap lewat rute biasa dan idempoten dengan `client_ref`. Penyuntingan bersamaan belum memakai deteksi versi (rencana: `if_version`), jadi saat ini penulisan terakhir yang menang untuk suntingan pada baris yang sama.
+
+## Data kartu kredit
+`GET/PUT /api/v1/accounts/{id}/card` (migrasi 0021): `{credit_limit?, statement_day?(1–31), due_day?(1–31), annual_fee?, interest_rate_pct?, status: active|blocked|closed, note?}`. Hanya untuk rekening bertipe `credit` (23514 bila bukan). Informasi saja: tidak memengaruhi saldo, laporan, atau kekayaan bersih; pemakaian limit = −saldo kartu (bila negatif), sisa = limit − pemakaian. Tabel `credit_card_details` ikut sinkronisasi dan cadangan.
 
 ## Kekayaan bersih
 `GET /api/v1/net-worth` → `{ assets: {accounts, receivables, total}, liabilities: {credit_cards, borrowed, total}, net_worth }` (fungsi SQL `net_worth()`, migrasi 0018, hanya baca).
@@ -43,4 +47,6 @@
 
 ## Investasi
 - Beli = transfer dari rekening kas ke rekening `investment`; jual = transfer kembali; dividen = pemasukan; biaya = pengeluaran. Tidak ada jenis transaksi baru.
-- `GET /api/v1/investments` → `{ holdings[], accounts[], summary }`; `POST` `{account_id, name, asset_type, symbol?, units?, cost_basis, market_value, valued_at?, note?}`; `PATCH/DELETE /api/v1/investments/{id}`. Posisi hanya boleh pada rekening bertipe `investment` (galat 23514). Tabel `investment_holdings` ikut sinkronisasi (`/api/v1/sync`) dan cadangan.
+- `GET /api/v1/investments` → `{ holdings[], accounts[], summary }`; `POST` `{account_id, name, asset_type, symbol?, units?, cost_basis, market_value, valued_at?, note?}`; `PATCH/DELETE /api/v1/investments/{id}`. Posisi hanya boleh pada rekening bertipe `investment` (galat 23514). - Transaksi aset (migrasi 0020): `GET/POST /api/v1/investments/{id}/trades` (`trade_type` buy|sell|dividend, `units`, `price`, `amount`, `fee`, `occurred_at`, `cash_account_id?`, `client_ref?` idempoten), `DELETE /api/v1/investment-trades/{id}` (ikut membatalkan transfer/pemasukan kas terkait). Modal memakai **rata-rata bergerak**: jual melepas modal = rata-rata × unit; untung terealisasi = (hasil − biaya) − modal dilepas; jual melebihi unit ditolak (23514). Dengan `cash_account_id`: beli = transfer kas→investasi (jumlah + biaya), jual = transfer investasi→kas (hasil − biaya), dividen = pemasukan kas; tanpa itu hanya pembukuan.
+- Harga: `GET/POST /api/v1/investments/{id}/prices` `{price, as_of?}` (satu per tanggal); harga terbaru menetapkan `market_value = unit × harga`. Impor: `POST /api/v1/investments/import` `{account_id, rows[]}` (maks. 500, baris identik dilewati, semua-atau-tidak).
+- Tabel `investment_holdings`, `investment_trades`, `investment_prices` ikut sinkronisasi (`/api/v1/sync`) dan cadangan.
