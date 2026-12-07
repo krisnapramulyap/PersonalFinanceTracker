@@ -8,4 +8,4 @@
 - Tidak ada langganan/Pro. AI memakai `GEMINI_API_KEY` server.
 - Desain: lihat `docs/DESIGN_SYSTEM.md`; warna lewat token Tailwind.
 - Tes: `npm run test:unit`, `bash db/tests/run_local.sh`, e2e `e2e/tahapN.cjs` (otomatis dijalankan CI). Tambah tes untuk setiap perubahan perilaku.
-- Merge PR hanya atas instruksi eksplisit pengguna.
+- Merge PR: otomatis (squash) hanya bila CI hijau penuh dan hasil sesuai yang disetujui pengguna (izin pengguna: "merged auto saja"); PR dengan migrasi skema produksi, atau yang menyimpang dari yang disetujui, tunggu persetujuan eksplisit.

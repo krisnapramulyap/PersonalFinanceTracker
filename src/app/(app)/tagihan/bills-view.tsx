@@ -52,12 +52,12 @@ export function BillsView() {
         <Button onClick={() => setEditing({ bill_type: "other", frequency: "monthly", next_due_date: toDateInput(new Date()), remind_days_before: 3 })}><Plus className="h-4 w-4" /> {t("common.add")}</Button>
       </div>
 
-      <Card>
+      <section data-testid="bl-summary" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
         <p className="text-sm text-slate-500">{t("bl.monthly")}</p>
         <p className="tabular mt-1 text-2xl font-bold">{formatRupiah(monthTotal)}</p>
         {nextBill && <p className="mt-1 text-xs text-slate-500">{t("bl.next", { name: nextBill.name, date: formatDate(nextBill.next_due_date) })}</p>}
         <p className="mt-1 text-xs text-slate-500">{t("bl.note")}</p>
-      </Card>
+      </section>
 
       <Segmented items={[{ key: "active", label: t("bl.tabActive") }, { key: "done", label: t("bl.tabDone") }]} value={tab} onChange={setTab} />
 
@@ -65,11 +65,11 @@ export function BillsView() {
         <Card><EmptyState icon={<Receipt className="h-6 w-6" />} title={tab === "active" ? t("bl.emptyActive") : t("bl.emptyDone")}
           description={tab === "active" ? t("bl.emptyDesc") : undefined} /></Card>
       ) : (
-        <ul className="space-y-2">
+        <ul data-testid="bl-list" className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
           {list.map((b) => {
             const due = b.is_active ? dueInfo(t, b.next_due_date, b.remind_days_before) : null;
             return (
-              <li key={b.id} className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <li key={b.id} className="py-4">
                 <button onClick={() => setDetail(b)} className="flex w-full items-center gap-3 text-left">
                   <IconBadge icon={BILL_TYPE_ICON[b.bill_type]} color="#6366f1" />
                   <div className="min-w-0 flex-1">
@@ -85,7 +85,7 @@ export function BillsView() {
                   </div>
                 </button>
                 {b.total_installments ? (
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((b.paid_installments / b.total_installments) * 100))} className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.min(100, (b.paid_installments / b.total_installments) * 100)}%` }} />
                   </div>
                 ) : null}

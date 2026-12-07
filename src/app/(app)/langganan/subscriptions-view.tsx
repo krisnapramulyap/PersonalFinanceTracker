@@ -59,20 +59,20 @@ export function SubscriptionsView() {
         <Button onClick={() => setEditing({ period: "monthly", next_payment_date: toDateInput(new Date()), auto_record: false, remind_days_before: 2 })}><Plus className="h-4 w-4" /> {t("common.add")}</Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Card><p className="text-xs text-slate-500">{t("sb.perMonth")}</p><p className="tabular mt-1 text-lg font-bold sm:text-2xl">{formatRupiah(Math.round(monthly))}</p></Card>
-        <Card><p className="text-xs text-slate-500">{t("sb.perYear")}</p><p className="tabular mt-1 text-lg font-bold sm:text-2xl">{formatRupiah(Math.round(yearly))}</p></Card>
+      <div data-testid="sb-summary" className="grid grid-cols-2 gap-3 border-b border-slate-200/70 pb-5 dark:border-slate-800">
+        <div><p className="text-xs text-slate-500">{t("sb.perMonth")}</p><p className="tabular mt-1 text-lg font-bold sm:text-2xl">{formatRupiah(Math.round(monthly))}</p></div>
+        <div><p className="text-xs text-slate-500">{t("sb.perYear")}</p><p className="tabular mt-1 text-lg font-bold sm:text-2xl">{formatRupiah(Math.round(yearly))}</p></div>
       </div>
 
       {rows === null ? <Skeleton className="h-40" /> : rows.length === 0 ? (
         <Card><EmptyState icon={<Repeat className="h-6 w-6" />} title={t("sb.empty")} description={t("sb.emptyDesc")} /></Card>
       ) : (
         <>
-          <ul className="space-y-2">{active.map((s) => <SubCard key={s.id} s={s} onOpen={() => setDetail(s)} onPay={() => setPaying(payTarget(s))} />)}</ul>
+          <ul data-testid="sb-list" className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">{active.map((s) => <SubCard key={s.id} s={s} onOpen={() => setDetail(s)} onPay={() => setPaying(payTarget(s))} />)}</ul>
           {inactive.length > 0 && (
             <section>
               <h2 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("rc.inactive")}</h2>
-              <ul className="space-y-2 opacity-70">{inactive.map((s) => <SubCard key={s.id} s={s} onOpen={() => setDetail(s)} />)}</ul>
+              <ul className="divide-y divide-slate-100 border-y border-slate-200/70 opacity-70 dark:divide-slate-800 dark:border-slate-800">{inactive.map((s) => <SubCard key={s.id} s={s} onOpen={() => setDetail(s)} />)}</ul>
             </section>
           )}
         </>
@@ -89,7 +89,7 @@ function SubCard({ s, onOpen, onPay }: { s: Sub; onOpen: () => void; onPay?: () 
   const t = useT();
   const due = s.is_active ? dueInfo(t, s.next_payment_date, s.remind_days_before) : null;
   return (
-    <li className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+    <li className="py-4">
       <button onClick={onOpen} className="flex w-full items-center gap-3 text-left">
         <IconBadge icon="repeat" color="#8b5cf6" />
         <div className="min-w-0 flex-1">
