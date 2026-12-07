@@ -94,7 +94,7 @@ export function BudgetsView() {
       {!data ? <Skeleton className="h-64" /> : (
         <>
           {data.budgets.length > 0 && (
-            <Card>
+            <section data-testid="bg-summary" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
               <div className="flex items-end justify-between gap-2">
                 <div>
                   <p className="text-sm text-slate-500">{t("bg.usedOf")}</p>
@@ -105,22 +105,22 @@ export function BudgetsView() {
                     {data.total_budget - data.total_spent >= 0 ? t("bg.left", { amt: formatRupiah(data.total_budget - data.total_spent) }) : t("bg.exceeded", { amt: formatRupiah(data.total_spent - data.total_budget) })}
                   </span></p>
               </div>
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tone(totalPct).bar)} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
+              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(totalPct))} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tone(totalPct).bar)} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
               {projected !== null && <p className="mt-2 text-xs text-slate-500">{t("bg.projected", { amt: formatRupiah(Math.round(projected)) })}{projected > data.total_budget ? t("bg.projectedOver") : ""}</p>}
               <p className="mt-1 text-xs text-slate-500">{t("bg.onlyExpense")}</p>
-            </Card>
+            </section>
           )}
 
           {data.budgets.length === 0 ? (
             <Card><EmptyState icon={<Target className="h-6 w-6" />} title={t("bg.empty")} description={t("bg.emptyDesc")}
               action={<div className="flex flex-wrap justify-center gap-2"><Button onClick={() => setEditing({ category_id: available[0]?.id ?? "", amount: 0 })}>{t("bg.create")}</Button><Button variant="secondary" onClick={copyPrev}><Copy className="h-4 w-4" /> {t("bg.copyPrev")}</Button></div>} /></Card>
           ) : (
-            <ul className="space-y-2">
+            <ul data-testid="bg-list" className="divide-y divide-slate-100 border-b border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
               {data.budgets.map((b) => {
                 const pct = (Number(b.spent) / Number(b.amount)) * 100;
                 const tn = tone(pct);
                 return (
-                  <li key={b.id} className="rounded-2xl border border-slate-200/70 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+                  <li key={b.id} className="py-4">
                     <button className="flex w-full items-center gap-3 text-left" onClick={() => setEditing({ id: b.id, category_id: b.category_id, amount: Number(b.amount) })}>
                       <IconBadge icon={b.icon} color={b.color} />
                       <div className="min-w-0 flex-1">
@@ -132,7 +132,7 @@ export function BudgetsView() {
                         <p className="tabular text-xs text-slate-500">{t("bg.ofTotal", { amt: formatRupiah(b.amount) })}</p>
                       </div>
                     </button>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tn.bar)} style={{ width: `${Math.min(100, pct)}%` }} /></div>
+                    <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(pct))} className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tn.bar)} style={{ width: `${Math.min(100, pct)}%` }} /></div>
                     <p className="mt-1.5 text-xs text-slate-500">{Number(b.amount) - Number(b.spent) >= 0 ? t("bg.left", { amt: formatRupiah(Number(b.amount) - Number(b.spent)) }) : t("bg.exceededBy", { amt: formatRupiah(Number(b.spent) - Number(b.amount)) })}</p>
                   </li>
                 );
@@ -143,10 +143,10 @@ export function BudgetsView() {
           {data.unbudgeted.length > 0 && (
             <section>
               <h2 className="mb-1.5 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("bg.unbudgeted", { amt: formatRupiah(data.unbudgeted_spent) })}</h2>
-              <Card className="p-0 sm:p-0">
-                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div>
+                <ul className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
                   {data.unbudgeted.map((u) => (
-                    <li key={u.category_id ?? "none"} className="flex items-center gap-3 px-4 py-3">
+                    <li key={u.category_id ?? "none"} className="flex items-center gap-3 py-3">
                       <IconBadge icon={u.icon} color={u.color} size="sm" />
                       <span className="min-w-0 flex-1 truncate text-sm">{u.name}</span>
                       <span className="tabular text-sm font-medium">{formatRupiah(u.spent)}</span>
@@ -154,7 +154,7 @@ export function BudgetsView() {
                     </li>
                   ))}
                 </ul>
-              </Card>
+              </div>
             </section>
           )}
           {data.budgets.length > 0 && <Button variant="secondary" className="w-full" onClick={copyPrev}><Copy className="h-4 w-4" /> {t("bg.copyCats")}</Button>}
