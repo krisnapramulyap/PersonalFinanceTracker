@@ -15,7 +15,7 @@ Status: ✅ selesai · 🔄 berjalan · ⏳ belum
 | 8 | Investasi (portofolio, transaksi, harga, impor) | ⏳ — butuh migrasi |
 | 9 | Integrasi email bank (Gmail/Microsoft Graph, Inbox transaksi tertunda) | ⏳ — butuh OAuth |
 | 10 | PWA & offline: service worker, IndexedDB, antrean operasi, konflik | ⏳ |
-| 11 | Kesiapan iOS: kontrak API, OIDC-PKCE, `if_version`, daftar sesi, token desain, `IOS_INTEGRATION_GUIDE` | ⏳ |
+| 11 | Kesiapan iOS: kontrak API, OIDC-PKCE, `if_version`, daftar sesi, token desain, `IOS_INTEGRATION_GUIDE` | 🔄 Sudah: token desain + tes, pemetaan SF Symbols + tes, ikon master 1024, panduan integrasi. Belum: OpenAPI, OIDC-PKCE, refresh token, `if_version`, daftar sesi (butuh migrasi) |
 | 12 | QA & rilis: regresi keuangan, visual, aksesibilitas, keamanan, performa | ⏳ |
 
 Aturan lintas fase: tanpa migrasi produksi atau deploy produksi tanpa persetujuan; tanpa bangun ulang; fitur AI selalu opsional dengan fallback manual.
