@@ -2,8 +2,9 @@ import { normalizePermissions, type Permissions } from "@/lib/permissions";
 import "server-only";
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { withOwner } from "./db";
+import { bearerToken } from "@/lib/bearer";
 import { loadWorkspaces, pickActive, type WorkspaceInfo } from "./workspace-data";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number, opts: object) => Promise<Buffer>;
@@ -36,29 +37,40 @@ export async function verifyPassword(password: string, stored: string | null): P
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export async function createSession(userId: string, userAgent: string | null): Promise<void> {
+/** Token sesi permintaan ini: cookie (web) lebih dulu, lalu header Bearer (iOS/klien native). */
+async function currentToken(): Promise<string | null> {
+  const c = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (c && c.length >= 20) return c;
+  return bearerToken((await headers()).get("authorization"));
+}
+
+/** Buat sesi. `cookie` (bawaan, web) menaruh cookie HttpOnly; `token` mengembalikan token untuk klien native tanpa cookie. */
+export async function createSession(userId: string, userAgent: string | null, mode: "cookie" | "token" = "cookie"): Promise<{ token: string; expires: Date }> {
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
   await withOwner((q) => q(
     "insert into sessions (token_hash, user_id, expires_at, user_agent) values ($1, $2, $3, $4)",
     [sha256(token), userId, expires, userAgent?.slice(0, 300) ?? null],
   ));
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires,
-  });
+  if (mode === "cookie") {
+    (await cookies()).set(SESSION_COOKIE, token, {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires,
+    });
+  }
+  return { token, expires };
 }
 
 export async function destroySession(): Promise<void> {
   const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
+  const token = await currentToken();
   if (token) await withOwner((q) => q("delete from sessions where token_hash = $1", [sha256(token)]));
   jar.set(SESSION_COOKIE, "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
 }
 
 /** Pengguna dari cookie sesi, atau null. Memperpanjang sesi yang hampir habis. */
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token || token.length < 20) return null;
+  const token = await currentToken();
+  if (!token) return null;
   return withOwner(async (q) => {
     const rows = await q<{ id: string; email: string; name: string | null; expires_at: Date; workspace_id: string | null }>(
       `select u.id, u.email, p.full_name as name, s.expires_at, s.workspace_id
@@ -94,7 +106,7 @@ export const clearAttempts = (key: string) => withOwner((q) => q("delete from au
 
 /** Ganti ruang aktif sesi ini. Hanya ruang yang sah untuk akun ini (Pribadi, akun gabungan, atau keanggotaan aktif). */
 export async function setActiveWorkspace(userId: string, workspaceId: string): Promise<WorkspaceInfo | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = await currentToken();
   if (!token) return null;
   return withOwner(async (q) => {
     const wl = await loadWorkspaces(q, userId);
