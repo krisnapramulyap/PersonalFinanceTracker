@@ -55,25 +55,25 @@ export function SavingsView() {
       <Segmented items={[{ key: "active", label: t("bl.tabActive") }, { key: "archived", label: t("sv.tabArchived") }]} value={archived ? "archived" : "active"} onChange={(v) => setArchived(v === "archived")} />
 
       {!archived && rows && rows.length > 0 && (
-        <Card>
+        <section data-testid="sv-summary" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
           <p className="text-sm text-slate-500">{t("sv.collected")}</p>
           <p className="tabular mt-1 text-2xl font-bold">{formatRupiah(totalSaved)}</p>
           <p className="mt-1 text-xs text-slate-500">{t("sv.collectedNote", { amt: formatRupiah(totalTarget) })}</p>
-        </Card>
+        </section>
       )}
 
       {rows === null ? <Skeleton className="h-40" /> : rows.length === 0 ? (
         <Card><EmptyState icon={<PiggyBank className="h-6 w-6" />} title={archived ? t("sv.emptyArchived") : t("sv.empty")}
           description={archived ? undefined : t("sv.emptyDesc")} action={archived ? undefined : <Button onClick={() => setEditing({ color: COLORS[0] })}>{t("sv.create")}</Button>} /></Card>
       ) : (
-        <ul className="space-y-2">
+        <ul data-testid="sv-list" className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
           {rows.map((g) => {
             const remaining = Number(g.target_amount) - Number(g.saved_amount);
             const need = monthlyNeeded(remaining, g.target_date);
             const done = remaining <= 0;
             return (
               <li key={g.id}>
-                <button onClick={() => setOpen(g)} className="w-full rounded-2xl border border-slate-200/70 bg-white p-4 text-left shadow-card dark:border-slate-800 dark:bg-slate-900">
+                <button onClick={() => setOpen(g)} className="w-full py-4 text-left">
                   <div className="flex items-center gap-3">
                     <IconBadge icon={g.icon} color={g.color} />
                     <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export function SavingsView() {
                     </div>
                     <p className="tabular text-sm font-bold">{Math.round(Number(g.progress_pct))}%</p>
                   </div>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full" style={{ width: `${Math.min(100, Number(g.progress_pct))}%`, backgroundColor: g.color }} /></div>
+                  <div role="progressbar" aria-label={g.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(Number(g.progress_pct)))} className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full" style={{ width: `${Math.min(100, Number(g.progress_pct))}%`, backgroundColor: g.color }} /></div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 text-xs text-slate-500">
                     <span className="tabular">{formatRupiah(g.saved_amount)} / {formatRupiah(g.target_amount)}</span>
                     {need && <span>{t("sv.need", { amt: formatRupiah(need.perMonth), n: need.months })}</span>}
