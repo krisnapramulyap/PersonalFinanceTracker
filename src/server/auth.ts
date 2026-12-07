@@ -11,6 +11,9 @@ const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number,
 
 export const SESSION_COOKIE = "sft_session";
 const SESSION_DAYS = 30;
+/** Sesi perangkat: token akses pendek + refresh token yang dirotasi. */
+export const DEVICE_ACCESS_MIN = 60;
+const REFRESH_DAYS = 60;
 const N = 16384, R = 8, P = 1;
 
 /** `id` = akun yang login; `dataId` = pemilik data pada ruang (workspace) aktif: akun sendiri (Pribadi), ruang tambahan, atau ruang pemilik akun gabungan. */
@@ -45,8 +48,18 @@ async function currentToken(): Promise<string | null> {
 }
 
 /** Buat sesi. `cookie` (bawaan, web) menaruh cookie HttpOnly; `token` mengembalikan token untuk klien native tanpa cookie. */
-export async function createSession(userId: string, userAgent: string | null, mode: "cookie" | "token" = "cookie"): Promise<{ token: string; expires: Date }> {
+export async function createSession(userId: string, userAgent: string | null, mode: "cookie" | "token" = "cookie", label?: string | null): Promise<{ token: string; expires: Date; refreshToken?: string; refreshExpires?: Date }> {
   const token = randomBytes(32).toString("base64url");
+  if (mode === "token") {
+    const refreshToken = randomBytes(32).toString("base64url");
+    const expires = new Date(Date.now() + DEVICE_ACCESS_MIN * 60_000);
+    const refreshExpires = new Date(Date.now() + REFRESH_DAYS * 86_400_000);
+    await withOwner((q) => q(
+      `insert into sessions (token_hash, user_id, expires_at, user_agent, kind, label, refresh_hash, refresh_expires_at)
+       values ($1, $2, $3, $4, 'device', $5, $6, $7)`,
+      [sha256(token), userId, expires, userAgent?.slice(0, 300) ?? null, label?.trim().slice(0, 80) || null, sha256(refreshToken), refreshExpires]));
+    return { token, expires, refreshToken, refreshExpires };
+  }
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
   await withOwner((q) => q(
     "insert into sessions (token_hash, user_id, expires_at, user_agent) values ($1, $2, $3, $4)",
@@ -72,8 +85,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const token = await currentToken();
   if (!token) return null;
   return withOwner(async (q) => {
-    const rows = await q<{ id: string; email: string; name: string | null; expires_at: Date; workspace_id: string | null }>(
-      `select u.id, u.email, p.full_name as name, s.expires_at, s.workspace_id
+    const rows = await q<{ id: string; email: string; name: string | null; expires_at: Date; workspace_id: string | null; kind: string; stale: boolean }>(
+      `select u.id, u.email, p.full_name as name, s.expires_at, s.workspace_id, s.kind, s.last_used_at < now() - interval '5 minutes' as stale
          from sessions s join users u on u.id = s.user_id left join profiles p on p.id = u.id
         where s.token_hash = $1 and s.expires_at > now()`, [sha256(token)]);
     const r = rows[0];
@@ -85,7 +98,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
       ? { role: "member" as const, partnerName: workspace.ownerName, permissions: workspace.permissions }
       : workspace.id === r.id && wl.legacyOwnerPartner ? { role: "owner" as const, partnerName: wl.legacyOwnerPartner.name, permissions: wl.legacyOwnerPartner.permissions } : null;
     const dataId = workspace.id;
-    if (r.expires_at.getTime() - Date.now() < (SESSION_DAYS / 2) * 86_400_000) {
+    if (r.stale) await q("update sessions set last_used_at = now() where token_hash = $1", [sha256(token)]);
+    // sesi web diperpanjang otomatis; sesi perangkat hanya diperpanjang lewat refresh token
+    if (r.kind === "web" && r.expires_at.getTime() - Date.now() < (SESSION_DAYS / 2) * 86_400_000) {
       await q("update sessions set expires_at = now() + make_interval(days => $2) where token_hash = $1", [sha256(token), SESSION_DAYS]);
     }
     return { id: r.id, email: r.email, name: r.name || r.email.split("@")[0], dataId, household, workspace };
@@ -114,5 +129,51 @@ export async function setActiveWorkspace(userId: string, workspaceId: string): P
     if (!target) return null;
     await q("update sessions set workspace_id = $2 where token_hash = $1 and user_id = $3", [sha256(token), target.id, userId]);
     return target;
+  });
+}
+
+export interface SessionInfo { id: string; kind: "web" | "device"; label: string | null; user_agent: string | null; created_at: string; last_used_at: string; expires_at: string; current: boolean }
+
+export async function listSessions(userId: string): Promise<SessionInfo[]> {
+  const token = await currentToken();
+  const cur = token ? sha256(token) : "";
+  return withOwner((q) => q<SessionInfo>(
+    `select id, kind, label, user_agent, created_at, last_used_at, expires_at, (token_hash = $2) as current
+       from sessions where user_id = $1 and expires_at > now() order by last_used_at desc limit 100`, [userId, cur]));
+}
+
+/** Cabut satu sesi milik pengguna (id publik). Mengembalikan true bila ada yang dihapus. */
+export async function revokeSession(userId: string, id: string): Promise<boolean> {
+  return withOwner(async (q) => (await q("delete from sessions where id = $1 and user_id = $2 returning 1", [id, userId])).length > 0);
+}
+
+/** Cabut semua sesi lain (kecuali sesi ini). Mengembalikan jumlah yang dicabut. */
+export async function revokeOtherSessions(userId: string): Promise<number> {
+  const token = await currentToken();
+  return withOwner(async (q) => (await q("delete from sessions where user_id = $1 and token_hash <> $2 returning 1", [userId, token ? sha256(token) : ""])).length);
+}
+
+/**
+ * Tukar refresh token dengan token akses baru + refresh token baru (rotasi). Refresh token lama langsung tidak berlaku;
+ * bila token LAMA dipakai lagi (dugaan pencurian) seluruh sesi itu dicabut.
+ */
+export async function refreshDeviceSession(refreshToken: string): Promise<{ token: string; expires: Date; refreshToken: string; refreshExpires: Date; userId: string } | "reuse" | null> {
+  const h = sha256(refreshToken);
+  return withOwner(async (q) => {
+    const [row] = await q<{ token_hash: string; user_id: string; refresh_expires_at: Date }>(
+      "select token_hash, user_id, refresh_expires_at from sessions where refresh_hash = $1 and kind = 'device' for update", [h]);
+    if (!row) {
+      const reused = await q("delete from sessions where prev_refresh_hash = $1 returning 1", [h]);
+      return reused.length ? ("reuse" as const) : null;
+    }
+    if (row.refresh_expires_at.getTime() < Date.now()) { await q("delete from sessions where token_hash = $1", [row.token_hash]); return null; }
+    const token = randomBytes(32).toString("base64url");
+    const next = randomBytes(32).toString("base64url");
+    const expires = new Date(Date.now() + DEVICE_ACCESS_MIN * 60_000);
+    const refreshExpires = new Date(Date.now() + REFRESH_DAYS * 86_400_000);
+    await q(
+      `update sessions set token_hash = $2, expires_at = $3, prev_refresh_hash = refresh_hash, refresh_hash = $4, refresh_expires_at = $5, last_used_at = now()
+        where token_hash = $1`, [row.token_hash, sha256(token), expires, sha256(next), refreshExpires]);
+    return { token, expires, refreshToken: next, refreshExpires, userId: row.user_id };
   });
 }

@@ -11,7 +11,7 @@
 | Klien | Cara |
 |---|---|
 | Web/PWA | Cookie `sft_session` (HttpOnly, SameSite=Lax, Secure di produksi) lewat `POST /api/auth/login`. |
-| iOS/native | `POST /api/v1/auth/token` `{email, password}` → `{token, token_type:"Bearer", expires_at, user}`. Kirim `Authorization: Bearer <token>` pada setiap request. Tanpa cookie. |
+| iOS/native | `POST /api/v1/auth/token` `{email, password, device_name?}` → `{token, token_type:"Bearer", expires_at, refresh_token, refresh_expires_at, user}`. Token akses berumur 1 jam; perbarui dengan `POST /api/v1/auth/refresh` `{refresh_token}` (refresh token dirotasi; memakai ulang yang lama mencabut sesi). Kirim `Authorization: Bearer <token>`. Daftar/cabut perangkat: `GET/DELETE /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}`. Tanpa cookie. |
 
 - Token sesi berlaku 30 hari dan diperpanjang otomatis saat dipakai lewat separuh masa. Disimpan di server hanya sebagai hash SHA-256.
 - Keluar: `POST /api/v1/auth/logout` dengan token yang sama; token langsung tidak berlaku.

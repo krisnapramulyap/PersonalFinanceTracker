@@ -131,6 +131,11 @@ export const EXACT_EN: Record<string, string> = {
   "Jika email terdaftar, tautan untuk mengatur ulang kata sandi telah dikirim.": "If the email is registered, a link to reset the password has been sent.",
   // AI
   "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.": "The AI assistant isn't enabled (GEMINI_API_KEY isn't set). The automatic analysis is still available.",
+  "Refresh token tidak valid.": "Invalid refresh token.",
+  "Refresh token sudah dipakai. Sesi dicabut, silakan masuk kembali.": "Refresh token already used. The session was revoked, please sign in again.",
+  "Refresh token tidak valid atau kedaluwarsa. Silakan masuk kembali.": "Refresh token is invalid or expired. Please sign in again.",
+  "ID sesi tidak valid.": "Invalid session ID.",
+  "Sesi tidak ditemukan.": "Session not found.",
   "Terlalu banyak pertanyaan. Coba lagi sebentar.": "Too many questions. Try again shortly.",
   "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.": "The AI assistant can't be reached right now. Try again later.",
   // zod
