@@ -28,7 +28,7 @@ export function AssistantView() {
   const userAi = useUserAiActive();
   const aiEnabled = serverAi || userAi;
   const [question, setQuestion] = useState("");
-  const [chat, setChat] = useState<{ q: string; a: string }[]>([]);
+  const [chat, setChat] = useState<{ q: string; a: string; tools?: string[] }[]>([]);
   const [asking, setAsking] = useState(false);
 
   const load = useCallback(async () => {
@@ -45,8 +45,8 @@ export function AssistantView() {
     if (q.length < 2 || asking) return;
     setAsking(true);
     try {
-      const r = await api<{ answer: string }>("/api/ai/ask", { body: { question: q, tz: deviceTimeZone() } });
-      setChat((c) => [...c, { q, a: r.answer }]);
+      const r = await api<{ answer: string; tools?: string[] }>("/api/ai/ask", { body: { question: q, tz: deviceTimeZone() } });
+      setChat((c) => [...c, { q, a: r.answer, tools: r.tools }]);
       setQuestion("");
     } catch (e) { toast.error(friendlyError(e)); }
     setAsking(false);
@@ -95,6 +95,7 @@ export function AssistantView() {
               <div key={idx} className="space-y-2">
                 <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand-700 px-3.5 py-2 text-sm text-white">{c.q}</p>
                 <p className="w-fit max-w-[92%] whitespace-pre-wrap rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3.5 py-2 text-sm dark:border-slate-800 dark:bg-slate-900">{c.a}</p>
+                {c.tools && c.tools.length > 0 && <p className="px-1 text-xs text-slate-500" data-testid="ai-tools-used">{t("ai.toolsUsed", { list: c.tools.map((k) => t(`ai.tool.${k}` as MsgKey)).join(", ") })}</p>}
               </div>
             ))}
             <form onSubmit={(e) => { e.preventDefault(); ask(question); }} className="flex gap-2">
