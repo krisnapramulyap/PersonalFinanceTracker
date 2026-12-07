@@ -57,9 +57,9 @@ export function resetEmail(to: string, link: string, locale: Locale = "id"): Mai
     subject: t("mail.reset.subject"),
     text: `${t("mail.reset.intro")}\n\n${t("mail.reset.open")}\n${link}\n\n${t("mail.reset.ignore")}`,
     html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;color:#0f172a">
-<h2 style="color:#059669">Smart Finance</h2>
+<h2 style="color:#47745D">Smart Finance</h2>
 <p>${t("mail.reset.intro")}</p>
-<p><a href="${esc(link)}" style="display:inline-block;background:#059669;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:600">${t("mail.reset.button")}</a></p>
+<p><a href="${esc(link)}" style="display:inline-block;background:#47745D;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:600">${t("mail.reset.button")}</a></p>
 <p style="font-size:13px;color:#64748b">${t("mail.reset.note")}<br>${esc(link)}</p>
 <p style="font-size:13px;color:#64748b">${t("mail.reset.ignore")}</p></div>`,
   };

@@ -1,0 +1,11 @@
+# Smart Finance Tracker: aturan proyek
+
+- Bahasa balasan dan antarmuka: Indonesia (+ terjemahan Inggris lewat `src/i18n`).
+- Jangan membangun ulang dari nol; jangan menghapus fitur/data; jangan ubah logika keuangan demi tampilan.
+- Aturan keuangan (basis kas): transfer bukan pemasukan/pengeluaran; Pocket bukan aset tambahan; reservasi kartu kredit bukan pengeluaran; pembayaran kartu tidak dihitung dua kali; utang/piutang hanya menggerakkan kas; pembelian investasi bukan pengeluaran konsumsi. Uang memakai `numeric(18,2)`; saldo diturunkan dari transaksi, tidak disimpan.
+- Isolasi data: setiap request berjalan sebagai `app_user` dengan RLS; jangan percaya `user_id` dari klien.
+- Rahasia tidak boleh ditempel di chat atau repo; input suara/foto/teks selalu dikonfirmasi pengguna sebelum disimpan.
+- Tidak ada langganan/Pro. AI memakai `GEMINI_API_KEY` server.
+- Desain: lihat `docs/DESIGN_SYSTEM.md`; warna lewat token Tailwind.
+- Tes: `npm run test:unit`, `bash db/tests/run_local.sh`, e2e `e2e/tahapN.cjs` (otomatis dijalankan CI). Tambah tes untuk setiap perubahan perilaku.
+- Merge PR hanya atas instruksi eksplisit pengguna.

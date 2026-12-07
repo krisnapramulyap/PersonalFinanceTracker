@@ -13,8 +13,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     scope: "/",
     display: "standalone",
     orientation: "any",
-    background_color: "#ecfdf5", // warna splash screen
-    theme_color: "#059669",
+    background_color: "#F7F7F4", // warna splash screen
+    theme_color: "#47745D",
     categories: ["finance", "productivity"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
