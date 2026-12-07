@@ -10,7 +10,8 @@ import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import type { DraftKind } from "@/lib/nlp/parse";
 import type { MsgKey } from "@/i18n/messages";
 import { useT } from "@/i18n/provider";
-import { uploadAttachment } from "@/lib/api";
+import { api, uploadAttachment } from "@/lib/api";
+import { draftImpact, findDuplicates, type RecentTx } from "@/lib/draft-impact";
 import type { AccountBalance, Category } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -24,11 +25,21 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => { if (open) setDrafts(initial); }, [open, initial]);
+  const [recent, setRecent] = useState<RecentTx[]>([]);
+  const [dupOk, setDupOk] = useState<Record<string, boolean>>({});
+
+  useEffect(() => { if (open) { setDrafts(initial); setDupOk({}); } }, [open, initial]);
+  // transaksi terbaru untuk deteksi duplikat; gagal/offline → lewati saja
+  useEffect(() => {
+    if (!open || !online) return;
+    const from = new Date(Date.now() - 4 * 86400000).toISOString();
+    api<{ rows: RecentTx[] }>(`/api/transactions?limit=100&from=${encodeURIComponent(from)}`).then((r) => setRecent(r.rows)).catch(() => {});
+  }, [open, online]);
 
   // mengubah sebuah kolom (lewat pilihan chip atau isian manual) otomatis menandainya sudah dikonfirmasi
   const patch = (key: string, p: Partial<Draft>) => setDrafts((ds) => ds.map((d) => (d.key === key ? { ...d, ...p, error: undefined, ambiguities: d.ambiguities?.filter((a) => !(a.field in p)) } : d)));
   const pending = drafts.reduce((n, d) => n + (d.ambiguities?.length ?? 0), 0);
+  const dupCount = drafts.filter((d) => findDuplicates(d, recent).length > 0 && !dupOk[d.key]).length;
 
   async function attachPhoto(d: Draft) {
     if (!photo || d.kind.startsWith("debt_")) return;
@@ -41,6 +52,7 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
 
   async function saveAll() {
     if (pending > 0) return toast.error(t("amb.confirmFirst", { n: pending }));
+    if (dupCount > 0) return toast.error(t("dup.confirmFirst", { n: dupCount }));
     setSaving(true);
     let saved = 0, queued = 0;
     const remaining: Draft[] = [];
@@ -113,6 +125,21 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
               </div>
             )}
 
+            {(() => {
+              const dups = findDuplicates(d, recent);
+              if (!dups.length) return null;
+              return (
+                <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950/30" data-testid="dup-warning">
+                  <p className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200"><TriangleAlert className="h-4 w-4" /> {t("dup.title")}</p>
+                  <p className="text-amber-900 dark:text-amber-100">{t("dup.body", { n: dups.length, what: dups[0].description || dups[0].merchant || formatRupiah(dups[0].amount) })}</p>
+                  <label className="flex items-center gap-2 text-amber-900 dark:text-amber-100">
+                    <input type="checkbox" data-testid="dup-ok" checked={!!dupOk[d.key]} onChange={(e) => setDupOk((m) => ({ ...m, [d.key]: e.target.checked }))} className="h-4 w-4" />
+                    {t("dup.keep")}
+                  </label>
+                </div>
+              );
+            })()}
+
             {d.error && <p className="flex items-start gap-1.5 text-sm text-red-600 dark:text-red-400"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" /> {d.error}</p>}
 
             <Field label={t("rv.amountRp")}>
@@ -160,6 +187,26 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
               <Field label={t("rv.time")}><Input type="time" value={d.time} onChange={(e) => patch(d.key, { time: e.target.value })} /></Field>
             </div>
 
+            {(() => {
+              const im = draftImpact(d, accounts);
+              if (!im) return null;
+              return (
+                <div className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60" data-testid="draft-impact">
+                  <p className="font-medium">{t("imp.title")}</p>
+                  <ul className="mt-1.5 space-y-1">
+                    {im.lines.map((l) => (
+                      <li key={l.accountId} className="flex justify-between gap-3">
+                        <span className="min-w-0 truncate">{accounts.find((a) => a.id === l.accountId)?.name}</span>
+                        <span className="tabular shrink-0">{formatRupiah(l.before)} → <b>{formatRupiah(l.after)}</b></span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1.5 text-xs text-slate-500">{t(`imp.note.${im.nature}` as MsgKey)}</p>
+                  {im.overdraft && <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300" data-testid="imp-overdraft">{t("imp.overdraft")}</p>}
+                </div>
+              );
+            })()}
+
             {d.items && d.items.length > 0 && (
               <details className="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60">
                 <summary className="cursor-pointer font-medium">{t("rv.itemsRead", { n: d.items.length })}</summary>
@@ -174,9 +221,10 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
         ))}
 
         {pending > 0 && <p className="text-center text-sm font-medium text-amber-700 dark:text-amber-300" role="status">{t("amb.confirmFirst", { n: pending })}</p>}
+        {dupCount > 0 && <p className="text-center text-sm font-medium text-amber-700 dark:text-amber-300" role="status">{t("dup.confirmFirst", { n: dupCount })}</p>}
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" onClick={onClose} disabled={saving}>{t("common.cancel")}</Button>
-          <Button onClick={saveAll} loading={saving} disabled={drafts.length === 0 || pending > 0}>{drafts.length > 1 ? t("rv.saveN", { n: drafts.length }) : t("common.save")}</Button>
+          <Button onClick={saveAll} loading={saving} disabled={drafts.length === 0 || pending > 0 || dupCount > 0}>{drafts.length > 1 ? t("rv.saveN", { n: drafts.length }) : t("common.save")}</Button>
         </div>
       </div>
     </Modal>
