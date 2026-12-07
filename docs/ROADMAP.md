@@ -12,7 +12,7 @@ Status: ✅ selesai · 🔄 berjalan · ⏳ belum
 | 5 | Gemini BYOK: halaman Pengaturan AI, kunci sesi/terenkripsi dengan persetujuan, arsitektur provider | ⏳ — butuh migrasi (persetujuan) |
 | 6 | Input cerdas: teks, OCR, suara, draf + dampak keuangan | ⏳ (parser/OCR/suara dasar sudah ada) |
 | 7 | AI Financial Analyst (tool terkontrol, bukan SQL bebas) | ⏳ |
-| 8 | Investasi (portofolio, transaksi, harga, impor) | ⏳ — butuh migrasi |
+| 8 | Investasi (portofolio, transaksi, harga, impor) | 🔄 Sudah (migrasi 0019): rekening tipe Investasi, posisi manual + nilai pasar, kekayaan bersih pada nilai pasar, halaman `/investasi`, API `/api/investments`, sinkron + cadangan. Beli/jual = transfer (bukan pengeluaran). Belum: harga otomatis, transaksi per aset (unit/harga), impor broker |
 | 9 | Integrasi email bank (Gmail/Microsoft Graph, Inbox transaksi tertunda) | ⏳ — butuh OAuth |
 | 10 | PWA & offline: service worker, IndexedDB, antrean operasi, konflik | ⏳ |
 | 11 | Kesiapan iOS: kontrak API, OIDC-PKCE, `if_version`, daftar sesi, token desain, `IOS_INTEGRATION_GUIDE` | 🔄 Sudah: spesifikasi OpenAPI 3.1 (`docs/openapi.json`, sinkron dijaga tes), token desain + tes, pemetaan SF Symbols + tes, ikon master 1024, panduan integrasi. Belum: skema respons rinci, OIDC-PKCE, refresh token, `if_version`, daftar sesi (butuh migrasi) |

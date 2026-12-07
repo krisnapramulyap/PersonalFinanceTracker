@@ -39,4 +39,8 @@
 - Aset = saldo rekening non-kartu-kredit + kelebihan bayar kartu + piutang belum lunas. Kewajiban = tagihan kartu kredit (saldo negatif) + utang belum lunas.
 - Pocket, tabungan, dan reservasi kartu kredit tidak ditambahkan (dananya sudah ada di saldo rekening). Transfer dan pembayaran kartu tidak mengubah hasilnya.
 - Konsisten dengan dashboard: `net_worth = total_balance + piutang - utang`.
-- Belum termasuk investasi (modulnya belum ada).
+- Investasi (migrasi 0019): rekening bertipe `investment` dihitung pada **nilai pasar** posisi aktifnya (`investment_holdings`), atau pada saldo (modal) bila belum ada posisi. Respons memuat `assets.investments` dan `investment: {market_value, cost, unrealized}`. Untung/rugi belum terealisasi hanya memengaruhi kekayaan bersih (dashboard `total_balance` tetap menghitung modal), bukan laporan pemasukan/pengeluaran.
+
+## Investasi
+- Beli = transfer dari rekening kas ke rekening `investment`; jual = transfer kembali; dividen = pemasukan; biaya = pengeluaran. Tidak ada jenis transaksi baru.
+- `GET /api/v1/investments` → `{ holdings[], accounts[], summary }`; `POST` `{account_id, name, asset_type, symbol?, units?, cost_basis, market_value, valued_at?, note?}`; `PATCH/DELETE /api/v1/investments/{id}`. Posisi hanya boleh pada rekening bertipe `investment` (galat 23514). Tabel `investment_holdings` ikut sinkronisasi (`/api/v1/sync`) dan cadangan.

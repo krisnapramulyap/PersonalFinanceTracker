@@ -94,7 +94,7 @@ export default defineMessages({
     "backup.contents": "Isi berkas", "backup.createdAt": " · dibuat {date}", "backup.typeGANTI": "Ketik GANTI untuk melanjutkan", "backup.confirmWord": "GANTI", "backup.restoreBtn": "Pulihkan",
     "backup.t.accounts": "Rekening", "backup.t.categories": "Kategori", "backup.t.transactions": "Transaksi", "backup.t.transfers": "Transfer",
     "backup.t.debts": "Utang/piutang", "backup.t.debt_payments": "Pembayaran utang", "backup.t.bills": "Tagihan", "backup.t.subscriptions": "Langganan",
-    "backup.t.budgets": "Anggaran", "backup.t.savings_goals": "Target tabungan", "backup.t.savings_movements": "Setoran tabungan", "backup.t.import_history": "Riwayat impor",
+    "backup.t.budgets": "Anggaran", "backup.t.savings_goals": "Target tabungan", "backup.t.investment_holdings": "Posisi investasi", "backup.t.savings_movements": "Setoran tabungan", "backup.t.import_history": "Riwayat impor",
   },
   en: {
     "push.title": "Push notifications", "push.desc": "Get reminders for bills, debts, budgets, and goals on this phone or browser, even when the app is closed.",
@@ -189,6 +189,6 @@ export default defineMessages({
     "backup.contents": "File contents", "backup.createdAt": " · created {date}", "backup.typeGANTI": "Type REPLACE to continue", "backup.confirmWord": "REPLACE", "backup.restoreBtn": "Restore",
     "backup.t.accounts": "Accounts", "backup.t.categories": "Categories", "backup.t.transactions": "Transactions", "backup.t.transfers": "Transfers",
     "backup.t.debts": "Debts/loans", "backup.t.debt_payments": "Debt payments", "backup.t.bills": "Bills", "backup.t.subscriptions": "Subscriptions",
-    "backup.t.budgets": "Budgets", "backup.t.savings_goals": "Savings goals", "backup.t.savings_movements": "Savings deposits", "backup.t.import_history": "Import history",
+    "backup.t.budgets": "Budgets", "backup.t.savings_goals": "Savings goals", "backup.t.investment_holdings": "Investment holdings", "backup.t.savings_movements": "Savings deposits", "backup.t.import_history": "Import history",
   },
 });

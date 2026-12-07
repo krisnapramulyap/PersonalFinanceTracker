@@ -3,7 +3,7 @@ export type TxKind =
   | "income" | "expense" | "transfer_in" | "transfer_out"
   | "debt_in" | "debt_out" | "debt_repay" | "debt_collect";
 
-export type AccountType = "cash" | "bank" | "ewallet" | "savings" | "credit" | "other";
+export type AccountType = "cash" | "bank" | "ewallet" | "savings" | "credit" | "investment" | "other";
 
 export interface Profile {
   id: string;

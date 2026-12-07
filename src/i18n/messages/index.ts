@@ -9,6 +9,7 @@ import dashboard from "./dashboard";
 import money from "./money";
 import recurring from "./recurring";
 import savings from "./savings";
+import investments from "./investments";
 import reports from "./reports";
 import tools from "./tools";
 import offline from "./offline";
@@ -21,7 +22,7 @@ import guide from "./guide";
 import workspaces from "./workspaces";
 
 // Tambahkan berkas pesan baru di sini; kunci id & en dipastikan sama oleh defineMessages + tes paritas.
-const files = [common, auth, shell, settings, labels, accounts, tx, entry, smart, dashboard, money, recurring, savings, reports, tools, offline, insights, exportsMsgs, pockets, guide, workspaces] as const;
+const files = [common, auth, shell, settings, labels, accounts, tx, entry, smart, dashboard, money, recurring, savings, investments, reports, tools, offline, insights, exportsMsgs, pockets, guide, workspaces] as const;
 
 type Union<T> = (T extends unknown ? (x: T) => void : never) extends (x: infer I) => void ? I : never;
 type IdAll = Union<(typeof files)[number]["id"]>;

@@ -21,7 +21,7 @@ Referensi & ringkasan: `ref` (rekening, kategori, Pocket aktif), `dashboard`, `n
 Keuangan: `accounts`, `transactions` (baca, filter), `entries` (tulis: income/expense/transfer/utang, idempoten), `categories`, `pockets` (+`allocate`, `move`, `set`), `pocket-schedules`, `reservations` (reservasi kartu kredit), `budgets`, `savings` (+`moves`), `debts` (+`payments`), `bills` (+`pay`), `subscriptions` (+`pay`), `attachments`.
 Sinkronisasi: `sync`. Pengaturan: `preferences`, `lang`, `push`, `workspaces` (ruang bersama), `household`, `onboarding`, `backup`, `export`, `import/*`.
 AI (saat ini): `ai/parse`, `ai/receipt`, `ai/transcribe`, `ai/ask` (lihat bagian 8).
-Detail bentuk request/response yang stabil: `API_DOCUMENTATION.md`. Spesifikasi mesin-baca: `docs/openapi.json` (OpenAPI 3.1, dibuat `node scripts/gen-openapi.cjs`, dijaga tes agar sinkron dengan rute). **Belum ada:** skema respons rinci untuk sebagian besar endpoint, endpoint investasi, email bank, NFC.
+Detail bentuk request/response yang stabil: `API_DOCUMENTATION.md`. Spesifikasi mesin-baca: `docs/openapi.json` (OpenAPI 3.1, dibuat `node scripts/gen-openapi.cjs`, dijaga tes agar sinkron dengan rute). **Belum ada:** skema respons rinci untuk sebagian besar endpoint, email bank, NFC.
 
 ## 4. Galat
 `{ "error": "pesan Indonesia/Inggris sesuai bahasa", "code"?: "..." }`. Status: 400 validasi, 401 belum masuk, 403 izin (izin per bagian di ruang bersama), 404, 409 konflik/duplikat, 429 terlalu banyak percobaan, 5xx galat server. Tampilkan `error` ke pengguna; jangan mengurai teksnya. Kode string terstruktur belum konsisten di semua rute.
