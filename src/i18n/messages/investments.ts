@@ -2,6 +2,14 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
+    "inv.t.title": "Transaksi: {name}", "inv.t.units": "Unit dimiliki", "inv.t.avgCost": "Modal rata-rata/unit", "inv.t.realized": "Untung terealisasi", "inv.t.dividends": "Dividen diterima",
+    "inv.t.buy": "Beli", "inv.t.sell": "Jual", "inv.t.dividend": "Dividen", "inv.t.divAmount": "Nominal dividen", "inv.t.unitsF": "Jumlah unit", "inv.t.priceF": "Harga per unit", "inv.t.gross": "Total kotor: {amt}", "inv.t.fee": "Biaya (opsional)",
+    "inv.t.cash": "Rekening kas terkait", "inv.t.cashNone": "Jangan ubah saldo kas (hanya pembukuan)", "inv.t.cashBuy": "Dipilih: kas berkurang lewat transfer ke rekening investasi (jumlah + biaya).", "inv.t.cashSell": "Dipilih: kas bertambah lewat transfer dari rekening investasi (hasil − biaya).", "inv.t.cashDiv": "Dipilih: dicatat sebagai pemasukan di rekening kas.",
+    "inv.t.priceTitle": "Harga terbaru (manual)", "inv.t.priceSave": "Catat harga", "inv.t.priceLast": "Harga terakhir {p} per {d}", "inv.t.history": "Riwayat transaksi", "inv.t.none": "Belum ada transaksi.", "inv.t.feeShort": "biaya {amt}", "inv.t.cashLinked": "kas terkait",
+    "inv.t.unitsReq": "Isi jumlah unit.", "inv.t.amountReq": "Isi harga atau nominal.", "inv.t.priceReq": "Isi harga per unit.", "inv.t.saved": "Transaksi tersimpan.", "inv.t.deleted": "Transaksi dihapus.", "inv.t.priceSaved": "Harga tersimpan.", "inv.t.open": "Transaksi",
+    "inv.realized": "Untung terealisasi", "inv.dividends": "Dividen diterima", "inv.import": "Impor CSV",
+    "inv.imp.title": "Impor transaksi investasi", "inv.imp.help": "CSV dengan judul: date/tanggal, type/jenis (beli/jual/dividen), name/nama, units, price/harga, fee/biaya (opsional). Hanya pembukuan posisi, saldo kas tidak berubah. Baris yang sama persis dilewati.", "inv.imp.file": "Pilih berkas CSV", "inv.imp.paste": "Atau tempel isi CSV",
+    "inv.imp.preview": "{n} baris siap diimpor, {e} bermasalah", "inv.imp.line": "Baris {n}", "inv.imp.run": "Impor", "inv.imp.done": "{n} transaksi diimpor, {s} dilewati (sudah ada).",
     "inv.title": "Investasi", "inv.marketValue": "Nilai pasar investasi", "inv.cost": "Modal ditanam", "inv.unrealized": "Untung/rugi belum terealisasi",
     "inv.note": "Pembelian investasi dicatat sebagai transfer ke rekening Investasi, bukan pengeluaran. Untung/rugi belum terealisasi tidak masuk laporan pemasukan/pengeluaran; hanya memengaruhi kekayaan bersih.",
     "inv.how": "Cara mencatat: beli = transfer dari rekening kas ke rekening Investasi; jual = transfer balik ke rekening kas; dividen/bunga = pemasukan; biaya = pengeluaran. Nilai pasar di bawah diperbarui manual.",
@@ -15,6 +23,14 @@ export default defineMessages({
     "inv.type.stock": "Saham", "inv.type.mutual_fund": "Reksa dana", "inv.type.bond": "Obligasi / SBN", "inv.type.gold": "Emas", "inv.type.crypto": "Kripto", "inv.type.deposit": "Deposito", "inv.type.other": "Lainnya",
   },
   en: {
+    "inv.t.title": "Trades: {name}", "inv.t.units": "Units held", "inv.t.avgCost": "Average cost/unit", "inv.t.realized": "Realized gain", "inv.t.dividends": "Dividends received",
+    "inv.t.buy": "Buy", "inv.t.sell": "Sell", "inv.t.dividend": "Dividend", "inv.t.divAmount": "Dividend amount", "inv.t.unitsF": "Units", "inv.t.priceF": "Price per unit", "inv.t.gross": "Gross total: {amt}", "inv.t.fee": "Fee (optional)",
+    "inv.t.cash": "Linked cash account", "inv.t.cashNone": "Don't change cash balance (bookkeeping only)", "inv.t.cashBuy": "If chosen: cash decreases via a transfer to the investment account (amount + fee).", "inv.t.cashSell": "If chosen: cash increases via a transfer from the investment account (proceeds − fee).", "inv.t.cashDiv": "If chosen: recorded as income in the cash account.",
+    "inv.t.priceTitle": "Latest price (manual)", "inv.t.priceSave": "Save price", "inv.t.priceLast": "Last price {p} as of {d}", "inv.t.history": "Trade history", "inv.t.none": "No trades yet.", "inv.t.feeShort": "fee {amt}", "inv.t.cashLinked": "cash linked",
+    "inv.t.unitsReq": "Enter the number of units.", "inv.t.amountReq": "Enter a price or amount.", "inv.t.priceReq": "Enter the price per unit.", "inv.t.saved": "Trade saved.", "inv.t.deleted": "Trade deleted.", "inv.t.priceSaved": "Price saved.", "inv.t.open": "Trades",
+    "inv.realized": "Realized gain", "inv.dividends": "Dividends received", "inv.import": "Import CSV",
+    "inv.imp.title": "Import investment trades", "inv.imp.help": "CSV with headers: date, type (buy/sell/dividend), name, units, price, fee (optional). Position bookkeeping only; cash balances don't change. Identical rows are skipped.", "inv.imp.file": "Choose a CSV file", "inv.imp.paste": "Or paste CSV content",
+    "inv.imp.preview": "{n} rows ready, {e} with problems", "inv.imp.line": "Row {n}", "inv.imp.run": "Import", "inv.imp.done": "{n} trades imported, {s} skipped (already exist).",
     "inv.title": "Investments", "inv.marketValue": "Investment market value", "inv.cost": "Cost invested", "inv.unrealized": "Unrealized gain/loss",
     "inv.note": "Buying an investment is recorded as a transfer to an Investment account, not an expense. Unrealized gain/loss isn't in income/expense reports; it only affects net worth.",
     "inv.how": "How to record: buy = transfer from a cash account to the Investment account; sell = transfer back to a cash account; dividend/interest = income; fees = expense. Market values below are updated manually.",
