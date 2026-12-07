@@ -17,3 +17,18 @@
 - Penerbitan token memakai pembatas percobaan yang sama dengan login web (8 percobaan / 15 menit per email+IP).
 - Klien native menyimpan token di Keychain. Permintaan ber-Bearer tidak dibawa otomatis oleh browser, jadi tidak terkena CSRF.
 - Belum ada: refresh token terpisah, OIDC/PKCE, daftar dan cabut sesi per perangkat (rencana berikutnya).
+
+## Sinkronisasi inkremental
+`GET /api/v1/sync?since=<nomor>&limit=<1..1000, bawaan 500>` mengembalikan perubahan data **ruang aktif** setelah `since` (0 = semuanya).
+
+```json
+{ "changes": [ { "op": "upsert", "table": "transactions", "id": "…", "seq": 1234, "data": { "…": "baris lengkap" } },
+               { "op": "delete", "table": "transactions", "id": "…", "seq": 1240 } ],
+  "cursor": 1240, "has_more": false, "server_time": "…", "retention_days": 180 }
+```
+- `seq` adalah nomor urut global yang naik pada setiap INSERT/UPDATE (kolom `sync_seq`, diisi trigger) dan pada penghapusan (tabel `sync_tombstones`).
+- Klien menyimpan `cursor`, memintanya kembali sebagai `since`, dan mengulang selama `has_more`.
+- Upsert idempoten (kunci `table`+`id`), aman diputar ulang. Tabel: accounts, categories, transactions, transfers, pockets, pocket_movements, pocket_schedules, cc_reservations, budgets, savings_goals, savings_movements, debts, debt_payments, bills, subscriptions. Saldo rekening/pocket/utang adalah turunan; klien menghitungnya dari baris ini, atau memakai `/api/ref` dan `/api/dashboard`.
+- Tombstone disimpan 180 hari. Bila sinkronisasi terakhir lebih lama, lakukan sinkronisasi penuh (`since=0`).
+- **Keterbatasan:** nomor diberikan saat penulisan, bukan saat commit. Dua transaksi yang bersamaan bisa ter-commit tidak berurutan dan satu perubahan terlewat sementara. Klien sebaiknya melakukan sinkronisasi penuh berkala (mis. harian).
+- Penulisan dari klien tetap lewat rute biasa dan idempoten dengan `client_ref`. Penyuntingan bersamaan belum memakai deteksi versi (rencana: `if_version`), jadi saat ini penulisan terakhir yang menang untuk suntingan pada baris yang sama.
