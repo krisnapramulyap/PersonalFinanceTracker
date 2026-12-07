@@ -54,16 +54,16 @@ export function DebtsView() {
       </div>
       <Segmented items={[{ key: "payable", label: t(COPY.payable.tab) }, { key: "receivable", label: t(COPY.receivable.tab) }]} value={dir} onChange={setDir} />
 
-      <Card>
+      <section data-testid="dt-summary" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
         <p className="text-sm text-slate-500">{t(c.total)}</p>
         <p className={cn("tabular mt-1 text-2xl font-bold", dir === "payable" ? "text-expense dark:text-expense-dark" : "text-income dark:text-income-dark")}>{formatRupiah(totalRemaining)}</p>
         <p className="mt-1 text-xs text-slate-500">{t("dt.note")}</p>
-      </Card>
+      </section>
 
       {rows === null ? <Skeleton className="h-40" /> : active.length === 0 ? (
         <Card><EmptyState icon={<HandCoins className="h-6 w-6" />} title={t(c.empty)} action={<Button onClick={() => setAdding(true)}>{t(c.record)}</Button>} /></Card>
       ) : (
-        <ul className="space-y-2">{active.map((d) => <DebtCard key={d.id} d={d} onClick={() => setOpen(d)} />)}</ul>
+        <ul data-testid="dt-list" className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">{active.map((d) => <DebtCard key={d.id} d={d} onClick={() => setOpen(d)} />)}</ul>
       )}
 
       {paid.length > 0 && (
@@ -71,7 +71,7 @@ export function DebtsView() {
           <button onClick={() => setShowPaid((v) => !v)} className="px-1 text-sm font-medium text-brand-700 dark:text-brand-400">
             {showPaid ? t("dt.hidePaid", { n: paid.length }) : t("dt.showPaid", { n: paid.length })}
           </button>
-          {showPaid && <ul className="mt-2 space-y-2 opacity-80">{paid.map((d) => <DebtCard key={d.id} d={d} onClick={() => setOpen(d)} />)}</ul>}
+          {showPaid && <ul className="mt-2 divide-y divide-slate-100 border-y border-slate-200/70 opacity-80 dark:divide-slate-800 dark:border-slate-800">{paid.map((d) => <DebtCard key={d.id} d={d} onClick={() => setOpen(d)} />)}</ul>}
         </section>
       )}
 
@@ -87,7 +87,7 @@ function DebtCard({ d, onClick }: { d: Debt; onClick: () => void }) {
   const due = d.status !== "paid" ? dueInfo(t, d.due_date) : null;
   return (
     <li>
-      <button onClick={onClick} className="w-full rounded-2xl border border-slate-200/70 bg-white p-4 text-left shadow-card hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900">
+      <button onClick={onClick} className="w-full py-4 text-left">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{d.person_name}</p>
@@ -98,7 +98,7 @@ function DebtCard({ d, onClick }: { d: Debt; onClick: () => void }) {
             <p className="text-xs text-slate-500">{t("dt.ofAmount", { amt: formatRupiah(d.amount) })}</p>
           </div>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} /></div>
+        <div role="progressbar" aria-label={d.person_name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-brand-500" style={{ width: `${pct}%` }} /></div>
         <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
           <span>{d.status === "paid" ? t("dt.paid") : d.status === "partial" ? t("dt.partial", { pct }) : t("dt.unpaid")}</span>
           {due && d.due_date ? <span className="flex items-center gap-1.5">{t("dt.dueOn", { date: formatDate(d.due_date, { day: "numeric", month: "short" }) })} <DueBadge {...due} /></span> : null}
