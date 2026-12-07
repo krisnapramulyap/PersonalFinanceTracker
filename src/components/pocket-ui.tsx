@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { emitDataChanged, useDataChanged } from "@/lib/events";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import { toDateInput } from "@/lib/periods";
+import { ccFunding } from "@/lib/credit";
 import type { AccountBalance, AllocMethod, CcReservation, Pocket } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -521,15 +522,18 @@ export function AllocationHistory({ accountId }: { accountId: string }) {
 /** Detail kartu kredit: dana yang disisihkan + tombol Sisihkan dana. */
 export function ReservationsSection({ account, accounts, pockets }: { account: AccountBalance; accounts: AccountBalance[]; pockets: Pocket[] }) {
   const t = useT();
-  const [held, setHeld] = useState<CcReservation[]>([]);
+  const [all, setAll] = useState<CcReservation[]>([]);
   const [adding, setAdding] = useState(false);
   const load = useCallback(() => {
-    api<{ reservations: CcReservation[] }>("/api/reservations", { query: { credit: account.id, status: "held" } })
-      .then((r) => setHeld(r.reservations)).catch(() => {});
+    api<{ reservations: CcReservation[] }>("/api/reservations", { query: { credit: account.id, status: "all" } })
+      .then((r) => setAll(r.reservations)).catch(() => {});
   }, [account.id]);
+  const held = all.filter((r) => r.status === "held");
+  const past = all.filter((r) => r.status !== "held");
   useEffect(() => { load(); }, [load]);
   useDataChanged(() => load());
   const total = held.reduce((s, r) => s + num(r.amount), 0);
+  const f = ccFunding(num(account.balance), total);
 
   async function release(id: string) {
     try { await api(`/api/reservations/${id}`, { method: "DELETE" }); } catch (e) { return toast.error(friendlyError(e)); }
@@ -540,6 +544,15 @@ export function ReservationsSection({ account, accounts, pockets }: { account: A
       <div className="flex items-center justify-between gap-2">
         <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("pk.cc.heldTitle")}</h2>
         <Button className="h-9 px-3" onClick={() => setAdding(true)} data-testid="add-reservation"><Plus className="h-4 w-4" /> {t("pk.cc.add")}</Button>
+      </div>
+      <div data-testid="cc-funding" className="grid grid-cols-3 gap-3 border-b border-slate-100 pb-3 text-sm dark:border-slate-800">
+        <div className="min-w-0"><p className="truncate text-xs text-slate-500">{t("pk.cc.outstanding")}</p><p data-testid="cc-outstanding" className="tabular truncate font-semibold">{formatRupiah(f.outstanding)}</p></div>
+        <div className="min-w-0"><p className="truncate text-xs text-slate-500">{t("pk.cc.reserved")}</p><p data-testid="cc-reserved" className="tabular truncate font-semibold">{formatRupiah(f.reserved)}</p></div>
+        <div className="min-w-0"><p className="truncate text-xs text-slate-500">{t("pk.cc.unreserved")}</p><p data-testid="cc-unreserved" className="tabular truncate font-semibold">{formatRupiah(f.unreserved)}</p></div>
+        <div className="col-span-3">
+          <div role="progressbar" aria-label={t("pk.cc.coverage", { pct: f.coveragePct })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={f.coveragePct} className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-brand-500" style={{ width: `${f.coveragePct}%` }} /></div>
+          <p data-testid="cc-coverage" className="mt-1.5 text-xs text-slate-500">{t("pk.cc.coverage", { pct: f.coveragePct })}{f.excess > 0 ? ` · ${t("pk.cc.excess", { amt: formatRupiah(f.excess) })}` : ""}</p>
+        </div>
       </div>
       <p className="text-xs text-slate-500">{t("pk.cc.hint")}</p>
       {held.length === 0 ? <p className="text-xs text-slate-500">{t("pk.cc.noneHeld")}</p> : (
@@ -557,6 +570,22 @@ export function ReservationsSection({ account, accounts, pockets }: { account: A
             ))}
           </ul>
         </>
+      )}
+      {past.length > 0 && (
+        <div data-testid="cc-history">
+          <h3 className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("pk.cc.history")}</h3>
+          <ul className="divide-y divide-slate-100 text-sm dark:divide-slate-800">
+            {past.slice(0, 20).map((r) => (
+              <li key={r.id} className="flex items-center gap-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <p className="tabular font-medium">{formatRupiah(r.amount)}</p>
+                  <p className="truncate text-xs text-slate-500">{formatDate(r.created_at)} · {t("pk.cc.fromLine", { acc: r.source_account_name, src: r.source_pocket_name ?? t("pk.cc.fromUnalloc") })}</p>
+                </div>
+                <span className="text-xs text-slate-500">{r.status === "used" ? t("pk.cc.st.used") : t("pk.cc.st.released")}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <ReservationForm open={adding} credit={account} accounts={accounts} pockets={pockets} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} />
     </div>
