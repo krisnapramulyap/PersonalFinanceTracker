@@ -35,6 +35,9 @@
 - Kontrol bentrok ubah transaksi: `GET /api/v1/transactions/{id}` → `{id, version}`; kirim `if_version` pada `PATCH`. Bila baris sudah diubah perangkat lain → **409** (tidak menimpa). Tanpa `if_version` perilaku lama (tanpa kontrol). Versi = `updated_at` (tanpa migrasi); baru untuk transaksi pemasukan/pengeluaran.
 - Penulisan dari klien tetap lewat rute biasa dan idempoten dengan `client_ref`. Penyuntingan bersamaan belum memakai deteksi versi (rencana: `if_version`), jadi saat ini penulisan terakhir yang menang untuk suntingan pada baris yang sama.
 
+## Data kartu kredit
+`GET/PUT /api/v1/accounts/{id}/card` (migrasi 0021): `{credit_limit?, statement_day?(1–31), due_day?(1–31), annual_fee?, interest_rate_pct?, status: active|blocked|closed, note?}`. Hanya untuk rekening bertipe `credit` (23514 bila bukan). Informasi saja: tidak memengaruhi saldo, laporan, atau kekayaan bersih; pemakaian limit = −saldo kartu (bila negatif), sisa = limit − pemakaian. Tabel `credit_card_details` ikut sinkronisasi dan cadangan.
+
 ## Kekayaan bersih
 `GET /api/v1/net-worth` → `{ assets: {accounts, receivables, total}, liabilities: {credit_cards, borrowed, total}, net_worth }` (fungsi SQL `net_worth()`, migrasi 0018, hanya baca).
 - Aset = saldo rekening non-kartu-kredit + kelebihan bayar kartu + piutang belum lunas. Kewajiban = tagihan kartu kredit (saldo negatif) + utang belum lunas.

@@ -1,0 +1,18 @@
+import { defineMessages } from "../define";
+
+export default defineMessages({
+  id: {
+    "card.title": "Data kartu kredit", "card.setup": "Isi data", "card.empty": "Isi limit dan tanggal tagihan/jatuh tempo untuk melihat pemakaian limit dan pengingat.", "card.note": "Hanya informasi; limit tidak mengubah saldo, pengeluaran, atau kekayaan bersih.",
+    "card.used": "Terpakai {amt}", "card.available": "Sisa limit {amt}", "card.util": "{pct}% dari limit {limit}", "card.nextStatement": "Tagihan berikutnya", "card.nextDue": "Jatuh tempo berikutnya", "card.inDays": "{n} hari lagi",
+    "card.status": "Status", "card.st.active": "Aktif", "card.st.blocked": "Diblokir", "card.st.closed": "Ditutup", "card.fee": "Iuran tahunan", "card.interest": "Bunga per bulan", "card.interestF": "Bunga per bulan % (opsional)",
+    "card.formTitle": "Data kartu kredit", "card.limit": "Limit kartu", "card.limitHint": "Kosongkan bila tidak ingin menghitung pemakaian limit.", "card.statementDay": "Tanggal cetak tagihan", "card.dueDay": "Tanggal jatuh tempo",
+    "card.dayInvalid": "Tanggal harus 1–31.", "card.rateInvalid": "Bunga harus 0–100.", "card.saved": "Data kartu tersimpan.",
+  },
+  en: {
+    "card.title": "Credit card details", "card.setup": "Set up", "card.empty": "Enter the limit and statement/due dates to see limit usage and reminders.", "card.note": "Informational only; the limit doesn't change balances, spending, or net worth.",
+    "card.used": "Used {amt}", "card.available": "Available {amt}", "card.util": "{pct}% of {limit} limit", "card.nextStatement": "Next statement", "card.nextDue": "Next due date", "card.inDays": "in {n} days",
+    "card.status": "Status", "card.st.active": "Active", "card.st.blocked": "Blocked", "card.st.closed": "Closed", "card.fee": "Annual fee", "card.interest": "Monthly interest", "card.interestF": "Monthly interest % (optional)",
+    "card.formTitle": "Credit card details", "card.limit": "Card limit", "card.limitHint": "Leave empty if you don't want limit usage calculated.", "card.statementDay": "Statement day", "card.dueDay": "Due day",
+    "card.dayInvalid": "Day must be 1–31.", "card.rateInvalid": "Interest must be 0–100.", "card.saved": "Card details saved.",
+  },
+});
