@@ -32,3 +32,10 @@
 - Tombstone disimpan 180 hari. Bila sinkronisasi terakhir lebih lama, lakukan sinkronisasi penuh (`since=0`).
 - **Keterbatasan:** nomor diberikan saat penulisan, bukan saat commit. Dua transaksi yang bersamaan bisa ter-commit tidak berurutan dan satu perubahan terlewat sementara. Klien sebaiknya melakukan sinkronisasi penuh berkala (mis. harian).
 - Penulisan dari klien tetap lewat rute biasa dan idempoten dengan `client_ref`. Penyuntingan bersamaan belum memakai deteksi versi (rencana: `if_version`), jadi saat ini penulisan terakhir yang menang untuk suntingan pada baris yang sama.
+
+## Kekayaan bersih
+`GET /api/v1/net-worth` → `{ assets: {accounts, receivables, total}, liabilities: {credit_cards, borrowed, total}, net_worth }` (fungsi SQL `net_worth()`, migrasi 0018, hanya baca).
+- Aset = saldo rekening non-kartu-kredit + kelebihan bayar kartu + piutang belum lunas. Kewajiban = tagihan kartu kredit (saldo negatif) + utang belum lunas.
+- Pocket, tabungan, dan reservasi kartu kredit tidak ditambahkan (dananya sudah ada di saldo rekening). Transfer dan pembayaran kartu tidak mengubah hasilnya.
+- Konsisten dengan dashboard: `net_worth = total_balance + piutang - utang`.
+- Belum termasuk investasi (modulnya belum ada).
