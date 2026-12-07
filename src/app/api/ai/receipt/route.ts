@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { aiEnabled, geminiJson, rateLimited, userAiConfig } from "@/lib/ai/gemini";
+import { aiConfigFor } from "@/server/ai-vault";
+import { aiEnabled, geminiJson, rateLimited } from "@/lib/ai/gemini";
 import { getSessionUser } from "@/server/auth";
 import { assertSameOrigin, errorResponse } from "@/server/http";
 
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   try { assertSameOrigin(request); } catch (e) { return await errorResponse(e); }
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const cfg = userAiConfig(request);
+  const cfg = await aiConfigFor(request, user.id);
   if (!aiEnabled(cfg)) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
   if (rateLimited(user.id, 10)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 

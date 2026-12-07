@@ -88,6 +88,8 @@ jobs:
           # nilai tiruan: pengiriman diganti PUSH_OUTBOX_FILE sehingga kunci tidak dipakai
           VAPID_PUBLIC_KEY: ci-test-public-key
           VAPID_PRIVATE_KEY: ci-test-private-key
+          # rahasia uji untuk brankas kunci Gemini (e2e tahap 49); produksi memakai rahasia sendiri
+          AI_KEY_VAULT_SECRET: ci-test-vault-secret-0123456789abcdef
         run: |
           nohup npx next start -p 3000 > next.log 2>&1 &
           npx --yes wait-on@8 http-get://localhost:3000/login --timeout 60000

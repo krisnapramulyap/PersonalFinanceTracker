@@ -26,5 +26,6 @@ Aturan lintas fase: tanpa migrasi produksi atau deploy produksi tanpa persetujua
 
 ## Catatan Phase 5 (Gemini BYOK)
 - Selesai: **mode sesi**: halaman Pengaturan → AI & Kecerdasan (`/pengaturan/ai`): kunci milik pengguna di sessionStorage tab (bukan localStorage), uji koneksi + pilih model, status (belum dikonfigurasi/aktif/tidak valid/kuota/model/gagal), matikan/hapus, info privasi dan biaya. Header `x-ai-key`/`x-ai-model` hanya ke `/api/ai/*` dan diteruskan ke Google tanpa disimpan/dicatat/dipantulkan. Dihapus saat keluar.
+- Opsional "ingat kunci di server": terenkripsi AES-256-GCM per pengguna (`AI_KEY_VAULT_SECRET`, migrasi 0022, `/api/ai/key`); urutan kunci: header sesi > kunci tersimpan > `GEMINI_API_KEY`.
 - Masih memakai `GEMINI_API_KEY` server bila pengguna tidak punya kunci sendiri (perilaku lama) — belum dihapus agar fitur yang ada tidak putus; keputusan menghapusnya di tangan pengguna.
 - Belum: mode "ingat kunci" terenkripsi di server (butuh migrasi + rahasia enkripsi + persetujuan eksplisit), arsitektur provider (AIProvider/GeminiProvider), keluaran terstruktur dengan validasi skema di semua jalur, pelacak penggunaan.
