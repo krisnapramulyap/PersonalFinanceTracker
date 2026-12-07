@@ -91,6 +91,7 @@ export const EXACT_EN: Record<string, string> = {
   "Tidak ada perubahan.": "No changes.",
   "Langganan tidak ditemukan.": "Subscription not found.",
   "Target tidak ditemukan.": "Goal not found.",
+  "Transaksi ini sudah diubah di perangkat lain. Muat ulang lalu ubah lagi.": "This transaction was changed on another device. Reload and edit again.",
   "Aset tidak ditemukan.": "Asset not found.",
   "Isi jumlah unit.": "Enter the number of units.",
   "Isi harga per unit atau total.": "Enter the price per unit or the total.",

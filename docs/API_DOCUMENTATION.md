@@ -32,6 +32,7 @@
 - Upsert idempoten (kunci `table`+`id`), aman diputar ulang. Tabel: accounts, categories, transactions, transfers, pockets, pocket_movements, pocket_schedules, cc_reservations, budgets, savings_goals, savings_movements, debts, debt_payments, bills, subscriptions. Saldo rekening/pocket/utang adalah turunan; klien menghitungnya dari baris ini, atau memakai `/api/ref` dan `/api/dashboard`.
 - Tombstone disimpan 180 hari. Bila sinkronisasi terakhir lebih lama, lakukan sinkronisasi penuh (`since=0`).
 - **Keterbatasan:** nomor diberikan saat penulisan, bukan saat commit. Dua transaksi yang bersamaan bisa ter-commit tidak berurutan dan satu perubahan terlewat sementara. Klien sebaiknya melakukan sinkronisasi penuh berkala (mis. harian).
+- Kontrol bentrok ubah transaksi: `GET /api/v1/transactions/{id}` → `{id, version}`; kirim `if_version` pada `PATCH`. Bila baris sudah diubah perangkat lain → **409** (tidak menimpa). Tanpa `if_version` perilaku lama (tanpa kontrol). Versi = `updated_at` (tanpa migrasi); baru untuk transaksi pemasukan/pengeluaran.
 - Penulisan dari klien tetap lewat rute biasa dan idempoten dengan `client_ref`. Penyuntingan bersamaan belum memakai deteksi versi (rencana: `if_version`), jadi saat ini penulisan terakhir yang menang untuk suntingan pada baris yang sama.
 
 ## Kekayaan bersih
