@@ -2,10 +2,10 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
-    "nav.dashboard": "Dashboard", "nav.dashboard.short": "Home", "nav.transactions": "Transaksi", "nav.accounts": "Rekening",
+    "nav.dashboard": "Dashboard", "nav.dashboard.short": "Beranda", "nav.transactions": "Transaksi", "nav.accounts": "Rekening",
     "nav.budgets": "Anggaran", "nav.debts": "Utang & Piutang", "nav.bills": "Tagihan & Cicilan", "nav.subscriptions": "Langganan",
     "nav.savings": "Target Tabungan", "nav.reports": "Laporan", "nav.import": "Import Mutasi", "nav.assistant": "AI Assistant",
-    "nav.notifications": "Notifikasi", "nav.settings": "Pengaturan", "nav.more": "Lainnya", "nav.menu": "Menu",
+    "nav.notifications": "Notifikasi", "nav.settings": "Pengaturan", "nav.more": "Lainnya", "nav.menu": "Menu", "nav.group.finance": "Keuangan", "nav.group.tools": "Analisis & alat", "nav.group.account": "Akun & bantuan",
     "shell.addTx": "Catat Transaksi", "shell.addTx.aria": "Catat transaksi",
     "privacy.hide": "Sembunyikan nominal", "privacy.show": "Tampilkan nominal",
     "sync.synced": "Tersinkron", "sync.pending": "{n} menunggu", "sync.syncing": "Menyinkronkan…",
@@ -20,7 +20,7 @@ export default defineMessages({
     "nav.dashboard": "Dashboard", "nav.dashboard.short": "Home", "nav.transactions": "Transactions", "nav.accounts": "Accounts",
     "nav.budgets": "Budgets", "nav.debts": "Debts & Loans", "nav.bills": "Bills & Installments", "nav.subscriptions": "Subscriptions",
     "nav.savings": "Savings Goals", "nav.reports": "Reports", "nav.import": "Import Statement", "nav.assistant": "AI Assistant",
-    "nav.notifications": "Notifications", "nav.settings": "Settings", "nav.more": "More", "nav.menu": "Menu",
+    "nav.notifications": "Notifications", "nav.settings": "Settings", "nav.more": "More", "nav.menu": "Menu", "nav.group.finance": "Finances", "nav.group.tools": "Analysis & tools", "nav.group.account": "Account & help",
     "shell.addTx": "Add Transaction", "shell.addTx.aria": "Add transaction",
     "privacy.hide": "Hide amounts", "privacy.show": "Show amounts",
     "sync.synced": "Synced", "sync.pending": "{n} pending", "sync.syncing": "Syncing…",
