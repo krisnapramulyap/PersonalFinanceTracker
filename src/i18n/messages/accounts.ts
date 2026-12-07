@@ -2,7 +2,7 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
-    "acc.title": "Rekening", "acc.detailTitle": "Detail rekening", "acc.total": "Total saldo ({n} rekening aktif)", "acc.empty": "Belum ada rekening",
+    "acc.title": "Rekening", "acc.allocated": "Dialokasikan ke Pocket", "acc.unallocated": "Belum dialokasikan", "acc.pocketNote": "Pocket adalah pembagian dari saldo yang sama, bukan uang tambahan.", "acc.splitAria": "Dialokasikan {alloc}, belum dialokasikan {free}", "acc.detailTitle": "Detail rekening", "acc.total": "Total saldo ({n} rekening aktif)", "acc.empty": "Belum ada rekening",
     "acc.emptyDesc": "Tambahkan rekening bank, e-wallet, atau uang tunai.", "acc.inactive": "Nonaktif", "acc.txCount": "{n} transaksi",
     "acc.formEdit": "Ubah rekening", "acc.formNew": "Rekening baru", "acc.name": "Nama rekening / e-wallet", "acc.namePh": "mis. BCA, GoPay, Dompet",
     "acc.nameRequired": "Nama rekening wajib diisi.", "acc.saved": "Rekening tersimpan.", "acc.initial": "Saldo awal",
@@ -17,7 +17,7 @@ export default defineMessages({
     "common.color": "Warna", "common.colorAria": "Warna {c}",
   },
   en: {
-    "acc.title": "Accounts", "acc.detailTitle": "Account details", "acc.total": "Total balance ({n} active accounts)", "acc.empty": "No accounts yet",
+    "acc.title": "Accounts", "acc.allocated": "Allocated to Pockets", "acc.unallocated": "Unallocated", "acc.pocketNote": "Pockets divide the same balance; they are not extra money.", "acc.splitAria": "Allocated {alloc}, unallocated {free}", "acc.detailTitle": "Account details", "acc.total": "Total balance ({n} active accounts)", "acc.empty": "No accounts yet",
     "acc.emptyDesc": "Add a bank account, e-wallet, or cash.", "acc.inactive": "Inactive", "acc.txCount": "{n} transaction(s)",
     "acc.formEdit": "Edit account", "acc.formNew": "New account", "acc.name": "Account / e-wallet name", "acc.namePh": "e.g. Bank, GoPay, Wallet",
     "acc.nameRequired": "Account name is required.", "acc.saved": "Account saved.", "acc.initial": "Opening balance",

@@ -21,6 +21,11 @@ export function AccountsView() {
   const active = accounts.filter((a) => a.is_active);
   const inactive = accounts.filter((a) => !a.is_active);
   const total = active.reduce((s, a) => s + Number(a.balance), 0);
+  // Pocket = pembagian saldo yang sama (bukan aset tambahan): alokasi = saldo - belum dialokasikan, hanya rekening ber-Pocket
+  const withPockets = active.filter((a) => a.type !== "credit" && Number(a.pocket_count) > 0);
+  const allocated = withPockets.reduce((s, a) => s + (Number(a.balance) - Number(a.unallocated)), 0);
+  const pocketBase = withPockets.reduce((s, a) => s + Number(a.balance), 0);
+  const unallocated = withPockets.reduce((s, a) => s + Number(a.unallocated), 0);
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -30,10 +35,22 @@ export function AccountsView() {
         <Button onClick={() => setEditing({ type: "bank" })}><Plus className="h-4 w-4" /> {t("common.add")}</Button>
       </div>
 
-      <Card className="bg-gradient-to-br from-brand-600 to-brand-700 text-white dark:from-brand-700 dark:to-brand-800">
-        <p className="text-sm text-white/80">{t("acc.total", { n: active.length })}</p>
-        <p className="tabular mt-1 text-3xl font-bold">{formatRupiah(total)}</p>
-      </Card>
+      <section className="rounded-2xl border border-slate-200/70 bg-white p-5 dark:border-slate-800 dark:bg-slate-900" data-testid="acc-total">
+        <p className="text-sm text-slate-500">{t("acc.total", { n: active.length })}</p>
+        <p className="tabular mt-1 text-3xl font-semibold tracking-tight">{formatRupiah(total)}</p>
+        {withPockets.length > 0 && (
+          <div className="mt-4" data-testid="acc-pocket-split">
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" role="img" aria-label={t("acc.splitAria", { alloc: formatRupiah(allocated), free: formatRupiah(unallocated) })}>
+              <div className="h-full bg-brand-600" style={{ width: `${pocketBase > 0 ? Math.min(100, Math.max(0, (allocated / pocketBase) * 100)) : 0}%` }} />
+            </div>
+            <dl className="tabular mt-2 flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs text-slate-500">
+              <div className="flex gap-1.5"><dt>{t("acc.allocated")}</dt><dd className="font-semibold text-slate-900 dark:text-slate-100">{formatRupiah(allocated)}</dd></div>
+              <div className="flex gap-1.5"><dt>{t("acc.unallocated")}</dt><dd className="font-semibold text-slate-900 dark:text-slate-100">{formatRupiah(unallocated)}</dd></div>
+            </dl>
+            <p className="mt-2 text-[11px] text-slate-500">{t("acc.pocketNote")}</p>
+          </div>
+        )}
+      </section>
 
       {!ready ? <Skeleton className="h-48" /> : accounts.length === 0 ? (
         <Card><EmptyState icon={<Wallet className="h-6 w-6" />} title={t("acc.empty")} description={t("acc.emptyDesc")} /></Card>
