@@ -30,31 +30,31 @@ export async function buildReport(q: Q, startIso: string, endIso: string, tz: st
     `select coalesce(sum(amount) filter (where kind = 'income'), 0) as income,
             coalesce(sum(amount) filter (where kind = 'expense'), 0) as expense,
             count(*) filter (where kind in ('income','expense')) as tx_count
-       from transactions where occurred_at >= $1::timestamptz and occurred_at < $2::timestamptz`, [startIso, endIso]);
+       from pl_entries where occurred_at >= $1::timestamptz and occurred_at < $2::timestamptz`, [startIso, endIso]);
   const [prev] = await q(
     `select coalesce(sum(amount) filter (where kind = 'income'), 0) as income,
             coalesce(sum(amount) filter (where kind = 'expense'), 0) as expense
-       from transactions where occurred_at >= $1::timestamptz and occurred_at < $2::timestamptz`, [prevStart, startIso]);
+       from pl_entries where occurred_at >= $1::timestamptz and occurred_at < $2::timestamptz`, [prevStart, startIso]);
 
   const series = await q(
     `select case when $3 = 'day' then to_char(occurred_at at time zone $4, 'YYYY-MM-DD') else to_char(occurred_at at time zone $4, 'YYYY-MM') end as bucket,
             coalesce(sum(amount) filter (where kind = 'income'), 0) as income,
             coalesce(sum(amount) filter (where kind = 'expense'), 0) as expense
-       from transactions where kind in ('income','expense') and occurred_at >= $1::timestamptz and occurred_at < $2::timestamptz
+       from pl_entries where kind in ('income','expense') and occurred_at >= $1::timestamptz and occurred_at < $2::timestamptz
       group by 1 order by 1`, [startIso, endIso, granularity, tz]);
 
   const byCat = (kind: "expense" | "income") => q(
     `select coalesce(c.name, 'Tanpa Kategori') as name, coalesce(c.color, '#94a3b8') as color, coalesce(c.icon, 'circle') as icon,
             sum(t.amount) as total, count(*) as count
-       from transactions t left join categories c on c.id = t.category_id
+       from pl_entries t left join categories c on c.id = t.category_id
       where t.kind = $3 and t.occurred_at >= $1::timestamptz and t.occurred_at < $2::timestamptz
-      group by c.id, c.name, c.color, c.icon order by total desc`, [startIso, endIso, kind]);
+      group by c.id, c.name, c.color, c.icon having sum(t.amount) > 0 order by total desc`, [startIso, endIso, kind]);
   const [expCat, incCat] = await Promise.all([byCat("expense"), byCat("income")]);
 
   const accounts = await q(
     `select a.id, a.name, ab.balance,
-            coalesce(sum(t.amount) filter (where t.kind = 'income'), 0) as income,
-            coalesce(sum(t.amount) filter (where t.kind = 'expense'), 0) as expense,
+            coalesce(sum(t.amount) filter (where t.kind = 'income' and not exists (select 1 from transaction_refunds r where r.refund_tx_id = t.id)), 0) as income,
+            coalesce(sum(t.amount) filter (where t.kind = 'expense'), 0) - coalesce(sum(t.amount) filter (where exists (select 1 from transaction_refunds r where r.refund_tx_id = t.id)), 0) as expense,
             coalesce(sum(t.amount) filter (where t.kind = 'transfer_in'), 0) as transfer_in,
             coalesce(sum(t.amount) filter (where t.kind = 'transfer_out'), 0) as transfer_out
        from accounts a

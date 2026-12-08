@@ -152,6 +152,7 @@ export interface TxDetail {
   alloc_at?: string | null;
   account_type?: AccountType;
   reserved_amount?: number;
+  is_refund?: boolean;
 }
 
 export const PAYMENT_METHOD_LABEL: Record<string, MsgKey> = {

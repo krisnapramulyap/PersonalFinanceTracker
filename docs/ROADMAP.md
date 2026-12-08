@@ -8,7 +8,7 @@ Status: ✅ selesai · 🔄 berjalan · ⏳ belum
 | 1 | Merek, sistem desain, token, ikon | ✅ |
 | 2 | Fondasi backend: Bearer/`/api/v1`, sinkronisasi inkremental, kekayaan bersih | ✅ |
 | 3 | Redesign Web/PWA seluruh halaman | 🔄 Dashboard, navigasi mobile, Rekening (+detail/Pocket), Transaksi, Anggaran, Tabungan, Utang/Piutang, Tagihan, Langganan, Laporan selesai. Sisa: Pengaturan, kartu kredit sebagai halaman sendiri, auth, onboarding |
-| 4 | Modul keuangan inti (kartu kredit & reservasi sebagai entitas, refund, penyesuaian saldo, subkategori) | ⏳ (sebagian sudah ada: akun, Pocket, anggaran, tabungan, utang, tagihan) |
+| 4 | Modul keuangan inti (kartu kredit & reservasi sebagai entitas, refund, penyesuaian saldo, subkategori) | 🔄 Sudah: data kartu kredit (0021), **refund** (0024: pemasukan kas ditautkan ke pengeluaran asal; laporan/anggaran/ringkasan netto lewat view `pl_entries`; bukan pemasukan; total ≤ nominal asal), penyesuaian saldo (koreksi saldo awal, sudah ada). Belum: riwayat penyesuaian bertanggal, subkategori |
 | 5 | Gemini BYOK: halaman Pengaturan AI, kunci sesi/terenkripsi dengan persetujuan, arsitektur provider | ⏳ — butuh migrasi (persetujuan) |
 | 6 | Input cerdas: teks, OCR, suara, draf + dampak keuangan | ✅ Pratinjau dampak saldo, peringatan saldo negatif, deteksi duplikat (menahan simpan sampai dikonfirmasi) |
 | 7 | AI Financial Analyst (tool terkontrol, bukan SQL bebas) | ✅ 4 alat baca-saja (daftar putih, parameter dijepit), sumber data ditampilkan; belum diuji dengan kunci Gemini sungguhan |
