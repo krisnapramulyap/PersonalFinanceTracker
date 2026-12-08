@@ -8,9 +8,7 @@ final class SessionTests: XCTestCase {
     private let expired = (401, #"{"error":"Silakan masuk terlebih dahulu."}"#)
 
     private func make(_ store: MemoryStore, _ handler: @escaping (StubRequest) -> (Int, String)) -> Session {
-        let defaults = testDefaults()
-        defaults.set("https://uji.test", forKey: "serverAddress")
-        return Session(store: store, urlSession: StubProtocol.session(handler), defaults: defaults)
+        Session(store: store, urlSession: StubProtocol.session(handler), server: URL(string: "https://uji.test")!)
     }
 
     /// Token "lama" selalu ditolak, token "baru" diterima.
@@ -19,10 +17,15 @@ final class SessionTests: XCTestCase {
         return request.authorization == "Bearer baru" ? (200, "{}") : expired
     }
 
+    func testProductionServerIsHttpsAndUsedByDefault() {
+        XCTAssertEqual(APIClient.normalizedServer(Session.productionServer.absoluteString), Session.productionServer)
+        XCTAssertEqual(Session.defaultServer, Session.productionServer)
+    }
+
     func testSignInStoresBothTokensAndSendsDeviceName() async throws {
         let store = MemoryStore()
         let session = make(store) { _ in (200, #"{"token":"t","refresh_token":"r","user":{"id":"u","email":"a@b.c","name":"U"}}"#) }
-        try await session.signIn(server: "uji.test", email: "a@b.c", password: "x", deviceName: "iPhone Uji")
+        try await session.signIn(email: "a@b.c", password: "x", deviceName: "iPhone Uji")
         XCTAssertEqual(store.value, Credentials(accessToken: "t", refreshToken: "r"))
         XCTAssertEqual(StubProtocol.requests("POST /api/v1/auth/token")[0].body["device_name"] as? String, "iPhone Uji")
     }

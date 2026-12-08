@@ -20,11 +20,14 @@ dokumen diperbarui, dan di-commit.
 Ditunda dari Phase 1: daftar/lupa sandi, login Google & Apple native (butuh tambahan server dan kredensial).
 
 ## Phase 2 — Keuangan inti
-- [ ] Ringkasan, kekayaan bersih
-- [ ] Rekening (tambah/ubah/nonaktif, penyesuaian saldo)
-- [ ] Transaksi: filter, ubah dengan `if_version`, hapus, refund, lampiran
-- [ ] Transfer + biaya admin
-- [ ] Kategori
+- [x] Ringkasan, kekayaan bersih
+- [x] Rekening (tambah/ubah/nonaktif, penyesuaian saldo)
+- [x] Transaksi: filter, ubah dengan `if_version`, hapus, refund, lampiran
+- [x] Transfer + biaya admin
+- [x] Kategori
+
+Batasan Phase 2: lampiran hanya foto dan hanya ditambahkan saat transaksi dibuat; PDF dibuka di web; refund diubah
+dengan hapus lalu catat ulang; ikon/warna rekening dan kategori belum bisa diubah.
 
 ## Phase 3 — Pocket & kartu kredit
 - [ ] Pocket, pindah dana, jadwal, 3 metode alokasi

@@ -7,11 +7,15 @@ struct TransactionsView: View {
     @State private var kind = "all"
     @State private var search = ""
     @State private var message: String?
-    @State private var pendingDelete: Transaction?
+    @State private var accountId = ""
+    @State private var categoryId = ""
+    @State private var reference: ReferenceData?
 
     private struct Filter: Equatable {
         let kind: String
         let search: String
+        let accountId: String
+        let categoryId: String
         let version: Int
     }
 
@@ -30,11 +34,11 @@ struct TransactionsView: View {
                     ErrorRow(message: message) { await load(reset: true) }
                 }
                 ForEach(rows) { transaction in
-                    TransactionRow(transaction: transaction)
-                        .swipeActions {
-                            Button("Hapus", systemImage: "trash") { pendingDelete = transaction }
-                                .tint(.red)
-                        }
+                    NavigationLink {
+                        TransactionDetailView(transaction: transaction)
+                    } label: {
+                        TransactionRow(transaction: transaction)
+                    }
                 }
                 if rows.count < total {
                     Button("Muat lagi") { Task { await load(reset: false) } }
@@ -46,30 +50,41 @@ struct TransactionsView: View {
             .navigationTitle("Transaksi")
             .searchable(text: $search, prompt: "Cari keterangan")
             .refreshable { await load(reset: true) }
-            .task(id: Filter(kind: kind, search: search, version: session.dataVersion)) {
+            .task(id: Filter(kind: kind, search: search, accountId: accountId, categoryId: categoryId,
+                             version: session.dataVersion)) {
                 // Jeda singkat agar pencarian tidak mengirim request per huruf.
                 guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
                 await load(reset: true)
             }
             .screenStyle()
             .quickAdd()
-            .confirmationDialog("Hapus transaksi ini?", isPresented: isConfirming, titleVisibility: .visible,
-                                presenting: pendingDelete) { transaction in
-                Button("Hapus", role: .destructive) { Task { await delete(transaction) } }
-            } message: { transaction in
-                Text("\(transaction.title) · \(Format.money(transaction.amount))"
-                     + (transaction.kind.isTransfer ? "\nTransfer dihapus beserta pasangannya." : ""))
+            .toolbar {
+                Menu {
+                    Picker("Rekening", selection: $accountId) {
+                        Text("Semua rekening").tag("")
+                        ForEach(reference?.accounts ?? []) { Text($0.name).tag($0.id) }
+                    }
+                    Picker("Kategori", selection: $categoryId) {
+                        Text("Semua kategori").tag("")
+                        ForEach(reference?.categories ?? []) { Text($0.name).tag($0.id) }
+                    }
+                } label: {
+                    Image(systemName: accountId.isEmpty && categoryId.isEmpty
+                          ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                }
+                .accessibilityLabel("Saring")
+            }
+            .task(id: session.dataVersion) {
+                reference = try? await session.call("GET", "ref", query: ["all": "1"])
             }
         }
-    }
-
-    private var isConfirming: Binding<Bool> {
-        Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
     }
 
     private func load(reset: Bool) async {
         var query = ["kind": kind, "offset": String(reset ? 0 : rows.count), "limit": "40"]
         if !search.isEmpty { query["q"] = String(search.prefix(100)) }
+        if !accountId.isEmpty { query["account"] = accountId }
+        if !categoryId.isEmpty { query["category"] = categoryId }
         do {
             let page: TransactionPage = try await session.call("GET", "transactions", query: query)
             try Task.checkCancellation()
@@ -79,15 +94,6 @@ struct TransactionsView: View {
         } catch is CancellationError {
         } catch {
             if !Task.isCancelled { message = error.localizedDescription }
-        }
-    }
-
-    private func delete(_ transaction: Transaction) async {
-        do {
-            let _: OKResponse = try await session.call("DELETE", "transactions/\(transaction.id)")
-            session.dataChanged()
-        } catch {
-            message = error.localizedDescription
         }
     }
 }

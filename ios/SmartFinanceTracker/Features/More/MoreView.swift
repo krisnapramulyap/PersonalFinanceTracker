@@ -9,6 +9,9 @@ struct MoreView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    NavigationLink("Kategori") { CategoriesView() }
+                }
                 Section("Keamanan") {
                     Toggle("Kunci dengan Face ID / kode sandi", isOn: Binding(
                         get: { lock.isEnabled },
@@ -17,9 +20,6 @@ struct MoreView: View {
                         Text(message).font(.footnote).foregroundStyle(Theme.negative)
                     }
                     NavigationLink("Perangkat & sesi") { DevicesView() }
-                }
-                Section("Server") {
-                    Text(session.serverAddress).foregroundStyle(Theme.textSecondary)
                 }
                 Button("Keluar", role: .destructive) { isConfirmingSignOut = true }
                     .confirmationDialog("Keluar dari akun?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {

@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 struct EntryFormView: View {
@@ -7,24 +8,29 @@ struct EntryFormView: View {
     @State private var reference: ReferenceData?
     @State private var kind = "expense"
     @State private var amountText = ""
+    @State private var feeText = ""
     @State private var accountId = ""
     @State private var toAccountId = ""
     @State private var categoryId = ""
     @State private var date = Date.now
     @State private var note = ""
+    @State private var photo: PhotosPickerItem?
+    @State private var jpeg: Data?
     @State private var message: String?
     @State private var isBusy = false
     /// Satu operasi = satu client_ref, dipakai lagi saat kirim ulang.
     @State private var clientRef = UUID().uuidString.lowercased()
     /// Terisi bila hasil pengiriman tidak diketahui; hanya isian yang sama yang boleh dikirim ulang.
     @State private var unconfirmed: EntryRequest?
+    /// Transaksi sudah tersimpan tetapi lampirannya belum.
+    @State private var isSaved = false
 
     private var categories: [Category] {
         reference?.categories.filter { $0.kind == kind } ?? []
     }
 
     private var amount: Decimal? {
-        guard let value = Decimal(string: amountText), value > 0 else { return nil }
+        guard let value = MoneyText.parse(amountText), value > 0 else { return nil }
         return value
     }
 
@@ -43,14 +49,11 @@ struct EntryFormView: View {
                         Text("Transfer").tag("transfer")
                     }
                     .pickerStyle(.segmented)
-                    TextField("Jumlah (Rp)", text: $amountText)
-                        .keyboardType(.numberPad)
-                        .onChange(of: amountText) {
-                            amountText = String(amountText.filter { "0123456789".contains($0) }.prefix(12))
-                        }
+                    MoneyField(title: "Jumlah (Rp)", text: $amountText)
                     accountPicker(kind == "transfer" ? "Dari rekening" : "Rekening", selection: $accountId)
                     if kind == "transfer" {
                         accountPicker("Ke rekening", selection: $toAccountId)
+                        MoneyField(title: "Biaya admin (opsional)", text: $feeText)
                     } else {
                         Picker("Kategori", selection: $categoryId) {
                             Text("Pilih").tag("")
@@ -60,12 +63,16 @@ struct EntryFormView: View {
                     DatePicker("Tanggal", selection: $date)
                     TextField("Keterangan (opsional)", text: $note)
                 }
-                .disabled(unconfirmed != nil)
+                .disabled(unconfirmed != nil || isSaved)
+
+                PhotosPicker(selection: $photo, matching: .images) {
+                    Label(jpeg == nil ? "Lampirkan foto" : "Foto terpilih (ganti)", systemImage: "paperclip")
+                }
 
                 if let message {
                     Text(message).foregroundStyle(Theme.negative)
                 }
-                if unconfirmed != nil {
+                if unconfirmed != nil && !isSaved {
                     Text("Belum pasti tersimpan. Tekan Simpan untuk mengirim ulang (tidak akan ganda), atau Batal lalu periksa riwayat.")
                         .font(.footnote)
                 }
@@ -75,7 +82,7 @@ struct EntryFormView: View {
             .screenStyle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Batal") {
+                    Button(isSaved ? "Tutup" : "Batal") {
                         if unconfirmed != nil { session.dataChanged() }
                         dismiss()
                     }
@@ -86,6 +93,7 @@ struct EntryFormView: View {
                 }
             }
             .onChange(of: kind) { categoryId = "" }
+            .onChange(of: photo) { Task { await loadPhoto() } }
             .task { await loadReference() }
         }
     }
@@ -107,27 +115,49 @@ struct EntryFormView: View {
         }
     }
 
+    private func loadPhoto() async {
+        guard let photo, let data = try? await photo.loadTransferable(type: Data.self) else { return }
+        jpeg = ImageCompression.jpeg(from: data)
+        message = jpeg == nil ? "Foto tidak bisa dipakai." : nil
+    }
+
     private func save() async {
         guard let amount else { return }
+        let isTransfer = kind == "transfer"
         let entry = unconfirmed ?? EntryRequest(
             clientRef: clientRef,
             kind: kind,
             amount: amount,
             accountId: accountId,
-            toAccountId: kind == "transfer" ? toAccountId : nil,
-            categoryId: kind == "transfer" ? nil : categoryId,
+            toAccountId: isTransfer ? toAccountId : nil,
+            categoryId: isTransfer ? nil : categoryId,
             occurredAt: date,
-            description: note.isEmpty ? nil : String(note.prefix(200))
+            description: note.isEmpty ? nil : String(note.prefix(200)),
+            fee: isTransfer ? MoneyText.parse(feeText) : nil
         )
         isBusy = true
         defer { isBusy = false }
-        do {
-            let _: OKResponse = try await session.call("POST", "entries", body: entry)
-            session.dataChanged()
-            dismiss()
-        } catch {
-            message = error.localizedDescription
-            unconfirmed = (error as? APIError)?.outcomeUnknown == false ? nil : entry
+        if !isSaved {
+            do {
+                let _: OKResponse = try await session.call("POST", "entries", body: entry)
+                isSaved = true
+                unconfirmed = nil
+                session.dataChanged()
+            } catch {
+                message = error.localizedDescription
+                unconfirmed = (error as? APIError)?.outcomeUnknown == false ? nil : entry
+                return
+            }
         }
+        if let jpeg {
+            do {
+                try await session.attach(jpeg, toClientRef: entry.clientRef, isTransfer: entry.kind == "transfer")
+                session.dataChanged()
+            } catch {
+                message = "Transaksi tersimpan, tetapi foto gagal diunggah: \(error.localizedDescription) Tekan Simpan untuk mencoba lagi."
+                return
+            }
+        }
+        dismiss()
     }
 }

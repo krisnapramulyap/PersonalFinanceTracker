@@ -1,22 +1,24 @@
 # Progres
 
-**Phase saat ini:** 1 selesai (8 Desember 2026).
-**Phase berikutnya:** 2.
+**Phase saat ini:** 2 selesai (8 Desember 2026), diuji hanya dengan server tiruan.
+**Phase berikutnya:** 3.
 
 ## Selesai
 - Phase 0: audit & rencana.
-- Phase 1: `main` digabung; refresh token berotasi; layar Perangkat & sesi; folder baru; warna terang/gelap;
-  5 tab + tambah cepat; kunci Face ID; target XCTest. Sudah di-push ke `feat/ios-app` (belum ada PR).
+- Phase 1: `main` digabung; refresh token berotasi; Perangkat & sesi; 5 tab; kunci Face ID; XCTest.
+- Phase 2: rekening, ubah/hapus transaksi dengan kontrol versi, refund, lampiran foto, biaya transfer,
+  kategori, rincian kekayaan bersih. Alamat server dikunci ke Vercel dan tidak ditampilkan.
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 17/17 lulus.
-- Dicek di Simulator dengan **server tiruan lokal**: masuk, kelima tab, form tambah, perangkat & sesi,
-  pembaruan token setelah 401, Face ID tiruan (aktif, terkunci setelah pindah aplikasi, buka), mode gelap (Ringkasan), keluar.
-- **Belum diuji terhadap backend asli**: refresh token dan daftar/cabut sesi.
-- Pencabutan sesi belum ditekan di Simulator. Tes web/database tidak dijalankan di Mac ini.
+- `xcodebuild test` (Simulator iPhone 17): 29/29 lulus.
+- Dicek di Simulator dengan **server tiruan lokal**: masuk, ringkasan, detail & form ubah transaksi, rekening dan
+  form penyesuaian saldo, dialog hapus kategori, form transfer, keluar.
+- Belum ditekan di Simulator: menyimpan perubahan, refund, unggah/pratinjau/hapus lampiran, tambah rekening, filter.
+- **Belum diuji terhadap backend asli**: semua fitur Phase 2, refresh token, daftar/cabut sesi.
+- Tes web/database tidak dijalankan di Mac ini.
 
 ## Masalah diketahui
 T3–T9 di [PROJECT_AUDIT](PROJECT_AUDIT.md) (T1 dan T2 sudah ditangani).
@@ -27,7 +29,7 @@ T3–T9 di [PROJECT_AUDIT](PROJECT_AUDIT.md) (T1 dan T2 sudah ditangani).
 Disk hampir penuh; NFC butuh iPhone fisik & (kemungkinan) akun developer berbayar.
 
 ## Kredensial
-Belum ada yang dibutuhkan untuk Phase 1 kecuali Anda ingin login Google native.
+Belum ada yang dibutuhkan sampai Phase 2 kecuali Anda ingin login Google native.
 
 ## Keputusan (disetujui)
 - K1: penyisihan kartu kredit dipertahankan.

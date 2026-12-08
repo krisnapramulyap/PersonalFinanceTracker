@@ -4,16 +4,24 @@ import Observation
 @MainActor
 @Observable
 final class Session {
-    private static let serverKey = "serverAddress"
+    nonisolated static let productionServer = URL(string: "https://personal-finance-tracker-henna-kappa.vercel.app")!
+
+    /// Server produksi. Build Debug boleh diarahkan ke server lain lewat argumen peluncuran `-serverAddress`.
+    nonisolated static var defaultServer: URL {
+        #if DEBUG
+        if let override = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)["serverAddress"] as? String,
+           let url = APIClient.normalizedServer(override) { return url }
+        #endif
+        return productionServer
+    }
 
     @ObservationIgnored private let store: CredentialStore
     @ObservationIgnored private let urlSession: URLSession
-    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let server: URL
     /// Hanya satu pembaruan token yang boleh berjalan: memakai refresh token lama mencabut sesi.
     @ObservationIgnored private var refreshTask: Task<Credentials, Error>?
 
     private(set) var credentials: Credentials?
-    private(set) var serverAddress: String
     /// Dinaikkan setiap kali data berubah agar layar lain memuat ulang.
     private(set) var dataVersion = 0
     /// Dinaikkan saat ruang keuangan diganti agar semua layar dibuat ulang tanpa sisa data ruang lama.
@@ -22,25 +30,19 @@ final class Session {
 
     init(store: CredentialStore = KeychainStore(),
          urlSession: URLSession = APIClient.defaultSession,
-         defaults: UserDefaults = .standard) {
+         server: URL = Session.defaultServer) {
         self.store = store
         self.urlSession = urlSession
-        self.defaults = defaults
+        self.server = server
         credentials = store.load()
-        serverAddress = defaults.string(forKey: Self.serverKey) ?? ""
     }
 
-    var isSignedIn: Bool { credentials != nil && APIClient.normalizedServer(serverAddress) != nil }
+    var isSignedIn: Bool { credentials != nil }
 
-    func signIn(server: String, email: String, password: String, deviceName: String) async throws {
-        guard let url = APIClient.normalizedServer(server) else {
-            throw APIError.network("Alamat server tidak valid. Gunakan alamat https.")
-        }
-        let response: TokenResponse = try await client(url, token: nil).send(
+    func signIn(email: String, password: String, deviceName: String) async throws {
+        let response: TokenResponse = try await client(token: nil).send(
             "POST", "auth/token",
             body: LoginRequest(email: email, password: password, deviceName: deviceName))
-        defaults.set(url.absoluteString, forKey: Self.serverKey)
-        serverAddress = url.absoluteString
         notice = nil
         adopt(Credentials(accessToken: response.token, refreshToken: response.refreshToken))
     }
@@ -51,20 +53,29 @@ final class Session {
         notice = nil
     }
 
-    /// Request terautentikasi. Token akses yang kedaluwarsa diperbarui lalu request diulang sekali
-    /// (aman: server menolak 401 sebelum mengubah data apa pun).
+    /// Request terautentikasi dengan jawaban JSON.
     func call<T: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable)? = nil) async throws -> T {
-        guard let url = APIClient.normalizedServer(serverAddress), let used = credentials else {
+        try await authorized { try await $0.send(method, path, query: query, body: body) }
+    }
+
+    func raw(_ method: String, _ path: String, query: [String: String] = [:], upload: (data: Data, type: String)? = nil) async throws -> Data {
+        try await authorized { try await $0.raw(method, path, query: query, upload: upload) }
+    }
+
+    /// Token akses yang kedaluwarsa diperbarui lalu request diulang sekali
+    /// (aman: server menolak 401 sebelum mengubah data apa pun).
+    private func authorized<T>(_ operation: (APIClient) async throws -> T) async throws -> T {
+        guard let used = credentials else {
             throw APIError.unauthorized("Silakan masuk terlebih dahulu.")
         }
         let fresh: Credentials
         do {
-            return try await client(url, token: used.accessToken).send(method, path, query: query, body: body)
+            return try await operation(client(token: used.accessToken))
         } catch APIError.unauthorized(let message) {
-            fresh = try await renew(replacing: used, at: url, message: message)
+            fresh = try await renew(replacing: used, message: message)
         }
         do {
-            return try await client(url, token: fresh.accessToken).send(method, path, query: query, body: body)
+            return try await operation(client(token: fresh.accessToken))
         } catch APIError.unauthorized(let message) {
             end(ifStill: fresh, message: message)
             throw APIError.unauthorized(message)
@@ -81,7 +92,7 @@ final class Session {
         dataVersion += 1
     }
 
-    private func renew(replacing used: Credentials, at url: URL, message: String) async throws -> Credentials {
+    private func renew(replacing used: Credentials, message: String) async throws -> Credentials {
         guard let current = credentials else { throw APIError.unauthorized(message) }
         // Request lain sudah lebih dulu memperbarui token.
         if current != used { return current }
@@ -94,7 +105,7 @@ final class Session {
         let task = Task { () throws -> Credentials in
             defer { refreshTask = nil }
             do {
-                let response: RefreshResponse = try await client(url, token: nil)
+                let response: RefreshResponse = try await client(token: nil)
                     .send("POST", "auth/refresh", body: RefreshRequest(refreshToken: refreshToken))
                 guard credentials == current else { throw APIError.unauthorized(message) }
                 let next = Credentials(accessToken: response.token, refreshToken: response.refreshToken)
@@ -109,8 +120,8 @@ final class Session {
         return try await task.value
     }
 
-    private func client(_ url: URL, token: String?) -> APIClient {
-        APIClient(baseURL: url, token: token, urlSession: urlSession)
+    private func client(token: String?) -> APIClient {
+        APIClient(baseURL: server, token: token, urlSession: urlSession)
     }
 
     private func adopt(_ next: Credentials) {

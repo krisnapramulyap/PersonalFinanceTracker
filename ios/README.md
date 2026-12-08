@@ -3,12 +3,14 @@
 Klien SwiftUI (iOS 17+) untuk API `/api/v1`. Kontrak: `docs/ios/API_CONTRACT.md`; rencana & progres di `docs/ios/`.
 
 Buka `SmartFinanceTracker.xcodeproj`, pilih simulator atau iPhone, lalu Run.
-Di layar masuk isi alamat server (mis. `nama-app.vercel.app`, atau `http://127.0.0.1:3000` untuk server lokal di simulator) dan akun yang sudah ada.
+Masuk dengan akun yang sudah ada. Aplikasi selalu memakai server produksi (Vercel).
+Khusus build Debug, server lain bisa dipakai lewat argumen peluncuran `-serverAddress http://127.0.0.1:3000`.
 
 ## Sudah ada
 Masuk/keluar dengan token berotasi (Keychain), daftar & cabut perangkat, kunci Face ID opsional, ringkasan (saldo likuid,
-kekayaan bersih), rekening (baca), transaksi (filter, cari, hapus), tambah pemasukan/pengeluaran/transfer (idempoten),
-anggaran bulanan, pindah ruang keuangan, mode gelap.
+kekayaan bersih dan rinciannya), rekening (tambah, ubah, nonaktif, hapus, sesuaikan saldo), transaksi (saring jenis/rekening/kategori,
+cari, ubah, hapus, refund, lampiran foto), tambah pemasukan/pengeluaran/transfer dengan biaya admin (idempoten),
+kategori, anggaran bulanan, pindah ruang keuangan, mode gelap.
 
 ## Belum ada
 Lihat `docs/ios/DEVELOPMENT_ROADMAP.md`.

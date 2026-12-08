@@ -96,7 +96,25 @@ struct APIClient {
     }
 
     func send<T: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable)? = nil) async throws -> T {
-        let request = try request(method, path, query: query, body: body)
+        let data = try await perform(request(method, path, query: query, body: body))
+        do {
+            return try JSONCoding.decoder.decode(T.self, from: data)
+        } catch {
+            throw APIError.invalidResponse
+        }
+    }
+
+    /// Isi mentah, untuk mengunggah dan mengunduh lampiran.
+    func raw(_ method: String, _ path: String, query: [String: String] = [:], upload: (data: Data, type: String)? = nil) async throws -> Data {
+        var request = try request(method, path, query: query)
+        if let upload {
+            request.setValue(upload.type, forHTTPHeaderField: "Content-Type")
+            request.httpBody = upload.data
+        }
+        return try await perform(request)
+    }
+
+    private func perform(_ request: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {
@@ -112,11 +130,7 @@ struct APIClient {
             if status == 401 { throw APIError.unauthorized(message) }
             throw APIError.server(status: status, message: message)
         }
-        do {
-            return try JSONCoding.decoder.decode(T.self, from: data)
-        } catch {
-            throw APIError.invalidResponse
-        }
+        return data
     }
 
     // Tanpa cookie dan tanpa cache di disk: data keuangan tidak ditinggalkan di perangkat.

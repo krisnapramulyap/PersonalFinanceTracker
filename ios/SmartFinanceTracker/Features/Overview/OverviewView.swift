@@ -32,7 +32,11 @@ struct OverviewView: View {
                         }
                         .accessibilityElement(children: .combine)
                         if let netWorth {
-                            LabeledContent("Kekayaan bersih", value: Format.money(netWorth.netWorth))
+                            NavigationLink {
+                                NetWorthView(netWorth: netWorth)
+                            } label: {
+                                LabeledContent("Kekayaan bersih", value: Format.money(netWorth.netWorth))
+                            }
                         }
                     }
                     Section("Bulan ini") {
