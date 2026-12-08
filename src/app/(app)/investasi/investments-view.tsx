@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { defaultSourceKind, buildSource, detectSource, CRYPTO_COINS, GOLD_BRAND_LABELS, type PriceSource, type PriceSourceKind } from "@/lib/price-source";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { AmountField } from "@/components/forms";
@@ -71,6 +71,14 @@ export function InvestmentsView() {
     setRefreshing(false);
   }
   const today = toDateInput(new Date());
+  // Buka halaman → perbarui diam-diam sekali bila ada harga otomatis yang belum diperbarui hari ini (IDX dibatasi server per 10 menit).
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (!data || autoTried.current) return;
+    autoTried.current = true;
+    if (!data.holdings.some((h) => h.is_active && h.external_symbol && h.valued_at !== today)) return;
+    api("/api/investments/refresh", { method: "POST" }).then(() => load()).catch(() => {});
+  }, [data, today, load]);
   const s = data?.summary;
   return (
     <div className="mx-auto max-w-3xl space-y-4">
