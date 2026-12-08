@@ -9,6 +9,7 @@ struct MoreView: View {
     @AppStorage(DueReminders.enabledKey) private var reminds = false
     @AppStorage(DueReminders.detailsKey) private var showsDetails = false
     @State private var reminderMessage: String?
+    @State private var tracking = TrackingState()
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @AppStorage(WidgetStore.optInKey) private var widgetShowsAmounts = false
 
@@ -20,11 +21,11 @@ struct MoreView: View {
                     NavigationLink("Kategori") { CategoriesView() }
                     NavigationLink("Wawasan") { InsightsView() }
                     NavigationLink("Impor & cadangan") { DataView() }
-                    NavigationLink("Kotak masuk bank") { EmailView() }
+                    if tracking.shows("inbox") { NavigationLink("Kotak masuk bank") { EmailView() } }
                     NavigationLink {
                         PendingView()
                     } label: {
-                        Text("Menunggu dikirim").badge(session.pending.count)
+                        Text("Menunggu dikirim").badge(session.waitingCount)
                     }
                     Button { Task { await session.sync() } } label: {
                         LabeledContent("Sinkronkan sekarang", value: syncStatus)
@@ -48,10 +49,11 @@ struct MoreView: View {
                     Text("Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka.")
                 }
                 Section("AI") {
-                    NavigationLink("Asisten keuangan") { AssistantView() }
+                    if tracking.shows("assistant") { NavigationLink("Asisten keuangan") { AssistantView() } }
                     NavigationLink("AI (Gemini)") { AISettingsView() }
                 }
                 Section("Tampilan") {
+                    NavigationLink("Mode pelacakan") { TrackingView() }
                     Picker("Mode", selection: $appearance) {
                         ForEach(Appearance.allCases) { Text($0.title).tag($0) }
                     }
@@ -63,7 +65,7 @@ struct MoreView: View {
                     Toggle("Tampilkan angka di widget", isOn: $widgetShowsAmounts)
                         .onChange(of: widgetShowsAmounts) { if !widgetShowsAmounts { session.widget?.clear() } }
                 } footer: {
-                    Text("Saldo likuid dan pengeluaran bulan ini terlihat di layar utama tanpa membuka kunci aplikasi. Terisi saat Ringkasan dibuka; kosong bila saldo disembunyikan.")
+                    Text("Saldo likuid dan pengeluaran periode berjalan terlihat di layar utama tanpa membuka kunci aplikasi. Terisi saat Ringkasan dibuka; kosong bila saldo disembunyikan.")
                 }
                 Section("Keamanan") {
                     Toggle("Kunci dengan Face ID / kode sandi", isOn: Binding(
@@ -78,12 +80,13 @@ struct MoreView: View {
                     .confirmationDialog("Keluar dari akun?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
                         Button("Keluar", role: .destructive) { Task { await session.signOut() } }
                     } message: {
-                        if !session.pending.isEmpty {
-                            Text("\(session.pending.count) transaksi belum terkirim. Tetap tersimpan di iPhone ini dan dikirim saat akun ini masuk lagi.")
+                        if session.waitingCount > 0 {
+                            Text("\(session.waitingCount) perubahan belum terkirim. Tetap tersimpan di iPhone ini dan dikirim saat akun ini masuk lagi.")
                         }
                     }
             }
             .navigationTitle("Lainnya")
+            .task(id: session.dataVersion) { tracking = await TrackingState.load(session) }
             .screenStyle()
         }
     }

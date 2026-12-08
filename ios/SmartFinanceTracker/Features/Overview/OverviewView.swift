@@ -10,6 +10,7 @@ struct OverviewView: View {
     /// Terisi hanya bila akun memakai periode gajian.
     @State private var payPeriod: (start: Date, end: Date)?
     @State private var message: String?
+    @State private var tracking = TrackingState()
 
     var body: some View {
         NavigationStack {
@@ -34,7 +35,7 @@ struct OverviewView: View {
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         .accessibilityElement(children: .combine)
-                        if let netWorth {
+                        if let netWorth, tracking.showsWidget("networth") {
                             NavigationLink {
                                 NetWorthView(netWorth: netWorth)
                             } label: {
@@ -42,31 +43,12 @@ struct OverviewView: View {
                             }
                         }
                     }
-                    Section(payPeriod == nil ? "Bulan ini" : "Periode gajian") {
-                        if let payPeriod {
-                            Text(PeriodPrefs.text(payPeriod)).font(.caption).foregroundStyle(Theme.textSecondary)
+                    ForEach(tracking.phoneOrder.filter(\.visible), id: \.id) { widget in
+                        switch widget.id {
+                        case "networth": periodSection(dashboard)
+                        case "by_category": categorySection(dashboard)
+                        default: recentSection(dashboard)
                         }
-                        LabeledContent("Pemasukan", value: "+" + Format.money(dashboard.income))
-                        LabeledContent("Pengeluaran", value: "−" + Format.money(dashboard.expense))
-                    }
-                    if !dashboard.byCategory.isEmpty {
-                        Section("Pengeluaran per kategori") {
-                            Chart(dashboard.byCategory, id: \.name) { item in
-                                BarMark(x: .value("Jumlah", NSDecimalNumber(decimal: item.total).doubleValue),
-                                        y: .value("Kategori", item.name))
-                            }
-                            .chartXAxis(Privacy.shared.hidesAmounts ? .hidden : .automatic)
-                            .frame(height: CGFloat(dashboard.byCategory.count) * 36 + 24)
-                            ForEach(dashboard.byCategory, id: \.name) { item in
-                                LabeledContent(item.name, value: Format.money(item.total))
-                            }
-                        }
-                    }
-                    Section("Transaksi terbaru") {
-                        if dashboard.recent.isEmpty {
-                            Text("Belum ada transaksi.").foregroundStyle(.secondary)
-                        }
-                        ForEach(dashboard.recent) { TransactionRow(transaction: $0) }
                     }
                 } else if message == nil {
                     ProgressView()
@@ -93,10 +75,49 @@ struct OverviewView: View {
         }
     }
 
+    @ViewBuilder
+    private func periodSection(_ dashboard: Dashboard) -> some View {
+        Section(payPeriod == nil ? "Bulan ini" : "Periode gajian") {
+            if let payPeriod {
+                Text(PeriodPrefs.text(payPeriod)).font(.caption).foregroundStyle(Theme.textSecondary)
+            }
+            LabeledContent("Pemasukan", value: "+" + Format.money(dashboard.income))
+            LabeledContent("Pengeluaran", value: "−" + Format.money(dashboard.expense))
+        }
+    }
+
+    @ViewBuilder
+    private func categorySection(_ dashboard: Dashboard) -> some View {
+        if !dashboard.byCategory.isEmpty {
+            Section("Pengeluaran per kategori") {
+                Chart(dashboard.byCategory, id: \.name) { item in
+                    BarMark(x: .value("Jumlah", NSDecimalNumber(decimal: item.total).doubleValue),
+                            y: .value("Kategori", item.name))
+                }
+                .chartXAxis(Privacy.shared.hidesAmounts ? .hidden : .automatic)
+                .frame(height: CGFloat(dashboard.byCategory.count) * 36 + 24)
+                ForEach(dashboard.byCategory, id: \.name) { item in
+                    LabeledContent(item.name, value: Format.money(item.total))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func recentSection(_ dashboard: Dashboard) -> some View {
+        Section("Transaksi terbaru") {
+            if dashboard.recent.isEmpty {
+                Text("Belum ada transaksi.").foregroundStyle(.secondary)
+            }
+            ForEach(dashboard.recent) { TransactionRow(transaction: $0) }
+        }
+    }
+
     private func load() async {
         guard let month = Format.calendar.dateInterval(of: .month, for: .now) else { return }
         let period = await PeriodPrefs.load(session).range(now: .now)
         let range = period ?? (month.start, month.end)
+        let prefs = await TrackingState.load(session)
         let formatter = ISO8601DateFormatter()
         do {
             let reference: ReferenceData = try await session.call("GET", "ref")
@@ -107,6 +128,7 @@ struct OverviewView: View {
                 "tz": Format.timeZone.identifier,
             ])
             payPeriod = period
+            tracking = prefs
             netWorth = try await session.call("GET", "net-worth")
             workspaces = try await session.call("GET", "workspaces")
             message = nil

@@ -4,7 +4,8 @@ struct EditTransactionView: View {
     @Environment(Session.self) private var session
     @Environment(\.dismiss) private var dismiss
     let transaction: Transaction
-    let version: String
+    /// nil bila versi tidak bisa diambil karena offline.
+    let version: String?
     let onSaved: () -> Void
 
     @State private var reference: ReferenceData?
@@ -57,7 +58,13 @@ struct EditTransactionView: View {
 
     private func load() async {
         do {
-            let data: ReferenceData = try await session.call("GET", "ref", query: ["all": "1"])
+            let data: ReferenceData
+            do {
+                data = try await session.call("GET", "ref", query: ["all": "1"])
+            } catch APIError.network(_) {
+                // Daftar lengkap belum tentu pernah tersimpan; daftar form biasa hampir selalu ada.
+                data = try await session.call("GET", "ref")
+            }
             reference = data
             amountText = MoneyText.string(transaction.amount)
             accountId = transaction.accountId ?? ""
@@ -74,13 +81,25 @@ struct EditTransactionView: View {
         guard let amount = MoneyText.parse(amountText) else { return }
         isBusy = true
         defer { isBusy = false }
+        let fields = TransactionFields(
+            accountId: accountId, categoryId: categoryId, amount: amount, occurredAt: date,
+            description: description.isEmpty ? nil : String(description.prefix(200)),
+            note: note.isEmpty ? nil : String(note.prefix(1000)), paymentMethod: transaction.paymentMethod)
         do {
-            let _: OKResponse = try await session.call("PATCH", "transactions/\(transaction.id)", body: TransactionUpdate(
-                accountId: accountId, categoryId: categoryId, amount: amount, occurredAt: date,
-                description: description.isEmpty ? nil : String(description.prefix(200)),
-                note: note.isEmpty ? nil : String(note.prefix(1000)),
-                paymentMethod: transaction.paymentMethod, ifVersion: version))
-            session.dataChanged()
+            if let version {
+                do {
+                    let _: OKResponse = try await session.call("PATCH", "transactions/\(transaction.id)", body: TransactionUpdate(
+                        accountId: accountId, categoryId: categoryId, amount: amount, occurredAt: date,
+                        description: fields.description, note: fields.note,
+                        paymentMethod: fields.paymentMethod, ifVersion: version))
+                    session.dataChanged()
+                } catch APIError.network(_) {
+                    try session.queueChange(transaction, update: fields)
+                }
+            } else {
+                try session.queueChange(transaction, update: fields)
+                await session.flush()
+            }
             dismiss()
             onSaved()
         } catch {

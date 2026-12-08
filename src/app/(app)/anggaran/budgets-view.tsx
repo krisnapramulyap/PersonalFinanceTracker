@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Copy, Plus, Settings2, Target, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { IconBadge } from "@/components/category-icon";
@@ -10,8 +10,8 @@ import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
 import { emitDataChanged, useDataChanged } from "@/lib/events";
 import { formatMonthLabel, formatRupiah } from "@/lib/format";
-import { deviceTimeZone } from "@/lib/periods";
-import { resetPeriodCfg } from "@/lib/period-prefs";
+import { currentBudgetMonth, deviceTimeZone, projectSpend, toDateInput } from "@/lib/periods";
+import { resetPeriodCfg, usePeriodCfg } from "@/lib/period-prefs";
 import { cn, friendlyError } from "@/lib/utils";
 
 interface Row { id: string; category_id: string; name: string; icon: string; color: string; amount: number; spent: number; cnt: number; carry?: number; limit?: number }
@@ -33,7 +33,12 @@ function tone(pct: number) {
 export function BudgetsView() {
   const t = useT();
   const { categories } = useRef2(false);
-  const [month, setMonth] = useState(ym(new Date()));
+  const pcfg = usePeriodCfg();
+  const current = pcfg ? currentBudgetMonth(pcfg) : null;
+  /** null = ikuti periode yang sedang berjalan. */
+  const [picked, setMonth] = useState<string | null>(null);
+  const month = picked ?? current ?? ym(new Date());
+  const request = useRef(0);
   const [data, setData] = useState<Progress | null>(null);
   const [editing, setEditing] = useState<{ id?: string; category_id: string; amount: number } | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
@@ -41,8 +46,13 @@ export function BudgetsView() {
   const [prefs, setPrefs] = useState<Prefs | null>(null);
 
   const load = useCallback(async () => {
-    try { setData(await api<Progress>("/api/budgets", { query: { month, tz: deviceTimeZone() } })); } catch (e) { toast.error(friendlyError(e)); }
-  }, [month]);
+    if (!current) return; // tunggu mode periode agar bulan yang dimuat benar
+    const id = ++request.current;
+    try {
+      const next = await api<Progress>("/api/budgets", { query: { month, tz: deviceTimeZone() } });
+      if (id === request.current) setData(next);
+    } catch (e) { toast.error(friendlyError(e)); }
+  }, [month, current]);
   useEffect(() => { setData(null); load(); }, [load]);
   useDataChanged(load);
 
@@ -51,16 +61,13 @@ export function BudgetsView() {
     if (prefs.period_mode === "payday" && !(prefs.payday_day && prefs.payday_day >= 1 && prefs.payday_day <= 31)) return toast.error(t("bg.paydayDay"));
     setBusy(true);
     try { await api("/api/budgets/period", { method: "PUT", body: prefs }); } catch (e) { setBusy(false); return toast.error(friendlyError(e)); }
-    setBusy(false); setPrefs(null); resetPeriodCfg();
+    setBusy(false); setPrefs(null); setMonth(null); resetPeriodCfg();
     toast.success(t("bg.periodSaved"));
-    emitDataChanged(); load();
+    emitDataChanged();
   }
 
-  const isCurrent = month === ym(new Date());
-  const now = new Date();
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const totalPct = data && data.total_budget > 0 ? (data.total_spent / data.total_budget) * 100 : 0;
-  const projected = data && isCurrent && now.getDate() >= 3 ? (data.total_spent / now.getDate()) * daysInMonth : null;
+  const projected = data?.period ? projectSpend(data.total_spent, toDateInput(new Date()), data.period) : null;
   const budgeted = new Set((data?.budgets ?? []).map((b) => b.category_id));
   const available = categories.filter((c) => c.kind === "expense" && !budgeted.has(c.id));
 
@@ -125,7 +132,7 @@ export function BudgetsView() {
                   </span></p>
               </div>
               <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(totalPct))} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tone(totalPct).bar)} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
-              {projected !== null && <p className="mt-2 text-xs text-slate-500">{t("bg.projected", { amt: formatRupiah(Math.round(projected)) })}{projected > data.total_budget ? t("bg.projectedOver") : ""}</p>}
+              {projected !== null && <p className="mt-2 text-xs text-slate-500">{t(data.period?.mode === "payday" ? "bg.projectedPeriod" : "bg.projected", { amt: formatRupiah(Math.round(projected)) })}{projected > data.total_budget ? t("bg.projectedOver") : ""}</p>}
               {data.daily && <p data-testid="bg-daily" className="mt-2 text-sm font-medium">{t("bg.daily", { amt: formatRupiah(data.daily.perDay), days: data.daily.days })} <span className="block text-xs font-normal text-slate-500">{t("bg.dailyHint")}</span></p>}
               <p className="mt-1 text-xs text-slate-500">{t("bg.onlyExpense")}</p>
             </section>

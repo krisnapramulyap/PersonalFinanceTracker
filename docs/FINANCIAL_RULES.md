@@ -27,3 +27,9 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - Syarat (minimal satu): teks (mengandung, tanpa peduli huruf besar/kecil, pada merchant/deskripsi), jenis (expense/income), nominal minimum/maksimum (inklusif). Semua syarat yang diisi harus terpenuhi.
 - Urutan: prioritas kecil lebih dulu; tiap bidang (kategori/rekening/catatan) diambil dari aturan cocok pertama yang mengaturnya. Aturan nonaktif diabaikan. Catatan yang disarankan menggantikan deskripsi draf.
 - Belum ada: log eksekusi aturan, penerapan pada impor mutasi/transaksi manual, dan aksi lain (mis. tag). Dicatat sebagai sisa pekerjaan.
+## Harga pasar otomatis (aset berkode)
+- Sumber terbuka tanpa kunci: **Frankfurter** (`GET {FX_API_BASE}/v2/rates?base=SIMBOL&quotes=IDR`, bawaan `https://api.frankfurter.dev`; dapat di-host sendiri). Mencakup valas, emas (XAU per troy ounce), perak (XAG), dan kripto (mis. BTC); data harian, bukan harga bursa real-time.
+- Aset diberi `external_symbol` (opsional) dan `price_divisor` (mis. 31,1034768 untuk emas per gram). Harga per unit = kurs ÷ pembagi, dibulatkan 4 desimal; disimpan di `investment_prices` dengan `source = 'frankfurter'` (harga manual bertanda `manual`). Satu harga per tanggal.
+- Nilai pasar tetap diturunkan: unit × harga terbaru (trigger yang sama dengan harga manual). Untung/rugi belum terealisasi bukan pemasukan/pengeluaran; porsi portofolio dan porsi dari kekayaan bersih hanya tampilan, tidak menambah aset.
+- Pembaruan hanya atas aksi pengguna (`POST /api/investments/refresh`). Bila sumber gagal, nilai terakhir bertahan dan galat dilaporkan; harga lebih dari 4 hari ditandai "basi".
+- Saham/reksa dana/obligasi IDX **belum** punya sumber terbuka yang terverifikasi: tetap manual atau impor CSV.
