@@ -38,3 +38,8 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - Nilai pasar tetap diturunkan: unit × harga terbaru (trigger yang sama dengan harga manual). Untung/rugi belum terealisasi bukan pemasukan/pengeluaran; porsi portofolio dan porsi dari kekayaan bersih hanya tampilan, tidak menambah aset.
 - Pembaruan hanya atas aksi pengguna (`POST /api/investments/refresh`). Bila sumber gagal, nilai terakhir bertahan dan galat dilaporkan; harga lebih dari 4 hari ditandai "basi".
 - Saham/reksa dana/obligasi IDX **belum** punya sumber terbuka yang terverifikasi: tetap manual atau impor CSV.
+
+## Log aktivitas ruang
+- `workspace_activity` mencatat siapa (`app_actor()`) menambah/mengubah/menghapus transaksi dan rekening, hanya pada ruang yang punya anggota aktif selain pemilik (ruang bersama; akun gabungan lama juga dihitung). Ruang pribadi tidak mencatat apa pun. Hanya ringkasan kecil disimpan (jenis, nominal, deskripsi/nama); perubahan yang tidak relevan (mis. catatan, urutan) tidak dicatat.
+- Diisi trigger `security definer`; `app_user` hanya bisa membaca (RLS per pemilik data). Tidak memengaruhi saldo, laporan, atau logika keuangan, dan tidak ikut cadangan (data audit, bukan data keuangan).
+- Belum ada: peran admin/editor/viewer, undangan berkedaluwarsa, log untuk entitas lain (anggaran, tagihan, dst.).

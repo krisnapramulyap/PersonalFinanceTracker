@@ -1,5 +1,6 @@
 # Changelog
 ## Belum dirilis
+- Migrasi 0034: log aktivitas ruang bersama (`workspace_activity`, `GET /api/workspace-activity`, panel di Pengaturan → Ruang). Tes: tahap39 (SQL), tahap68 (e2e).
 - Tagihan kartu kredit per siklus (`/api/accounts/{id}/statements`, riwayat di detail rekening kartu), diturunkan dari transaksi tanpa migrasi. Tes: card-cycle.test.ts, tahap67 (e2e).
 - Migrasi 0033: aturan transaksi (`/api/rules`, `/api/rules/test`, halaman Pengaturan → Aturan transaksi); saran muncul di draf Kotak masuk; izin mengikuti bagian "categories"; ikut cadangan. Tes: rules.test.ts, tahap38 (SQL), tahap66 (e2e).
 - Migrasi 0032: harga aset otomatis dari Frankfurter (`POST /api/investments/refresh`, `external_symbol`, `price_divisor`, sumber harga, alokasi portofolio, porsi kekayaan bersih); ikut cadangan. Tes: market-data.test.ts, tahap37 (SQL), tahap65 (e2e dengan server FX tiruan).
