@@ -10,7 +10,42 @@ struct User: Decodable {
 
 struct TokenResponse: Decodable {
     let token: String
+    let refreshToken: String?
     let user: User
+}
+
+struct RefreshResponse: Decodable {
+    let token: String
+    let refreshToken: String
+}
+
+struct LoginRequest: Encodable {
+    let email: String
+    let password: String
+    let deviceName: String
+}
+
+struct RefreshRequest: Encodable {
+    let refreshToken: String
+}
+
+/// Satu sesi aktif dari GET /auth/sessions.
+struct DeviceSession: Decodable, Identifiable {
+    let id: String
+    let kind: String
+    let label: String?
+    let userAgent: String?
+    let lastUsedAt: Date
+    let current: Bool
+
+    var title: String {
+        if let label, !label.isEmpty { return label }
+        return kind == "web" ? "Peramban web" : "Perangkat"
+    }
+}
+
+struct DeviceSessionList: Decodable {
+    let sessions: [DeviceSession]
 }
 
 struct Account: Decodable, Identifiable, Hashable {
@@ -18,6 +53,27 @@ struct Account: Decodable, Identifiable, Hashable {
     let name: String
     let type: String
     let balance: Decimal
+    var pocketsTotal: Decimal? = nil
+    var unallocated: Decimal? = nil
+
+    /// Uang yang bisa langsung dipakai: tanpa kartu kredit dan rekening investasi.
+    var isLiquid: Bool { type != "credit" && type != "investment" }
+
+    var typeTitle: String {
+        switch type {
+        case "cash": "Tunai"
+        case "bank": "Bank"
+        case "ewallet": "Dompet digital"
+        case "savings": "Tabungan"
+        case "credit": "Kartu kredit"
+        case "investment": "Investasi"
+        default: "Lainnya"
+        }
+    }
+}
+
+extension [Account] {
+    var liquidBalance: Decimal { filter(\.isLiquid).reduce(0) { $0 + $1.balance } }
 }
 
 struct Category: Decodable, Identifiable, Hashable {

@@ -34,7 +34,7 @@ struct ErrorRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(message, systemImage: "exclamationmark.triangle")
-                .foregroundStyle(Color("ExpenseColor"))
+                .foregroundStyle(Theme.negative)
             Button("Coba lagi") { Task { await retry() } }
         }
     }
@@ -44,8 +44,8 @@ struct TransactionRow: View {
     let transaction: Transaction
 
     private var color: Color {
-        if transaction.kind.isTransfer { return Color("TransferColor") }
-        return Color(transaction.kind.isInflow ? "IncomeColor" : "ExpenseColor")
+        if transaction.kind.isTransfer { return Theme.transfer }
+        return transaction.kind.isInflow ? Theme.positive : Theme.negative
     }
 
     var body: some View {

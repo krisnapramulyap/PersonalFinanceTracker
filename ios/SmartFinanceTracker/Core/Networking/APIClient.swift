@@ -59,6 +59,7 @@ struct APIClient {
 
     let baseURL: URL
     var token: String?
+    var urlSession: URLSession = APIClient.defaultSession
 
     /// Hanya skema, host, dan port yang dipakai (path seperti /login dibuang). HTTP hanya untuk server lokal.
     static func normalizedServer(_ input: String) -> URL? {
@@ -99,7 +100,7 @@ struct APIClient {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await Self.session.data(for: request)
+            (data, response) = try await urlSession.data(for: request)
         } catch let error as URLError where error.code == .cancelled {
             throw CancellationError()
         } catch let error as URLError {
@@ -119,7 +120,7 @@ struct APIClient {
     }
 
     // Tanpa cookie dan tanpa cache di disk: data keuangan tidak ditinggalkan di perangkat.
-    private static let session: URLSession = {
+    static let defaultSession: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpShouldSetCookies = false
         configuration.timeoutIntervalForRequest = 30

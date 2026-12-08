@@ -7,7 +7,6 @@ struct TransactionsView: View {
     @State private var kind = "all"
     @State private var search = ""
     @State private var message: String?
-    @State private var isAdding = false
     @State private var pendingDelete: Transaction?
 
     private struct Filter: Equatable {
@@ -52,10 +51,8 @@ struct TransactionsView: View {
                 guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
                 await load(reset: true)
             }
-            .toolbar {
-                Button("Tambah", systemImage: "plus") { isAdding = true }
-            }
-            .sheet(isPresented: $isAdding) { EntryFormView() }
+            .screenStyle()
+            .quickAdd()
             .confirmationDialog("Hapus transaksi ini?", isPresented: isConfirming, titleVisibility: .visible,
                                 presenting: pendingDelete) { transaction in
                 Button("Hapus", role: .destructive) { Task { await delete(transaction) } }

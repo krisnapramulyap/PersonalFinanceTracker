@@ -8,7 +8,7 @@ Angka keuangan dihitung server (SQL). Klien hanya menampilkan, dan menyimpan cac
 SwiftUI View → ViewModel (@Observable) → Repository (protokol)
                                           ├─ APIClient → /api/v1 → Postgres (RLS)
                                           └─ SwiftData (cache + antrean offline)
-Keychain: refresh token, kunci Gemini mode perangkat
+Keychain: token sesi, kunci Gemini mode perangkat
 ```
 
 ## Struktur folder
@@ -27,7 +27,7 @@ dan pratinjau (mis. sisa alokasi Pocket); server tetap penentu.
 - iOS 17+, tanpa pustaka pihak ketiga kecuali terpaksa.
 - Uang: `Decimal`, tidak pernah `Double`.
 - Zona waktu `Asia/Jakarta`, format IDR.
-- Tes: XCTest untuk model, repository, antrean; skrip mock yang ada dipertahankan sampai diganti.
+- Tes: XCTest untuk model, sesi, kunci aplikasi; repository dan antrean menyusul.
 
 ## Sinkronisasi (Phase 9)
 - Tarik: `GET /sync?since=` per ruang; terapkan upsert & tombstone; ulang selama `has_more`.
@@ -44,7 +44,7 @@ dan pratinjau (mis. sisa alokasi Pocket); server tetap penentu.
 - Teks UI Indonesia (Inggris menyusul lewat String Catalog).
 
 ## Keamanan & Gemini BYOK
-- Token: refresh token di Keychain (`ThisDeviceOnly`), token akses di memori; refresh dilakukan satu per satu
+- Token: akses dan refresh disimpan sebagai satu item Keychain (`ThisDeviceOnly`); refresh dilakukan satu per satu
   (pemakaian ulang token lama mencabut sesi). Kunci biometrik opsional.
 - Mode **perangkat**: kunci Gemini di Keychain, dikirim per permintaan lewat header `x-ai-key` ke server kita,
   yang meneruskannya ke Google tanpa menyimpan (mode sesi yang sudah ada).

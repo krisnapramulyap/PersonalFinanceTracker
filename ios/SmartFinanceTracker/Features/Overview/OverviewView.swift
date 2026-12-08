@@ -1,11 +1,12 @@
 import SwiftUI
 import Charts
 
-struct DashboardView: View {
+struct OverviewView: View {
     @Environment(Session.self) private var session
     @State private var dashboard: Dashboard?
     @State private var netWorth: NetWorth?
     @State private var workspaces: WorkspaceState?
+    @State private var accounts: [Account] = []
     @State private var message: String?
 
     var body: some View {
@@ -15,10 +16,21 @@ struct DashboardView: View {
                     ErrorRow(message: message, retry: load)
                 }
                 if let dashboard {
-                    Section("Total saldo") {
-                        Text(Format.money(dashboard.totalBalance))
-                            .font(.largeTitle.weight(.semibold))
-                            .monospacedDigit()
+                    Section {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Saldo likuid")
+                                .font(.subheadline)
+                                .foregroundStyle(Theme.textSecondary)
+                            Text(Format.money(accounts.liquidBalance))
+                                .font(.largeTitle.weight(.semibold))
+                                .monospacedDigit()
+                                .minimumScaleFactor(0.6)
+                                .lineLimit(1)
+                            Text("Tanpa kartu kredit dan investasi")
+                                .font(.caption)
+                                .foregroundStyle(Theme.textSecondary)
+                        }
+                        .accessibilityElement(children: .combine)
                         if let netWorth {
                             LabeledContent("Kekayaan bersih", value: Format.money(netWorth.netWorth))
                         }
@@ -49,7 +61,9 @@ struct DashboardView: View {
                     ProgressView()
                 }
             }
-            .navigationTitle("Dasbor")
+            .navigationTitle("Ringkasan")
+            .screenStyle()
+            .quickAdd()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { WorkspaceMenu(state: workspaces) }
             }
@@ -63,6 +77,8 @@ struct DashboardView: View {
         guard let month = calendar.dateInterval(of: .month, for: .now) else { return }
         let formatter = ISO8601DateFormatter()
         do {
+            let reference: ReferenceData = try await session.call("GET", "ref")
+            accounts = reference.accounts
             dashboard = try await session.call("GET", "dashboard", query: [
                 "start": formatter.string(from: month.start),
                 "end": formatter.string(from: month.end),

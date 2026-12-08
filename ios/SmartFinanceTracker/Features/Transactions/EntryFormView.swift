@@ -63,7 +63,7 @@ struct EntryFormView: View {
                 .disabled(unconfirmed != nil)
 
                 if let message {
-                    Text(message).foregroundStyle(Color("ExpenseColor"))
+                    Text(message).foregroundStyle(Theme.negative)
                 }
                 if unconfirmed != nil {
                     Text("Belum pasti tersimpan. Tekan Simpan untuk mengirim ulang (tidak akan ganda), atau Batal lalu periksa riwayat.")
@@ -72,6 +72,7 @@ struct EntryFormView: View {
             }
             .navigationTitle("Transaksi Baru")
             .navigationBarTitleDisplayMode(.inline)
+            .screenStyle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Batal") {

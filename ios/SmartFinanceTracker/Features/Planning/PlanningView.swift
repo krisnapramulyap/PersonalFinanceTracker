@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct BudgetsView: View {
+struct PlanningView: View {
     @Environment(Session.self) private var session
     @State private var progress: BudgetProgress?
     @State private var categories: [Category] = []
@@ -15,7 +15,7 @@ struct BudgetsView: View {
                     ErrorRow(message: message, retry: load)
                 }
                 if let progress {
-                    Section("Total bulan ini") {
+                    Section("Anggaran bulan ini") {
                         Text("\(Format.money(progress.totalSpent)) dari \(Format.money(progress.totalBudget))")
                             .monospacedDigit()
                     }
@@ -40,7 +40,8 @@ struct BudgetsView: View {
                     ProgressView()
                 }
             }
-            .navigationTitle("Anggaran")
+            .navigationTitle("Rencana")
+            .screenStyle()
             .toolbar {
                 Menu("Tambah", systemImage: "plus") {
                     ForEach(categories.filter { $0.kind == "expense" }) { category in
@@ -73,7 +74,7 @@ struct BudgetsView: View {
         return VStack(alignment: .leading, spacing: 6) {
             Text(item.name)
             ProgressView(value: min(spent, limit), total: limit)
-                .tint(Color(isOver ? "ExpenseColor" : spent >= limit * 0.8 ? "WarningColor" : "AccentColor"))
+                .tint(isOver ? Theme.negative : spent >= limit * 0.8 ? Theme.warning : Theme.accent)
             Label("\(Format.money(item.spent)) dari \(Format.money(item.amount))" + (isOver ? " · lewat batas" : ""),
                   systemImage: isOver ? "exclamationmark.triangle" : "checkmark.circle")
                 .font(.caption)

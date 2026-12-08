@@ -6,16 +6,18 @@ dokumen diperbarui, dan di-commit.
 ## Phase 0 — Audit
 - [x] Audit proyek, API, skema, aturan keuangan
 - [x] Dokumen & rencana
-- [ ] Persetujuan Anda (K1–K4)
+- [x] Persetujuan Anda (K1–K4 sesuai rekomendasi)
 
 ## Phase 1 — Fondasi, desain, masuk
-- [ ] Gabungkan `main` ke `feat/ios-app`
-- [ ] Refresh token + `device_name`, daftar/cabut sesi (T1)
-- [ ] Struktur folder Core/Domain/Data/Features
-- [ ] Design system (warna, tipografi, komponen), mode gelap
-- [ ] 5 tab + tambah cepat
-- [ ] Kunci Face ID opsional
-- [ ] Target XCTest
+- [x] Gabungkan `main` ke `feat/ios-app`
+- [x] Refresh token + `device_name`, daftar/cabut sesi (T1)
+- [x] Struktur folder App/Core/Domain/Features (`Data/` dibuat saat repository pertama di Phase 2)
+- [x] Design system dasar (warna terang/gelap, komponen bersama; tipografi memakai gaya sistem)
+- [x] 5 tab + tambah cepat
+- [x] Kunci Face ID opsional
+- [x] Target XCTest
+
+Ditunda dari Phase 1: daftar/lupa sandi, login Google & Apple native (butuh tambahan server dan kredensial).
 
 ## Phase 2 — Keuangan inti
 - [ ] Ringkasan, kekayaan bersih

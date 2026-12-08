@@ -1,8 +1,4 @@
 {
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
   "colors": [
     {
       "idiom": "universal",
@@ -18,12 +14,6 @@
     },
     {
       "idiom": "universal",
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
       "color": {
         "color-space": "srgb",
         "components": {
@@ -32,7 +22,17 @@
           "blue": "0xD3",
           "alpha": "1.000"
         }
-      }
+      },
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
     }
-  ]
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
 }

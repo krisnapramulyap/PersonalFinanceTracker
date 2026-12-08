@@ -27,12 +27,13 @@ struct LoginView: View {
                         .textContentType(.password)
                 }
                 if let message = message ?? session.notice {
-                    Text(message).foregroundStyle(Color("ExpenseColor"))
+                    Text(message).foregroundStyle(Theme.negative)
                 }
                 Button(isBusy ? "Memproses…" : "Masuk") { Task { await signIn() } }
                     .disabled(isBusy || server.isEmpty || email.isEmpty || password.isEmpty)
             }
             .navigationTitle("Smart Finance")
+            .screenStyle()
             .onAppear { server = session.serverAddress }
         }
     }
@@ -41,7 +42,8 @@ struct LoginView: View {
         isBusy = true
         defer { isBusy = false }
         do {
-            try await session.signIn(server: server, email: email, password: password)
+            try await session.signIn(server: server, email: email, password: password,
+                                     deviceName: "Smart Finance iOS · \(UIDevice.current.model)")
         } catch {
             message = error.localizedDescription
         }
