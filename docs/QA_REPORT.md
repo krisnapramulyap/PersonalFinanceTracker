@@ -12,7 +12,7 @@ Diperbarui bersama setiap PR. Bagian ini mencatat **apa yang sudah diuji otomati
 
 ## Belum / tidak dapat diuji di lingkungan ini
 - Perangkat nyata: iPhone/Android (PWA terpasang, safe-area, keyboard, push, kamera/OCR, suara), VoiceOver/TalkBack.
-- Panggilan Gemini sungguhan (BYOK) dan konektor Gmail/Microsoft (menunggu kredensial OAuth).
+- Panggilan Gemini sungguhan (BYOK) dan konektor Gmail (diuji dengan Gmail tiruan; belum dengan akun nyata).
 - Deploy produksi (tidak dilakukan tanpa persetujuan), performa dengan data besar di Postgres produksi.
 - Audit keamanan pihak ketiga / pentest.
 
