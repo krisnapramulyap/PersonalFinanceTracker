@@ -15,6 +15,7 @@ struct MoreView: View {
         NavigationStack {
             Form {
                 Section {
+                    NavigationLink("Ruang keuangan") { SpacesView() }
                     NavigationLink("Kategori") { CategoriesView() }
                     NavigationLink("Kotak masuk bank") { EmailView() }
                     NavigationLink {

@@ -80,7 +80,7 @@ struct DraftReviewView: View {
             if value.kind.usesCategory {
                 Picker("Kategori", selection: draft.categoryId) {
                     Text("Pilih").tag(String?.none)
-                    ForEach(reference.categories.filter { $0.kind == value.kind.rawValue }) { Text($0.name).tag(Optional($0.id)) }
+                    ForEach(reference.categories.filter { $0.kind == value.kind.rawValue }.arranged) { Text(reference.categories.label($0)).tag(Optional($0.id)) }
                 }
             }
             if value.kind.isDebt {

@@ -6,6 +6,7 @@ struct AccountDetailView: View {
     let account: Account
 
     @State private var current: Account?
+    @State private var adjustments: [AccountAdjustment] = []
     @State private var message: String?
     @State private var isEditing = false
     @State private var isAdjusting = false
@@ -31,6 +32,18 @@ struct AccountDetailView: View {
                     if let over = shown.overallocated, over > 0 {
                         Text("Alokasi melebihi saldo sebesar \(Format.money(over)).").foregroundStyle(Theme.warning)
                     }
+                }
+            }
+            if !adjustments.isEmpty {
+                Section {
+                    ForEach(adjustments) { item in
+                        LabeledContent(Format.day(item.createdAt),
+                                       value: (item.diff > 0 ? "+" : "−") + Format.money(abs(item.diff)))
+                    }
+                } header: {
+                    Text("Riwayat penyesuaian saldo")
+                } footer: {
+                    Text("Catatan saja: penyesuaian bukan pemasukan atau pengeluaran.")
                 }
             }
             if let message {
@@ -63,6 +76,9 @@ struct AccountDetailView: View {
         // Bila rekening baru saja dihapus, jawaban 404 diabaikan.
         if let detail: AccountDetail = try? await session.call("GET", "accounts/\(account.id)") {
             current = detail.account
+        }
+        if let history: AccountAdjustmentList = try? await session.call("GET", "accounts/\(account.id)/adjustments") {
+            adjustments = history.adjustments
         }
     }
 

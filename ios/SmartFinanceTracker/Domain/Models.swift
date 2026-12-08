@@ -96,6 +96,21 @@ struct Category: Decodable, Identifiable, Hashable {
     var icon: String? = nil
     var color: String? = nil
     var defaultKey: String? = nil
+    var parentId: String? = nil
+}
+
+/// Subkategori hanya satu tingkat (ditegakkan server). Daftar disusun induk lalu anak-anaknya.
+extension Array where Element == Category {
+    var arranged: [Category] {
+        let known = Set(map(\.id))
+        let top = filter { $0.parentId.map(known.contains) != true }
+        return top.flatMap { parent in [parent] + filter { $0.parentId == parent.id } }
+    }
+
+    func label(_ category: Category) -> String {
+        guard let parent = first(where: { $0.id == category.parentId }) else { return category.name }
+        return "\(parent.name) › \(category.name)"
+    }
 }
 
 struct ReferenceData: Decodable {
@@ -255,8 +270,14 @@ struct Workspace: Decodable, Identifiable {
     let id: String
     let name: String
     let kind: String
+    var role: String? = nil
+    var permissions: [String: String]? = nil
+    var ownerName: String? = nil
+    /// Berasal dari akun gabungan lama; anggotanya diatur di web.
+    var legacy: Bool? = nil
 
     var title: String { kind == "personal" ? "Pribadi" : name }
+    var isOwner: Bool { role == "owner" }
 
     var icon: String {
         switch kind {
@@ -270,6 +291,51 @@ struct Workspace: Decodable, Identifiable {
 struct WorkspaceState: Decodable {
     let active: Workspace
     let list: [Workspace]
+    var invitations: [Invitation]? = nil
+}
+
+struct Invitation: Decodable, Identifiable {
+    let workspaceId: String
+    let workspaceName: String
+    let ownerName: String
+
+    var id: String { workspaceId }
+}
+
+struct Member: Decodable, Identifiable {
+    let memberId: String
+    let name: String
+    /// Hanya pemilik ruang yang menerima email anggota.
+    let email: String?
+    let role: String
+    let status: String
+    let permissions: [String: String]
+    let isMe: Bool
+
+    var id: String { memberId }
+}
+
+struct MemberList: Decodable {
+    let members: [Member]
+}
+
+/// Bagian yang bisa dibatasi per anggota; sama dengan `AREAS` di server.
+enum PermissionArea: String, CaseIterable, Identifiable {
+    case transactions, accounts, budgets, bills, debts, savings, categories
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .transactions: "Transaksi"
+        case .accounts: "Rekening, Pocket, investasi"
+        case .budgets: "Anggaran"
+        case .bills: "Tagihan & langganan"
+        case .debts: "Utang & piutang"
+        case .savings: "Tabungan"
+        case .categories: "Kategori"
+        }
+    }
 }
 
 struct OKResponse: Decodable {}
@@ -350,13 +416,37 @@ struct AccountChange: Encodable {
 struct NewCategory: Encodable {
     let name: String
     let kind: String
+    var parentId: String? = nil
 }
 
-/// PATCH /categories/{id} mewajibkan ketiganya.
+/// PATCH /categories/{id} mewajibkan nama, ikon, dan warna.
 struct CategoryChange: Encodable {
     let name: String
     let icon: String
     let color: String
+    /// nil = induk tidak diubah; `.some(nil)` = jadikan kategori tingkat atas (server membedakan keduanya).
+    var parent: String?? = nil
+
+    private enum CodingKeys: String, CodingKey { case name, icon, color, parentId }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(name, forKey: .name)
+        try container.encode(icon, forKey: .icon)
+        try container.encode(color, forKey: .color)
+        if let parent { try container.encode(parent, forKey: .parentId) }
+    }
+}
+
+/// Catatan perubahan saldo awal; bukan pemasukan atau pengeluaran.
+struct AccountAdjustment: Decodable, Identifiable {
+    let id: String
+    let diff: Decimal
+    let createdAt: Date
+}
+
+struct AccountAdjustmentList: Decodable {
+    let adjustments: [AccountAdjustment]
 }
 
 struct CategoryUsage: Decodable {

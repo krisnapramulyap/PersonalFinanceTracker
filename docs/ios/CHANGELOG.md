@@ -3,6 +3,15 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — transaksi, kategori, rekening
+- "Catat lagi" untuk pemasukan/pengeluaran biasa (diperiksa dulu sebelum disimpan).
+- Subkategori satu tingkat: tampil bertingkat, bisa dibuat dan dipindahkan.
+- Riwayat penyesuaian saldo di detail rekening.
+
+### 8 Desember 2026 — kelola ruang
+- Buat ruang Bersama/Bisnis, terima atau tolak undangan, undang lewat email, atur izin per bagian, ganti nama,
+  hapus ruang (ketik nama), keluar dari ruang.
+
 ### 8 Desember 2026 — fondasi V2.0
 - Masuk lewat web (OAuth 2.0 + PKCE), termasuk Google; tombol muncul hanya bila server mendukung.
 - Tautan lupa kata sandi.

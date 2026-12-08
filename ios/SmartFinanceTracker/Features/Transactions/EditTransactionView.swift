@@ -30,8 +30,8 @@ struct EditTransactionView: View {
                 }
                 Picker("Kategori", selection: $categoryId) {
                     Text("Pilih").tag("")
-                    ForEach(reference?.categories.filter { $0.kind == transaction.kind.rawValue } ?? []) {
-                        Text($0.name).tag($0.id)
+                    ForEach((reference?.categories.filter { $0.kind == transaction.kind.rawValue } ?? []).arranged) {
+                        Text(reference?.categories.label($0) ?? $0.name).tag($0.id)
                     }
                 }
                 DatePicker("Tanggal", selection: $date)

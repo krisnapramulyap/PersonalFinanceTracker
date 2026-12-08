@@ -5,18 +5,18 @@
 **Uji**: U = tes unit · S = dilihat di Simulator dengan server tiruan · — = tidak ada.
 
 **Tidak satu pun baris sudah diverifikasi penuh terhadap backend asli.** Hanya masuk dan membaca ringkasan yang
-pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo; produksi masih versi lama.
+pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
 
 | Fitur | API | iOS | Uji | Yang kurang di iOS |
 |-------|-----|-----|-----|--------------------|
 | Masuk, sesi, Face ID | ✅ | ◐ | U S | daftar, hapus akun (✗ API); login web belum diuji dengan Google asli |
-| Space & Space bersama | ✅ | ◐ | U | hanya berpindah |
+| Space & Space bersama | ✅ | ✅ | U S | akun gabungan lama diatur di web; belum diuji dengan backend asli |
 | Mode pelacakan | ✗ | ✗ | — | |
 | Ringkasan | ✅ | ◐ | S | modul bisa diatur, pilih periode |
-| Transaksi (catat, ubah, hapus, cari, filter, lampiran, refund) | ✅ | ✅ | U S | duplikat |
+| Transaksi (catat, ubah, hapus, cari, filter, lampiran, refund) | ✅ | ✅ | U S | duplikat transfer |
 | Tag, pecah transaksi | ✗ | ✗ | — | |
-| Rekening & penyesuaian saldo | ✅ | ◐ | U S | riwayat penyesuaian |
-| Kategori | ✅ | ◐ | U S | subkategori |
+| Rekening & penyesuaian saldo | ✅ | ✅ | U S | |
+| Kategori & subkategori | ✅ | ✅ | U S | ikon/warna |
 | Transfer + biaya | ✅ | ✅ | U S | |
 | Pocket, alokasi, jadwal | ✅ | ✅ | U S | |
 | Kartu kredit, penyisihan, bayar | ◐ | ✅ | U S | cicilan, tagihan per siklus (✗ API) |

@@ -65,8 +65,8 @@ struct BudgetView: View {
         .screenStyle()
         .toolbar {
             Menu("Tambah", systemImage: "plus") {
-                ForEach(categories.filter { $0.kind == "expense" }) { category in
-                    Button(category.name) {
+                ForEach(categories.filter { $0.kind == "expense" }.arranged) { category in
+                    Button(categories.label(category)) {
                         amountText = ""
                         editing = category
                     }
