@@ -1,5 +1,7 @@
 # Changelog
 ## Belum dirilis
+- Web: halaman Investasi memperbarui harga otomatis sekali saat dibuka bila ada aset berkode yang belum diperbarui hari ini (diam-diam; IDX tetap dibatasi 10 menit oleh server).
+- Web: tampilan lebih bersih (Investasi: header tidak terpotong, panduan dilipat, meta baris maks. 2 baris); tombol bantu nominal 0 / 00 / 000 / hapus di form transaksi, AmountField, dan Kotak masuk; form investasi memakai pemilih "Sumber harga" (emas dunia, emas per merek, kripto, saham BEI, kode lain, isi sendiri) tanpa kode mentah, sama seperti iPhone; mode gelap memakai abu netral (variabel CSS `--slate-*`, skala terang tetap sumber token iOS). Tes: price-source.test.ts, tahap69, tahap73 (e2e).
 - Penghemat kuota IDX: `POST /api/investments/refresh` melewati saham yang disinkronkan <10 menit lalu (`throttled`). Tes: tahap71.
 - Migrasi 0034: log aktivitas ruang bersama (`workspace_activity`, `GET /api/workspace-activity`, panel di Pengaturan → Ruang). Tes: tahap39 (SQL), tahap68 (e2e).
 - Tagihan kartu kredit per siklus (`/api/accounts/{id}/statements`, riwayat di detail rekening kartu), diturunkan dari transaksi tanpa migrasi. Tes: card-cycle.test.ts, tahap67 (e2e).

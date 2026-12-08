@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import config from "../../tailwind.config";
+import config, { slateLight } from "../../tailwind.config";
 
 const tokens = JSON.parse(readFileSync("docs/design-tokens.json", "utf8"));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -10,7 +10,7 @@ const up = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).m
 
 test("token desain iOS identik dengan tailwind.config.ts", () => {
   assert.deepEqual(up(tokens.color.brand), up(colors.brand));
-  assert.deepEqual(up(tokens.color.neutral), up(colors.slate));
+  assert.deepEqual(up(tokens.color.neutral), up(slateLight as unknown as Record<string, string>));
   assert.deepEqual(up(tokens.color.negative), up(colors.red));
   for (const k of ["income", "expense", "transfer", "warning"] as const) {
     const t = tokens.color.semantic[k];

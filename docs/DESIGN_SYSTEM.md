@@ -5,9 +5,9 @@ Sumber kebenaran token: `tailwind.config.ts`. Komponen memakai kelas Tailwind (`
 ## Warna
 | Peran | Terang | Gelap |
 |---|---|---|
-| Latar (`slate-50` / `slate-950`) | #F7F7F4 | #111411 |
-| Permukaan | #FFFFFF | `slate-900` #1B1E1A |
-| Teks utama (`slate-900`) | #1B1E1A | `slate-100` #EFF0EA |
+| Latar (`slate-50` / `slate-950`) | #F7F7F4 | #0B0B0C (abu netral) |
+| Permukaan | #FFFFFF | `slate-900` #1C1C1E |
+| Teks utama (`slate-900`) | #1B1E1A | `slate-100` #F4F4F5 |
 | Aksen (`brand-600`) | #47745D | `brand-400` #6C9479 |
 | Aksen lembut (`brand-100`) | #D9E4DA | `brand-900` |
 | Pemasukan / untung (`income`) | #2F6B4F | #86B79D |

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { defaultSourceKind, buildSource, detectSource, CRYPTO_COINS, GOLD_BRAND_LABELS, type PriceSource, type PriceSourceKind } from "@/lib/price-source";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { AmountField } from "@/components/forms";
@@ -70,15 +71,27 @@ export function InvestmentsView() {
     setRefreshing(false);
   }
   const today = toDateInput(new Date());
+  // Buka halaman → perbarui diam-diam sekali bila ada harga otomatis yang belum diperbarui hari ini (IDX dibatasi server per 10 menit).
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (!data || autoTried.current) return;
+    autoTried.current = true;
+    if (!data.holdings.some((h) => h.is_active && h.external_symbol && h.valued_at !== today)) return;
+    api("/api/investments/refresh", { method: "POST" }).then(() => load()).catch(() => {});
+  }, [data, today, load]);
   const s = data?.summary;
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex items-center gap-2">
-        <h1 className="flex-1 text-xl font-bold">{t("inv.title")}</h1>
-        {data && data.holdings.some((h) => h.external_symbol) && <Button variant="secondary" onClick={refresh} loading={refreshing} data-testid="inv-refresh">{t("inv.refresh")}</Button>}
-        {data && data.accounts.length > 0 && <Button variant="secondary" onClick={() => setImporting(true)} data-testid="inv-import">{t("inv.import")}</Button>}
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="min-w-0 flex-1 text-xl font-bold">{t("inv.title")}</h1>
         {data && data.accounts.length > 0 && <Button onClick={() => setEditing({ asset_type: "other", account_id: data.accounts[0].id })} data-testid="inv-add"><Plus className="h-4 w-4" /> {t("common.add")}</Button>}
       </div>
+      {data && data.accounts.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {data.holdings.some((h) => h.external_symbol) && <Button variant="secondary" onClick={refresh} loading={refreshing} data-testid="inv-refresh">{t("inv.refresh")}</Button>}
+          <Button variant="secondary" onClick={() => setImporting(true)} data-testid="inv-import">{t("inv.import")}</Button>
+        </div>
+      )}
 
       {data === null ? <Skeleton className="h-40" /> : data.accounts.length === 0 ? (
         <Card><EmptyState icon={<TrendingUp className="h-6 w-6" />} title={t("inv.noAccount")} description={t("inv.noAccountDesc")}
@@ -95,10 +108,13 @@ export function InvestmentsView() {
               <div><dt className="text-xs text-slate-500">{t("inv.unrealized")}</dt><dd className={cn("tabular font-semibold", gainColor(s?.unrealized ?? 0))} data-testid="inv-unrealized">{signed(s?.unrealized ?? 0)}</dd></div>
             </dl>
             {s?.share_of_net_worth != null && <p className="mt-2 text-xs text-slate-500" data-testid="inv-share">{t("inv.share", { pct: s.share_of_net_worth })}</p>}
-            <p className="mt-3 text-xs text-slate-500">{t("inv.note")}</p>
           </section>
 
-          <p className="px-1 text-xs text-slate-500" data-testid="inv-how">{t("inv.how")}</p>
+          <details className="group rounded-xl border border-slate-200/70 px-4 py-3 text-xs text-slate-500 dark:border-slate-800" data-testid="inv-how">
+            <summary className="cursor-pointer select-none text-sm font-medium text-slate-700 marker:text-slate-400 dark:text-slate-200">{t("inv.guideTitle")}</summary>
+            <p className="mt-2">{t("inv.note")}</p>
+            <p className="mt-2">{t("inv.how")}</p>
+          </details>
 
           {data.holdings.length === 0 ? (
             <Card><EmptyState icon={<TrendingUp className="h-6 w-6" />} title={t("inv.empty")} description={t("inv.emptyDesc")}
@@ -110,7 +126,7 @@ export function InvestmentsView() {
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{h.name}{h.symbol ? <span className="ml-1.5 text-xs font-normal text-slate-500">{h.symbol}</span> : null}</p>
-                      <p className="truncate text-xs text-slate-500">{t(`inv.type.${h.asset_type}` as MsgKey)} · {h.account_name} · {t("inv.valuedOn", { date: formatDate(h.valued_at) })}{h.price_source ? ` · ${t(`inv.src.${h.price_source}` as MsgKey)}` : ""}{h.external_symbol && isStale(h.valued_at, today) ? ` · ${t("inv.stale")}` : ""}{h.allocation_pct != null ? ` · ${t("inv.alloc", { pct: h.allocation_pct })}` : ""}{!h.is_active ? ` · ${t("inv.inactive")}` : ""}</p>
+                      <p className="line-clamp-2 text-xs text-slate-500">{t(`inv.type.${h.asset_type}` as MsgKey)} · {h.account_name} · {t("inv.valuedOn", { date: formatDate(h.valued_at) })}{h.price_source ? ` · ${t(`inv.src.${h.price_source}` as MsgKey)}` : ""}{h.external_symbol && isStale(h.valued_at, today) ? ` · ${t("inv.stale")}` : ""}{h.allocation_pct != null ? ` · ${t("inv.alloc", { pct: h.allocation_pct })}` : ""}{!h.is_active ? ` · ${t("inv.inactive")}` : ""}</p>
                     </div>
                     <div className="text-right">
                       <p className="tabular text-sm font-semibold">{formatRupiah(h.market_value)}</p>
@@ -154,19 +170,23 @@ function HoldingForm({ value, accounts, onClose, onSaved }: { value: Partial<Hol
   const t = useT();
   const [f, setF] = useState<Partial<Holding>>({});
   const [units, setUnits] = useState("");
-  const [divisor, setDivisor] = useState("1");
+  const [src, setSrc] = useState<PriceSource>({ kind: "manual", arg: "" });
+  const [custom, setCustom] = useState<{ sym: string; div: string }>({ sym: "", div: "1" });
   const [saving, setSaving] = useState(false);
-  useEffect(() => { if (value) { setF({ valued_at: toDateInput(new Date()), ...value }); setUnits(value.units != null ? String(value.units) : ""); setDivisor(String(value.price_divisor ?? 1)); } }, [value]);
+  useEffect(() => { if (value) { setF({ valued_at: toDateInput(new Date()), ...value }); setUnits(value.units != null ? String(value.units) : ""); const d = detectSource(value.external_symbol, value.price_divisor ?? 1); setSrc(d); setCustom({ sym: value.external_symbol ?? "", div: String(value.price_divisor ?? 1) }); } }, [value]);
 
   async function save() {
     if (!value) return;
     if (!f.name?.trim()) return toast.error(t("inv.nameReq"));
     if (!value.id && !f.account_id) return toast.error(t("inv.accReq"));
+    const cd = Number(custom.div.replace(",", "."));
+    const srcBody = src.kind === "custom" ? { external_symbol: custom.sym.trim().toUpperCase() || null, price_divisor: cd > 0 ? cd : 1 } : buildSource(src);
+    if (src.kind !== "manual" && src.kind !== "gold_world" && !srcBody.external_symbol) return toast.error(t("inv.srcReq"));
     const u = units.trim() === "" ? null : Number(units.replace(",", "."));
     const body = {
       name: f.name.trim(), asset_type: f.asset_type ?? "other", symbol: f.symbol?.trim() || null, units: u !== null && Number.isFinite(u) && u >= 0 ? u : null,
       cost_basis: Number(f.cost_basis ?? 0), market_value: Number(f.market_value ?? 0), valued_at: f.valued_at || undefined,
-      external_symbol: f.external_symbol?.trim().toUpperCase() || null, price_divisor: Number(divisor.replace(",", ".")) > 0 ? Number(divisor.replace(",", ".")) : 1,
+      ...srcBody,
     };
     setSaving(true);
     try {
@@ -191,15 +211,37 @@ function HoldingForm({ value, accounts, onClose, onSaved }: { value: Partial<Hol
         <Field label={t("inv.name")} htmlFor="inv-name"><Input id="inv-name" maxLength={80} placeholder={t("inv.namePh")} value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} autoFocus /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label={t("inv.assetType")} htmlFor="inv-type">
-            <Select id="inv-type" value={f.asset_type ?? "other"} onChange={(e) => setF({ ...f, asset_type: e.target.value as AssetType })}>
+            <Select id="inv-type" value={f.asset_type ?? "other"} onChange={(e) => { const at = e.target.value as AssetType; setF({ ...f, asset_type: at }); if (!value?.id) { const kind = defaultSourceKind(at); setSrc({ kind, arg: kind === "crypto" ? "BTC" : "" }); } }}>
               {TYPES.map((k) => <option key={k} value={k}>{t(`inv.type.${k}` as MsgKey)}</option>)}
             </Select>
           </Field>
           <Field label={t("inv.symbol")} htmlFor="inv-symbol"><Input id="inv-symbol" maxLength={20} value={f.symbol ?? ""} onChange={(e) => setF({ ...f, symbol: e.target.value })} /></Field>
         </div>
         <Field label={t("inv.units")} htmlFor="inv-units"><Input id="inv-units" inputMode="decimal" value={units} onChange={(e) => setUnits(e.target.value)} /></Field>
-        <Field label={t("inv.autoSymbol")} htmlFor="inv-auto" hint={t("inv.autoHint")}><Input id="inv-auto" maxLength={10} value={f.external_symbol ?? ""} onChange={(e) => setF({ ...f, external_symbol: e.target.value })} /></Field>
-        {f.external_symbol?.trim() ? <Field label={t("inv.divisor")} htmlFor="inv-div" hint={t("inv.divisorHint")}><Input id="inv-div" inputMode="decimal" value={divisor} onChange={(e) => setDivisor(e.target.value)} /></Field> : null}
+        <div className="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800" data-testid="inv-source">
+          <Field label={t("inv.srcTitle")} htmlFor="inv-src" hint={t(`inv.srcHint.${src.kind}` as MsgKey)}>
+            <Select id="inv-src" value={src.kind} onChange={(e) => { const kind = e.target.value as PriceSourceKind; setSrc({ kind, arg: kind === "gold_brand" ? "GLDANTAM" : kind === "crypto" ? "BTC" : "" }); }}>
+              {(["manual", "gold_world", "gold_brand", "crypto", "idx", "custom"] as const).map((k) => <option key={k} value={k}>{t(`inv.src.kind.${k}` as MsgKey)}</option>)}
+            </Select>
+          </Field>
+          {src.kind === "gold_brand" && (
+            <Select aria-label={t("inv.srcBrand")} id="inv-brand" value={src.arg} onChange={(e) => setSrc({ ...src, arg: e.target.value })}>
+              {Object.entries(GOLD_BRAND_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </Select>
+          )}
+          {src.kind === "crypto" && (
+            <Select aria-label={t("inv.srcCoin")} id="inv-coin" value={src.arg} onChange={(e) => setSrc({ ...src, arg: e.target.value })}>
+              {CRYPTO_COINS.map((c) => <option key={c} value={c}>{c}</option>)}
+            </Select>
+          )}
+          {src.kind === "idx" && <Input aria-label={t("inv.srcIdx")} id="inv-idx" maxLength={4} placeholder="BBCA" value={src.arg} onChange={(e) => setSrc({ ...src, arg: e.target.value.toUpperCase().replace(/[^A-Z]/g, "") })} />}
+          {src.kind === "custom" && (
+            <div className="grid grid-cols-2 gap-2">
+              <Input aria-label={t("inv.autoSymbol")} id="inv-auto" maxLength={10} placeholder="USD" value={custom.sym} onChange={(e) => setCustom({ ...custom, sym: e.target.value })} />
+              <Input aria-label={t("inv.divisor")} id="inv-div" inputMode="decimal" value={custom.div} onChange={(e) => setCustom({ ...custom, div: e.target.value })} />
+            </div>
+          )}
+        </div>
         <AmountField id="inv-cost" label={t("inv.costField")} value={Number(f.cost_basis ?? 0)} onChange={(n) => setF({ ...f, cost_basis: n })} />
         <AmountField id="inv-mv" label={t("inv.mvField")} value={Number(f.market_value ?? 0)} onChange={(n) => setF({ ...f, market_value: n })} />
         <Field label={t("inv.date")} htmlFor="inv-date"><Input id="inv-date" type="date" max={toDateInput(new Date())} value={f.valued_at ?? ""} onChange={(e) => setF({ ...f, valued_at: e.target.value })} /></Field>

@@ -9,6 +9,7 @@ import { Button, Field, Input, Modal, Select, Skeleton, Textarea } from "@/compo
 import { useSync, sendQueued } from "@/components/sync-provider";
 import { emitDataChanged } from "@/lib/events";
 import type { QueuedTx } from "@/lib/offline";
+import { ZeroKeys } from "@/components/forms";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import { toDateInput, toTimeInput } from "@/lib/periods";
 import { useT } from "@/i18n/provider";
@@ -268,6 +269,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
               className="tabular w-full max-w-[16rem] bg-transparent text-center text-4xl font-bold outline-none placeholder:text-slate-300 dark:placeholder:text-slate-600"
             />
           </div>
+          <ZeroKeys value={amount} onChange={setAmount} max={999_999_999_999} className="mx-auto mt-3 max-w-[16rem]" />
         </div>
 
         {accounts === null ? (
