@@ -78,8 +78,7 @@ struct PocketDetailView: View {
 
     private func status(of schedule: PocketSchedule) -> String {
         if !schedule.isActive { return "Dijeda" }
-        let date = JSONCoding.parseDate("\(schedule.nextRunDate)T05:00:00Z").map(Format.day)
-        let next = "Berikutnya \(date ?? schedule.nextRunDate)"
+        let next = "Berikutnya \(Format.day(isoDay: schedule.nextRunDate))"
         return schedule.lastStatus == "waiting" ? "Menunggu dana cukup" : next
     }
 

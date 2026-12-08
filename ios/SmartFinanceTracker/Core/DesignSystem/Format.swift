@@ -20,6 +20,17 @@ enum Format {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
+    /// Kebalikan isoDay (tengah hari WIB agar tidak bergeser tanggal).
+    static func date(isoDay: String) -> Date? {
+        let parts = isoDay.prefix(10).split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+    }
+
+    static func day(isoDay: String) -> String {
+        date(isoDay: isoDay).map(day) ?? isoDay
+    }
+
     static func day(_ date: Date) -> String {
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
         style.timeZone = timeZone

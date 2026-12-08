@@ -41,7 +41,11 @@ Belum dibuat di iOS walau server mendukung: ikon/warna Pocket, atur banyak saldo
 iuran/bunga/status/catatan kartu (nilai lama tetap dipertahankan saat menyimpan).
 
 ## Phase 4 — Perencanaan
-- [ ] Anggaran, tabungan, utang/piutang, tagihan, langganan, laporan, pengingat
+- [x] Anggaran, tabungan, utang/piutang, tagihan, langganan, laporan, pengingat (diuji dengan server tiruan)
+
+Belum dibuat di iOS: ubah nama/nominal target tabungan, ubah data utang/piutang (server sudah mendukung);
+jenis, catatan, dan hari pengingat tagihan tidak bisa diubah; pengingat hanya daftar di dalam aplikasi
+(notifikasi perangkat di Phase 9); ekspor hanya CSV; wawasan (insights) dari server belum ditampilkan.
 
 ## Phase 5 — Input pintar & BYOK
 - [ ] Suara (Speech), struk (Vision/VisionKit), teks, selalu dikonfirmasi

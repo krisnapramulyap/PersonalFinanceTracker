@@ -11,7 +11,8 @@ Masuk/keluar dengan token berotasi (Keychain), daftar & cabut perangkat, kunci F
 kekayaan bersih dan rinciannya), rekening (tambah, ubah, nonaktif, hapus, sesuaikan saldo), transaksi (saring jenis/rekening/kategori,
 cari, ubah, hapus, refund, lampiran foto), tambah pemasukan/pengeluaran/transfer dengan biaya admin (idempoten),
 kategori, Pocket (alokasi, pindah, jadwal, 3 metode saat belanja, riwayat), kartu kredit (limit & tanggal, penyisihan,
-pembayaran), anggaran bulanan, pindah ruang keuangan, mode gelap.
+pembayaran), anggaran per bulan (salin bulan lalu), target tabungan, utang/piutang, tagihan, langganan,
+laporan dengan ekspor CSV, daftar pengingat, pindah ruang keuangan, mode gelap.
 
 ## Belum ada
 Lihat `docs/ios/DEVELOPMENT_ROADMAP.md`.
