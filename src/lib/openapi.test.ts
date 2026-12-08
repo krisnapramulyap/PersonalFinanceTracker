@@ -35,3 +35,24 @@ test("openapi: operationId unik, skema keamanan terdefinisi, endpoint token tanp
   assert.deepEqual(spec.paths["/auth/token"].post.security, []);
   assert.equal(spec.openapi, "3.1.0");
 });
+
+test("openapi.yaml dihasilkan dari spesifikasi yang sama (path, metode, operationId)", () => {
+  const yaml = fs.readFileSync(path.join(ROOT, "docs/openapi.yaml"), "utf8");
+  assert.match(yaml, /^openapi: "3\.1\.0"$/m);
+  for (const [p, item] of Object.entries<Record<string, { operationId: string }>>(spec.paths)) {
+    assert.ok(yaml.includes(`  ${/^[A-Za-z_][\w-]*$/.test(p) ? p : JSON.stringify(p)}:`), `path ${p} tidak ada di yaml`);
+    for (const o of Object.values(item)) assert.ok(yaml.includes(`operationId: "${o.operationId}"`), o.operationId);
+  }
+});
+
+test("openapi: skema Error memuat code dan requestId (kontrak galat v1)", () => {
+  assert.ok(spec.components.schemas.Error.properties.requestId && spec.components.schemas.Error.properties.code);
+});
+
+test("middleware memberi x-request-id pada /api dan http.ts menyertakannya di galat", () => {
+  const mw = fs.readFileSync(path.join(ROOT, "src/middleware.ts"), "utf8");
+  const http = fs.readFileSync(path.join(ROOT, "src/server/http.ts"), "utf8");
+  assert.match(mw, /x-request-id/);
+  assert.match(http, /requestId/);
+  assert.ok(!/NextResponse\.json\(\{ error:/.test(http), "semua galat harus lewat fail()");
+});

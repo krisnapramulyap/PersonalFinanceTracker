@@ -5739,9 +5739,22 @@
     "schemas": {
       "Error": {
         "type": "object",
+        "required": [
+          "error"
+        ],
         "properties": {
           "error": {
-            "type": "string"
+            "type": "string",
+            "description": "Pesan siap tampil (mengikuti bahasa pengguna)"
+          },
+          "code": {
+            "type": "string",
+            "description": "Kode mesin, bila ada (mis. VERSION_CONFLICT)"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Sama dengan header x-request-id; sertakan saat melapor galat"
           }
         }
       },
