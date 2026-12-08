@@ -37,7 +37,7 @@ pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
 | Laporan & ekspor | ✅ | ◐ | U S | hanya CSV |
 | Impor transaksi (csv/xlsx), cadangan | ✅ | ✗ | — | hanya CSV investasi |
 | Antrean offline | ✅ | ◐ | U S | hanya catatan baru |
-| Sinkronisasi inkremental & konflik | ✅ | ✗ | — | `GET /sync` belum dipakai |
+| Sinkronisasi inkremental & konflik | ✅ | ◐ | U S | ubah/hapus offline; belum diuji dengan backend asli |
 | Notifikasi | ◐ | ◐ | U | anggaran, tabungan, push |
 | Widget, tautan dalam, iPad | — | ✗ | — | |
 | Pintasan/Siri | — | ◐ | U | belum dicoba lewat Siri |

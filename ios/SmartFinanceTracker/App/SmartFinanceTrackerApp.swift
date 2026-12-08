@@ -1,8 +1,9 @@
+import Network
 import SwiftUI
 
 @main
 struct SmartFinanceTrackerApp: App {
-    @State private var session = Session()
+    @State private var session = Session(mirror: SyncStore.standard())
     @State private var lock = AppLock()
 
     var body: some Scene {
@@ -40,6 +41,18 @@ struct RootView: View {
             Task { await lock.sceneChanged(to: scenePhase) }
             if scenePhase == .active { Task { await refresh() } }
         }
+        // Kirim antrean begitu jaringan pulih saat aplikasi sedang terbuka.
+        .task {
+            var wasDisconnected = false
+            for await path in NWPathMonitor() {
+                if path.status != .satisfied {
+                    wasDisconnected = true
+                } else if wasDisconnected {
+                    wasDisconnected = false
+                    await refresh()
+                }
+            }
+        }
         .onChange(of: session.isSignedIn) {
             if !session.isSignedIn { lock.reset() }
         }
@@ -50,6 +63,7 @@ struct RootView: View {
         guard session.isSignedIn else { return }
         await session.identify()
         await session.flush()
+        await session.sync()
         await DueReminders.reschedule(session)
     }
 }
@@ -78,7 +92,7 @@ struct MainTabView: View {
                 .tag(4)
                 .tabItem { Label("Lainnya", systemImage: "ellipsis") }
         }
-        .sensoryFeedback(.success, trigger: session.dataVersion)
+        .sensoryFeedback(.success, trigger: session.savedCount)
         .onChange(of: router.pending, initial: true) {
             guard let next = router.pending else { return }
             router.pending = nil

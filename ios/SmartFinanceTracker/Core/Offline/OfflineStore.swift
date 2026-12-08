@@ -6,6 +6,8 @@ struct QueuedEntry: Codable, Identifiable, Equatable {
     let createdAt: Date
     /// Alasan server menolaknya; nil berarti belum dicoba atau belum tersambung.
     var error: String? = nil
+    /// Ruang tempat transaksi dicatat.
+    var workspaceId: String? = nil
 
     var id: String { request.clientRef }
 }

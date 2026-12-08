@@ -81,6 +81,7 @@ struct OverviewView: View {
             }
             .refreshable {
                 await session.flush()
+                await session.sync()
                 await load()
             }
             .task(id: session.dataVersion) { await load() }

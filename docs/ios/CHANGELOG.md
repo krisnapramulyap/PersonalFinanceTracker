@@ -3,6 +3,11 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — sinkronisasi
+- Salinan lokal lewat `GET /sync`: riwayat dan pencarian tetap jalan saat offline.
+- Antrean dikirim saat jaringan pulih dan hanya ke ruang tempat dicatat.
+- Lainnya → Sinkronkan sekarang.
+
 ### 8 Desember 2026 — transaksi, kategori, rekening
 - "Catat lagi" untuk pemasukan/pengeluaran biasa (diperiksa dulu sebelum disimpan).
 - Subkategori satu tingkat: tampil bertingkat, bisa dibuat dan dipindahkan.

@@ -7,6 +7,8 @@ struct TransactionsView: View {
     @State private var kind = "all"
     @State private var search = ""
     @State private var message: String?
+    /// Daftar berasal dari salinan di iPhone, bukan jawaban server.
+    @State private var isLocal = false
     @State private var accountId = ""
     @State private var categoryId = ""
     @State private var reference: ReferenceData?
@@ -30,6 +32,10 @@ struct TransactionsView: View {
                     Text("Utang").tag("debt")
                 }
                 .pickerStyle(.segmented)
+                if isLocal {
+                    Label("Tidak tersambung. Menampilkan salinan di iPhone.", systemImage: "wifi.slash")
+                        .font(.footnote).foregroundStyle(Theme.warning)
+                }
                 if let message {
                     ErrorRow(message: message) { await load(reset: true) }
                 }
@@ -80,6 +86,18 @@ struct TransactionsView: View {
         }
     }
 
+    @discardableResult
+    private func showLocal() -> Bool {
+        let local = session.localTransactions(TransactionFilter(kind: kind, accountId: accountId,
+                                                                categoryId: categoryId, search: search))
+        guard !local.isEmpty else { return false }
+        rows = local
+        total = local.count
+        message = nil
+        isLocal = true
+        return true
+    }
+
     private func load(reset: Bool) async {
         var query = ["kind": kind, "offset": String(reset ? 0 : rows.count), "limit": "40"]
         if !search.isEmpty { query["q"] = String(search.prefix(100)) }
@@ -91,7 +109,12 @@ struct TransactionsView: View {
             rows = reset ? page.rows : rows + page.rows
             total = page.total
             message = nil
+            isLocal = false
+            // Jawaban dari cache hanya halaman pertama; salinan sinkronisasi lebih lengkap.
+            if session.isOffline { showLocal() }
         } catch is CancellationError {
+        } catch APIError.network(let reason) {
+            if !Task.isCancelled && !showLocal() { message = reason }
         } catch {
             if !Task.isCancelled { message = error.localizedDescription }
         }

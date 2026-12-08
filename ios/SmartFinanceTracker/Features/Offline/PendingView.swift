@@ -16,6 +16,10 @@ struct PendingView: View {
                                    value: Format.money(item.request.amount))
                     Text("\(DraftKind(rawValue: item.request.kind)?.title ?? item.request.kind) · \(Format.day(item.request.occurredAt))")
                         .font(.caption).foregroundStyle(Theme.textSecondary)
+                    if let space = item.workspaceId, let active = session.activeWorkspaceId, space != active {
+                        Text("Menunggu: pindah ke ruang tempat transaksi ini dicatat.")
+                            .font(.caption).foregroundStyle(Theme.warning)
+                    }
                     if let error = item.error {
                         Text("Ditolak: \(error)").font(.caption).foregroundStyle(Theme.negative)
                     }

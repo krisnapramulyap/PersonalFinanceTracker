@@ -23,6 +23,10 @@ struct MoreView: View {
                     } label: {
                         Text("Menunggu dikirim").badge(session.pending.count)
                     }
+                    Button { Task { await session.sync() } } label: {
+                        LabeledContent("Sinkronkan sekarang", value: syncStatus)
+                    }
+                    .disabled(session.isSyncing)
                 }
                 Section {
                     Toggle("Ingatkan jatuh tempo", isOn: Binding(
@@ -73,6 +77,12 @@ struct MoreView: View {
             .navigationTitle("Lainnya")
             .screenStyle()
         }
+    }
+
+    private var syncStatus: String {
+        if session.isSyncing { return "Menyinkronkan…" }
+        guard let date = session.lastSyncedAt else { return "Belum" }
+        return date.formatted(date: .omitted, time: .shortened)
     }
 
     private func setReminders(_ value: Bool) async {
