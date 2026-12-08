@@ -265,7 +265,7 @@ function Row({ icon: Icon, label, value, tone, href, note }: {
     <li>
       <Link href={href} className="flex items-center gap-3 py-3 hover:text-brand-700 dark:hover:text-brand-400">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-200"><Icon className="h-4 w-4" aria-hidden /></span>
-        <span className="min-w-0 flex-1"><span className="block truncate text-sm">{label}</span>{note && <span className="block truncate text-[11px] text-slate-500">{note}</span>}</span>
+        <span className="min-w-0 flex-1"><span className="block text-sm">{label}</span>{note && <span className="block truncate text-[11px] text-slate-500">{note}</span>}</span>
         <span className={cn("tabular text-sm font-semibold", color)}>{value}</span>
       </Link>
     </li>
