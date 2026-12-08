@@ -33,7 +33,7 @@ struct InboxItem: Decodable, Identifiable, Equatable {
     var receivedAt: Date? = nil
     let draft: Draft
 
-    var title: String { draft.merchant ?? draft.description ?? subject ?? "Notifikasi bank" }
+    var title: String { draft.merchant ?? draft.description ?? subject ?? String(localized: "Notifikasi bank") }
     var date: Date? { draft.occurredAt ?? receivedAt }
 
     /// `id` item menjadi client_ref: konfirmasi ulang tidak menggandakan, dan server menandai item sudah tercatat.

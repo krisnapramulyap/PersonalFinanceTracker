@@ -60,7 +60,7 @@ private struct GoalRow: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(goal.name)
             ProgressView(value: min(1, max(0, NSDecimalNumber(decimal: goal.savedAmount / goal.targetAmount).doubleValue)))
-            Text("\(Format.money(goal.savedAmount)) dari \(Format.money(goal.targetAmount))"
+            Text(String(localized: "\(Format.money(goal.savedAmount)) dari \(Format.money(goal.targetAmount))")
                  + (goal.targetDate.map { " · \(Format.day(isoDay: $0))" } ?? ""))
                 .font(.caption).foregroundStyle(Theme.textSecondary)
         }
@@ -155,12 +155,12 @@ private struct SavingsMoveView: View {
     @State private var clientRef = UUID().uuidString.lowercased()
 
     var body: some View {
-        PlanForm(title: kind == "deposit" ? "Setor" : "Tarik",
+        PlanForm(title: kind == "deposit" ? String(localized: "Setor") : String(localized: "Tarik"),
                  canSave: (MoneyText.parse(amountText) ?? 0) > 0, isRetrySafe: true) {
             let _: OKResponse = try await session.call("POST", "savings/\(goalId)/moves", body: NewSavingsMove(
                 kind: kind, amount: MoneyText.parse(amountText) ?? 0, clientRef: clientRef))
         } fields: {
-            MoneyField(title: "Jumlah (Rp)", text: $amountText)
+            MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
         }
     }
 }
@@ -176,19 +176,19 @@ private struct GoalFormView: View {
     @State private var date = Date.now
 
     var body: some View {
-        PlanForm(title: "Target baru",
+        PlanForm(title: String(localized: "Target baru"),
                  canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && (MoneyText.parse(targetText) ?? 0) > 0) {
             let _: OKResponse = try await session.call("POST", "savings", body: NewGoal(
                 name: String(name.prefix(80)), targetAmount: MoneyText.parse(targetText) ?? 0,
                 targetDate: hasDate ? Format.isoDay(date) : nil, accountId: accountId.isEmpty ? nil : accountId))
         } fields: {
             TextField("Nama target", text: $name)
-            MoneyField(title: "Target (Rp)", text: $targetText)
+            MoneyField(title: String(localized: "Target (Rp)"), text: $targetText)
             Picker("Rekening", selection: $accountId) {
                 Text("Tidak ditentukan").tag("")
                 ForEach(accounts.filter { $0.type != "credit" }) { Text($0.name).tag($0.id) }
             }
-            OptionalDatePicker(title: "Pakai tanggal target", isOn: $hasDate, date: $date)
+            OptionalDatePicker(title: String(localized: "Pakai tanggal target"), isOn: $hasDate, date: $date)
         }
         .task {
             let reference: ReferenceData? = try? await session.call("GET", "ref")

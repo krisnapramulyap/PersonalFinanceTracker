@@ -184,12 +184,12 @@ final class Session {
     /// Mengantre ubah (`update`) atau hapus (nil). Satu perubahan per transaksi.
     func queueChange(_ transaction: Transaction, update: TransactionFields?) throws {
         guard let user = credentials?.userId, let base = transaction.fields else {
-            throw APIError.network("Perubahan ini butuh koneksi.")
+            throw APIError.network(String(localized: "Perubahan ini butuh koneksi."))
         }
         var queue = offline.changes(for: user).filter { $0.id != transaction.id }
         queue.append(QueuedChange(transactionId: transaction.id, title: transaction.title, base: base,
                                   update: update, workspaceId: activeWorkspaceId))
-        guard offline.save(queue, for: user) else { throw APIError.network("Perubahan gagal disimpan di iPhone.") }
+        guard offline.save(queue, for: user) else { throw APIError.network(String(localized: "Perubahan gagal disimpan di iPhone.")) }
         changes = queue
     }
 
@@ -314,7 +314,7 @@ final class Session {
     /// (aman: server menolak 401 sebelum mengubah data apa pun).
     private func authorized<T>(_ operation: (APIClient) async throws -> T) async throws -> T {
         guard let used = credentials else {
-            throw APIError.unauthorized("Silakan masuk terlebih dahulu.")
+            throw APIError.unauthorized(String(localized: "Silakan masuk terlebih dahulu."))
         }
         let fresh: Credentials
         do {

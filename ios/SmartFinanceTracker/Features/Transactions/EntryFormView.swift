@@ -92,11 +92,11 @@ struct EntryFormView: View {
             return allocation.problem(amount: amount, unallocated: account?.unallocated ?? 0, pockets: pockets(of: accountId))
         }
         if showsReservation && reservesNow {
-            guard let value = MoneyText.parse(reserveText), value > 0 else { return "Isi jumlah yang disisihkan." }
-            if value > amount { return "Penyisihan melebihi nominal pembelian." }
-            if reserveSourceId.isEmpty { return "Pilih rekening sumber dana." }
+            guard let value = MoneyText.parse(reserveText), value > 0 else { return String(localized: "Isi jumlah yang disisihkan.") }
+            if value > amount { return String(localized: "Penyisihan melebihi nominal pembelian.") }
+            if reserveSourceId.isEmpty { return String(localized: "Pilih rekening sumber dana.") }
         }
-        if kind == "transfer" && usedTotal > amount { return "Penyisihan yang dipakai melebihi nominal pembayaran." }
+        if kind == "transfer" && usedTotal > amount { return String(localized: "Penyisihan yang dipakai melebihi nominal pembayaran.") }
         return nil
     }
 
@@ -124,11 +124,11 @@ struct EntryFormView: View {
                         Text("Transfer").tag("transfer")
                     }
                     .pickerStyle(.segmented)
-                    MoneyField(title: "Jumlah (Rp)", text: $amountText)
-                    accountPicker(kind == "transfer" ? "Dari rekening" : "Rekening", selection: $accountId)
+                    MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
+                    accountPicker(kind == "transfer" ? String(localized: "Dari rekening") : String(localized: "Rekening"), selection: $accountId)
                     if kind == "transfer" {
-                        accountPicker("Ke rekening", selection: $toAccountId)
-                        MoneyField(title: "Biaya admin (opsional)", text: $feeText)
+                        accountPicker(String(localized: "Ke rekening"), selection: $toAccountId)
+                        MoneyField(title: String(localized: "Biaya admin (opsional)"), text: $feeText)
                     } else {
                         Picker("Kategori", selection: $categoryId) {
                             Text("Pilih").tag("")
@@ -213,7 +213,7 @@ struct EntryFormView: View {
                     if reservesNow && reserveText.isEmpty { reserveText = amountText }
                 }
             if reservesNow {
-                MoneyField(title: "Jumlah disisihkan (boleh sebagian)", text: $reserveText)
+                MoneyField(title: String(localized: "Jumlah disisihkan (boleh sebagian)"), text: $reserveText)
                 FundingSourcePicker(reference: reference, sourceId: $reserveSourceId, pocketId: $reservePocketId)
             }
         } footer: {
@@ -281,7 +281,7 @@ struct EntryFormView: View {
     private func loadPhoto() async {
         guard let photo, let data = try? await photo.loadTransferable(type: Data.self) else { return }
         jpeg = ImageCompression.jpeg(from: data)
-        message = jpeg == nil ? "Foto tidak bisa dipakai." : nil
+        message = jpeg == nil ? String(localized: "Foto tidak bisa dipakai.") : nil
     }
 
     private func save() async {
@@ -343,7 +343,7 @@ struct EntryFormView: View {
                 try await session.attach(jpeg, toClientRef: entry.clientRef, isTransfer: entry.kind == "transfer")
                 session.dataChanged()
             } catch {
-                message = "Transaksi tersimpan, tetapi foto gagal diunggah: \(error.localizedDescription) Tekan Simpan untuk mencoba lagi."
+                message = String(localized: "Transaksi tersimpan, tetapi foto gagal diunggah: \(error.localizedDescription) Tekan Simpan untuk mencoba lagi.")
                 return
             }
         }

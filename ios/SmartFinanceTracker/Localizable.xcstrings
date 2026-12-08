@@ -1,0 +1,7116 @@
+{
+  "sourceLanguage" : "id",
+  "strings" : {
+    " Belum pasti tersimpan; tekan Simpan untuk mengirim ulang (tidak akan ganda)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Not sure it was saved; tap Save to send again (it will not be duplicated)."
+          }
+        }
+      }
+    },
+    " Belum pasti tersimpan; tutup layar ini dan periksa daftarnya dulu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Not sure it was saved; close this screen and check the list first."
+          }
+        }
+      }
+    },
+    " · lewat batas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · over limit"
+          }
+        }
+      }
+    },
+    " · perangkat ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · this device"
+          }
+        }
+      }
+    },
+    " · sudah lama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · outdated"
+          }
+        }
+      }
+    },
+    "%@ %@ jatuh tempo %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ is due %3$@."
+          }
+        }
+      }
+    },
+    "%@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        }
+      }
+    },
+    "%@ (Anda)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (you)"
+          }
+        }
+      }
+    },
+    "%@ Kunci disimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Key saved."
+          }
+        }
+      }
+    },
+    "%@ baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New %@"
+          }
+        }
+      }
+    },
+    "%@ dari %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
+    "%@ · %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@%@"
+          }
+        }
+      }
+    },
+    "%@ · %lld masuk, %lld dilewati · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld imported, %lld skipped · %@"
+          }
+        }
+      }
+    },
+    "%@ · %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld%%"
+          }
+        }
+      }
+    },
+    "%@ · belum dialokasikan %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · unallocated %@"
+          }
+        }
+      }
+    },
+    "%@ – %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld baris akan diimpor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rows will be imported"
+          }
+        }
+      }
+    },
+    "%lld baris akan diimpor · %lld tidak terbaca" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rows will be imported · %lld unreadable"
+          }
+        }
+      }
+    },
+    "%lld dari %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld"
+          }
+        }
+      }
+    },
+    "%lld perubahan belum terkirim. Tetap tersimpan di iPhone ini dan dikirim saat akun ini masuk lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld changes not sent yet. They stay on this iPhone and are sent when this account signs in again."
+          }
+        }
+      }
+    },
+    "%lld transaksi baru untuk diperiksa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld new transactions to review."
+          }
+        }
+      }
+    },
+    "3 bulan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 months"
+          }
+        }
+      }
+    },
+    "AI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI"
+          }
+        }
+      }
+    },
+    "AI (Gemini)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI (Gemini)"
+          }
+        }
+      }
+    },
+    "AI belum aktif di server." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI is not enabled on the server."
+          }
+        }
+      }
+    },
+    "AI gagal menjawab. Periksa kunci dan kuota Gemini Anda, atau coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI could not answer. Check your Gemini key and quota, or try again."
+          }
+        }
+      }
+    },
+    "AI sedang dimatikan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI is turned off."
+          }
+        }
+      }
+    },
+    "Abaikan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        }
+      }
+    },
+    "Ada jatuh tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has a due date"
+          }
+        }
+      }
+    },
+    "Ada kewajiban yang jatuh tempo %@. Buka aplikasi untuk melihatnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something is due %@. Open the app to see it."
+          }
+        }
+      }
+    },
+    "Ada perubahan yang menunggu dikirim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A change is waiting to be sent"
+          }
+        }
+      }
+    },
+    "Ada transaksi dengan nominal sama pada hari itu. Pastikan belum tercatat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is a transaction with the same amount that day. Make sure it is not already recorded."
+          }
+        }
+      }
+    },
+    "Aktif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        }
+      }
+    },
+    "Aktifkan kunci aplikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on app lock"
+          }
+        }
+      }
+    },
+    "Aktifkan lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactivate"
+          }
+        }
+      }
+    },
+    "Akun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
+          }
+        }
+      }
+    },
+    "Alokasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation"
+          }
+        }
+      }
+    },
+    "Alokasi Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket allocation"
+          }
+        }
+      }
+    },
+    "Alokasi Pocket akan melebihi saldo sebesar %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket allocations will exceed the balance by %@."
+          }
+        }
+      }
+    },
+    "Alokasi awal (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Initial allocation (optional)"
+          }
+        }
+      }
+    },
+    "Alokasi bukan pengeluaran dan tidak memindahkan uang di bank." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation is not an expense and does not move money at the bank."
+          }
+        }
+      }
+    },
+    "Alokasi dikurangi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation reduced"
+          }
+        }
+      }
+    },
+    "Alokasi masuk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation added"
+          }
+        }
+      }
+    },
+    "Alokasi melebihi saldo sebesar %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocations exceed the balance by %@."
+          }
+        }
+      }
+    },
+    "Alokasi melebihi saldo sebesar %@. Kurangi alokasi salah satu Pocket." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocations exceed the balance by %@. Reduce one of the Pocket allocations."
+          }
+        }
+      }
+    },
+    "Alokasi otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic allocation"
+          }
+        }
+      }
+    },
+    "Anda akan memeriksa hasilnya sebelum disimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will review the result before it is saved."
+          }
+        }
+      }
+    },
+    "Anggaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        }
+      }
+    },
+    "Anggaran %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ budget"
+          }
+        }
+      }
+    },
+    "Anggota" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members"
+          }
+        }
+      }
+    },
+    "Anggota · milik %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member · owned by %@"
+          }
+        }
+      }
+    },
+    "Arsipkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
+          }
+        }
+      }
+    },
+    "Aset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asset"
+          }
+        }
+      }
+    },
+    "Aset baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New asset"
+          }
+        }
+      }
+    },
+    "Aset ini diisi manual. Setelah ada transaksi, unit dan modal dihitung hanya dari riwayat; isian awal tidak ikut. Catat dulu pembelian lamanya (tanpa gerakan kas)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This asset was entered manually. Once it has transactions, units and cost come only from the history; the initial values are ignored. Record the earlier purchase first (without cash movement)."
+          }
+        }
+      }
+    },
+    "Asisten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "Asisten hanya membaca. Ia tidak bisa mencatat, mengubah, atau memindahkan uang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assistant is read-only. It cannot record, change, or move money."
+          }
+        }
+      }
+    },
+    "Asisten keuangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finance assistant"
+          }
+        }
+      }
+    },
+    "Asisten memakai Gemini dengan kunci Anda sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assistant uses Gemini with your own key."
+          }
+        }
+      }
+    },
+    "Atur AI (Gemini)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up AI (Gemini)"
+          }
+        }
+      }
+    },
+    "Atur alokasi manual" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocate manually"
+          }
+        }
+      }
+    },
+    "Atur kode sandi atau Face ID di Pengaturan perangkat dulu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up a passcode or Face ID in device Settings first."
+          }
+        }
+      }
+    },
+    "Atur periode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set period"
+          }
+        }
+      }
+    },
+    "Baca kalimat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read sentence"
+          }
+        }
+      }
+    },
+    "Baca semua" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark all read"
+          }
+        }
+      }
+    },
+    "Bagikan %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share %@"
+          }
+        }
+      }
+    },
+    "Bagikan cadangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share backup"
+          }
+        }
+      }
+    },
+    "Bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank"
+          }
+        }
+      }
+    },
+    "Baris %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Row %lld: %@"
+          }
+        }
+      }
+    },
+    "Baris judul: tanggal, jenis (beli/jual/dividen), nama, lalu unit, harga atau total, biaya, kode. Tidak ada uang yang dipindahkan; baris yang sudah pernah diimpor dilewati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Header row: date, type (buy/sell/dividend), name, then units, price or total, fee, code. No money is moved; rows already imported are skipped."
+          }
+        }
+      }
+    },
+    "Baris yang sudah pernah diimpor dilewati. Tidak ada uang yang dipindahkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rows already imported are skipped. No money is moved."
+          }
+        }
+      }
+    },
+    "Batal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Batalkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Batalkan impor ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo this import?"
+          }
+        }
+      }
+    },
+    "Batalkan perubahan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard change"
+          }
+        }
+      }
+    },
+    "Batalkan undangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel invitation"
+          }
+        }
+      }
+    },
+    "Bawa sisa anggaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carry over unused budget"
+          }
+        }
+      }
+    },
+    "Bawaan server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server default"
+          }
+        }
+      }
+    },
+    "Bayar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay"
+          }
+        }
+      }
+    },
+    "Bayar %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay %@"
+          }
+        }
+      }
+    },
+    "Bayar dari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay from"
+          }
+        }
+      }
+    },
+    "Bayar kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay card"
+          }
+        }
+      }
+    },
+    "Bayar sekarang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay now"
+          }
+        }
+      }
+    },
+    "Bayar utang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay debt"
+          }
+        }
+      }
+    },
+    "Belanja" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending"
+          }
+        }
+      }
+    },
+    "Belanja di %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping at %@"
+          }
+        }
+      }
+    },
+    "Beli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy"
+          }
+        }
+      }
+    },
+    "Belum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet"
+          }
+        }
+      }
+    },
+    "Belum ada %@. Tekan + untuk menambah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %@ yet. Tap + to add one."
+          }
+        }
+      }
+    },
+    "Belum ada anggaran. Tekan + untuk menambah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No budgets yet. Tap + to add one."
+          }
+        }
+      }
+    },
+    "Belum ada aset. Tekan + untuk menambah atau mengimpor." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assets yet. Tap + to add or import."
+          }
+        }
+      }
+    },
+    "Belum ada catatan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entries yet."
+          }
+        }
+      }
+    },
+    "Belum ada dananya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not funded yet"
+          }
+        }
+      }
+    },
+    "Belum ada kunci" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No key yet"
+          }
+        }
+      }
+    },
+    "Belum ada kunci Gemini Anda. Atur di Lainnya → AI (Gemini)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Gemini key yet. Set it up in More → AI (Gemini)."
+          }
+        }
+      }
+    },
+    "Belum ada rekening. Tekan + di kanan atas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No accounts yet. Tap + at the top right."
+          }
+        }
+      }
+    },
+    "Belum ada target. Tekan + untuk menambah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No goals yet. Tap + to add one."
+          }
+        }
+      }
+    },
+    "Belum ada transaksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transactions yet."
+          }
+        }
+      }
+    },
+    "Belum cukup data untuk wawasan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough data for insights yet."
+          }
+        }
+      }
+    },
+    "Belum diaktifkan di server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enabled on the server"
+          }
+        }
+      }
+    },
+    "Belum dialokasikan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unallocated"
+          }
+        }
+      }
+    },
+    "Belum dialokasikan (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unallocated (%@)"
+          }
+        }
+      }
+    },
+    "Belum diisi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not filled in"
+          }
+        }
+      }
+    },
+    "Belum diketahui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "Belum lunas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpaid"
+          }
+        }
+      }
+    },
+    "Belum pasti tersimpan. Tekan Simpan lagi; tidak akan tercatat ganda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sure it was saved. Tap Save again; it will not be recorded twice."
+          }
+        }
+      }
+    },
+    "Belum pasti tersimpan. Tekan Simpan untuk mengirim ulang (tidak akan ganda), atau Batal lalu periksa riwayat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sure it was saved. Tap Save to send again (it will not be duplicated), or Cancel and check the history."
+          }
+        }
+      }
+    },
+    "Belum pasti tersimpan. Tutup layar ini dan periksa daftar penyisihan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sure it was saved. Close this screen and check the set-aside list."
+          }
+        }
+      }
+    },
+    "Belum pasti tersimpan. Tutup layar ini dan periksa saldo Pocket sebelum mencoba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sure it was saved. Close this screen and check the Pocket balance before trying again."
+          }
+        }
+      }
+    },
+    "Belum terealisasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrealized"
+          }
+        }
+      }
+    },
+    "Berapa pengeluaran makan dibanding bulan lalu?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much did I spend on food compared with last month?"
+          }
+        }
+      }
+    },
+    "Berapa pengeluaran saya bulan ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much did I spend this month?"
+          }
+        }
+      }
+    },
+    "Berhenti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Beri pinjaman" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lend money"
+          }
+        }
+      }
+    },
+    "Berikutnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "Berikutnya %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next %@"
+          }
+        }
+      }
+    },
+    "Berisi seluruh data keuangan ruang aktif tanpa foto lampiran. Simpan di tempat yang hanya Anda bisa buka. Memulihkan cadangan dilakukan di web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contains all financial data of the active space, without attachment photos. Keep it where only you can open it. Restoring a backup is done on the web."
+          }
+        }
+      }
+    },
+    "Berkas tidak bisa dibaca (maksimal 1 MB)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file cannot be read (1 MB maximum)."
+          }
+        }
+      }
+    },
+    "Berkas tidak bisa dibuka atau lebih dari 4 MB." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file cannot be opened or is larger than 4 MB."
+          }
+        }
+      }
+    },
+    "Bersama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared"
+          }
+        }
+      }
+    },
+    "Biaya (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fee (optional)"
+          }
+        }
+      }
+    },
+    "Biaya admin (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin fee (optional)"
+          }
+        }
+      }
+    },
+    "Bicara" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speak"
+          }
+        }
+      }
+    },
+    "Bila dimatikan, anggota hanya bisa melihat bagian itu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When off, the member can only view that section."
+          }
+        }
+      }
+    },
+    "Bisa beberapa transaksi sekaligus. " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can enter several transactions at once. "
+          }
+        }
+      }
+    },
+    "Bisa diganti pada setiap transaksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can be changed on each transaction."
+          }
+        }
+      }
+    },
+    "Bisnis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Business"
+          }
+        }
+      }
+    },
+    "Boleh mengubah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can edit"
+          }
+        }
+      }
+    },
+    "Buang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        }
+      }
+    },
+    "Buat dulu rekening berjenis Investasi di tab Rekening." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an Investment account in the Accounts tab first."
+          }
+        }
+      }
+    },
+    "Buat ruang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create space"
+          }
+        }
+      }
+    },
+    "Buka" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Buka Google AI Studio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Google AI Studio"
+          }
+        }
+      }
+    },
+    "Buka Smart Finance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Smart Finance"
+          }
+        }
+      }
+    },
+    "Buka ringkasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open overview"
+          }
+        }
+      }
+    },
+    "Bukti transfer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer receipt"
+          }
+        }
+      }
+    },
+    "Bulan berikutnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        }
+      }
+    },
+    "Bulan ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This month"
+          }
+        }
+      }
+    },
+    "Bulan kalender" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar month"
+          }
+        }
+      }
+    },
+    "Bulan lalu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last month"
+          }
+        }
+      }
+    },
+    "Bulan sebelumnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous month"
+          }
+        }
+      }
+    },
+    "Bulanan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        }
+      }
+    },
+    "Cabut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke"
+          }
+        }
+      }
+    },
+    "Cabut %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke %@"
+          }
+        }
+      }
+    },
+    "Cabut sesi ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke this session?"
+          }
+        }
+      }
+    },
+    "Cadangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        }
+      }
+    },
+    "Cara mendapatkan kunci" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to get a key"
+          }
+        }
+      }
+    },
+    "Cari keterangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search description"
+          }
+        }
+      }
+    },
+    "Catat beli, jual, atau dividen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record a buy, sell, or dividend"
+          }
+        }
+      }
+    },
+    "Catat lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record again"
+          }
+        }
+      }
+    },
+    "Catat otomatis saat jatuh tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record automatically on the due date"
+          }
+        }
+      }
+    },
+    "Catat refund" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record refund"
+          }
+        }
+      }
+    },
+    "Catat refund (sisa %@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record refund (%@ left)"
+          }
+        }
+      }
+    },
+    "Catat transaksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record transaction"
+          }
+        }
+      }
+    },
+    "Catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "Catatan (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (optional)"
+          }
+        }
+      }
+    },
+    "Catatan baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New entry"
+          }
+        }
+      }
+    },
+    "Catatan saja: penyesuaian bukan pemasukan atau pengeluaran." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record only: an adjustment is not income or an expense."
+          }
+        }
+      }
+    },
+    "Cicilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installments"
+          }
+        }
+      }
+    },
+    "Coba lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
+    },
+    "Contoh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example"
+          }
+        }
+      }
+    },
+    "Contoh: beli nasi goreng 25 ribu pakai BCA" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: bought fried rice 25 ribu with BCA"
+          }
+        }
+      }
+    },
+    "Dari %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@"
+          }
+        }
+      }
+    },
+    "Dari Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Pocket"
+          }
+        }
+      }
+    },
+    "Dari data akun Anda per %@. Cek angka penting di Laporan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your account data as of %@. Check important figures in Reports."
+          }
+        }
+      }
+    },
+    "Dari notifikasi %@. Cocokkan dengan mutasi bila ragu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a %@ notification. Match it with your statement if unsure."
+          }
+        }
+      }
+    },
+    "Dari rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From account"
+          }
+        }
+      }
+    },
+    "Data kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card details"
+          }
+        }
+      }
+    },
+    "Data terlalu besar atau tidak terbaca." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data is too large or unreadable."
+          }
+        }
+      }
+    },
+    "Debit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debit"
+          }
+        }
+      }
+    },
+    "Dengan rekening dipilih, dividen dicatat sebagai pemasukan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an account selected, the dividend is recorded as income."
+          }
+        }
+      }
+    },
+    "Dengan rekening dipilih, uang dipindahkan sebagai transfer (bukan pengeluaran)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an account selected, money is moved as a transfer (not an expense)."
+          }
+        }
+      }
+    },
+    "Deposito" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time deposit"
+          }
+        }
+      }
+    },
+    "Deteksi otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detect automatically"
+          }
+        }
+      }
+    },
+    "Di Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Pockets"
+          }
+        }
+      }
+    },
+    "Di bulan yang lebih pendek dipakai hari terakhirnya. Berlaku juga untuk Ringkasan dan Laporan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In shorter months the last day is used. Also applies to Overview and Reports."
+          }
+        }
+      }
+    },
+    "Di perangkat ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this device"
+          }
+        }
+      }
+    },
+    "Diarsipkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived"
+          }
+        }
+      }
+    },
+    "Dibaca di perangkat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read on the device."
+          }
+        }
+      }
+    },
+    "Dibaca oleh Gemini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read by Gemini."
+          }
+        }
+      }
+    },
+    "Dibayar dari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid from"
+          }
+        }
+      }
+    },
+    "Diisi manual · per %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entered manually · as of %@"
+          }
+        }
+      }
+    },
+    "Dijeda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
+    "Dikembalikan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returned"
+          }
+        }
+      }
+    },
+    "Dipakai %lld transaksi; transaksi itu menjadi tanpa kategori. Anggaran kategori ini ikut terhapus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used by %lld transactions; they become uncategorized. This category's budgets are deleted too."
+          }
+        }
+      }
+    },
+    "Disimpan di Keychain dan dikirim lewat server kami ke Google hanya saat dipakai, tanpa disimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stored in the Keychain and sent through our server to Google only when used, without being stored."
+          }
+        }
+      }
+    },
+    "Disimpan terenkripsi di server dan tidak pernah dikirim kembali ke perangkat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stored encrypted on the server and never sent back to the device."
+          }
+        }
+      }
+    },
+    "Disisihkan untuk kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside for card"
+          }
+        }
+      }
+    },
+    "Ditolak: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected: %@"
+          }
+        }
+      }
+    },
+    "Dividen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividend"
+          }
+        }
+      }
+    },
+    "Dompet digital" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-wallet"
+          }
+        }
+      }
+    },
+    "Duplikat belum bisa diperiksa; server tetap melewati baris yang sama." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicates could not be checked; the server still skips identical rows."
+          }
+        }
+      }
+    },
+    "Email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        }
+      }
+    },
+    "Email akun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account email"
+          }
+        }
+      }
+    },
+    "Emas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold"
+          }
+        }
+      }
+    },
+    "Format bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank format"
+          }
+        }
+      }
+    },
+    "Format umum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generic format"
+          }
+        }
+      }
+    },
+    "Foto dibaca di perangkat dan tidak dikirim ke mana pun." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is read on the device and not sent anywhere."
+          }
+        }
+      }
+    },
+    "Foto dikirim ke Gemini dengan kunci Anda. Bila gagal, dibaca di perangkat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo is sent to Gemini with your key. If that fails, it is read on the device."
+          }
+        }
+      }
+    },
+    "Foto terpilih (ganti)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo selected (change)"
+          }
+        }
+      }
+    },
+    "Foto tidak bisa dibuka." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo cannot be opened."
+          }
+        }
+      }
+    },
+    "Foto tidak bisa dipakai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The photo cannot be used."
+          }
+        }
+      }
+    },
+    "Galat server (%lld)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server error (%lld)."
+          }
+        }
+      }
+    },
+    "Gambar tidak bisa dibaca." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image cannot be read."
+          }
+        }
+      }
+    },
+    "Gelap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        }
+      }
+    },
+    "Geser sebuah sesi untuk mencabutnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe a session to revoke it."
+          }
+        }
+      }
+    },
+    "Gmail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gmail"
+          }
+        }
+      }
+    },
+    "Google tidak bisa dihubungi. Coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google cannot be reached. Try again."
+          }
+        }
+      }
+    },
+    "Gunakan AI (Gemini)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use AI (Gemini)"
+          }
+        }
+      }
+    },
+    "Gunakan saldo belum dialokasikan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use unallocated balance"
+          }
+        }
+      }
+    },
+    "Hanya 5.000 baris pertama yang dibaca." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the first 5,000 rows are read."
+          }
+        }
+      }
+    },
+    "Hanya izin baca, untuk email transaksi 14 hari terakhir. Menyambungkan dan memutuskan dilakukan di web; pastikan ruang keuangan di web sama dengan di sini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read-only access to transaction emails from the last 14 days. Connecting and disconnecting is done on the web; make sure the space on the web matches this one."
+          }
+        }
+      }
+    },
+    "Hanya mengatur apa yang tampil. Data tidak pernah dihapus dan berlaku juga di web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only changes what is shown. Data is never deleted and it applies on the web too."
+          }
+        }
+      }
+    },
+    "Hanya rekening yang belum pernah dipakai yang bisa dihapus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only accounts that were never used can be deleted."
+          }
+        }
+      }
+    },
+    "Hapus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Hapus %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %@"
+          }
+        }
+      }
+    },
+    "Hapus %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %@?"
+          }
+        }
+      }
+    },
+    "Hapus %lld transaksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %lld transactions"
+          }
+        }
+      }
+    },
+    "Hapus Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Pocket"
+          }
+        }
+      }
+    },
+    "Hapus Pocket %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Pocket %@?"
+          }
+        }
+      }
+    },
+    "Hapus aset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete asset"
+          }
+        }
+      }
+    },
+    "Hapus catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete entry"
+          }
+        }
+      }
+    },
+    "Hapus catatan ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this entry?"
+          }
+        }
+      }
+    },
+    "Hapus dari antrean?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from queue?"
+          }
+        }
+      }
+    },
+    "Hapus kategori %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete category %@?"
+          }
+        }
+      }
+    },
+    "Hapus kunci" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete key"
+          }
+        }
+      }
+    },
+    "Hapus kunci Gemini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Gemini key?"
+          }
+        }
+      }
+    },
+    "Hapus pembayaran ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this payment?"
+          }
+        }
+      }
+    },
+    "Hapus permanen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete permanently"
+          }
+        }
+      }
+    },
+    "Hapus refund %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete refund %@"
+          }
+        }
+      }
+    },
+    "Hapus refund ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this refund?"
+          }
+        }
+      }
+    },
+    "Hapus rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete account"
+          }
+        }
+      }
+    },
+    "Hapus rekening %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete account %@?"
+          }
+        }
+      }
+    },
+    "Hapus ruang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete space"
+          }
+        }
+      }
+    },
+    "Hapus target" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete goal"
+          }
+        }
+      }
+    },
+    "Hapus target %@ beserta riwayatnya?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete goal %@ and its history?"
+          }
+        }
+      }
+    },
+    "Hapus transaksi aset ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this asset transaction?"
+          }
+        }
+      }
+    },
+    "Hapus transaksi ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this transaction?"
+          }
+        }
+      }
+    },
+    "Harga" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price"
+          }
+        }
+      }
+    },
+    "Harga %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ price"
+          }
+        }
+      }
+    },
+    "Harga per unit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price per unit"
+          }
+        }
+      }
+    },
+    "Harga per unit (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price per unit (Rp)"
+          }
+        }
+      }
+    },
+    "Harga rata-rata" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average price"
+          }
+        }
+      }
+    },
+    "Harga tidak diperbarui otomatis: nilai pasar berasal dari isian Anda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices are not updated automatically: market value comes from what you enter."
+          }
+        }
+      }
+    },
+    "Ikuti iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match iPhone"
+          }
+        }
+      }
+    },
+    "Impor & cadangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import & backup"
+          }
+        }
+      }
+    },
+    "Impor CSV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import CSV"
+          }
+        }
+      }
+    },
+    "Impor mutasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import statement"
+          }
+        }
+      }
+    },
+    "Impor mutasi rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import bank statement"
+          }
+        }
+      }
+    },
+    "Ingatkan jatuh tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due date reminders"
+          }
+        }
+      }
+    },
+    "Investasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investments"
+          }
+        }
+      }
+    },
+    "Investasi (modal)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investments (cost)"
+          }
+        }
+      }
+    },
+    "Isi jumlah yang disisihkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the amount to set aside."
+          }
+        }
+      }
+    },
+    "Isi manual" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter manually"
+          }
+        }
+      }
+    },
+    "Isi nama orangnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the person's name."
+          }
+        }
+      }
+    },
+    "Isi nominalnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the amount."
+          }
+        }
+      }
+    },
+    "Izin masuk tidak diberikan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in permission was not granted."
+          }
+        }
+      }
+    },
+    "Izinkan Mikrofon dan Pengenalan Ucapan di Pengaturan iOS, atau ketik saja." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Microphone and Speech Recognition in iOS Settings, or just type."
+          }
+        }
+      }
+    },
+    "Jadikan kategori utama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make it a main category"
+          }
+        }
+      }
+    },
+    "Jadwal alokasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation schedule"
+          }
+        }
+      }
+    },
+    "Jatah harian %@ untuk %lld hari lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per day for %lld more days"
+          }
+        }
+      }
+    },
+    "Jatuh tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due date"
+          }
+        }
+      }
+    },
+    "Jatuh tempo %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due %@"
+          }
+        }
+      }
+    },
+    "Jawaban login web tidak sah. Coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The web sign-in response is invalid. Try again."
+          }
+        }
+      }
+    },
+    "Jeda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "Jenis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "Jual" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sell"
+          }
+        }
+      }
+    },
+    "Jumlah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        }
+      }
+    },
+    "Jumlah (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount (Rp)"
+          }
+        }
+      }
+    },
+    "Jumlah (maks %@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount (max %@)"
+          }
+        }
+      }
+    },
+    "Jumlah cicilan (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of installments (optional)"
+          }
+        }
+      }
+    },
+    "Jumlah disisihkan (boleh sebagian)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount set aside (can be partial)"
+          }
+        }
+      }
+    },
+    "Jumlah dividen (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dividend amount (Rp)"
+          }
+        }
+      }
+    },
+    "Jumlah per jadwal (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount per run (Rp)"
+          }
+        }
+      }
+    },
+    "Kalimat dikirim hanya bila tidak terbaca di perangkat. Asisten mengirim angka ringkasan, bukan rincian transaksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sentence is sent only if it cannot be read on the device. The assistant sends summary figures, not transaction details."
+          }
+        }
+      }
+    },
+    "Kartu kredit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit card"
+          }
+        }
+      }
+    },
+    "Kartu, penyisihan & pembayaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card, set-aside & payment"
+          }
+        }
+      }
+    },
+    "Kata sandi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "Kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        }
+      }
+    },
+    "Kategori baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New category"
+          }
+        }
+      }
+    },
+    "Ke Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Pocket"
+          }
+        }
+      }
+    },
+    "Ke rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To account"
+          }
+        }
+      }
+    },
+    "Keamanan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security"
+          }
+        }
+      }
+    },
+    "Kekayaan & arus periode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net worth & period flow"
+          }
+        }
+      }
+    },
+    "Kekayaan bersih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net worth"
+          }
+        }
+      }
+    },
+    "Kelola sambungan di web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage connection on the web"
+          }
+        }
+      }
+    },
+    "Keluar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        }
+      }
+    },
+    "Keluar dari %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave %@?"
+          }
+        }
+      }
+    },
+    "Keluar dari akun?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out of this account?"
+          }
+        }
+      }
+    },
+    "Keluar dari ruang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave space"
+          }
+        }
+      }
+    },
+    "Keluar dari semua perangkat lain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out all other devices"
+          }
+        }
+      }
+    },
+    "Keluar dari semua perangkat lain?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out all other devices?"
+          }
+        }
+      }
+    },
+    "Keluarkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "Keluarkan %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@?"
+          }
+        }
+      }
+    },
+    "Keluarkan anggota" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove member"
+          }
+        }
+      }
+    },
+    "Keluarkan dari arsip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unarchive"
+          }
+        }
+      }
+    },
+    "Keluarkan semua" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out all"
+          }
+        }
+      }
+    },
+    "Kembalikan bawaan mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore mode defaults"
+          }
+        }
+      }
+    },
+    "Keterangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        }
+      }
+    },
+    "Keterangan (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description (optional)"
+          }
+        }
+      }
+    },
+    "Ketik atau bicara" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type or speak"
+          }
+        }
+      }
+    },
+    "Ketik nama ruang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type the space name"
+          }
+        }
+      }
+    },
+    "Kewajiban" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liabilities"
+          }
+        }
+      }
+    },
+    "Kirim foto struk ke AI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send receipt photos to AI"
+          }
+        }
+      }
+    },
+    "Kirim sekarang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send now"
+          }
+        }
+      }
+    },
+    "Kode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
+    "Kode (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code (optional)"
+          }
+        }
+      }
+    },
+    "Kolom %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column %lld"
+          }
+        }
+      }
+    },
+    "Koneksi terputus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection lost."
+          }
+        }
+      }
+    },
+    "Kotak masuk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inbox"
+          }
+        }
+      }
+    },
+    "Kotak masuk bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank inbox"
+          }
+        }
+      }
+    },
+    "Kredit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit"
+          }
+        }
+      }
+    },
+    "Kripto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crypto"
+          }
+        }
+      }
+    },
+    "Kunci Gemini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini key"
+          }
+        }
+      }
+    },
+    "Kunci berfungsi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key works."
+          }
+        }
+      }
+    },
+    "Kunci dengan Face ID / kode sandi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock with Face ID / passcode"
+          }
+        }
+      }
+    },
+    "Kunci dihapus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key deleted."
+          }
+        }
+      }
+    },
+    "Kunci ditolak Google. Periksa kembali kuncinya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google rejected the key. Check it again."
+          }
+        }
+      }
+    },
+    "Kunci tidak bisa disimpan di Keychain." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key cannot be saved to the Keychain."
+          }
+        }
+      }
+    },
+    "Kuota kunci ini sedang habis. Coba lagi nanti." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key's quota is used up. Try again later."
+          }
+        }
+      }
+    },
+    "Kurangi alokasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reduce allocation"
+          }
+        }
+      }
+    },
+    "Lainnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "Lampiran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attachments"
+          }
+        }
+      }
+    },
+    "Lampirkan foto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attach photo"
+          }
+        }
+      }
+    },
+    "Langganan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscriptions"
+          }
+        }
+      }
+    },
+    "Langsung dari Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directly from Pocket"
+          }
+        }
+      }
+    },
+    "Lanjutkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Laporan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports"
+          }
+        }
+      }
+    },
+    "Lengkap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete"
+          }
+        }
+      }
+    },
+    "Lepas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release"
+          }
+        }
+      }
+    },
+    "Lepas %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release %@"
+          }
+        }
+      }
+    },
+    "Lepas penyisihan?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release set-aside?"
+          }
+        }
+      }
+    },
+    "Lewati bila dana kurang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip if funds are short"
+          }
+        }
+      }
+    },
+    "Limit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
+          }
+        }
+      }
+    },
+    "Limit (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit (Rp)"
+          }
+        }
+      }
+    },
+    "Lunas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid off"
+          }
+        }
+      }
+    },
+    "Lupa kata sandi?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgot password?"
+          }
+        }
+      }
+    },
+    "Maksimal %@. Refund mengurangi pengeluaran, bukan menambah pemasukan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most %@. A refund reduces expenses; it does not add income."
+          }
+        }
+      }
+    },
+    "Maksimal %lld baris sekali impor; pecah berkasnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most %lld rows per import; split the file."
+          }
+        }
+      }
+    },
+    "Mandiri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mandiri"
+          }
+        }
+      }
+    },
+    "Masuk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in"
+          }
+        }
+      }
+    },
+    "Masuk %@ · keluar %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ · out %@"
+          }
+        }
+      }
+    },
+    "Masuk atau keluar belum pasti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unclear whether money came in or went out"
+          }
+        }
+      }
+    },
+    "Masuk ke" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Into"
+          }
+        }
+      }
+    },
+    "Masuk ke Google AI Studio, buat API key, lalu salin ke kolom di atas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Google AI Studio, create an API key, then paste it in the field above."
+          }
+        }
+      }
+    },
+    "Masuk ke kotak masuk. Periksa sebelum disimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to the inbox. Review it before saving."
+          }
+        }
+      }
+    },
+    "Masuk ke rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Into account"
+          }
+        }
+      }
+    },
+    "Masuk lewat web (termasuk Google)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in on the web (including Google)"
+          }
+        }
+      }
+    },
+    "Masukkan ke Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put into Pocket"
+          }
+        }
+      }
+    },
+    "Masukkan ke kotak masuk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to inbox"
+          }
+        }
+      }
+    },
+    "Matikan kunci aplikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off app lock"
+          }
+        }
+      }
+    },
+    "Membaca struk…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading receipt…"
+          }
+        }
+      }
+    },
+    "Membaca…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading…"
+          }
+        }
+      }
+    },
+    "Memeriksa…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        }
+      }
+    },
+    "Memproses…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processing…"
+          }
+        }
+      }
+    },
+    "Mengirim…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        }
+      }
+    },
+    "Mengisi di sini tidak memindahkan uang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filling this in does not move money."
+          }
+        }
+      }
+    },
+    "Menjawab…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answering…"
+          }
+        }
+      }
+    },
+    "Menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
+          }
+        }
+      }
+    },
+    "Menunggu dana cukup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for enough funds"
+          }
+        }
+      }
+    },
+    "Menunggu dihapus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to be deleted"
+          }
+        }
+      }
+    },
+    "Menunggu dikirim" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to send"
+          }
+        }
+      }
+    },
+    "Menunggu diubah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to be changed"
+          }
+        }
+      }
+    },
+    "Menunggu persetujuan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for approval"
+          }
+        }
+      }
+    },
+    "Menunggu: pindah ke ruang tempat transaksi ini dicatat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: switch to the space where this transaction was recorded."
+          }
+        }
+      }
+    },
+    "Menyiapkan…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing…"
+          }
+        }
+      }
+    },
+    "Menyinkronkan…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing…"
+          }
+        }
+      }
+    },
+    "Metode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Method"
+          }
+        }
+      }
+    },
+    "Metode bawaan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default method"
+          }
+        }
+      }
+    },
+    "Metode bawaan saat belanja" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default method when spending"
+          }
+        }
+      }
+    },
+    "Mikrofon tidak bisa dipakai. Ketik saja." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The microphone cannot be used. Just type."
+          }
+        }
+      }
+    },
+    "Mikrofon tidak ditemukan. Ketik saja." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No microphone found. Just type."
+          }
+        }
+      }
+    },
+    "Mingguan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly"
+          }
+        }
+      }
+    },
+    "Modal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost"
+          }
+        }
+      }
+    },
+    "Modal (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost (Rp)"
+          }
+        }
+      }
+    },
+    "Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode"
+          }
+        }
+      }
+    },
+    "Mode pelacakan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracking mode"
+          }
+        }
+      }
+    },
+    "Model" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        }
+      }
+    },
+    "Muat lagi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load more"
+          }
+        }
+      }
+    },
+    "Mulai" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Nama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "Nama Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket name"
+          }
+        }
+      }
+    },
+    "Nama orang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person's name"
+          }
+        }
+      }
+    },
+    "Nama rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account name"
+          }
+        }
+      }
+    },
+    "Nama ruang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space name"
+          }
+        }
+      }
+    },
+    "Nama target" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal name"
+          }
+        }
+      }
+    },
+    "Nilai awal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Initial value"
+          }
+        }
+      }
+    },
+    "Nilai belum diisi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value not set"
+          }
+        }
+      }
+    },
+    "Nilai pasar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Market value"
+          }
+        }
+      }
+    },
+    "Nilai pasar sekarang (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current market value (Rp)"
+          }
+        }
+      }
+    },
+    "Nominal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount"
+          }
+        }
+      }
+    },
+    "Nominal anggaran harus lebih dari 0." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The budget amount must be greater than 0."
+          }
+        }
+      }
+    },
+    "Nominal tidak ditemukan. Tulis misalnya “25 ribu”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No amount found. Write for example “25 ribu”."
+          }
+        }
+      }
+    },
+    "Nonaktif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inactive"
+          }
+        }
+      }
+    },
+    "Nonaktifkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate"
+          }
+        }
+      }
+    },
+    "Notifikasi bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank notification"
+          }
+        }
+      }
+    },
+    "Notifikasi belum diizinkan. Aktifkan di Pengaturan iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are not allowed yet. Turn them on in iPhone Settings."
+          }
+        }
+      }
+    },
+    "Notifikasi ini sudah pernah dimasukkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This notification was already added."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Obligasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonds"
+          }
+        }
+      }
+    },
+    "Opsional. Bisa juga disisihkan nanti dari layar kartu. Saldo bank tidak berkurang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. You can also set money aside later from the card screen. The bank balance does not decrease."
+          }
+        }
+      }
+    },
+    "Opsional. Mencatat, struk, dan suara tetap berjalan tanpa AI. Biaya dan kuota mengikuti akun Google Anda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Recording, receipts, and voice keep working without AI. Cost and quota follow your Google account."
+          }
+        }
+      }
+    },
+    "Orang bayar ke saya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone repays me"
+          }
+        }
+      }
+    },
+    "Orang berutang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People who owe you"
+          }
+        }
+      }
+    },
+    "Orangnya harus sudah punya akun, dan baru bisa masuk setelah menerima undangan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person must already have an account, and can only join after accepting the invitation."
+          }
+        }
+      }
+    },
+    "Otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "Pakai penyisihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use set-aside"
+          }
+        }
+      }
+    },
+    "Pakai perubahan saya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my change"
+          }
+        }
+      }
+    },
+    "Pakai tanggal target" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a target date"
+          }
+        }
+      }
+    },
+    "Pemasukan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Income"
+          }
+        }
+      }
+    },
+    "Pemasukan per kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Income by category"
+          }
+        }
+      }
+    },
+    "Pembayaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment"
+          }
+        }
+      }
+    },
+    "Pembayaran adalah transfer ke kartu, tidak dihitung sebagai pengeluaran lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A payment is a transfer to the card; it is not counted as an expense again."
+          }
+        }
+      }
+    },
+    "Pembayaran berikutnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next payment"
+          }
+        }
+      }
+    },
+    "Pembayaran yang sudah tercatat tetap ada di riwayat transaksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payments already recorded stay in the transaction history."
+          }
+        }
+      }
+    },
+    "Pemetaan kolom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Column mapping"
+          }
+        }
+      }
+    },
+    "Pemilik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner"
+          }
+        }
+      }
+    },
+    "Pencatatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        }
+      }
+    },
+    "Pengeluaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense"
+          }
+        }
+      }
+    },
+    "Pengeluaran per kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses by category"
+          }
+        }
+      }
+    },
+    "Pengeluaran terbesar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest expenses"
+          }
+        }
+      }
+    },
+    "Pengeluaran terbesar saya apa?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What were my largest expenses?"
+          }
+        }
+      }
+    },
+    "Pengenalan suara tidak tersedia sekarang. Ketik saja." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition is not available right now. Just type."
+          }
+        }
+      }
+    },
+    "Pengingat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
+          }
+        }
+      }
+    },
+    "Pengulangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats"
+          }
+        }
+      }
+    },
+    "Penyesuaian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjustment"
+          }
+        }
+      }
+    },
+    "Penyisihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set-asides"
+          }
+        }
+      }
+    },
+    "Penyisihan bukan pembayaran: saldo bank tidak berkurang. Geser untuk melepas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A set-aside is not a payment: the bank balance does not decrease. Swipe to release."
+          }
+        }
+      }
+    },
+    "Penyisihan dilepas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set-aside released"
+          }
+        }
+      }
+    },
+    "Penyisihan melebihi nominal pembelian." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The set-aside exceeds the purchase amount."
+          }
+        }
+      }
+    },
+    "Penyisihan yang dipakai melebihi nominal pembayaran." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The set-aside used exceeds the payment amount."
+          }
+        }
+      }
+    },
+    "Per kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By category"
+          }
+        }
+      }
+    },
+    "Per rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By account"
+          }
+        }
+      }
+    },
+    "Per tanggal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By date"
+          }
+        }
+      }
+    },
+    "Peramban web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web browser"
+          }
+        }
+      }
+    },
+    "Perangkat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        }
+      }
+    },
+    "Perangkat & sesi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices & sessions"
+          }
+        }
+      }
+    },
+    "Perbarui harga" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update price"
+          }
+        }
+      }
+    },
+    "Pergerakan kas yang terkait ikut terhapus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The related cash movement is deleted too."
+          }
+        }
+      }
+    },
+    "Periksa bagian yang ditandai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the highlighted fields."
+          }
+        }
+      }
+    },
+    "Periksa dulu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review first"
+          }
+        }
+      }
+    },
+    "Periksa email baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for new email"
+          }
+        }
+      }
+    },
+    "Periode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period"
+          }
+        }
+      }
+    },
+    "Periode anggaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget period"
+          }
+        }
+      }
+    },
+    "Periode gajian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payday period"
+          }
+        }
+      }
+    },
+    "Periode gajian ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This payday period"
+          }
+        }
+      }
+    },
+    "Periode gajian lalu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last payday period"
+          }
+        }
+      }
+    },
+    "Perkiraan dari harga transaksi terakhir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated from the last transaction price"
+          }
+        }
+      }
+    },
+    "Perlu diperiksa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs review"
+          }
+        }
+      }
+    },
+    "Perpindahan kas atau pemasukan yang dibuat bersamanya ikut dibatalkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transfer or income created with it is undone too."
+          }
+        }
+      }
+    },
+    "Perubahan gagal disimpan di iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The change could not be saved on the iPhone."
+          }
+        }
+      }
+    },
+    "Perubahan ini butuh koneksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change needs a connection."
+          }
+        }
+      }
+    },
+    "Pilih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        }
+      }
+    },
+    "Pilih Pocket sumber." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a source Pocket."
+          }
+        }
+      }
+    },
+    "Pilih berkas CSV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a CSV file"
+          }
+        }
+      }
+    },
+    "Pilih berkas CSV atau Excel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a CSV or Excel file"
+          }
+        }
+      }
+    },
+    "Pilih format lain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another format"
+          }
+        }
+      }
+    },
+    "Pilih foto atau tangkapan layar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a photo or screenshot"
+          }
+        }
+      }
+    },
+    "Pilih kategori." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a category."
+          }
+        }
+      }
+    },
+    "Pilih rekening sumber dana." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the funding account."
+          }
+        }
+      }
+    },
+    "Pilih rekening tujuan yang berbeda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a different destination account."
+          }
+        }
+      }
+    },
+    "Pilih rekening." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an account."
+          }
+        }
+      }
+    },
+    "Pilih saat bayar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose when paying"
+          }
+        }
+      }
+    },
+    "Pindah keluar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved out"
+          }
+        }
+      }
+    },
+    "Pindah ruang lewat tombol di Ringkasan. Akun gabungan lama diatur di web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch spaces with the button in Overview. Older combined accounts are managed on the web."
+          }
+        }
+      }
+    },
+    "Pindahan masuk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved in"
+          }
+        }
+      }
+    },
+    "Pindahkan alokasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move allocation"
+          }
+        }
+      }
+    },
+    "Pindahkan ke Pocket lain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to another Pocket"
+          }
+        }
+      }
+    },
+    "Pindahkan ke bawah…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move under…"
+          }
+        }
+      }
+    },
+    "Pindai dengan kamera" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan with camera"
+          }
+        }
+      }
+    },
+    "Pindai struk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan receipt"
+          }
+        }
+      }
+    },
+    "Piutang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receivables"
+          }
+        }
+      }
+    },
+    "Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket"
+          }
+        }
+      }
+    },
+    "Pocket baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Pocket"
+          }
+        }
+      }
+    },
+    "Pratinjau hanya untuk gambar. Buka berkas ini di web." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview is only for images. Open this file on the web."
+          }
+        }
+      }
+    },
+    "Pribadi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal"
+          }
+        }
+      }
+    },
+    "Privasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Rata-rata keluar per hari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average spending per day"
+          }
+        }
+      }
+    },
+    "Refund" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund"
+          }
+        }
+      }
+    },
+    "Rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts"
+          }
+        }
+      }
+    },
+    "Rekening baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New account"
+          }
+        }
+      }
+    },
+    "Rekening investasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Investment account"
+          }
+        }
+      }
+    },
+    "Rekening, Pocket, investasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts, Pockets, investments"
+          }
+        }
+      }
+    },
+    "Reksa dana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mutual funds"
+          }
+        }
+      }
+    },
+    "Rencana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planning"
+          }
+        }
+      }
+    },
+    "Respons server tidak dikenali. Periksa alamat server." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrecognized server response. Check the server address."
+          }
+        }
+      }
+    },
+    "Ringkas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simple"
+          }
+        }
+      }
+    },
+    "Ringkasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overview"
+          }
+        }
+      }
+    },
+    "Riwayat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        }
+      }
+    },
+    "Riwayat alokasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allocation history"
+          }
+        }
+      }
+    },
+    "Riwayat beli/jual dan harga ikut terhapus. Perpindahan kas yang sudah tercatat tetap ada." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy/sell history and prices are deleted too. Cash movements already recorded stay."
+          }
+        }
+      }
+    },
+    "Riwayat impor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import history"
+          }
+        }
+      }
+    },
+    "Riwayat pembayaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment history"
+          }
+        }
+      }
+    },
+    "Riwayat penyesuaian saldo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance adjustment history"
+          }
+        }
+      }
+    },
+    "Ruang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        }
+      }
+    },
+    "Ruang baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New space"
+          }
+        }
+      }
+    },
+    "Ruang keuangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Financial space"
+          }
+        }
+      }
+    },
+    "Rugi " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loss "
+          }
+        }
+      }
+    },
+    "Saham" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stocks"
+          }
+        }
+      }
+    },
+    "Saldo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance"
+          }
+        }
+      }
+    },
+    "Saldo Pocket tidak cukup (sisa %@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough in the Pocket (%@ left)."
+          }
+        }
+      }
+    },
+    "Saldo awal (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening balance (optional)"
+          }
+        }
+      }
+    },
+    "Saldo belum dialokasikan hanya %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ is unallocated."
+          }
+        }
+      }
+    },
+    "Saldo di aplikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance in the app"
+          }
+        }
+      }
+    },
+    "Saldo likuid" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid balance"
+          }
+        }
+      }
+    },
+    "Saldo likuid dan pengeluaran periode berjalan terlihat di layar utama tanpa membuka kunci aplikasi. Terisi saat Ringkasan dibuka; kosong bila saldo disembunyikan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid balance and current period spending are visible on the Home Screen without unlocking the app. Filled when Overview is opened; empty when balances are hidden."
+          }
+        }
+      }
+    },
+    "Saldo rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account balance"
+          }
+        }
+      }
+    },
+    "Saldo sebenarnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual balance"
+          }
+        }
+      }
+    },
+    "Saldo sudah berubah. Tutup layar ini, periksa saldo terbaru, lalu ulangi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The balance has changed. Close this screen, check the latest balance, then try again."
+          }
+        }
+      }
+    },
+    "Salin dari bulan sebelumnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy from previous month"
+          }
+        }
+      }
+    },
+    "Sambungkan Gmail di web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Gmail on the web"
+          }
+        }
+      }
+    },
+    "Sambungkan ulang di web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnect on the web"
+          }
+        }
+      }
+    },
+    "Saring" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
+          }
+        }
+      }
+    },
+    "Satu harga per tanggal. Harga terbaru menentukan nilai pasar (unit × harga)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One price per date. The latest price sets the market value (units × price)."
+          }
+        }
+      }
+    },
+    "Saya bayar utang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I repay a debt"
+          }
+        }
+      }
+    },
+    "Saya berutang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I owe"
+          }
+        }
+      }
+    },
+    "Saya meminjamkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lend money"
+          }
+        }
+      }
+    },
+    "Sekali" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once"
+          }
+        }
+      }
+    },
+    "Selisih" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Difference"
+          }
+        }
+      }
+    },
+    "Selisih dicatat sebagai koreksi saldo awal, bukan pemasukan atau pengeluaran." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The difference is recorded as an opening balance correction, not income or an expense."
+          }
+        }
+      }
+    },
+    "Seluruh data ruang ini hilang untuk semua anggota dan tidak bisa dikembalikan. Ketik \"%@\" untuk melanjutkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All data in this space is lost for every member and cannot be recovered. Type \"%@\" to continue."
+          }
+        }
+      }
+    },
+    "Sembunyikan saldo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide balances"
+          }
+        }
+      }
+    },
+    "Semua" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "Semua kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All categories"
+          }
+        }
+      }
+    },
+    "Semua rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All accounts"
+          }
+        }
+      }
+    },
+    "Semua transaksi dari %@ dihapus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All transactions from %@ are deleted."
+          }
+        }
+      }
+    },
+    "Semua transaksi sudah terkirim." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All transactions have been sent."
+          }
+        }
+      }
+    },
+    "Server menolak login ini. Coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server rejected this sign-in. Try again."
+          }
+        }
+      }
+    },
+    "Server terlalu lama menjawab. Coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server took too long to answer. Try again."
+          }
+        }
+      }
+    },
+    "Server tidak bisa dihubungi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server cannot be reached."
+          }
+        }
+      }
+    },
+    "Sesuaikan saldo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust balance"
+          }
+        }
+      }
+    },
+    "Setor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deposit"
+          }
+        }
+      }
+    },
+    "Setoran hanya penanda dana; saldo rekening tidak berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A deposit only earmarks funds; the account balance does not change."
+          }
+        }
+      }
+    },
+    "Siapkan cadangan (JSON)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare backup (JSON)"
+          }
+        }
+      }
+    },
+    "Siapkan ekspor CSV" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare CSV export"
+          }
+        }
+      }
+    },
+    "Siapkan ekspor Excel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepare Excel export"
+          }
+        }
+      }
+    },
+    "Silakan masuk terlebih dahulu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please sign in first."
+          }
+        }
+      }
+    },
+    "Simpan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Simpan kunci" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save key"
+          }
+        }
+      }
+    },
+    "Simpan semua" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save all"
+          }
+        }
+      }
+    },
+    "Sinkron dengan web" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced with the web"
+          }
+        }
+      }
+    },
+    "Sinkronkan sekarang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync now"
+          }
+        }
+      }
+    },
+    "Sisa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining"
+          }
+        }
+      }
+    },
+    "Sisa %@ kembali menjadi belum dialokasikan. Pocket yang punya riwayat diarsipkan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The remaining %@ becomes unallocated again. A Pocket with history is archived."
+          }
+        }
+      }
+    },
+    "Sisa anggaran dibagi sisa hari, termasuk hari ini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remaining budget divided by remaining days, including today."
+          }
+        }
+      }
+    },
+    "Sisa limit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available limit"
+          }
+        }
+      }
+    },
+    "Sisa periode lalu menambah batas periode ini. Kelebihan belanja tidak dibawa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last period's unused amount raises this period's limit. Overspending is not carried over."
+          }
+        }
+      }
+    },
+    "Sisihkan dana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside funds"
+          }
+        }
+      }
+    },
+    "Sisihkan dana sekarang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set aside funds now"
+          }
+        }
+      }
+    },
+    "Smart Finance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Finance"
+          }
+        }
+      }
+    },
+    "Smart Finance terkunci" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smart Finance is locked"
+          }
+        }
+      }
+    },
+    "Standar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        }
+      }
+    },
+    "Struk tidak terbaca. Coba foto yang lebih terang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receipt could not be read. Try a brighter photo."
+          }
+        }
+      }
+    },
+    "Suara dapat diproses di server Apple." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice may be processed on Apple's servers."
+          }
+        }
+      }
+    },
+    "Suara diproses di perangkat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice is processed on the device."
+          }
+        }
+      }
+    },
+    "Sudah benar (%@ belum pasti)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's correct (%@ uncertain)"
+          }
+        }
+      }
+    },
+    "Sudah dibayar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already paid"
+          }
+        }
+      }
+    },
+    "Sudah direfund penuh." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fully refunded."
+          }
+        }
+      }
+    },
+    "Sudah disisihkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already set aside"
+          }
+        }
+      }
+    },
+    "Sudah diubah di tempat lain (%@). Sekarang: %@, %@%@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed elsewhere (%@). Now: %@, %@%@."
+          }
+        }
+      }
+    },
+    "Sudah pernah diimpor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already imported"
+          }
+        }
+      }
+    },
+    "Tabungan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Savings"
+          }
+        }
+      }
+    },
+    "Tagihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bills"
+          }
+        }
+      }
+    },
+    "Tagihan & langganan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bills & subscriptions"
+          }
+        }
+      }
+    },
+    "Tagihan berjalan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current bill"
+          }
+        }
+      }
+    },
+    "Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bills, subscriptions, debts, and credit cards; at 09:00 WIB the day before and on the day. The schedule is updated when the app is opened."
+          }
+        }
+      }
+    },
+    "Tahun ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This year"
+          }
+        }
+      }
+    },
+    "Tahunan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        }
+      }
+    },
+    "Tambah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "Tambah Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Pocket"
+          }
+        }
+      }
+    },
+    "Tambah alokasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add allocation"
+          }
+        }
+      }
+    },
+    "Tambah jadwal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add schedule"
+          }
+        }
+      }
+    },
+    "Tambah kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add category"
+          }
+        }
+      }
+    },
+    "Tambah pemasukan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add income"
+          }
+        }
+      }
+    },
+    "Tambah pengeluaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add expense"
+          }
+        }
+      }
+    },
+    "Tambah subkategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add subcategory"
+          }
+        }
+      }
+    },
+    "Tambah transaksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add transaction"
+          }
+        }
+      }
+    },
+    "Tampilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "Tampilkan angka di widget" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show figures in widget"
+          }
+        }
+      }
+    },
+    "Tampilkan arsip" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show archived"
+          }
+        }
+      }
+    },
+    "Tampilkan nama di layar kunci" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show names on the lock screen"
+          }
+        }
+      }
+    },
+    "Tampilkan saldo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show balances"
+          }
+        }
+      }
+    },
+    "Tandai sudah dibaca" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as read"
+          }
+        }
+      }
+    },
+    "Tanggal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "Tanggal gajian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payday"
+          }
+        }
+      }
+    },
+    "Tanggal tagihan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statement date"
+          }
+        }
+      }
+    },
+    "Tanpa gerakan kas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cash movement"
+          }
+        }
+      }
+    },
+    "Tanpa kartu kredit dan investasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluding credit cards and investments"
+          }
+        }
+      }
+    },
+    "Tanpa kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uncategorized"
+          }
+        }
+      }
+    },
+    "Tanpa keterangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No description"
+          }
+        }
+      }
+    },
+    "Tanya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask"
+          }
+        }
+      }
+    },
+    "Tanyakan tentang keuangan Anda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about your finances"
+          }
+        }
+      }
+    },
+    "Target %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target %@"
+          }
+        }
+      }
+    },
+    "Target (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target (Rp)"
+          }
+        }
+      }
+    },
+    "Target (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target (optional)"
+          }
+        }
+      }
+    },
+    "Target baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New goal"
+          }
+        }
+      }
+    },
+    "Target tabungan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Savings goals"
+          }
+        }
+      }
+    },
+    "Tarik" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw"
+          }
+        }
+      }
+    },
+    "Tekan Edit untuk mengubah urutan. Saldo likuid selalu tampil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Edit to reorder. Liquid balance is always shown."
+          }
+        }
+      }
+    },
+    "Tekan lama sebuah kategori untuk membuat atau memindahkan subkategori." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-press a category to create or move a subcategory."
+          }
+        }
+      }
+    },
+    "Tempel isi email atau notifikasi bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste the bank email or notification"
+          }
+        }
+      }
+    },
+    "Tempel kunci API Anda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste your API key"
+          }
+        }
+      }
+    },
+    "Terakhir aktif %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last active %@"
+          }
+        }
+      }
+    },
+    "Terakhir dijadwalkan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last scheduled"
+          }
+        }
+      }
+    },
+    "Terakhir diperiksa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last checked"
+          }
+        }
+      }
+    },
+    "Terang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
+    "Terealisasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Realized"
+          }
+        }
+      }
+    },
+    "Terima" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        }
+      }
+    },
+    "Terima di" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receive into"
+          }
+        }
+      }
+    },
+    "Terima pembayaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receive payment"
+          }
+        }
+      }
+    },
+    "Terima pinjaman" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrow money"
+          }
+        }
+      }
+    },
+    "Terima piutang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collect a receivable"
+          }
+        }
+      }
+    },
+    "Terlalu banyak permintaan AI. Tunggu sebentar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many AI requests. Wait a moment."
+          }
+        }
+      }
+    },
+    "Terlalu banyak permintaan. Tunggu sebentar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests. Wait a moment."
+          }
+        }
+      }
+    },
+    "Terlalu sering menguji. Tunggu sebentar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tested too often. Wait a moment."
+          }
+        }
+      }
+    },
+    "Termasuk sisa periode lalu %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Includes %@ left over from last period"
+          }
+        }
+      }
+    },
+    "Tersimpan (…%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved (…%@)"
+          }
+        }
+      }
+    },
+    "Tersimpan di perangkat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved on the device"
+          }
+        }
+      }
+    },
+    "Tetap catat, tandai kelebihan alokasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record anyway, mark as over-allocated"
+          }
+        }
+      }
+    },
+    "Tetap hapus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete anyway"
+          }
+        }
+      }
+    },
+    "Tidak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "Tidak ada" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "Tidak ada arsip." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing archived."
+          }
+        }
+      }
+    },
+    "Tidak ada baris yang terbaca. Periksa format atau pemetaan kolom." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rows could be read. Check the format or column mapping."
+          }
+        }
+      }
+    },
+    "Tidak ada koneksi internet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No internet connection."
+          }
+        }
+      }
+    },
+    "Tidak ada model yang bisa dipakai dengan kunci ini." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No model can be used with this key."
+          }
+        }
+      }
+    },
+    "Tidak ada pengingat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reminders."
+          }
+        }
+      }
+    },
+    "Tidak ada transaksi baru." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No new transactions."
+          }
+        }
+      }
+    },
+    "Tidak ada transaksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transactions."
+          }
+        }
+      }
+    },
+    "Tidak ada ucapan yang terbaca." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No speech was recognized."
+          }
+        }
+      }
+    },
+    "Tidak ada yang menunggu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing waiting."
+          }
+        }
+      }
+    },
+    "Tidak ada yang tercatat sebelum Anda menyimpan. Geser untuk mengabaikan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is recorded until you save. Swipe to dismiss."
+          }
+        }
+      }
+    },
+    "Tidak dicatat di kas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recorded in cash"
+          }
+        }
+      }
+    },
+    "Tidak ditentukan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        }
+      }
+    },
+    "Tidak ikut diimpor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not imported"
+          }
+        }
+      }
+    },
+    "Tidak tersambung. Menampilkan data tersimpan terakhir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline. Showing the last saved data."
+          }
+        }
+      }
+    },
+    "Tidak tersambung. Menampilkan salinan di iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline. Showing the copy on this iPhone."
+          }
+        }
+      }
+    },
+    "Tidak tersambung. Ubah atau hapus akan dikirim saat tersambung lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offline. Edits and deletions are sent when you reconnect."
+          }
+        }
+      }
+    },
+    "Tolak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline"
+          }
+        }
+      }
+    },
+    "Total (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total (optional)"
+          }
+        }
+      }
+    },
+    "Total aset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total assets"
+          }
+        }
+      }
+    },
+    "Total biaya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total fees"
+          }
+        }
+      }
+    },
+    "Total hanya perkiraan; cocokkan dengan struk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The total is an estimate; compare it with the receipt."
+          }
+        }
+      }
+    },
+    "Total kewajiban" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total liabilities"
+          }
+        }
+      }
+    },
+    "Total kosong berarti unit × harga." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An empty total means units × price."
+          }
+        }
+      }
+    },
+    "Total tidak ditemukan; isi sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total not found; enter it yourself."
+          }
+        }
+      }
+    },
+    "Transaksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transactions"
+          }
+        }
+      }
+    },
+    "Transaksi %lld dari %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaction %lld of %lld"
+          }
+        }
+      }
+    },
+    "Transaksi Baru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Transaction"
+          }
+        }
+      }
+    },
+    "Transaksi ini sudah berubah di perangkat lain. Kembali dan muat ulang daftar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This transaction has changed on another device. Go back and reload the list."
+          }
+        }
+      }
+    },
+    "Transaksi ini sudah dihapus di tempat lain." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This transaction was deleted elsewhere."
+          }
+        }
+      }
+    },
+    "Transaksi ini tidak akan dikirim. Bila sebelumnya sempat sampai ke server, catatannya tetap ada di riwayat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This transaction will not be sent. If it already reached the server, the entry stays in the history."
+          }
+        }
+      }
+    },
+    "Transaksi terbaru" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent transactions"
+          }
+        }
+      }
+    },
+    "Transaksi tersimpan, tetapi foto gagal diunggah: %@ Tekan Simpan untuk mencoba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transaction was saved, but the photo failed to upload: %@ Tap Save to try again."
+          }
+        }
+      }
+    },
+    "Transaksi utang/piutang dikelola dari fitur utang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debt transactions are managed from the debts feature."
+          }
+        }
+      }
+    },
+    "Transfer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer"
+          }
+        }
+      }
+    },
+    "Transfer dihapus beserta pasangannya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transfer is deleted together with its pair."
+          }
+        }
+      }
+    },
+    "Transfer keluar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer out"
+          }
+        }
+      }
+    },
+    "Transfer masuk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer in"
+          }
+        }
+      }
+    },
+    "Tunai" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cash"
+          }
+        }
+      }
+    },
+    "Tutup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Uang keluar dari" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money goes out of"
+          }
+        }
+      }
+    },
+    "Uang masuk ke" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money goes into"
+          }
+        }
+      }
+    },
+    "Ubah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
+    "Ubah %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit %@"
+          }
+        }
+      }
+    },
+    "Ubah & hapus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edits & deletions"
+          }
+        }
+      }
+    },
+    "Ubah Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Pocket"
+          }
+        }
+      }
+    },
+    "Ubah aset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit asset"
+          }
+        }
+      }
+    },
+    "Ubah data kartu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit card details"
+          }
+        }
+      }
+    },
+    "Ubah nama" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "Ubah nama atau jenis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit name or type"
+          }
+        }
+      }
+    },
+    "Ubah nama atau target" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit name or goal"
+          }
+        }
+      }
+    },
+    "Ubah nama kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename category"
+          }
+        }
+      }
+    },
+    "Ubah nama ruang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename space"
+          }
+        }
+      }
+    },
+    "Ubah rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit account"
+          }
+        }
+      }
+    },
+    "Ubah transaksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit transaction"
+          }
+        }
+      }
+    },
+    "Uji & simpan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test & save"
+          }
+        }
+      }
+    },
+    "Undang anggota" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite member"
+          }
+        }
+      }
+    },
+    "Undang lewat email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite by email"
+          }
+        }
+      }
+    },
+    "Undangan untuk Anda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitations for you"
+          }
+        }
+      }
+    },
+    "Unit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units"
+          }
+        }
+      }
+    },
+    "Unit (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units (optional)"
+          }
+        }
+      }
+    },
+    "Unit dan modal dihitung dari riwayat beli/jual. Nilai pasar diubah lewat Perbarui harga." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units and cost are calculated from the buy/sell history. Change market value with Update price."
+          }
+        }
+      }
+    },
+    "Unit dan modal dihitung ulang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units and cost are recalculated."
+          }
+        }
+      }
+    },
+    "Untung " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain "
+          }
+        }
+      }
+    },
+    "Utang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debts"
+          }
+        }
+      }
+    },
+    "Utang & piutang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debts & receivables"
+          }
+        }
+      }
+    },
+    "Utang saya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My debts"
+          }
+        }
+      }
+    },
+    "Wawasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights"
+          }
+        }
+      }
+    },
+    "besok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        }
+      }
+    },
+    "catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "note"
+          }
+        }
+      }
+    },
+    "dan %lld baris lainnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more rows"
+          }
+        }
+      }
+    },
+    "dan %lld lainnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        }
+      }
+    },
+    "hari ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        }
+      }
+    },
+    "jenis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "type"
+          }
+        }
+      }
+    },
+    "jumlah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "amount"
+          }
+        }
+      }
+    },
+    "kas ikut bergerak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cash moves too"
+          }
+        }
+      }
+    },
+    "kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "category"
+          }
+        }
+      }
+    },
+    "keterangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "description"
+          }
+        }
+      }
+    },
+    "metode bayar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "payment method"
+          }
+        }
+      }
+    },
+    "pemasukan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "income"
+          }
+        }
+      }
+    },
+    "pengeluaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expense"
+          }
+        }
+      }
+    },
+    "rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "account"
+          }
+        }
+      }
+    },
+    "rekening tujuan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "destination account"
+          }
+        }
+      }
+    },
+    "tanggal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "date"
+          }
+        }
+      }
+    },
+    "tanpa kas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no cash"
+          }
+        }
+      }
+    },
+    "Bahasa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Tutup aplikasi lalu buka lagi untuk mengganti bahasa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the app and open it again to change the language."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

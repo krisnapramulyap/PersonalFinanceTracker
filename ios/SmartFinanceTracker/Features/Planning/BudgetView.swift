@@ -19,7 +19,7 @@ struct BudgetView: View {
     }
 
     private var title: String {
-        var style = Date.FormatStyle().month(.wide).year().locale(Format.locale)
+        var style = Date.FormatStyle().month(.wide).year().locale(Format.dateLocale)
         style.timeZone = Format.timeZone
         return month.formatted(style)
     }
@@ -121,7 +121,7 @@ struct BudgetView: View {
             HStack(spacing: 4) {
                 Image(systemName: isOver ? "exclamationmark.triangle" : "checkmark.circle")
                     .accessibilityHidden(true)
-                Text("\(Format.money(item.spent)) dari \(Format.money(item.ceiling))" + (isOver ? " · lewat batas" : ""))
+                Text(String(localized: "\(Format.money(item.spent)) dari \(Format.money(item.ceiling))") + (isOver ? String(localized: " · lewat batas") : ""))
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -156,7 +156,7 @@ struct BudgetView: View {
 
     private func save(_ category: Category) async {
         guard let amount = MoneyText.parse(MoneyText.clean(amountText)), amount > 0 else {
-            message = "Nominal anggaran harus lebih dari 0."
+            message = String(localized: "Nominal anggaran harus lebih dari 0.")
             return
         }
         await write("POST", "budgets", BudgetRequest(categoryId: category.id, month: Format.month(month), amount: amount))

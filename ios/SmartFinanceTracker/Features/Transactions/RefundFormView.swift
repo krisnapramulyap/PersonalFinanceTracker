@@ -25,7 +25,7 @@ struct RefundFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    MoneyField(title: "Jumlah (Rp)", text: $amountText)
+                    MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
                     Picker("Masuk ke rekening", selection: $accountId) {
                         ForEach(accounts) { Text($0.name).tag($0.id) }
                     }

@@ -83,11 +83,11 @@ struct AISettingsView: View {
 
     private var status: String {
         if session.ai.mode == .device {
-            return session.ai.hasDeviceKey ? "Tersimpan di perangkat" : "Belum ada kunci"
+            return session.ai.hasDeviceKey ? String(localized: "Tersimpan di perangkat") : String(localized: "Belum ada kunci")
         }
-        guard let server else { return "Belum diketahui" }
-        if !server.available { return "Belum diaktifkan di server" }
-        return server.stored ? "Tersimpan (…\(server.hint ?? ""))" : "Belum ada kunci"
+        guard let server else { return String(localized: "Belum diketahui") }
+        if !server.available { return String(localized: "Belum diaktifkan di server") }
+        return server.stored ? String(localized: "Tersimpan (…\(server.hint ?? ""))") : String(localized: "Belum ada kunci")
     }
 
     private func save() async {
@@ -105,7 +105,7 @@ struct AISettingsView: View {
             models = result.models ?? []
             if session.ai.mode == .device {
                 guard session.ai.saveDeviceKey(key) else {
-                    message = "Kunci tidak bisa disimpan di Keychain."
+                    message = String(localized: "Kunci tidak bisa disimpan di Keychain.")
                     return
                 }
             } else {
@@ -115,7 +115,7 @@ struct AISettingsView: View {
             }
             keyText = ""
             session.ai.isEnabled = true
-            message = "\(result.message) Kunci disimpan."
+            message = String(localized: "\(result.message) Kunci disimpan.")
         } catch {
             message = error.localizedDescription
         }
@@ -131,7 +131,7 @@ struct AISettingsView: View {
                 server = try await session.call("GET", "ai/key")
             }
             models = []
-            message = "Kunci dihapus."
+            message = String(localized: "Kunci dihapus.")
         } catch {
             message = error.localizedDescription
         }

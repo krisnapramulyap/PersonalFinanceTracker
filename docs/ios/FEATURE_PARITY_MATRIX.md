@@ -44,4 +44,4 @@ yang pernah dicoba. Kolom web berarti rutenya ada di repo.
 | Widget, tautan dalam, iPad | — | ◐ | U S | widget belum dilihat di layar utama; budget/kartu/target belum di widget; iPad belum dilihat; Universal Links belum |
 | Pintasan/Siri | — | ◐ | U | belum dicoba lewat Siri |
 | Tampilan terang/gelap, sembunyikan saldo, haptik | — | ✅ | U S | haptik belum dirasakan di perangkat |
-| Bahasa Inggris | — | ✗ | — | aturan proyek meminta Indonesia + Inggris |
+| Bahasa Inggris | — | ◐ | `LanguageTests` | widget, menu Bagikan, frasa Siri, pesan pembaca kalimat masih Indonesia |

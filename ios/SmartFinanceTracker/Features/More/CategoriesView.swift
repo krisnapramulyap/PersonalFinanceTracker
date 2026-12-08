@@ -16,8 +16,8 @@ struct CategoriesView: View {
                 ErrorRow(message: message, retry: load)
             }
             if let categories {
-                section("Pengeluaran", "expense", categories)
-                section("Pemasukan", "income", categories)
+                section(String(localized: "Pengeluaran"), "expense", categories)
+                section(String(localized: "Pemasukan"), "income", categories)
                 Section {} footer: {
                     Text("Tekan lama sebuah kategori untuk membuat atau memindahkan subkategori.")
                 }

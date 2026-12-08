@@ -90,7 +90,7 @@ private struct DebtDetailView: View {
             if let payments = detail?.payments, !payments.isEmpty {
                 Section("Pembayaran") {
                     ForEach(payments) { payment in
-                        LabeledContent("\(Format.day(payment.paidAt)) · \(payment.accountName ?? "tanpa kas")",
+                        LabeledContent("\(Format.day(payment.paidAt)) · \(payment.accountName ?? String(localized: "tanpa kas"))",
                                        value: Format.money(payment.amount))
                             .swipeActions {
                                 Button("Hapus") { pendingPayment = payment }.tint(.red)
@@ -171,7 +171,7 @@ private struct DebtFormView: View {
     @State private var clientRef = UUID().uuidString.lowercased()
 
     var body: some View {
-        PlanForm(title: "Catatan baru",
+        PlanForm(title: String(localized: "Catatan baru"),
                  canSave: !name.trimmingCharacters(in: .whitespaces).isEmpty && (MoneyText.parse(amountText) ?? 0) > 0,
                  isRetrySafe: true) {
             let _: OKResponse = try await session.call("POST", "debts", body: NewDebt(
@@ -185,10 +185,10 @@ private struct DebtFormView: View {
                 Text("Orang berutang").tag("receivable")
             }
             TextField("Nama orang", text: $name)
-            MoneyField(title: "Jumlah (Rp)", text: $amountText)
-            CashAccountPicker(title: direction == "payable" ? "Uang masuk ke" : "Uang keluar dari", accountId: $accountId)
+            MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
+            CashAccountPicker(title: direction == "payable" ? String(localized: "Uang masuk ke") : String(localized: "Uang keluar dari"), accountId: $accountId)
             DatePicker("Tanggal", selection: $occurred)
-            OptionalDatePicker(title: "Ada jatuh tempo", isOn: $hasDue, date: $due)
+            OptionalDatePicker(title: String(localized: "Ada jatuh tempo"), isOn: $hasDue, date: $due)
             TextField("Keterangan (opsional)", text: $note)
         }
     }
@@ -209,12 +209,12 @@ private struct DebtPaymentView: View {
     }
 
     var body: some View {
-        PlanForm(title: debt.isPayable ? "Bayar utang" : "Terima pembayaran", canSave: amount != nil, isRetrySafe: true) {
+        PlanForm(title: debt.isPayable ? String(localized: "Bayar utang") : String(localized: "Terima pembayaran"), canSave: amount != nil, isRetrySafe: true) {
             let _: OKResponse = try await session.call("POST", "debts/\(debt.id)/payments", body: NewDebtPayment(
                 amount: amount ?? 0, accountId: accountId.isEmpty ? nil : accountId, paidAt: date, clientRef: clientRef))
         } fields: {
-            MoneyField(title: "Jumlah (maks \(Format.money(debt.remainingAmount)))", text: $amountText)
-            CashAccountPicker(title: debt.isPayable ? "Dibayar dari" : "Masuk ke", accountId: $accountId)
+            MoneyField(title: String(localized: "Jumlah (maks \(Format.money(debt.remainingAmount)))"), text: $amountText)
+            CashAccountPicker(title: debt.isPayable ? String(localized: "Dibayar dari") : String(localized: "Masuk ke"), accountId: $accountId)
             DatePicker("Tanggal", selection: $date)
         }
         .onAppear { amountText = MoneyText.string(debt.remainingAmount) }

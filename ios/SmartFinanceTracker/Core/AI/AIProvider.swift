@@ -13,12 +13,12 @@ struct AITestResult: Decodable {
 
     var message: String {
         switch status {
-        case "ok": "Kunci berfungsi."
-        case "invalid_key": "Kunci ditolak Google. Periksa kembali kuncinya."
-        case "quota_exceeded": "Kuota kunci ini sedang habis. Coba lagi nanti."
-        case "rate_limited": "Terlalu sering menguji. Tunggu sebentar."
-        case "model_unavailable": "Tidak ada model yang bisa dipakai dengan kunci ini."
-        default: "Google tidak bisa dihubungi. Coba lagi."
+        case "ok": String(localized: "Kunci berfungsi.")
+        case "invalid_key": String(localized: "Kunci ditolak Google. Periksa kembali kuncinya.")
+        case "quota_exceeded": String(localized: "Kuota kunci ini sedang habis. Coba lagi nanti.")
+        case "rate_limited": String(localized: "Terlalu sering menguji. Tunggu sebentar.")
+        case "model_unavailable": String(localized: "Tidak ada model yang bisa dipakai dengan kunci ini.")
+        default: String(localized: "Google tidak bisa dihubungi. Coba lagi.")
         }
     }
 }
@@ -32,8 +32,8 @@ enum AIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .off: "AI sedang dimatikan."
-        case .noKey: "Belum ada kunci Gemini Anda. Atur di Lainnya → AI (Gemini)."
+        case .off: String(localized: "AI sedang dimatikan.")
+        case .noKey: String(localized: "Belum ada kunci Gemini Anda. Atur di Lainnya → AI (Gemini).")
         case .failed(let message): message
         }
     }
@@ -119,10 +119,10 @@ struct GeminiProvider: AIProvider {
 
     nonisolated static func message(for code: String) -> String {
         switch code {
-        case "ai_failed": "AI gagal menjawab. Periksa kunci dan kuota Gemini Anda, atau coba lagi."
-        case "ai_disabled": "AI belum aktif di server."
-        case "rate_limited": "Terlalu banyak permintaan AI. Tunggu sebentar."
-        case "bad_request": "Data terlalu besar atau tidak terbaca."
+        case "ai_failed": String(localized: "AI gagal menjawab. Periksa kunci dan kuota Gemini Anda, atau coba lagi.")
+        case "ai_disabled": String(localized: "AI belum aktif di server.")
+        case "rate_limited": String(localized: "Terlalu banyak permintaan AI. Tunggu sebentar.")
+        case "bad_request": String(localized: "Data terlalu besar atau tidak terbaca.")
         default: code
         }
     }

@@ -41,8 +41,8 @@ struct PortfolioView: View {
             Section {
                 LabeledContent("Nilai pasar", value: Format.money(portfolio.summary.marketValue))
                 LabeledContent("Modal", value: Format.money(portfolio.summary.cost))
-                GainRow(title: "Belum terealisasi", value: portfolio.summary.unrealized)
-                GainRow(title: "Terealisasi", value: portfolio.summary.realized ?? 0)
+                GainRow(title: String(localized: "Belum terealisasi"), value: portfolio.summary.unrealized)
+                GainRow(title: String(localized: "Terealisasi"), value: portfolio.summary.realized ?? 0)
                 LabeledContent("Dividen", value: Format.money(portfolio.summary.dividends ?? 0))
             } footer: {
                 Text("Harga tidak diperbarui otomatis: nilai pasar berasal dari isian Anda.")
@@ -104,7 +104,7 @@ struct GainRow: View {
 
     private var text: String {
         guard value != 0 else { return Format.money(0) }
-        var text = (value > 0 ? "Untung " : "Rugi ") + Format.money(abs(value))
+        var text = (value > 0 ? String(localized: "Untung ") : String(localized: "Rugi ")) + Format.money(abs(value))
         if let percent { text += " (\(MoneyText.string(abs(percent)))%)" }
         return text
     }

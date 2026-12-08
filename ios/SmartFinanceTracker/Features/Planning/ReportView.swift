@@ -34,8 +34,8 @@ struct ReportView: View {
                     LabeledContent("Selisih", value: Format.money(report.totals.net)).bold()
                     LabeledContent("Rata-rata keluar per hari", value: Format.money(report.totals.avgDailyExpense))
                 }
-                slices("Pengeluaran per kategori", report.expenseByCategory, showsChart: true)
-                slices("Pemasukan per kategori", report.incomeByCategory, showsChart: false)
+                slices(String(localized: "Pengeluaran per kategori"), report.expenseByCategory, showsChart: true)
+                slices(String(localized: "Pemasukan per kategori"), report.incomeByCategory, showsChart: false)
                 Section("Per rekening") {
                     ForEach(report.byAccount) { account in
                         VStack(alignment: .leading) {

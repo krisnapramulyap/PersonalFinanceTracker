@@ -6,8 +6,8 @@ enum AssetType {
     static let all = ["stock", "mutual_fund", "bond", "gold", "crypto", "deposit", "other"]
 
     static func title(_ type: String) -> String {
-        ["stock": "Saham", "mutual_fund": "Reksa dana", "bond": "Obligasi", "gold": "Emas",
-         "crypto": "Kripto", "deposit": "Deposito"][type] ?? "Lainnya"
+        ["stock": String(localized: "Saham"), "mutual_fund": String(localized: "Reksa dana"), "bond": String(localized: "Obligasi"), "gold": String(localized: "Emas"),
+         "crypto": String(localized: "Kripto"), "deposit": String(localized: "Deposito")][type] ?? String(localized: "Lainnya")
     }
 }
 
@@ -95,7 +95,7 @@ struct Trade: Decodable, Identifiable {
     var movedCash: Bool { transferId != nil || transactionId != nil }
 
     static func title(_ type: String) -> String {
-        ["buy": "Beli", "sell": "Jual", "dividend": "Dividen"][type] ?? type
+        ["buy": String(localized: "Beli"), "sell": String(localized: "Jual"), "dividend": String(localized: "Dividen")][type] ?? type
     }
 }
 
@@ -140,9 +140,9 @@ enum ValueFreshness: Equatable {
     var text: String {
         switch self {
         case .manual(let asOf, let isStale):
-            "Diisi manual · per \(Format.day(isoDay: asOf))" + (isStale ? " · sudah lama" : "")
-        case .estimated: "Perkiraan dari harga transaksi terakhir"
-        case .unavailable: "Nilai belum diisi"
+            String(localized: "Diisi manual · per \(Format.day(isoDay: asOf))") + (isStale ? String(localized: " · sudah lama") : "")
+        case .estimated: String(localized: "Perkiraan dari harga transaksi terakhir")
+        case .unavailable: String(localized: "Nilai belum diisi")
         }
     }
 }

@@ -63,7 +63,7 @@ struct ReceiptScanView: View {
                 picked = nil
                 Task {
                     guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
-                        message = "Foto tidak bisa dibuka."
+                        message = String(localized: "Foto tidak bisa dibuka.")
                         return
                     }
                     await read([image])
@@ -104,20 +104,20 @@ struct ReceiptScanView: View {
                 let text = try await ReceiptOCR.read(images)
                 receipt = SmartParser.shared.receipt(text)
             } catch {
-                message = "Struk tidak terbaca. Coba foto yang lebih terang."
+                message = String(localized: "Struk tidak terbaca. Coba foto yang lebih terang.")
                 return
             }
         }
         guard let receipt else {
-            message = "Struk tidak terbaca. Coba foto yang lebih terang."
+            message = String(localized: "Struk tidak terbaca. Coba foto yang lebih terang.")
             return
         }
-        var notes = [fromAI ? "Dibaca oleh Gemini." : "Dibaca di perangkat."]
+        var notes = [fromAI ? String(localized: "Dibaca oleh Gemini.") : String(localized: "Dibaca di perangkat.")]
         if let aiProblem { notes.append(aiProblem) }
         if receipt.total == nil {
-            notes.append("Total tidak ditemukan; isi sendiri.")
+            notes.append(String(localized: "Total tidak ditemukan; isi sendiri."))
         } else if !fromAI, receipt.totalCheck == "guess" {
-            notes.append("Total hanya perkiraan; cocokkan dengan struk.")
+            notes.append(String(localized: "Total hanya perkiraan; cocokkan dengan struk."))
         }
         note = notes.joined(separator: " ")
         drafts = [TransactionDraft.from(receipt, reference: reference)]

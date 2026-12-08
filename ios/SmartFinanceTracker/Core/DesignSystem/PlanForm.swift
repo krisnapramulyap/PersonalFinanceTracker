@@ -54,8 +54,8 @@ struct PlanForm<Fields: View>: View {
             message = error.localizedDescription
             if isUnconfirmed {
                 message! += isRetrySafe
-                    ? " Belum pasti tersimpan; tekan Simpan untuk mengirim ulang (tidak akan ganda)."
-                    : " Belum pasti tersimpan; tutup layar ini dan periksa daftarnya dulu."
+                    ? String(localized: " Belum pasti tersimpan; tekan Simpan untuk mengirim ulang (tidak akan ganda).")
+                    : String(localized: " Belum pasti tersimpan; tutup layar ini dan periksa daftarnya dulu.")
             }
         }
     }

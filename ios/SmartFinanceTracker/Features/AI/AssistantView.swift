@@ -7,8 +7,8 @@ struct AssistantView: View {
     @State private var isAsking = false
     @State private var message: String?
 
-    private let examples = ["Berapa pengeluaran saya bulan ini?", "Pengeluaran terbesar saya apa?",
-                            "Berapa pengeluaran makan dibanding bulan lalu?"]
+    private let examples = [String(localized: "Berapa pengeluaran saya bulan ini?"), String(localized: "Pengeluaran terbesar saya apa?"),
+                            String(localized: "Berapa pengeluaran makan dibanding bulan lalu?")]
 
     var body: some View {
         Form {
@@ -21,7 +21,7 @@ struct AssistantView: View {
                 ForEach(exchanges.indices, id: \.self) { index in
                     Section(exchanges[index].question) {
                         Text(exchanges[index].answer).textSelection(.enabled)
-                        Text("Dari data akun Anda per \(exchanges[index].date.formatted(date: .abbreviated, time: .shortened)). Cek angka penting di Laporan.")
+                        Text("Dari data akun Anda per \(exchanges[index].date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Format.dateLocale))). Cek angka penting di Laporan.")
                             .font(.caption)
                             .foregroundStyle(Theme.textSecondary)
                     }

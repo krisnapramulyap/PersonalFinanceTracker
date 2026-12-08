@@ -36,9 +36,9 @@ struct SmartInputView: View {
                               systemImage: speech.isListening ? "stop.circle.fill" : "mic")
                     }
                 } footer: {
-                    Text("Bisa beberapa transaksi sekaligus. " + (speech.isOnDevice
-                         ? "Suara diproses di perangkat."
-                         : "Suara dapat diproses di server Apple."))
+                    Text(String(localized: "Bisa beberapa transaksi sekaligus. ") + (speech.isOnDevice
+                         ? String(localized: "Suara diproses di perangkat.")
+                         : String(localized: "Suara dapat diproses di server Apple.")))
                 }
                 if let note = speech.message ?? message {
                     Text(note).font(.footnote).foregroundStyle(Theme.negative)
@@ -94,7 +94,7 @@ struct SmartInputView: View {
             do {
                 let data = try await GeminiProvider(session: session).parse(
                     text: text, accounts: accounts.map(\.name),
-                    categories: reference.categories.map { "\($0.name) (\($0.kind == "income" ? "pemasukan" : "pengeluaran"))" })
+                    categories: reference.categories.map { "\($0.name) (\($0.kind == "income" ? String(localized: "pemasukan") : String(localized: "pengeluaran")))" })
                 items = SmartParser.shared.items(fromAI: data, accounts: accounts)
             } catch {
                 message = error.localizedDescription
@@ -102,7 +102,7 @@ struct SmartInputView: View {
             }
         }
         guard !items.isEmpty else {
-            message = "Nominal tidak ditemukan. Tulis misalnya “25 ribu”."
+            message = String(localized: "Nominal tidak ditemukan. Tulis misalnya “25 ribu”.")
             return
         }
         drafts = TransactionDraft.from(items, reference: reference)

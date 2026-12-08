@@ -32,13 +32,13 @@ struct TransactionFields: Codable, Equatable {
 
     /// Nama isian yang berbeda, untuk menjelaskan bentrok.
     func differences(from other: TransactionFields) -> [String] {
-        [("jumlah", amount != other.amount),
-         ("tanggal", abs(occurredAt.timeIntervalSince(other.occurredAt)) >= 1),
-         ("rekening", accountId != other.accountId),
-         ("kategori", categoryId != other.categoryId),
-         ("keterangan", (description ?? "") != (other.description ?? "")),
-         ("catatan", (note ?? "") != (other.note ?? "")),
-         ("metode bayar", paymentMethod != other.paymentMethod)].filter { $0.1 }.map { $0.0 }
+        [(String(localized: "jumlah"), amount != other.amount),
+         (String(localized: "tanggal"), abs(occurredAt.timeIntervalSince(other.occurredAt)) >= 1),
+         (String(localized: "rekening"), accountId != other.accountId),
+         (String(localized: "kategori"), categoryId != other.categoryId),
+         (String(localized: "keterangan"), (description ?? "") != (other.description ?? "")),
+         (String(localized: "catatan"), (note ?? "") != (other.note ?? "")),
+         (String(localized: "metode bayar"), paymentMethod != other.paymentMethod)].filter { $0.1 }.map { $0.0 }
     }
 }
 

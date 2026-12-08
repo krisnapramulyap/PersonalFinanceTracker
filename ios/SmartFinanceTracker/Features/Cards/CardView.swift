@@ -135,9 +135,9 @@ struct CardFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                MoneyField(title: "Limit (Rp)", text: $limitText)
-                dayPicker("Tanggal tagihan", $statementDay)
-                dayPicker("Jatuh tempo", $dueDay)
+                MoneyField(title: String(localized: "Limit (Rp)"), text: $limitText)
+                dayPicker(String(localized: "Tanggal tagihan"), $statementDay)
+                dayPicker(String(localized: "Jatuh tempo"), $dueDay)
                 if let message {
                     Text(message).foregroundStyle(Theme.negative)
                 }
@@ -199,7 +199,7 @@ struct ReservationFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                MoneyField(title: "Jumlah (Rp)", text: $amountText)
+                MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
                 FundingSourcePicker(reference: reference, sourceId: $sourceId, pocketId: $pocketId)
                 if let message {
                     Text(message).foregroundStyle(Theme.negative)
@@ -235,7 +235,7 @@ struct ReservationFormView: View {
             message = error.localizedDescription
             // Tanpa kunci idempotensi: jangan kirim ulang bila hasilnya tidak diketahui.
             if (error as? APIError)?.outcomeUnknown != false {
-                message = "Belum pasti tersimpan. Tutup layar ini dan periksa daftar penyisihan."
+                message = String(localized: "Belum pasti tersimpan. Tutup layar ini dan periksa daftar penyisihan.")
                 amountText = ""
                 session.dataChanged()
             }
@@ -268,6 +268,6 @@ struct FundingSourcePicker: View {
 
     private var unallocatedTitle: String {
         let free = accounts.first { $0.id == sourceId }?.unallocated
-        return free.map { "Belum dialokasikan (\(Format.money($0)))" } ?? "Belum dialokasikan"
+        return free.map { String(localized: "Belum dialokasikan (\(Format.money($0)))") } ?? String(localized: "Belum dialokasikan")
     }
 }

@@ -9,13 +9,13 @@ enum DraftKind: String, Decodable, CaseIterable {
 
     var title: String {
         switch self {
-        case .expense: "Pengeluaran"
-        case .income: "Pemasukan"
-        case .transfer: "Transfer"
-        case .debtPayable: "Saya berutang"
-        case .debtReceivable: "Saya meminjamkan"
-        case .debtRepay: "Saya bayar utang"
-        case .debtCollect: "Orang bayar ke saya"
+        case .expense: String(localized: "Pengeluaran")
+        case .income: String(localized: "Pemasukan")
+        case .transfer: String(localized: "Transfer")
+        case .debtPayable: String(localized: "Saya berutang")
+        case .debtReceivable: String(localized: "Saya meminjamkan")
+        case .debtRepay: String(localized: "Saya bayar utang")
+        case .debtCollect: String(localized: "Orang bayar ke saya")
         }
     }
 
@@ -48,12 +48,12 @@ struct TransactionDraft: Identifiable, Equatable {
     var amount: Decimal? { MoneyText.parse(amountText) }
 
     var problem: String? {
-        guard let amount, amount > 0 else { return "Isi nominalnya." }
-        guard let accountId else { return "Pilih rekening." }
-        if kind == .transfer, toAccountId == nil || toAccountId == accountId { return "Pilih rekening tujuan yang berbeda." }
-        if kind.usesCategory, categoryId == nil { return "Pilih kategori." }
-        if kind.isDebt, person.trimmingCharacters(in: .whitespaces).isEmpty { return "Isi nama orangnya." }
-        if !unresolved.isEmpty { return "Periksa bagian yang ditandai." }
+        guard let amount, amount > 0 else { return String(localized: "Isi nominalnya.") }
+        guard let accountId else { return String(localized: "Pilih rekening.") }
+        if kind == .transfer, toAccountId == nil || toAccountId == accountId { return String(localized: "Pilih rekening tujuan yang berbeda.") }
+        if kind.usesCategory, categoryId == nil { return String(localized: "Pilih kategori.") }
+        if kind.isDebt, person.trimmingCharacters(in: .whitespaces).isEmpty { return String(localized: "Isi nama orangnya.") }
+        if !unresolved.isEmpty { return String(localized: "Periksa bagian yang ditandai.") }
         return nil
     }
 
@@ -91,7 +91,7 @@ struct TransactionDraft: Identifiable, Equatable {
         TransactionDraft(
             id: UUID().uuidString.lowercased(), kind: .expense,
             amountText: receipt.total.map { MoneyText.string($0) } ?? "",
-            note: receipt.merchant.map { "Belanja di \($0)" } ?? (receipt.isTransferProof == true ? "Bukti transfer" : ""),
+            note: receipt.merchant.map { String(localized: "Belanja di \($0)") } ?? (receipt.isTransferProof == true ? String(localized: "Bukti transfer") : ""),
             categoryId: SmartParser.shared.categoryID(named: receipt.categoryName, kind: "expense", in: reference.categories),
             accountId: reference.accounts.first(where: \.active)?.id, person: "",
             date: receipt.date ?? now,

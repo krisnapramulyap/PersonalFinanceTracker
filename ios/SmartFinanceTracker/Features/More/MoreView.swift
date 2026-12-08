@@ -11,6 +11,7 @@ struct MoreView: View {
     @State private var reminderMessage: String?
     @State private var tracking = TrackingState()
     @AppStorage(Appearance.key) private var appearance = Appearance.system
+    @State private var language = AppLanguage.selected()
     @AppStorage(WidgetStore.optInKey) private var widgetShowsAmounts = false
 
     var body: some View {
@@ -52,6 +53,16 @@ struct MoreView: View {
                     if tracking.shows("assistant") { NavigationLink("Asisten keuangan") { AssistantView() } }
                     NavigationLink("AI (Gemini)") { AISettingsView() }
                 }
+                Section {
+                    Picker("Bahasa", selection: $language) {
+                        ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
+                    }
+                    .onChange(of: language) { AppLanguage.select(language) }
+                } footer: {
+                    if language != AppLanguage.current {
+                        Text("Tutup aplikasi lalu buka lagi untuk mengganti bahasa.")
+                    }
+                }
                 Section("Tampilan") {
                     NavigationLink("Mode pelacakan") { TrackingView() }
                     Picker("Mode", selection: $appearance) {
@@ -92,9 +103,9 @@ struct MoreView: View {
     }
 
     private var syncStatus: String {
-        if session.isSyncing { return "Menyinkronkan…" }
-        guard let date = session.lastSyncedAt else { return "Belum" }
-        return date.formatted(date: .omitted, time: .shortened)
+        if session.isSyncing { return String(localized: "Menyinkronkan…") }
+        guard let date = session.lastSyncedAt else { return String(localized: "Belum") }
+        return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(Format.dateLocale))
     }
 
     private func setReminders(_ value: Bool) async {
@@ -102,7 +113,7 @@ struct MoreView: View {
         if value {
             let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
             guard granted else {
-                reminderMessage = "Notifikasi belum diizinkan. Aktifkan di Pengaturan iPhone."
+                reminderMessage = String(localized: "Notifikasi belum diizinkan. Aktifkan di Pengaturan iPhone.")
                 return
             }
             reminds = true

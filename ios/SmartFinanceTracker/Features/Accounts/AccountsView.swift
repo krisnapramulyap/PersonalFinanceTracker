@@ -18,10 +18,10 @@ struct AccountsView: View {
                         Text("Belum ada rekening. Tekan + di kanan atas.").foregroundStyle(Theme.textSecondary)
                     }
                     let active = accounts.filter(\.active)
-                    section("Saldo likuid", active.filter(\.isLiquid))
-                    section("Kartu kredit", active.filter { $0.type == "credit" })
-                    section("Investasi (modal)", active.filter { $0.type == "investment" })
-                    section("Nonaktif", accounts.filter { !$0.active }, showsTotal: false)
+                    section(String(localized: "Saldo likuid"), active.filter(\.isLiquid))
+                    section(String(localized: "Kartu kredit"), active.filter { $0.type == "credit" })
+                    section(String(localized: "Investasi (modal)"), active.filter { $0.type == "investment" })
+                    section(String(localized: "Nonaktif"), accounts.filter { !$0.active }, showsTotal: false)
                 } else if message == nil {
                     ProgressView()
                 }
@@ -79,7 +79,7 @@ struct AccountsView: View {
         guard let pockets = account.pocketsTotal, pockets > 0, let free = account.unallocated else {
             return account.typeTitle
         }
-        return "\(account.typeTitle) · belum dialokasikan \(Format.money(free))"
+        return String(localized: "\(account.typeTitle) · belum dialokasikan \(Format.money(free))")
     }
 
     private func load() async {

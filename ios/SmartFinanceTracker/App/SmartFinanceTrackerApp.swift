@@ -2,6 +2,14 @@ import Network
 import SwiftUI
 
 @main
+enum Launcher {
+    static func main() {
+        // Sebelum UI dibuat, agar berlaku sejak pembukaan pertama.
+        AppLanguage.applyDefault()
+        SmartFinanceTrackerApp.main()
+    }
+}
+
 struct SmartFinanceTrackerApp: App {
     @State private var session = Session(mirror: SyncStore.standard(), inbox: SharedInbox.shared,
                                  widget: WidgetStore.shared)

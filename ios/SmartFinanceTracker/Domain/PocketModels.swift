@@ -25,15 +25,15 @@ struct PocketMovement: Decodable, Identifiable {
 
     var title: String {
         switch movementType {
-        case "allocate": description == "auto:schedule" ? "Alokasi otomatis" : "Alokasi masuk"
-        case "deallocate": "Alokasi dikurangi"
-        case "transfer_in": "Pindahan masuk"
-        case "transfer_out": "Pindah keluar"
-        case "spend": "Belanja"
-        case "refund": "Dikembalikan"
-        case "reserve": "Disisihkan untuk kartu"
-        case "unreserve": "Penyisihan dilepas"
-        default: "Penyesuaian"
+        case "allocate": description == "auto:schedule" ? String(localized: "Alokasi otomatis") : String(localized: "Alokasi masuk")
+        case "deallocate": String(localized: "Alokasi dikurangi")
+        case "transfer_in": String(localized: "Pindahan masuk")
+        case "transfer_out": String(localized: "Pindah keluar")
+        case "spend": String(localized: "Belanja")
+        case "refund": String(localized: "Dikembalikan")
+        case "reserve": String(localized: "Disisihkan untuk kartu")
+        case "unreserve": String(localized: "Penyisihan dilepas")
+        default: String(localized: "Penyesuaian")
         }
     }
 }
@@ -112,9 +112,9 @@ enum AllocMethod {
 
     static func title(_ method: String) -> String {
         switch method {
-        case "direct": "Langsung dari Pocket"
-        case "unallocated": "Gunakan saldo belum dialokasikan"
-        default: "Atur alokasi manual"
+        case "direct": String(localized: "Langsung dari Pocket")
+        case "unallocated": String(localized: "Gunakan saldo belum dialokasikan")
+        default: String(localized: "Atur alokasi manual")
         }
     }
 }
@@ -128,11 +128,11 @@ struct AllocationDraft: Equatable {
     func problem(amount: Decimal, unallocated: Decimal, pockets: [Pocket]) -> String? {
         switch method {
         case "direct":
-            guard let pocket = pockets.first(where: { $0.id == pocketId }) else { return "Pilih Pocket sumber." }
-            return pocket.balance < amount ? "Saldo Pocket tidak cukup (sisa \(Format.money(pocket.balance)))." : nil
+            guard let pocket = pockets.first(where: { $0.id == pocketId }) else { return String(localized: "Pilih Pocket sumber.") }
+            return pocket.balance < amount ? String(localized: "Saldo Pocket tidak cukup (sisa \(Format.money(pocket.balance))).") : nil
         case "unallocated":
             return amount > max(unallocated, 0) && !overdraw
-                ? "Saldo belum dialokasikan hanya \(Format.money(max(unallocated, 0)))." : nil
+                ? String(localized: "Saldo belum dialokasikan hanya \(Format.money(max(unallocated, 0))).") : nil
         default:
             return nil
         }

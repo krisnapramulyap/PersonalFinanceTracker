@@ -77,9 +77,9 @@ struct PocketDetailView: View {
     }
 
     private func status(of schedule: PocketSchedule) -> String {
-        if !schedule.isActive { return "Dijeda" }
-        let next = "Berikutnya \(Format.day(isoDay: schedule.nextRunDate))"
-        return schedule.lastStatus == "waiting" ? "Menunggu dana cukup" : next
+        if !schedule.isActive { return String(localized: "Dijeda") }
+        let next = String(localized: "Berikutnya \(Format.day(isoDay: schedule.nextRunDate))")
+        return schedule.lastStatus == "waiting" ? String(localized: "Menunggu dana cukup") : next
     }
 
     private func load() async {
@@ -124,9 +124,9 @@ struct PocketAmountView: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .add: "Tambah alokasi"
-            case .reduce: "Kurangi alokasi"
-            case .move: "Pindahkan alokasi"
+            case .add: String(localized: "Tambah alokasi")
+            case .reduce: String(localized: "Kurangi alokasi")
+            case .move: String(localized: "Pindahkan alokasi")
             }
         }
     }
@@ -150,7 +150,7 @@ struct PocketAmountView: View {
     var body: some View {
         NavigationStack {
             Form {
-                MoneyField(title: "Jumlah (Rp)", text: $amountText)
+                MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
                 if action == .move {
                     Picker("Ke Pocket", selection: $targetId) {
                         Text("Pilih").tag("")
@@ -197,7 +197,7 @@ struct PocketAmountView: View {
             // Server tidak menerima kunci idempotensi di sini: muat ulang agar saldo terbaru terlihat sebelum mencoba lagi.
             message = error.localizedDescription
             if (error as? APIError)?.outcomeUnknown != false {
-                message = "Belum pasti tersimpan. Tutup layar ini dan periksa saldo Pocket sebelum mencoba lagi."
+                message = String(localized: "Belum pasti tersimpan. Tutup layar ini dan periksa saldo Pocket sebelum mencoba lagi.")
                 session.dataChanged()
                 isBusy = true
                 amountText = ""
@@ -221,7 +221,7 @@ struct ScheduleFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                MoneyField(title: "Jumlah per jadwal (Rp)", text: $amountText)
+                MoneyField(title: String(localized: "Jumlah per jadwal (Rp)"), text: $amountText)
                 Picker("Periode", selection: $period) {
                     Text("Mingguan").tag("weekly")
                     Text("Bulanan").tag("monthly")

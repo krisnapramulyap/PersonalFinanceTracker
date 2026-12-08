@@ -16,7 +16,7 @@ struct DevicesView: View {
                 Section {
                     ForEach(devices) { device in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(device.title + (device.current ? " · perangkat ini" : ""))
+                            Text(device.title + (device.current ? String(localized: " · perangkat ini") : ""))
                             Text("Terakhir aktif \(Format.day(device.lastUsedAt))")
                                 .font(.caption)
                                 .foregroundStyle(Theme.textSecondary)

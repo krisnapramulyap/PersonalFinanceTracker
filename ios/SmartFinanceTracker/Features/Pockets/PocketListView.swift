@@ -122,9 +122,9 @@ struct PocketFormView: View {
         NavigationStack {
             Form {
                 TextField("Nama Pocket", text: $name)
-                MoneyField(title: "Target (opsional)", text: $targetText)
+                MoneyField(title: String(localized: "Target (opsional)"), text: $targetText)
                 if pocket == nil {
-                    MoneyField(title: "Alokasi awal (opsional)", text: $initialText)
+                    MoneyField(title: String(localized: "Alokasi awal (opsional)"), text: $initialText)
                 }
                 if let message {
                     Text(message).foregroundStyle(Theme.negative)

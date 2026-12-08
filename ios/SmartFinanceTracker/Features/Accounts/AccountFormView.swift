@@ -19,7 +19,7 @@ struct AccountFormView: View {
                     ForEach(Account.types, id: \.self) { Text(Account.title(of: $0)).tag($0) }
                 }
                 if account == nil {
-                    MoneyField(title: "Saldo awal (opsional)", text: $initialText)
+                    MoneyField(title: String(localized: "Saldo awal (opsional)"), text: $initialText)
                 }
                 if let message {
                     Text(message).foregroundStyle(Theme.negative)
@@ -81,7 +81,7 @@ struct AdjustBalanceView: View {
             Form {
                 Section {
                     LabeledContent("Saldo di aplikasi", value: Format.money(account.balance))
-                    MoneyField(title: "Saldo sebenarnya", text: $actualText)
+                    MoneyField(title: String(localized: "Saldo sebenarnya"), text: $actualText)
                     if let difference, difference != 0 {
                         LabeledContent("Selisih", value: (difference > 0 ? "+" : "−") + Format.money(abs(difference)))
                     }
@@ -117,7 +117,7 @@ struct AdjustBalanceView: View {
             if try await session.adjustBalance(of: account, to: actual) {
                 dismiss()
             } else {
-                message = "Saldo sudah berubah. Tutup layar ini, periksa saldo terbaru, lalu ulangi."
+                message = String(localized: "Saldo sudah berubah. Tutup layar ini, periksa saldo terbaru, lalu ulangi.")
             }
         } catch {
             message = error.localizedDescription

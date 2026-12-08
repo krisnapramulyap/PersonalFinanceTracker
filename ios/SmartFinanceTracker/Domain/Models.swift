@@ -40,7 +40,7 @@ struct DeviceSession: Decodable, Identifiable {
 
     var title: String {
         if let label, !label.isEmpty { return label }
-        return kind == "web" ? "Peramban web" : "Perangkat"
+        return kind == "web" ? String(localized: "Peramban web") : String(localized: "Perangkat")
     }
 }
 
@@ -74,13 +74,13 @@ struct Account: Decodable, Identifiable, Hashable {
 
     static func title(of type: String) -> String {
         switch type {
-        case "cash": "Tunai"
-        case "bank": "Bank"
-        case "ewallet": "Dompet digital"
-        case "savings": "Tabungan"
-        case "credit": "Kartu kredit"
-        case "investment": "Investasi"
-        default: "Lainnya"
+        case "cash": String(localized: "Tunai")
+        case "bank": String(localized: "Bank")
+        case "ewallet": String(localized: "Dompet digital")
+        case "savings": String(localized: "Tabungan")
+        case "credit": String(localized: "Kartu kredit")
+        case "investment": String(localized: "Investasi")
+        default: String(localized: "Lainnya")
         }
     }
 }
@@ -137,14 +137,14 @@ enum TxKind: String, Decodable {
 
     var title: String {
         switch self {
-        case .income: "Pemasukan"
-        case .expense: "Pengeluaran"
-        case .transferIn: "Transfer masuk"
-        case .transferOut: "Transfer keluar"
-        case .debtIn: "Terima pinjaman"
-        case .debtOut: "Beri pinjaman"
-        case .debtRepay: "Bayar utang"
-        case .debtCollect: "Terima piutang"
+        case .income: String(localized: "Pemasukan")
+        case .expense: String(localized: "Pengeluaran")
+        case .transferIn: String(localized: "Transfer masuk")
+        case .transferOut: String(localized: "Transfer keluar")
+        case .debtIn: String(localized: "Terima pinjaman")
+        case .debtOut: String(localized: "Beri pinjaman")
+        case .debtRepay: String(localized: "Bayar utang")
+        case .debtCollect: String(localized: "Terima piutang")
         }
     }
 
@@ -294,7 +294,7 @@ struct Workspace: Decodable, Identifiable {
     /// Berasal dari akun gabungan lama; anggotanya diatur di web.
     var legacy: Bool? = nil
 
-    var title: String { kind == "personal" ? "Pribadi" : name }
+    var title: String { kind == "personal" ? String(localized: "Pribadi") : name }
     var isOwner: Bool { role == "owner" }
 
     var icon: String {
@@ -345,13 +345,13 @@ enum PermissionArea: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .transactions: "Transaksi"
-        case .accounts: "Rekening, Pocket, investasi"
-        case .budgets: "Anggaran"
-        case .bills: "Tagihan & langganan"
-        case .debts: "Utang & piutang"
-        case .savings: "Tabungan"
-        case .categories: "Kategori"
+        case .transactions: String(localized: "Transaksi")
+        case .accounts: String(localized: "Rekening, Pocket, investasi")
+        case .budgets: String(localized: "Anggaran")
+        case .bills: String(localized: "Tagihan & langganan")
+        case .debts: String(localized: "Utang & piutang")
+        case .savings: String(localized: "Tabungan")
+        case .categories: String(localized: "Kategori")
         }
     }
 }

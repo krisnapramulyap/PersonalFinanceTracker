@@ -42,7 +42,7 @@ struct EmailView: View {
                     DraftReviewView(
                         drafts: [item.transactionDraft(accountId: memory.suggestion(for: item.draft.bank, in: reference.accounts.filter(\.active)))],
                         reference: reference,
-                        note: "Dari notifikasi \(item.draft.bank ?? "bank"). Cocokkan dengan mutasi bila ragu.",
+                        note: String(localized: "Dari notifikasi \(item.draft.bank ?? "bank"). Cocokkan dengan mutasi bila ragu."),
                         onSaved: { memory.remember($0.accountId, for: item.draft.bank) },
                         onFinished: { reviewing = nil })
                     .toolbar {
@@ -74,7 +74,7 @@ struct EmailView: View {
                     AmountRow {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title).foregroundStyle(Color.primary).lineLimit(1)
-                            Text([item.draft.bank, item.date.map { $0.formatted(.dateTime.day().month().locale(Format.locale)) }]
+                            Text([item.draft.bank, item.date.map { $0.formatted(.dateTime.day().month().locale(Format.dateLocale)) }]
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(Theme.textSecondary)
                             if item.draft.uncertain == true {
@@ -103,7 +103,7 @@ struct EmailView: View {
             if status.connected {
                 LabeledContent("Akun", value: status.email ?? "-")
                 if let last = status.lastSyncAt {
-                    LabeledContent("Terakhir diperiksa", value: last.formatted(.relative(presentation: .named).locale(Format.locale)))
+                    LabeledContent("Terakhir diperiksa", value: last.formatted(.relative(presentation: .named).locale(Format.dateLocale)))
                 }
                 if status.needsReconnect {
                     Link("Sambungkan ulang di web", destination: webPage)
@@ -153,7 +153,7 @@ struct EmailView: View {
         await perform {
             let result: AddResult = try await session.call("POST", "inbox", body: AddRequest(text: pasted))
             pasted = ""
-            return result.duplicate ? "Notifikasi ini sudah pernah dimasukkan." : "Masuk ke kotak masuk. Periksa sebelum disimpan."
+            return result.duplicate ? String(localized: "Notifikasi ini sudah pernah dimasukkan.") : String(localized: "Masuk ke kotak masuk. Periksa sebelum disimpan.")
         }
     }
 
@@ -167,7 +167,7 @@ struct EmailView: View {
     private func sync() async {
         await perform {
             let result: SyncResult = try await session.call("POST", "inbox/sync")
-            return result.created == 0 ? "Tidak ada transaksi baru." : "\(result.created) transaksi baru untuk diperiksa."
+            return result.created == 0 ? String(localized: "Tidak ada transaksi baru.") : String(localized: "\(result.created) transaksi baru untuk diperiksa.")
         }
     }
 

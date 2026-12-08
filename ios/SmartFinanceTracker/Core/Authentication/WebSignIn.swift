@@ -12,9 +12,9 @@ struct WebSignIn {
 
         var errorDescription: String? {
             switch self {
-            case .denied: "Izin masuk tidak diberikan."
-            case .invalidCallback: "Jawaban login web tidak sah. Coba lagi."
-            case .rejected: "Server menolak login ini. Coba lagi."
+            case .denied: String(localized: "Izin masuk tidak diberikan.")
+            case .invalidCallback: String(localized: "Jawaban login web tidak sah. Coba lagi.")
+            case .rejected: String(localized: "Server menolak login ini. Coba lagi.")
             }
         }
     }

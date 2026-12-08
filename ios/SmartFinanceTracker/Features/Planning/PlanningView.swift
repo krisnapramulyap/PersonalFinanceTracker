@@ -9,15 +9,15 @@ struct PlanningView: View {
         NavigationStack {
             List {
                 Section {
-                    if tracking.shows("budgets") { link("Anggaran", "chart.pie") { BudgetView() } }
-                    if tracking.shows("savings") { link("Target tabungan", "banknote") { SavingsView() } }
-                    if tracking.shows("debts") { link("Utang & piutang", "person.2") { DebtsView() } }
-                    if tracking.shows("bills") { link("Tagihan", "doc.text") { RecurringView(kind: .bill) } }
-                    if tracking.shows("subscriptions") { link("Langganan", "repeat") { RecurringView(kind: .subscription) } }
-                    if tracking.shows("investments") { link("Investasi", "chart.line.uptrend.xyaxis") { PortfolioView() } }
+                    if tracking.shows("budgets") { link(String(localized: "Anggaran"), "chart.pie") { BudgetView() } }
+                    if tracking.shows("savings") { link(String(localized: "Target tabungan"), "banknote") { SavingsView() } }
+                    if tracking.shows("debts") { link(String(localized: "Utang & piutang"), "person.2") { DebtsView() } }
+                    if tracking.shows("bills") { link(String(localized: "Tagihan"), "doc.text") { RecurringView(kind: .bill) } }
+                    if tracking.shows("subscriptions") { link(String(localized: "Langganan"), "repeat") { RecurringView(kind: .subscription) } }
+                    if tracking.shows("investments") { link(String(localized: "Investasi"), "chart.line.uptrend.xyaxis") { PortfolioView() } }
                 }
                 Section {
-                    if tracking.shows("reports") { link("Laporan", "chart.bar") { ReportView() } }
+                    if tracking.shows("reports") { link(String(localized: "Laporan"), "chart.bar") { ReportView() } }
                     NavigationLink {
                         RemindersView()
                     } label: {

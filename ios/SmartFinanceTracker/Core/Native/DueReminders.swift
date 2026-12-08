@@ -31,9 +31,9 @@ struct DueReminders {
                       fire > now else { continue }
                 var parts = Format.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
                 parts.timeZone = Format.timeZone
-                let when = before == 0 ? "hari ini" : "besok"
-                let body = showsDetails ? "\(due.kind) \(due.name) jatuh tempo \(when)."
-                                        : "Ada kewajiban yang jatuh tempo \(when). Buka aplikasi untuk melihatnya."
+                let when = before == 0 ? String(localized: "hari ini") : String(localized: "besok")
+                let body = showsDetails ? String(localized: "\(due.kind) \(due.name) jatuh tempo \(when).")
+                                        : String(localized: "Ada kewajiban yang jatuh tempo \(when). Buka aplikasi untuk melihatnya.")
                 result.append((fire, Planned(id: "due.\(due.id).\(before)", body: body, fire: parts)))
             }
         }
@@ -70,7 +70,7 @@ struct DueReminders {
         center.removeAllPendingNotificationRequests()
         for item in plan(dues, showsDetails: defaults.bool(forKey: detailsKey)) {
             let content = UNMutableNotificationContent()
-            content.title = "Jatuh tempo"
+            content.title = String(localized: "Jatuh tempo")
             content.body = item.body
             content.sound = .default
             try? await center.add(UNNotificationRequest(
@@ -82,19 +82,19 @@ struct DueReminders {
     @MainActor
     static func load(_ session: Session) async throws -> [Due] {
         var dues: [Due] = []
-        for (path, kind) in [("bills", "Tagihan"), ("subscriptions", "Langganan")] {
+        for (path, kind) in [("bills", String(localized: "Tagihan")), ("subscriptions", String(localized: "Langganan"))] {
             let list: RecurringList = try await session.call("GET", path)
             dues += list.rows.filter(\.isActive).map { Due(id: $0.id, kind: kind, name: $0.name, day: String($0.nextDate.prefix(10))) }
         }
         let debts: DebtList = try await session.call("GET", "debts")
         dues += debts.rows.filter { $0.remainingAmount > 0 }.compactMap { debt in
-            debt.dueDate.map { Due(id: debt.id, kind: debt.isPayable ? "Utang" : "Piutang", name: debt.personName, day: String($0.prefix(10))) }
+            debt.dueDate.map { Due(id: debt.id, kind: debt.isPayable ? String(localized: "Utang") : String(localized: "Piutang"), name: debt.personName, day: String($0.prefix(10))) }
         }
         let reference: ReferenceData = try await session.call("GET", "ref")
         for account in reference.accounts where account.type == "credit" && account.active && account.balance < 0 {
             let response: CardResponse = try await session.call("GET", "accounts/\(account.id)/card")
             if let day = response.card?.dueDay, let next = nextCardDue(day: day) {
-                dues.append(Due(id: account.id, kind: "Kartu kredit", name: account.name, day: next))
+                dues.append(Due(id: account.id, kind: String(localized: "Kartu kredit"), name: account.name, day: next))
             }
         }
         return dues
