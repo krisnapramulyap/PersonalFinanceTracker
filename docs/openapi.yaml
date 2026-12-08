@@ -2546,6 +2546,46 @@ paths:
                 "$ref": "#/components/schemas/Error"
         "401":
           description: "Belum masuk / token tidak valid"
+  "/preferences/tracking":
+    get:
+      tags:
+        - "Lainnya"
+      summary: "GET /api/preferences/tracking"
+      operationId: "get_api_preferences_tracking"
+      parameters: []
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
+    patch:
+      tags:
+        - "Lainnya"
+      summary: "PATCH /api/preferences/tracking"
+      operationId: "patch_api_preferences_tracking"
+      parameters: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
   "/push":
     get:
       tags:

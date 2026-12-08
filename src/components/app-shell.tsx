@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Eye, EyeOff, LogOut, Menu, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui";
@@ -12,7 +12,8 @@ import { SyncProvider } from "@/components/sync-provider";
 import { SmartInput, type InputMode } from "@/components/smart-input";
 import type { TxTab } from "@/components/transaction-modal";
 import { clearAllWorkspaceData } from "@/lib/workspace-clear";
-import { MOBILE_PRIMARY, MORE_GROUPS, NAV_ITEMS } from "@/lib/nav";
+import { MOBILE_PRIMARY, MORE_GROUPS, NAV_ITEMS as ALL_NAV_ITEMS } from "@/lib/nav";
+import { isHrefVisible, visibleModules, type ModuleOverrides, type TrackingMode } from "@/lib/tracking";
 import { api } from "@/lib/api";
 import { QuickAddContext } from "@/components/quick-add";
 import { Tour } from "@/components/tour";
@@ -27,10 +28,13 @@ import { cn } from "@/lib/utils";
 
 export { useQuickAdd } from "@/components/quick-add";
 
-export function AppShell({ userId, accountId, userName, email, aiEnabled, workspace, children }: { userId: string; accountId: string; userName: string; email: string; aiEnabled: boolean; workspace: WorkspaceInfoClient; children: ReactNode }) {
+export function AppShell({ userId, accountId, userName, email, aiEnabled, workspace, tracking, children }: { tracking?: { tracking_mode: TrackingMode; enabled_modules: ModuleOverrides } | null; userId: string; accountId: string; userName: string; email: string; aiEnabled: boolean; workspace: WorkspaceInfoClient; children: ReactNode }) {
   const t = useT();
+  // mode pelacakan hanya menyaring menu; halaman tetap bisa dibuka lewat alamat dan data tidak berubah
+  const mods = useMemo(() => visibleModules(tracking?.tracking_mode ?? "advanced", tracking?.enabled_modules ?? {}), [tracking]);
   const { data: household } = useHousehold();
   const pathname = usePathname();
+  const NAV_ITEMS = useMemo(() => ALL_NAV_ITEMS.filter((i) => isHrefVisible(i.href, mods) || pathname === i.href || pathname.startsWith(i.href + "/")), [mods, pathname]);
   const router = useRouter();
   const [addMode, setAddMode] = useState<InputMode>(null);
   const [addTab, setAddTab] = useState<TxTab>("expense");
@@ -200,7 +204,7 @@ export function AppShell({ userId, accountId, userName, email, aiEnabled, worksp
 
         <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title={t("nav.menu")}>
           <div className="space-y-4" data-testid="more-menu">
-            {MORE_GROUPS.map((g) => (
+            {MORE_GROUPS.filter((g) => g.hrefs.some((h) => NAV_ITEMS.some((i) => i.href === h))).map((g) => (
               <section key={g.title} aria-label={t(g.title)}>
                 <h3 className="px-1 pb-1 text-xs font-medium uppercase tracking-wide text-slate-500">{t(g.title)}</h3>
                 <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
@@ -234,7 +238,7 @@ export function AppShell({ userId, accountId, userName, email, aiEnabled, worksp
   );
 }
 
-function BottomLink({ item, active }: { item: (typeof NAV_ITEMS)[number]; active: boolean }) {
+function BottomLink({ item, active }: { item: (typeof ALL_NAV_ITEMS)[number]; active: boolean }) {
   const t = useT();
   return (
     <Link

@@ -14,6 +14,8 @@ import { CategoryDonut, IncomeExpenseBar } from "@/components/lazy-charts";
 import { useDataChanged } from "@/lib/events";
 import { formatCompact, formatDayLabel, formatMonthLabel, formatRupiah } from "@/lib/format";
 import { usePeriodCfg } from "@/lib/period-prefs";
+import { useTracking } from "@/lib/tracking-client";
+import { resolveWidgets, type WidgetId } from "@/lib/tracking";
 import { deviceTimeZone, getRange, periodLabelKey, toDateInput, type PeriodKey } from "@/lib/periods";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
@@ -100,6 +102,7 @@ export function DashboardView() {
 
 function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw: NetWorth | null; periodLabel: string; onAdd: () => void }) {
   const t = useT();
+  const tracking = useTracking();
   const isEmpty = data.recent.length === 0 && data.total_balance === 0;
   const series = useMemo(
     () => data.series.map((s) => ({
@@ -111,50 +114,40 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
   const monthly = useMemo(() => data.monthly.map((m) => ({ ...m, label: formatMonthLabel(m.month, false) })), [data]);
   const catTotal = data.by_category.reduce((s, c) => s + Number(c.total), 0);
 
-  return (
-    <>
-      {/* Kekayaan bersih: angka utama. Pocket dan tabungan tidak ditambahkan (dananya sudah ada di saldo rekening). */}
+  if (tracking === undefined) return <DashboardSkeleton />; // tunggu tata letak agar tidak berkedip dari urutan bawaan
+
+  const blocks: Record<WidgetId, React.ReactNode> = {
+    networth: (
       <section className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900" data-testid="net-worth">
-        <p className="text-sm text-slate-500">{t("dash.netWorth")}</p>
-        <p className="tabular mt-1 text-3xl font-semibold tracking-tight sm:text-4xl"><Money value={nw ? nw.net_worth : data.total_balance} /></p>
-        {nw && (
-          <p className="tabular mt-1 text-sm text-slate-500">
-            {t("dash.assets")} {formatRupiah(nw.assets.total)} · {t("dash.liabilities")} {formatRupiah(nw.liabilities.total)}
-          </p>
-        )}
-        <dl className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-3">
-          <Flow icon={ArrowDownLeft} label={t("common.income")} value={`+${formatRupiah(data.income)}`} tone="income" />
-          <Flow icon={ArrowUpRight} label={t("common.expense")} value={`−${formatRupiah(data.expense)}`} tone="expense" />
-          <Flow icon={Scale} label={t("dash.net", { period: periodLabel }).replace(/:$/, "")} value={`${data.net >= 0 ? "+" : "−"}${formatRupiah(Math.abs(data.net))}`} />
-        </dl>
-      </section>
-
-      {isEmpty && (
-        <Card>
-          <EmptyState
-            icon={<Wallet className="h-6 w-6" />}
-            title={t("dash.empty")}
-            description={t("dash.emptyDesc")}
-            action={<Button onClick={onAdd}>{t("dash.emptyAction")}</Button>}
-          />
-        </Card>
-      )}
-
-      {/* Posisi keuangan: daftar bergaris, bukan deretan kartu */}
+          <p className="text-sm text-slate-500">{t("dash.netWorth")}</p>
+          <p className="tabular mt-1 text-3xl font-semibold tracking-tight sm:text-4xl"><Money value={nw ? nw.net_worth : data.total_balance} /></p>
+          {nw && (
+            <p className="tabular mt-1 text-sm text-slate-500">
+              {t("dash.assets")} {formatRupiah(nw.assets.total)} · {t("dash.liabilities")} {formatRupiah(nw.liabilities.total)}
+            </p>
+          )}
+          <dl className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-3">
+            <Flow icon={ArrowDownLeft} label={t("common.income")} value={`+${formatRupiah(data.income)}`} tone="income" />
+            <Flow icon={ArrowUpRight} label={t("common.expense")} value={`−${formatRupiah(data.expense)}`} tone="expense" />
+            <Flow icon={Scale} label={t("dash.net", { period: periodLabel }).replace(/:$/, "")} value={`${data.net >= 0 ? "+" : "−"}${formatRupiah(Math.abs(data.net))}`} />
+          </dl>
+        </section>
+    ),
+    position: (
       <section className="rounded-2xl border border-slate-200/70 bg-white px-5 dark:border-slate-800 dark:bg-slate-900" aria-label={t("dash.position")}>
-        <h2 className="pt-4 text-sm font-semibold">{t("dash.position")}</h2>
-        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-          <Row icon={Wallet} label={t("dash.balance")} value={formatRupiah(data.total_balance)} href="/rekening" />
-          <Row icon={Scale} label={t("dash.receivable")} value={formatRupiah(data.debt_receivable)} tone="income" href="/utang-piutang" />
-          <Row icon={HandCoins} label={t("dash.debt")} value={formatRupiah(data.debt_payable)} tone="expense" href="/utang-piutang" />
-          <Row icon={PiggyBank} label={t("dash.saved")} value={formatRupiah(data.savings_total)} href="/tabungan" note={t("dash.savedNote")} />
-          <Row icon={Receipt} label={t("dash.unpaid")} value={formatRupiah(data.unpaid_bills)} tone="warning" href="/tagihan"
-            note={data.unpaid_bills_count ? t("dash.unpaidSub", { n: data.unpaid_bills_count }) : t("dash.none")} />
-        </ul>
-      </section>
-
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
+          <h2 className="pt-4 text-sm font-semibold">{t("dash.position")}</h2>
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <Row icon={Wallet} label={t("dash.balance")} value={formatRupiah(data.total_balance)} href="/rekening" />
+            <Row icon={Scale} label={t("dash.receivable")} value={formatRupiah(data.debt_receivable)} tone="income" href="/utang-piutang" />
+            <Row icon={HandCoins} label={t("dash.debt")} value={formatRupiah(data.debt_payable)} tone="expense" href="/utang-piutang" />
+            <Row icon={PiggyBank} label={t("dash.saved")} value={formatRupiah(data.savings_total)} href="/tabungan" note={t("dash.savedNote")} />
+            <Row icon={Receipt} label={t("dash.unpaid")} value={formatRupiah(data.unpaid_bills)} tone="warning" href="/tagihan"
+              note={data.unpaid_bills_count ? t("dash.unpaidSub", { n: data.unpaid_bills_count }) : t("dash.none")} />
+          </ul>
+        </section>
+    ),
+    cashflow: (
+        <Card className="h-full">
           <CardTitle>{t("dash.chart")}</CardTitle>
           {series.length === 0 ? (
             <EmptyState icon={<CalendarClock className="h-5 w-5" />} title={t("dash.noTxPeriod")} />
@@ -164,8 +157,9 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
             </div>
           )}
         </Card>
-
-        <Card className="lg:col-span-2">
+    ),
+    by_category: (
+        <Card className="h-full">
           <CardTitle>{t("dash.byCat")}</CardTitle>
           {data.by_category.length === 0 ? (
             <EmptyState icon={<Receipt className="h-5 w-5" />} title={t("dash.noExpense")} />
@@ -191,17 +185,17 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
             </>
           )}
         </Card>
-      </section>
-
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
+    ),
+    monthly: (
+        <Card className="h-full">
           <CardTitle>{t("dash.compare")}</CardTitle>
           <div className="h-52">
             <IncomeExpenseBar data={monthly} incomeName={t("common.income")} expenseName={t("common.expense")} barSize={18} />
           </div>
         </Card>
-
-        <Card>
+    ),
+    recent: (
+        <Card className="h-full">
           <CardTitle action={<Link href="/transaksi" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-400">{t("dash.viewAll")}</Link>}>
             {t("dash.recent")}
           </CardTitle>
@@ -213,7 +207,27 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
             </ul>
           )}
         </Card>
-      </section>
+    ),
+  };
+  const SPAN: Record<WidgetId, string> = { networth: "lg:col-span-10", position: "lg:col-span-10", cashflow: "lg:col-span-6", by_category: "lg:col-span-4", monthly: "lg:col-span-5", recent: "lg:col-span-5" };
+  const shown = resolveWidgets(tracking?.tracking_mode ?? "advanced", tracking?.dashboard_widgets).filter((w) => w.visible);
+
+  return (
+    <>
+      {isEmpty && (
+        <Card>
+          <EmptyState
+            icon={<Wallet className="h-6 w-6" />}
+            title={t("dash.empty")}
+            description={t("dash.emptyDesc")}
+            action={<Button onClick={onAdd}>{t("dash.emptyAction")}</Button>}
+          />
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-10" data-testid="dash-widgets">
+        {shown.map((w) => <div key={w.id} data-widget={w.id} className={cn("min-w-0", SPAN[w.id])}>{blocks[w.id]}</div>)}
+      </div>
     </>
   );
 }

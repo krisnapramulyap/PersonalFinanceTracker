@@ -15,7 +15,7 @@ Auth email+sandi, Google, reset sandi, sesi + refresh token berotasi, daftar/cab
 - **Periode keuangan**: tidak ada periode gajian/kustom di server (hanya parser teks mengenal "gajian").
 
 ## Belum ada
-Mode pelacakan (Simple/Standard/Advanced), dasbor widget, mesin aturan transaksi, rollover anggaran, split bill, bot WhatsApp/Telegram, NFC e-money, penyimpanan objek tahan lama untuk lampiran (saat ini tabel `attachment_data` di DB), harga pasar otomatis, Sign in with Apple, `GET /accounts` (daftar rekening lewat dashboard/sync), skema respons rinci per endpoint.
+mesin aturan transaksi, rollover anggaran, split bill, bot WhatsApp/Telegram, NFC e-money, penyimpanan objek tahan lama untuk lampiran (saat ini tabel `attachment_data` di DB), harga pasar otomatis, Sign in with Apple, `GET /accounts` (daftar rekening lewat dashboard/sync), skema respons rinci per endpoint.
 
 ## Kesenjangan kontrak API (terhadap WEB_MASTER_PROMPT §2)
 | Spek | Kini | Keputusan |
@@ -33,3 +33,6 @@ Baik: RLS + `app_user`, cek origin (CSRF), SameSite cookie, batas percobaan masu
 
 ## Migrasi
 Seluruh pekerjaan berikutnya aditif; tanpa migrasi destruktif. Space granular memerlukan migrasi baru → menunggu persetujuan eksplisit sesuai aturan proyek.
+
+## Pembaruan
+- Mode pelacakan + modul manual + widget dasbor: selesai (migrasi 0031). Mode hanya menyaring menu dan widget; data/rute tidak berubah.

@@ -6,3 +6,4 @@
 - Migrasi 0030: periode anggaran gajian + rollover (`/api/budgets/period`, `budget_progress_window`), UI di Anggaran, ikut cadangan. Tes: tahap35 (SQL), tahap61 (e2e).
 - Periode gajian kini dipakai Dashboard, Transaksi, Laporan, dan cuplikan offline (`usePeriodCfg`, `financialRange`); tes: periods.test.ts, e2e tahap62.
 - Insight dan konteks Asisten AI memakai periode keuangan pengguna (`budget-period.ts`, `insights-data.ts`); e2e tahap63.
+- Migrasi 0031: mode pelacakan, modul manual, tata letak dasbor (`/api/preferences/tracking`, halaman Pengaturan → Mode pelacakan & dasbor); ikut cadangan. Tes: tracking.test.ts, tahap36 (SQL), tahap64 (e2e).
