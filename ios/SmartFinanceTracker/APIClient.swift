@@ -100,7 +100,9 @@ struct APIClient {
         let response: URLResponse
         do {
             (data, response) = try await Self.session.data(for: request)
-        } catch let error as URLError where error.code != .cancelled {
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
+        } catch let error as URLError {
             throw APIError.network(error.localizedDescription)
         }
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw APIError.invalidResponse }

@@ -135,4 +135,25 @@ struct BudgetRequest: Encodable {
     let amount: Decimal
 }
 
+struct Workspace: Decodable, Identifiable {
+    let id: String
+    let name: String
+    let kind: String
+
+    var title: String { kind == "personal" ? "Pribadi" : name }
+
+    var icon: String {
+        switch kind {
+        case "shared": "person.2"
+        case "business": "briefcase"
+        default: "person"
+        }
+    }
+}
+
+struct WorkspaceState: Decodable {
+    let active: Workspace
+    let list: [Workspace]
+}
+
 struct OKResponse: Decodable {}

@@ -7,6 +7,11 @@ const routes = {
   "GET /api/v1/transactions": { rows: [tx("t1", "2026-12-07T02:30:00.000Z"), tx("t2", "2026-12-07T09:30:00+07:00")], total: 2 },
   "GET /api/v1/dashboard": { total_balance: 100, income: 0, expense: 25000, by_category: [{ id: null, name: "Tanpa Kategori", total: 25000 }], recent: [tx("t1", "2026-12-07T02:30:00.123456+00:00")] },
   "GET /api/v1/net-worth": { net_worth: -5 },
+  "GET /api/v1/workspaces": {
+    active: { id: "w1", name: "Uji", kind: "personal", role: "owner", ownerName: "Uji", permissions: {}, legacy: false },
+    list: [{ id: "w1", name: "Uji", kind: "personal" }, { id: "w2", name: "Keluarga", kind: "shared" }],
+    invitations: [],
+  },
   "GET /api/v1/budgets": { total_budget: 1000, total_spent: 0, budgets: [{ id: "b1", category_id: "c1", name: "Makanan", amount: 1000, spent: 0 }] },
 };
 

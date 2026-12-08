@@ -9,6 +9,7 @@ struct SmartFinanceTrackerApp: App {
             Group {
                 if session.isSignedIn {
                     MainTabView()
+                        .id(session.workspaceVersion)
                 } else {
                     LoginView()
                 }

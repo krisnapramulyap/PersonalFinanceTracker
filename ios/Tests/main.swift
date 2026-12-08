@@ -25,6 +25,9 @@ check(login.user.name == "Uji", "login dan token")
 let ref: ReferenceData = try await client.send("GET", "ref")
 check(ref.accounts[0].balance == Decimal(string: "1500000.25"), "uang terbaca sebagai Decimal")
 
+let spaces: WorkspaceState = try await client.send("GET", "workspaces")
+check(spaces.active.title == "Pribadi" && spaces.list[1].title == "Keluarga", "daftar ruang")
+
 let page: TransactionPage = try await client.send("GET", "transactions")
 check(page.rows.count == 2 && page.rows[0].accountName == "BCA", "daftar transaksi (tanggal dengan/ tanpa pecahan detik)")
 

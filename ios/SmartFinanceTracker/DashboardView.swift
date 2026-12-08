@@ -5,6 +5,7 @@ struct DashboardView: View {
     @Environment(Session.self) private var session
     @State private var dashboard: Dashboard?
     @State private var netWorth: NetWorth?
+    @State private var workspaces: WorkspaceState?
     @State private var message: String?
 
     var body: some View {
@@ -49,6 +50,9 @@ struct DashboardView: View {
                 }
             }
             .navigationTitle("Dasbor")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { WorkspaceMenu(state: workspaces) }
+            }
             .refreshable { await load() }
             .task(id: session.dataVersion) { await load() }
         }
@@ -65,6 +69,7 @@ struct DashboardView: View {
                 "tz": Format.timeZone.identifier,
             ])
             netWorth = try await session.call("GET", "net-worth")
+            workspaces = try await session.call("GET", "workspaces")
             message = nil
         } catch is CancellationError {
         } catch {

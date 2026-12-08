@@ -10,6 +10,8 @@ final class Session {
     private(set) var serverAddress = UserDefaults.standard.string(forKey: Session.serverKey) ?? ""
     /// Dinaikkan setiap kali data berubah agar layar lain memuat ulang.
     private(set) var dataVersion = 0
+    /// Dinaikkan saat ruang keuangan diganti agar semua layar dibuat ulang tanpa sisa data ruang lama.
+    private(set) var workspaceVersion = 0
     var notice: String?
 
     var isSignedIn: Bool { token != nil && APIClient.normalizedServer(serverAddress) != nil }
@@ -47,6 +49,12 @@ final class Session {
             }
             throw error
         }
+    }
+
+    func switchWorkspace(to id: String) async throws {
+        struct Target: Encodable { let id: String }
+        let _: OKResponse = try await call("POST", "workspaces/switch", body: Target(id: id))
+        workspaceVersion += 1
     }
 
     func dataChanged() {
