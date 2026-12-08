@@ -1,4 +1,7 @@
-# Arsitektur iOS (usulan)
+# Arsitektur iOS
+
+Diagram menunjukkan **tujuan**; lapisan repository, ViewModel, dan SwiftData belum ada (lihat
+[V2_PHASE0](V2_PHASE0.md)). Offline: [OFFLINE_SYNC](OFFLINE_SYNC.md).
 
 ## Prinsip
 Satu backend, satu sumber kebenaran. iOS hanya bicara ke API HTTPS; tidak pernah ke database.
@@ -28,12 +31,6 @@ dan pratinjau (mis. sisa alokasi Pocket); server tetap penentu.
 - Uang: `Decimal`, tidak pernah `Double`.
 - Zona waktu `Asia/Jakarta`, format IDR.
 - Tes: XCTest untuk model, sesi, kunci aplikasi; repository dan antrean menyusul.
-
-## Sinkronisasi (Phase 9)
-- Tarik: `GET /sync?since=` per ruang; terapkan upsert & tombstone; ulang selama `has_more`.
-- Nomor urut diberikan saat tulis, bukan saat commit: mundurkan cursor sedikit saat menarik ulang.
-- Kirim: antrean lokal dengan `client_ref` tetap; ubah/hapus memakai `if_version`; 409 ditampilkan ke pengguna.
-- Ganti ruang atau keluar akun: cache dipisah per ruang dan dihapus saat keluar.
 
 ## Desain UI/UX
 - Gaya editorial tenang: angka besar sebagai hierarki, daftar datar, sedikit kartu, tanpa gradasi dekoratif.

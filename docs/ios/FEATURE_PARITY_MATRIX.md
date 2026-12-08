@@ -9,10 +9,10 @@ pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo; produksi ma
 
 | Fitur | API | iOS | Uji | Yang kurang di iOS |
 |-------|-----|-----|-----|--------------------|
-| Masuk, sesi, Face ID | ✅ | ◐ | U S | Google/PKCE, daftar, lupa sandi, hapus akun (✗ API) |
+| Masuk, sesi, Face ID | ✅ | ◐ | U S | daftar, hapus akun (✗ API); login web belum diuji dengan Google asli |
 | Space & Space bersama | ✅ | ◐ | U | hanya berpindah |
 | Mode pelacakan | ✗ | ✗ | — | |
-| Ringkasan | ✅ | ◐ | S | modul bisa diatur, pilih periode, sembunyikan saldo |
+| Ringkasan | ✅ | ◐ | S | modul bisa diatur, pilih periode |
 | Transaksi (catat, ubah, hapus, cari, filter, lampiran, refund) | ✅ | ✅ | U S | duplikat |
 | Tag, pecah transaksi | ✗ | ✗ | — | |
 | Rekening & penyesuaian saldo | ✅ | ◐ | U S | riwayat penyesuaian |
@@ -41,4 +41,5 @@ pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo; produksi ma
 | Notifikasi | ◐ | ◐ | U | anggaran, tabungan, push |
 | Widget, tautan dalam, iPad | — | ✗ | — | |
 | Pintasan/Siri | — | ◐ | U | belum dicoba lewat Siri |
+| Tampilan terang/gelap, sembunyikan saldo, haptik | — | ✅ | U S | haptik belum dirasakan di perangkat |
 | Bahasa Inggris | — | ✗ | — | aturan proyek meminta Indonesia + Inggris |

@@ -1,6 +1,6 @@
 # Smart Finance Tracker — iOS
 
-Klien SwiftUI (iOS 17+) untuk API `/api/v1`. Kontrak: `docs/ios/API_CONTRACT.md`; rencana & progres di `docs/ios/`.
+Klien SwiftUI (iOS 17+) untuk API `/api/v1`. Kontrak: `docs/ios/API_INTEGRATION.md`; rencana & progres di `docs/ios/`.
 
 Buka `SmartFinanceTracker.xcodeproj`, pilih simulator atau iPhone, lalu Run.
 Masuk dengan akun yang sudah ada. Aplikasi selalu memakai server produksi (Vercel).

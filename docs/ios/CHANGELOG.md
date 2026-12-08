@@ -1,0 +1,17 @@
+# Catatan perubahan iOS
+
+## Belum dirilis
+Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
+
+### 8 Desember 2026 — fondasi V2.0
+- Masuk lewat web (OAuth 2.0 + PKCE), termasuk Google; tombol muncul hanya bila server mendukung.
+- Tautan lupa kata sandi.
+- Permintaan baca dicoba ulang sekali saat koneksi terputus; pesan galat jaringan berbahasa Indonesia.
+- Pilihan tampilan (sistem/terang/gelap), sembunyikan saldo, haptik saat data tersimpan.
+- Dokumen Phase 0 V2.0.
+
+### Sebelumnya
+- Rekening, transaksi, transfer, kategori, lampiran, refund (#80 dan sebelumnya).
+- Pocket, kartu kredit, perencanaan, laporan, input pintar, Gemini BYOK, kotak masuk bank (s.d. #81).
+- Investasi (#82).
+- Antrean offline, Pintasan, pengingat jatuh tempo, privacy manifest (#83).
