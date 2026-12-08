@@ -32,13 +32,15 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
   **panggilan Gemini asli**, menyimpan draf struk.
 - `node --experimental-strip-types --test src/server/ai-vault.test.ts src/lib/nlp/ios-bundle.test.ts`: 6/6 lulus.
 - Phase 7 dicoba di Simulator: daftar kotak tinjau dan menyimpan satu transaksi dari email tiruan.
-  Typecheck dan tes unit server 201 lulus di Mac ini; `tahap29.sql` dan `e2e/tahap54.cjs` **belum dijalankan**
-  (tidak ada Postgres lokal).
+  Typecheck dan tes unit server 201 lulus di Mac ini. CI branch (run 47981822962, tanpa deploy): tes database dan e2e
+  lulus, termasuk `tahap29.sql` dan `e2e/tahap54.cjs`; `e2e` tahap 28 sempat gagal sekali lalu lulus saat diulang.
 - Belum diuji: izin Google (layar sambung), email bank asli, abaikan, putuskan.
 - **Belum diuji terhadap backend asli**: semua fitur Phase 2–7, refresh token, daftar/cabut sesi.
 - Tes web/database tidak dijalankan di Mac ini.
 
 ## Masalah diketahui
+- `main` sudah punya kotak masuk email (tempel manual, `inbox_items`, migrasi 0025–0028) yang tumpang tindih dengan
+  Phase 7 di branch ini. Gabungkan `main` dan sambungkan Gmail ke kotak masuk itu sebelum merge.
 - Tambah/pindah alokasi Pocket dan penyisihan tidak punya kunci idempotensi di server; bila jaringan putus,
   iOS meminta memeriksa saldo dulu, bukan mengirim ulang.
 - Hal yang sama untuk membuat target tabungan, tagihan, dan langganan baru: iOS meminta memeriksa daftar dulu.
