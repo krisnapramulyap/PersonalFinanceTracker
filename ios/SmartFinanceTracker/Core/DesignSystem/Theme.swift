@@ -3,6 +3,8 @@ import SwiftUI
 /// Warna dari Assets.xcassets (terang & gelap). Tampilan tidak menulis nilai warna sendiri.
 enum Theme {
     static let accent = Color("AccentColor")
+    /// Bidang hijau pekat (kartu saldo, kepala layar masuk) untuk teks putih; sama di mode terang dan gelap.
+    static let hero = Color("HeroColor")
     static let background = Color("BackgroundColor")
     static let surface = Color("SurfaceColor")
     static let textSecondary = Color("TextSecondaryColor")

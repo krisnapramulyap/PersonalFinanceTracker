@@ -128,3 +128,7 @@ ketidakcocokan pada alur yang dicakup.
   dan Lainnya tampil Inggris.
 - Belum dicek: layar lain dalam bahasa Inggris, mengganti bahasa lewat sentuhan, terjemahan galat dari server asli,
   iPhone fisik.
+
+## Masuk, daftar, Ringkasan baru (8 Desember 2026)
+- 133 tes (2 dilewati), 0 gagal. Simulator + backend lokal: daftar akun → Ringkasan, tombol "Uang keluar".
+- Belum diuji: masuk dengan Google sungguhan (butuh client ID iOS), mode gelap, bahasa Inggris pada layar baru, iPhone fisik.

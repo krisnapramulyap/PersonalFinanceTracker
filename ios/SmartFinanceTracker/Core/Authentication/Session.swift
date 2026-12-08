@@ -85,6 +85,38 @@ final class Session {
         changes = offline.changes(for: response.user.id)
     }
 
+    /// Daftar akun baru dengan aturan yang sama seperti web, lalu langsung masuk.
+    func register(name: String, email: String, password: String, deviceName: String) async throws {
+        struct Request: Encodable {
+            let name: String
+            let email: String
+            let password: String
+            let noSession: Bool
+        }
+        let _: OKResponse = try await client(token: nil).send(
+            "POST", "auth/register", body: Request(name: name, email: email, password: password, noSession: true))
+        try await signIn(email: email, password: password, deviceName: deviceName)
+    }
+
+    /// Client ID Google untuk iOS bila server mengaktifkannya; `nil` bila tidak atau server tak terjangkau.
+    func googleClientId() async -> String? {
+        let providers: AuthProviders? = try? await client(token: nil).send("GET", "auth/providers")
+        guard let id = providers?.googleIosClientId, !id.isEmpty else { return nil }
+        return id
+    }
+
+    /// Menukar kode dari Google dengan sesi perangkat.
+    func signIn(google: GoogleSignIn, code: String, deviceName: String) async throws {
+        let tokens: GoogleSignIn.Tokens = try await client(token: nil).send(
+            "POST", "auth/google/native",
+            body: GoogleSignIn.Exchange(code: code, codeVerifier: google.verifier, nonce: google.nonce, deviceName: deviceName))
+        notice = nil
+        pending = []
+        changes = []
+        adopt(Credentials(accessToken: tokens.token, refreshToken: tokens.refreshToken))
+        await identify()
+    }
+
     /// Apakah server ini menyediakan login web. Server versi lama tidak, dan tombolnya tidak ditampilkan.
     func supportsWebSignIn() async -> Bool {
         let url = server.appending(path: ".well-known/oauth-authorization-server")
