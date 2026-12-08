@@ -1,7 +1,7 @@
 # Progres
 
 **V2.0:** spesifikasi baru diterima 8 Desember 2026; Phase 0 (audit) selesai — [V2_PHASE0](V2_PHASE0.md). Tahap A selesai kecuali pendaftaran akun; sebagian C
-(tampilan, sembunyikan saldo, haptik) selesai. Berikutnya tahap B.
+(tampilan, sembunyikan saldo, haptik) selesai. Tahap B (kelola ruang) selesai. Berikutnya sisa tahap C.
 Catatan di bawah masih memakai penomoran spesifikasi sebelumnya.
 
 **Phase saat ini:** 9 sebagian (8 Desember 2026): tanpa widget dan tata letak iPad. Phase 7 sebagian (Gmail belum diuji asli). Phase 6 (NFC) ditunda.
@@ -25,7 +25,9 @@ Catatan di bawah masih memakai penomoran spesifikasi sebelumnya.
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 81/81 lulus.
+- `xcodebuild test` (Simulator iPhone 17): 85/85 lulus.
+- Kelola ruang di Simulator (server tiruan): daftar, undangan, anggota, simpan izin, dialog hapus. Belum ditekan:
+  buat ruang, undang, terima/tolak, ganti nama, hapus, keluarkan, keluar ruang.
 - Login web dari tombol sampai Ringkasan, sembunyikan saldo, dan pengaturan tampilan dicek di Simulator (server
   tiruan). Belum: login Google asli, haptik, tautan lupa sandi.
 - Dicek di Simulator dengan **server tiruan lokal**: masuk, ringkasan, detail & form ubah transaksi, rekening dan

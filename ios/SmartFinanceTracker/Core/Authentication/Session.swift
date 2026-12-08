@@ -202,6 +202,17 @@ final class Session {
     func switchWorkspace(to id: String) async throws {
         struct Target: Encodable { let id: String }
         let _: OKResponse = try await call("POST", "workspaces/switch", body: Target(id: id))
+        workspaceChanged()
+    }
+
+    /// Menghapus ruang atau keluar darinya. Bila ruang itu sedang aktif, server kembali ke ruang bawaan,
+    /// jadi data tersimpan milik ruang itu dibuang dan layar dimuat ulang.
+    func removeWorkspace(_ id: String, method: String, path: String, body: [String: String], wasActive: Bool) async throws {
+        let _: OKResponse = try await call(method, "workspaces/\(id)\(path)", body: body)
+        if wasActive { workspaceChanged() } else { dataChanged() }
+    }
+
+    private func workspaceChanged() {
         offline.clearCache()
         workspaceVersion += 1
     }

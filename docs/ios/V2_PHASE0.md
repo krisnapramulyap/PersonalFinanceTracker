@@ -86,7 +86,7 @@ Urutan mengikuti §54, hanya sisa pekerjaan. **S** = bisa di Simulator tanpa per
 | Tahap | Isi | Syarat |
 |-------|-----|--------|
 | A | Login web (PKCE/Google), lupa kata sandi — **selesai**; daftar menunggu hapus akun | S |
-| B | Kelola Space: buat, undang, anggota, peran | S |
+| B | Kelola Space: buat, undang, anggota, izin — **selesai** (server tiruan) | S |
 | C | ~~Sembunyikan saldo, haptik~~ (selesai), duplikat transaksi, subkategori, riwayat penyesuaian | S |
 | D | Repository + SwiftData + sinkronisasi `GET /sync`, status & konflik | S |
 | E | Share Extension, Widget, tautan dalam, iPad | S (uji penuh butuh perangkat) |
