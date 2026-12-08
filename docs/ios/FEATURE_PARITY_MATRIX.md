@@ -1,0 +1,44 @@
+# Matriks kesetaraan fitur (V2.0 §53)
+
+8 Desember 2026. **API**: ✅ ada · ◐ sebagian · ✗ tidak ada.
+**iOS**: ✅ dibangun · ◐ sebagian · ✗ belum.
+**Uji**: U = tes unit · S = dilihat di Simulator dengan server tiruan · — = tidak ada.
+
+**Tidak satu pun baris sudah diverifikasi penuh terhadap backend asli.** Hanya masuk dan membaca ringkasan yang
+pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo; produksi masih versi lama.
+
+| Fitur | API | iOS | Uji | Yang kurang di iOS |
+|-------|-----|-----|-----|--------------------|
+| Masuk, sesi, Face ID | ✅ | ◐ | U S | Google/PKCE, daftar, lupa sandi, hapus akun (✗ API) |
+| Space & Space bersama | ✅ | ◐ | U | hanya berpindah |
+| Mode pelacakan | ✗ | ✗ | — | |
+| Ringkasan | ✅ | ◐ | S | modul bisa diatur, pilih periode, sembunyikan saldo |
+| Transaksi (catat, ubah, hapus, cari, filter, lampiran, refund) | ✅ | ✅ | U S | duplikat |
+| Tag, pecah transaksi | ✗ | ✗ | — | |
+| Rekening & penyesuaian saldo | ✅ | ◐ | U S | riwayat penyesuaian |
+| Kategori | ✅ | ◐ | U S | subkategori |
+| Transfer + biaya | ✅ | ✅ | U S | |
+| Pocket, alokasi, jadwal | ✅ | ✅ | U S | |
+| Kartu kredit, penyisihan, bayar | ◐ | ✅ | U S | cicilan, tagihan per siklus (✗ API) |
+| Anggaran | ◐ | ✅ | U S | periode gajian, rollover, jatah harian (✗ API) |
+| Tabungan, utang/piutang | ✅ | ✅ | U S | |
+| Tagihan & langganan | ✅ | ✅ | U S | |
+| Aturan transaksi | ✗ | ✗ | — | |
+| Input teks | ✅ | ✅ | U S | |
+| Suara | ✅ | ✅ | U | belum diuji dengan suara asli |
+| OCR struk | ✅ | ✅ | U S | pemindai kamera belum diuji; foto tidak dilampirkan |
+| Share Extension | ✅ | ✗ | — | |
+| Gemini BYOK & asisten | ✅ | ◐ | U S | percakapan; belum pernah memanggil Gemini asli |
+| NFC | ◐ | ✗ | — | perlu perangkat |
+| Email bank | ✅ | ◐ | U S | pengurai per bank; belum diuji Gmail asli |
+| Investasi | ✅ | ✅ | U S | harga otomatis |
+| Multi mata uang | ✗ | ✗ | — | |
+| Split bill, WhatsApp, Telegram | ✗ | ✗ | — | |
+| Laporan & ekspor | ✅ | ◐ | U S | hanya CSV |
+| Impor transaksi (csv/xlsx), cadangan | ✅ | ✗ | — | hanya CSV investasi |
+| Antrean offline | ✅ | ◐ | U S | hanya catatan baru |
+| Sinkronisasi inkremental & konflik | ✅ | ✗ | — | `GET /sync` belum dipakai |
+| Notifikasi | ◐ | ◐ | U | anggaran, tabungan, push |
+| Widget, tautan dalam, iPad | — | ✗ | — | |
+| Pintasan/Siri | — | ◐ | U | belum dicoba lewat Siri |
+| Bahasa Inggris | — | ✗ | — | aturan proyek meminta Indonesia + Inggris |

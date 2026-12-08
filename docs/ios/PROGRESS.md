@@ -1,5 +1,8 @@
 # Progres
 
+**V2.0:** spesifikasi baru diterima 8 Desember 2026; Phase 0 (audit) selesai — [V2_PHASE0](V2_PHASE0.md). Berikutnya tahap A.
+Catatan di bawah masih memakai penomoran spesifikasi sebelumnya.
+
 **Phase saat ini:** 9 sebagian (8 Desember 2026): tanpa widget dan tata letak iPad. Phase 7 sebagian (Gmail belum diuji asli). Phase 6 (NFC) ditunda.
 **Phase 10 sebagian:** pengerasan yang bisa dilakukan tanpa iPhone fisik/akun berbayar ([RELEASE_CHECKLIST](RELEASE_CHECKLIST.md)).
 
