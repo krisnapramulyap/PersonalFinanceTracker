@@ -71,7 +71,7 @@ struct EmailView: View {
             }
             ForEach(pending) { item in
                 Button { reviewing = item } label: {
-                    HStack {
+                    AmountRow {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title).foregroundStyle(Color.primary).lineLimit(1)
                             Text([item.draft.bank, item.date.map { $0.formatted(.dateTime.day().month().locale(Format.locale)) }]
@@ -81,8 +81,8 @@ struct EmailView: View {
                                 Text("Masuk atau keluar belum pasti").font(.caption).foregroundStyle(Theme.warning)
                             }
                         }
-                        Spacer()
-                        Text(Format.money(item.draft.amount)).monospacedDigit().foregroundStyle(Color.primary)
+                    } amount: {
+                        Text(Format.money(item.draft.amount)).foregroundStyle(Color.primary)
                     }
                 }
                 .disabled(reference == nil)

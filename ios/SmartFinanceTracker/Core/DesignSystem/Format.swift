@@ -57,8 +57,32 @@ struct ErrorRow: View {
     }
 }
 
+/// Judul di kiri, nominal di kanan. Pada ukuran teks aksesibilitas keduanya ditumpuk,
+/// dan nominal tidak pernah dipecah di tengah angka.
+struct AmountRow<Title: View, Amount: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder let title: Title
+    @ViewBuilder let amount: Amount
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout())
+        layout {
+            title
+            if !typeSize.isAccessibilitySize { Spacer() }
+            amount
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+    }
+}
+
 struct TransactionRow: View {
     let transaction: Transaction
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var color: Color {
         if transaction.kind.isTransfer { return Theme.transfer }
@@ -70,16 +94,17 @@ struct TransactionRow: View {
             Image(systemName: transaction.kind.isInflow ? "arrow.down.left" : "arrow.up.right")
                 .foregroundStyle(color)
                 .accessibilityLabel(transaction.kind.title)
-            VStack(alignment: .leading) {
-                Text(transaction.title).lineLimit(1)
-                Text("\(Format.day(transaction.occurredAt)) · \(transaction.accountName)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            AmountRow {
+                VStack(alignment: .leading) {
+                    Text(transaction.title).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    Text("\(Format.day(transaction.occurredAt)) · \(transaction.accountName)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } amount: {
+                Text((transaction.kind.isInflow ? "+" : "−") + Format.money(transaction.amount))
+                    .foregroundStyle(color)
             }
-            Spacer()
-            Text((transaction.kind.isInflow ? "+" : "−") + Format.money(transaction.amount))
-                .monospacedDigit()
-                .foregroundStyle(color)
         }
     }
 }

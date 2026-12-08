@@ -46,16 +46,15 @@ struct AccountsView: View {
                     NavigationLink {
                         AccountDetailView(account: account)
                     } label: {
-                        HStack {
+                        AmountRow {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(account.name)
                                 Text(subtitle(account))
                                     .font(.caption)
                                     .foregroundStyle(Theme.textSecondary)
                             }
-                            Spacer()
+                        } amount: {
                             Text(Format.money(account.balance))
-                                .monospacedDigit()
                                 .foregroundStyle(account.balance < 0 ? Theme.negative : Color.primary)
                         }
                         .accessibilityElement(children: .combine)
@@ -66,7 +65,10 @@ struct AccountsView: View {
                     Text(title)
                     Spacer()
                     if showsTotal {
-                        Text(Format.money(items.reduce(0) { $0 + $1.balance })).monospacedDigit()
+                        Text(Format.money(items.reduce(0) { $0 + $1.balance }))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                     }
                 }
             }
