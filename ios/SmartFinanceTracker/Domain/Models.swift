@@ -255,8 +255,14 @@ struct Workspace: Decodable, Identifiable {
     let id: String
     let name: String
     let kind: String
+    var role: String? = nil
+    var permissions: [String: String]? = nil
+    var ownerName: String? = nil
+    /// Berasal dari akun gabungan lama; anggotanya diatur di web.
+    var legacy: Bool? = nil
 
     var title: String { kind == "personal" ? "Pribadi" : name }
+    var isOwner: Bool { role == "owner" }
 
     var icon: String {
         switch kind {
@@ -270,6 +276,51 @@ struct Workspace: Decodable, Identifiable {
 struct WorkspaceState: Decodable {
     let active: Workspace
     let list: [Workspace]
+    var invitations: [Invitation]? = nil
+}
+
+struct Invitation: Decodable, Identifiable {
+    let workspaceId: String
+    let workspaceName: String
+    let ownerName: String
+
+    var id: String { workspaceId }
+}
+
+struct Member: Decodable, Identifiable {
+    let memberId: String
+    let name: String
+    /// Hanya pemilik ruang yang menerima email anggota.
+    let email: String?
+    let role: String
+    let status: String
+    let permissions: [String: String]
+    let isMe: Bool
+
+    var id: String { memberId }
+}
+
+struct MemberList: Decodable {
+    let members: [Member]
+}
+
+/// Bagian yang bisa dibatasi per anggota; sama dengan `AREAS` di server.
+enum PermissionArea: String, CaseIterable, Identifiable {
+    case transactions, accounts, budgets, bills, debts, savings, categories
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .transactions: "Transaksi"
+        case .accounts: "Rekening, Pocket, investasi"
+        case .budgets: "Anggaran"
+        case .bills: "Tagihan & langganan"
+        case .debts: "Utang & piutang"
+        case .savings: "Tabungan"
+        case .categories: "Kategori"
+        }
+    }
 }
 
 struct OKResponse: Decodable {}
