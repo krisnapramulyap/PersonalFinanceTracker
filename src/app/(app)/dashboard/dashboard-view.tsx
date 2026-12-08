@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowDownLeft, ArrowUpRight, CalendarClock, HandCoins, PiggyBank, Receipt, Scale, Wallet,
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarClock, HandCoins, Minus, PiggyBank, Plus, Receipt, Scale, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuickAdd } from "@/components/quick-add";
@@ -103,6 +103,7 @@ export function DashboardView() {
 function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw: NetWorth | null; periodLabel: string; onAdd: () => void }) {
   const t = useT();
   const tracking = useTracking();
+  const quickAdd = useQuickAdd();
   const isEmpty = data.recent.length === 0 && data.total_balance === 0;
   const series = useMemo(
     () => data.series.map((s) => ({
@@ -118,23 +119,28 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
 
   const blocks: Record<WidgetId, React.ReactNode> = {
     networth: (
-      <section className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900" data-testid="net-worth">
-          <p className="text-sm text-slate-500">{t("dash.netWorth")}</p>
-          <p className="tabular mt-1 text-3xl font-semibold tracking-tight sm:text-4xl"><Money value={nw ? nw.net_worth : data.total_balance} /></p>
-          {nw && (
-            <p className="tabular mt-1 text-sm text-slate-500">
-              {t("dash.assets")} {formatRupiah(nw.assets.total)} · {t("dash.liabilities")} {formatRupiah(nw.liabilities.total)}
-            </p>
-          )}
-          <dl className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-3">
-            <Flow icon={ArrowDownLeft} label={t("common.income")} value={`+${formatRupiah(data.income)}`} tone="income" />
-            <Flow icon={ArrowUpRight} label={t("common.expense")} value={`−${formatRupiah(data.expense)}`} tone="expense" />
-            <Flow icon={Scale} label={t("dash.net", { period: periodLabel }).replace(/:$/, "")} value={`${data.net >= 0 ? "+" : "−"}${formatRupiah(Math.abs(data.net))}`} />
-          </dl>
-        </section>
+      <section className="rounded-3xl bg-brand-700 p-5 text-white shadow-card sm:p-7" data-testid="net-worth">
+        <p className="text-sm text-brand-100">{t("dash.netWorth")}</p>
+        <p className="tabular mt-1 text-4xl font-semibold tracking-tight sm:text-5xl"><Money value={nw ? nw.net_worth : data.total_balance} /></p>
+        {nw && (
+          <p className="tabular mt-1.5 text-sm text-brand-100">
+            {t("dash.assets")} {formatRupiah(nw.assets.total)} · {t("dash.liabilities")} {formatRupiah(nw.liabilities.total)}
+          </p>
+        )}
+        <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <Flow icon={ArrowDownLeft} label={t("common.income")} value={`+${formatRupiah(data.income)}`} />
+          <Flow icon={ArrowUpRight} label={t("common.expense")} value={`−${formatRupiah(data.expense)}`} />
+          <Flow icon={Scale} label={t("dash.net", { period: periodLabel }).replace(/:$/, "")} value={`${data.net >= 0 ? "+" : "−"}${formatRupiah(Math.abs(data.net))}`} wide />
+        </dl>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <QuickAction icon={Minus} label={t("dash.quickExpense")} onClick={() => quickAdd("expense")} />
+          <QuickAction icon={Plus} label={t("dash.quickIncome")} onClick={() => quickAdd("income")} />
+          <QuickAction icon={ArrowLeftRight} label={t("dash.quickTransfer")} onClick={() => quickAdd("transfer")} />
+        </div>
+      </section>
     ),
     position: (
-      <section className="rounded-2xl border border-slate-200/70 bg-white px-5 dark:border-slate-800 dark:bg-slate-900" aria-label={t("dash.position")}>
+      <section className="rounded-3xl border border-slate-200/70 bg-white px-5 dark:border-slate-800 dark:bg-slate-900" aria-label={t("dash.position")}>
           <h2 className="pt-4 text-sm font-semibold">{t("dash.position")}</h2>
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
             <Row icon={Wallet} label={t("dash.balance")} value={formatRupiah(data.total_balance)} href="/rekening" />
@@ -232,13 +238,22 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
   );
 }
 
-function Flow({ icon: Icon, label, value, tone }: { icon: typeof Wallet; label: string; value: string; tone?: "income" | "expense" }) {
-  const color = tone === "income" ? "text-income dark:text-income-dark" : tone === "expense" ? "text-expense dark:text-expense-dark" : "text-slate-900 dark:text-slate-100";
+function Flow({ icon: Icon, label, value, wide }: { icon: typeof Wallet; label: string; value: string; wide?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-slate-100 py-2.5 first:border-t-0 sm:block sm:border-t-0 sm:py-0 dark:border-slate-800">
-      <dt className="flex items-center gap-1.5 text-xs text-slate-500"><Icon className="h-3.5 w-3.5" aria-hidden /> {label}</dt>
-      <dd className={cn("tabular text-base font-semibold sm:mt-0.5", color)}>{value}</dd>
+    <div className={cn("min-w-0 rounded-2xl bg-white/10 px-3 py-2.5", wide && "col-span-2 sm:col-span-1")}>
+      <dt className="flex items-center gap-1.5 text-xs text-brand-100"><Icon className="h-3.5 w-3.5 shrink-0" aria-hidden /> {label}</dt>
+      <dd className="tabular mt-0.5 break-words text-base font-semibold">{value}</dd>
     </div>
+  );
+}
+
+function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Wallet; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick}
+      className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-2xl bg-white px-2 py-2.5 text-xs font-semibold text-brand-800 transition hover:bg-brand-50 sm:flex-row sm:gap-2 sm:text-sm">
+      <Icon className="h-4 w-4" aria-hidden />
+      {label}
+    </button>
   );
 }
 
@@ -249,7 +264,7 @@ function Row({ icon: Icon, label, value, tone, href, note }: {
   return (
     <li>
       <Link href={href} className="flex items-center gap-3 py-3 hover:text-brand-700 dark:hover:text-brand-400">
-        <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-200"><Icon className="h-4 w-4" aria-hidden /></span>
         <span className="min-w-0 flex-1"><span className="block truncate text-sm">{label}</span>{note && <span className="block truncate text-[11px] text-slate-500">{note}</span>}</span>
         <span className={cn("tabular text-sm font-semibold", color)}>{value}</span>
       </Link>

@@ -80,6 +80,7 @@ jobs:
           CRON_SECRET: ci-secret
           GOOGLE_CLIENT_ID: cid
           GOOGLE_CLIENT_SECRET: sec
+          GOOGLE_IOS_CLIENT_ID: 123-uji.apps.googleusercontent.com
           APP_URL: http://localhost:3000
           GOOGLE_AUTH_URL: http://localhost:4010/auth
           GOOGLE_TOKEN_URL: http://localhost:4010/token
