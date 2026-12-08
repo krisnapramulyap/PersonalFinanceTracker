@@ -6,6 +6,7 @@ import { TxLeadIcon } from "@/components/tx-row";
 import { Button, ConfirmDialog, Modal } from "@/components/ui";
 import { emitDataChanged } from "@/lib/events";
 import { formatDateTime, formatRupiah } from "@/lib/format";
+import { useSync } from "@/components/sync-provider";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { methodLabel } from "@/components/pocket-ui";
@@ -14,6 +15,8 @@ import { friendlyError } from "@/lib/utils";
 
 export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; onClose: () => void; onEdit: (tx: TxDetail) => void }) {
   const t = useT();
+  const { queueEdit, online } = useSync();
+  const [version, setVersion] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [files, setFiles] = useState<{ id: string; name: string; url: string }[]>([]);
@@ -35,8 +38,16 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
     if (!tx) return;
     setBusy(true);
     try {
+      if (!online) throw new TypeError("Failed to fetch");
       await api(`/api/transactions/${tx.id}`, { method: "DELETE" });
     } catch (error) {
+      if (/fetch|network|load failed/i.test((error as Error).message) && (tx.kind === "income" || tx.kind === "expense")) {
+        await queueEdit({ client_ref: crypto.randomUUID(), op: "delete", target_id: tx.id, base_version: version, label: tx.description || tx.category_name || "—", created_at: new Date().toISOString(), attempts: 0 });
+        setBusy(false); setConfirm(false);
+        toast.success(t("qe.queuedDelete"));
+        onClose();
+        return;
+      }
       setBusy(false);
       return toast.error(friendlyError(error));
     }

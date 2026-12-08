@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { body, HttpError, route } from "@/server/http";
+import { body, HttpError, query, route } from "@/server/http";
 
 export const runtime = "nodejs";
 
@@ -19,9 +19,11 @@ const VERSION_SQL = `to_char(updated_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:M
 
 /** Versi baris untuk kontrol bentrok pada PATCH (tanpa kolom baru: memakai updated_at). */
 export const GET = route<{ id: string }>(async ({ q, params }) => {
-  const [r] = await q<{ version: string }>(`select ${VERSION_SQL} as version from transactions where id = $1::uuid`, [params.id]);
+  const [r] = await q<{ version: string; amount: number; occurred_at: string; description: string | null }>(
+    `select ${VERSION_SQL} as version, amount, occurred_at, description from transactions where id = $1::uuid`, [params.id]);
   if (!r) throw new HttpError(404, "Transaksi tidak ditemukan atau tidak dapat diubah dari sini.");
-  return { id: params.id, version: r.version };
+  // `server` = nilai terkini, untuk membandingkan saat konflik perubahan offline
+  return { id: params.id, version: r.version, server: { amount: r.amount, occurred_at: r.occurred_at, description: r.description } };
 });
 
 /** Ubah pemasukan/pengeluaran biasa. Transfer & transaksi utang dikelola dari fiturnya masing-masing. */
@@ -40,7 +42,13 @@ export const PATCH = route<{ id: string }>(async ({ req, q, params }) => {
   return { ok: true };
 });
 
-export const DELETE = route<{ id: string }>(async ({ q, params }) => {
+/** Hapus. Opsional `?if_version=`: bila baris sudah diubah di perangkat lain, ditolak 409 (dipakai antrean offline). */
+export const DELETE = route<{ id: string }>(async ({ req, q, params }) => {
+  const v = query(req).get("if_version");
+  if (v) {
+    const [r] = await q<{ version: string }>(`select ${VERSION_SQL} as version from transactions where id = $1::uuid`, [params.id]);
+    if (r && r.version !== v) throw new HttpError(409, "Transaksi ini sudah diubah di perangkat lain. Muat ulang lalu ubah lagi.");
+  }
   await q("select delete_transaction($1::uuid)", [params.id]);
   return { ok: true };
 });
