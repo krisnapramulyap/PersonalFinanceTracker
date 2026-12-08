@@ -4,7 +4,7 @@ const axeSrc = require("fs").readFileSync(require.resolve("axe-core/axe.min.js")
 const BASE = "http://localhost:3000";
 const H = { origin: BASE };
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
-const PAGES = ["dashboard", "transaksi", "rekening", "investasi", "anggaran", "laporan", "pengaturan", "pengaturan/ai", "pengaturan/perangkat", "asisten", "utang-piutang", "tabungan", "tagihan"];
+const PAGES = ["dashboard", "transaksi", "rekening", "investasi", "anggaran", "laporan", "pengaturan", "pengaturan/ai", "pengaturan/perangkat", "asisten", "utang-piutang", "tabungan", "tagihan", "kotak-masuk", "pengaturan/kategori", "langganan", "impor", "notifikasi", "panduan"];
 
 (async () => {
   const browser = await chromium.launch();
@@ -20,15 +20,18 @@ const PAGES = ["dashboard", "transaksi", "rekening", "investasi", "anggaran", "l
     await ctx.request.post(BASE + "/api/accounts", { data: { name: "Bibit", type: "investment", initial_balance: 0 }, headers: H });
     const ref = await (await ctx.request.get(BASE + "/api/ref")).json();
     await ctx.request.post(BASE + "/api/entries", { data: { client_ref: crypto.randomUUID(), kind: "expense", amount: 50000, account_id: acc.id, category_id: ref.categories.find((c) => c.kind === "expense").id, occurred_at: new Date().toISOString(), source: "manual", description: "Makan" }, headers: H });
+    const cc = await (await ctx.request.post(BASE + "/api/accounts", { data: { name: "Kartu", type: "credit", initial_balance: 0 }, headers: H })).json();
+    await ctx.request.post(BASE + "/api/inbox", { data: { text: "Pembayaran Rp 75.000 di Kopi Kenangan menggunakan kartu debit BCA. Ref 123456789" }, headers: H });
+    const pages = [...PAGES, `rekening/${acc.id}`, `rekening/${cc.id}`];
     const bad = [];
-    for (const pg of PAGES) {
+    for (const pg of pages) {
       await p.goto(BASE + "/" + pg); await p.waitForTimeout(800); await p.keyboard.press("Escape");
       if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) bad.push(`${pg}: gulir horizontal`);
       await p.evaluate(axeSrc);
       const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ["wcag2a", "wcag2aa"], resultTypes: ["violations"] })).violations.filter((x) => x.impact === "serious" || x.impact === "critical").map((x) => `${x.id} ${x.nodes[0].target.join(" ").slice(0, 60)}`));
       for (const x of v) bad.push(`${pg}: ${x}`);
     }
-    ok(bad.length === 0, `${scheme}: ${PAGES.length} halaman tanpa pelanggaran serius/kritis` + (bad.length ? " -> " + bad.join(" | ") : ""));
+    ok(bad.length === 0, `${scheme}: ${pages.length} halaman tanpa pelanggaran serius/kritis` + (bad.length ? " -> " + bad.join(" | ") : ""));
     await ctx.close();
   }
   await browser.close();

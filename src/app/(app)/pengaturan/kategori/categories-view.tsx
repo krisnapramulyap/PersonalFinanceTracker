@@ -68,7 +68,7 @@ export function CategoriesView() {
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="tablist">
         {(["expense", "income"] as const).map((k) => (
           <button key={k} role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
-            className={cn("rounded-lg py-2 text-sm font-semibold", kind === k ? "bg-white shadow-sm dark:bg-slate-700" : "text-slate-500")}>
+            className={cn("rounded-lg py-2 text-sm font-semibold", kind === k ? "bg-white shadow-sm dark:bg-slate-700" : "text-slate-600 dark:text-slate-400")}>
             {k === "expense" ? t("cat.expense") : t("cat.income")}
           </button>
         ))}
