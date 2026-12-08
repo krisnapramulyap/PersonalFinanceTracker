@@ -52,6 +52,11 @@
 - Tabel `investment_holdings`, `investment_trades`, `investment_prices` ikut sinkronisasi (`/api/v1/sync`) dan cadangan.
 
 
+## Refund
+- `GET /api/v1/transactions/{id}/refunds` → `{refunds[], refunded, remaining}` untuk pengeluaran `{id}`.
+- `POST /api/v1/transactions/{id}/refunds` `{amount, account_id?, occurred_at?, note?, client_ref?}` → `{id, transaction_id}`. Membuat pemasukan kas (kind `income`, tanpa kategori) ditautkan ke pengeluaran asal. Refund **bukan pemasukan** di laporan: menurunkan total pengeluaran dan terpakai anggaran kategori asal. Total refund ≤ nominal asal (400 bila melebihi).
+- `PATCH /api/v1/refunds/{id}` `{amount, account_id, occurred_at, note?}`; `DELETE /api/v1/refunds/{id}`.
+- Pengeluaran yang punya refund tidak bisa dihapus (hapus refund dulu). `transaction_details.is_refund` menandai baris refund; PATCH `/transactions/{id}` ditolak untuk baris refund.
 ## Perubahan offline (kontrol versi)
 - `GET /api/v1/transactions/{id}` → `{id, version, server:{amount, occurred_at, description}}`.
 - `PATCH /api/v1/transactions/{id}` dan `DELETE /api/v1/transactions/{id}?if_version=<version>`: bila baris sudah diubah di perangkat lain → `409`. Klien (web: antrean IndexedDB; iOS: antrean lokal) menyimpan `version` yang dilihat pengguna, mengirim ulang saat online, dan pada 409/404 menampilkan pilihan "versi saya / versi server" (kirim ulang dengan `version` terbaru bila memilih versi saya).

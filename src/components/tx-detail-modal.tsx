@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { TxLeadIcon } from "@/components/tx-row";
 import { Button, ConfirmDialog, Modal } from "@/components/ui";
@@ -20,7 +20,12 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [files, setFiles] = useState<{ id: string; name: string; url: string }[]>([]);
+  const [rf, setRf] = useState<{ refunds: { id: string; transaction_id: string; amount: number; occurred_at: string; account_name: string }[]; refunded: number; remaining: number } | null>(null);
+  const [rfAmount, setRfAmount] = useState("");
+  const [rfOpen, setRfOpen] = useState(false);
+  const loadRefunds = () => { if (tx?.kind === "expense") api<NonNullable<typeof rf>>(`/api/transactions/${tx.id}/refunds`).then(setRf).catch(() => setRf(null)); else setRf(null); };
 
+  useEffect(() => { setRf(null); setRfOpen(false); loadRefunds(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [tx?.id]);
   useEffect(() => {
     setFiles([]);
     if (!tx || !tx.attachment_count) return;
@@ -30,7 +35,8 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
   }, [tx]);
 
   if (!tx) return null;
-  const editable = tx.kind === "income" || tx.kind === "expense";
+  const isRefund = !!tx.is_refund;
+  const editable = (tx.kind === "income" || tx.kind === "expense") && !isRefund;
   const isDebt = !!tx.debt_id;
   const sign = KIND_SIGN[tx.kind] > 0 ? "+" : "−";
 
@@ -41,7 +47,7 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
       if (!online) throw new TypeError("Failed to fetch");
       await api(`/api/transactions/${tx.id}`, { method: "DELETE" });
     } catch (error) {
-      if (/fetch|network|load failed/i.test((error as Error).message) && (tx.kind === "income" || tx.kind === "expense")) {
+      if (/fetch|network|load failed/i.test((error as Error).message) && (tx.kind === "income" || tx.kind === "expense") && !tx.is_refund) {
         await queueEdit({ client_ref: crypto.randomUUID(), op: "delete", target_id: tx.id, base_version: version, label: tx.description || tx.category_name || "—", created_at: new Date().toISOString(), attempts: 0 });
         setBusy(false); setConfirm(false);
         toast.success(t("qe.queuedDelete"));
@@ -58,8 +64,21 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
     onClose();
   }
 
+  async function addRefund() {
+    if (!tx) return;
+    const amount = Number(rfAmount.replace(/[^\d.]/g, ""));
+    if (!(amount > 0)) return toast.error(t("rf.invalid"));
+    setBusy(true);
+    try {
+      await api(`/api/transactions/${tx.id}/refunds`, { method: "POST", body: { amount, client_ref: crypto.randomUUID() } });
+      toast.success(t("rf.saved"));
+      setRfOpen(false); setRfAmount(""); loadRefunds(); emitDataChanged();
+    } catch (error) { toast.error(friendlyError(error)); }
+    setBusy(false);
+  }
+
   const rows: [string, string | null][] = [
-    [t("common.type"), t(KIND_LABEL[tx.kind])],
+    [t("common.type"), isRefund ? t("rf.kind") : t(KIND_LABEL[tx.kind])],
     [t("common.account"), tx.account_name],
     [t("common.category"), tx.category_name],
     [t("txd.time"), formatDateTime(tx.occurred_at)],
@@ -118,6 +137,26 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
               ))}
             </div>
           )}
+          {tx.kind === "expense" && rf && (
+            <div className="space-y-2" data-testid="refund-section">
+              <p className="text-sm font-semibold">{t("rf.title")}</p>
+              {rf.refunds.length > 0 && (
+                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm dark:divide-slate-800 dark:border-slate-800">
+                  {rf.refunds.map((r) => <li key={r.id} data-testid="refund-item" className="flex justify-between gap-3 px-3 py-2"><span>{formatDateTime(r.occurred_at)} · {r.account_name}</span><span className="tabular">+{formatRupiah(r.amount)}</span></li>)}
+                </ul>
+              )}
+              {rf.remaining > 0 && !rfOpen && <Button variant="secondary" className="w-full" data-testid="refund-open" onClick={() => { setRfAmount(String(rf.remaining)); setRfOpen(true); }}><Undo2 className="h-4 w-4" /> {t("rf.add")}</Button>}
+              {rfOpen && (
+                <div className="space-y-2 rounded-xl border border-slate-100 p-3 dark:border-slate-800">
+                  <label className="block text-sm" htmlFor="rf-amount">{t("rf.amount", { max: formatRupiah(rf.remaining) })}</label>
+                  <input id="rf-amount" data-testid="refund-amount" inputMode="numeric" value={rfAmount} onChange={(e) => setRfAmount(e.target.value)} className="tabular w-full rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900" />
+                  <p className="text-xs text-slate-500">{t("rf.note")}</p>
+                  <Button className="w-full" loading={busy} onClick={addRefund} data-testid="refund-save">{t("rf.save")}</Button>
+                </div>
+              )}
+            </div>
+          )}
+          {isRefund && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">{t("rf.isRefundNote")}</p>}
           {isDebt && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">{t("txd.debtNote")}</p>}
           {tx.transfer_id && <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500 dark:bg-slate-800">{t("txd.transferNote")}</p>}
           <div className="grid grid-cols-2 gap-3">
