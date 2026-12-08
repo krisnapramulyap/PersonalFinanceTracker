@@ -21,3 +21,10 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - **Tersambung juga** ke Dashboard, Transaksi, dan Laporan (chip "bulan ini" berubah jadi "Periode gajian"; Laporan: "bulan ini" dan "bulan lalu" mengikuti periode; cuplikan offline juga). Satu definisi: `financialRange()` di `src/lib/periods.ts` memakai `periodFor()`; rentang dihitung dari tanggal lokal perangkat.
 - **Insight & Asisten AI** juga memakai periode pengguna: `collectInsightInput` (`src/server/insights-data.ts`) menghitung periode berjalan, sebelumnya, dan rata-rata 3 periode lalu; konteks AI memuat `periode_keuangan` dan perencana alat diberi rentang "bulan ini". Logika bersama di `src/server/budget-period.ts`. (Alat AI tetap menerima rentang tanggal eksplisit yang dipilih model; ketaatannya pada rentang itu bergantung pada model dan belum diuji dengan Gemini nyata.)
 - Masih bulan kalender: pengingat, ringkasan harian push, tren "3 bulan" di Laporan, `cashflow_by_month` pada alat AI, dan filter minggu/tahun (memang kalender).
+
+## Harga pasar otomatis (aset berkode)
+- Sumber terbuka tanpa kunci: **Frankfurter** (`GET {FX_API_BASE}/v2/rates?base=SIMBOL&quotes=IDR`, bawaan `https://api.frankfurter.dev`; dapat di-host sendiri). Mencakup valas, emas (XAU per troy ounce), perak (XAG), dan kripto (mis. BTC); data harian, bukan harga bursa real-time.
+- Aset diberi `external_symbol` (opsional) dan `price_divisor` (mis. 31,1034768 untuk emas per gram). Harga per unit = kurs ÷ pembagi, dibulatkan 4 desimal; disimpan di `investment_prices` dengan `source = 'frankfurter'` (harga manual bertanda `manual`). Satu harga per tanggal.
+- Nilai pasar tetap diturunkan: unit × harga terbaru (trigger yang sama dengan harga manual). Untung/rugi belum terealisasi bukan pemasukan/pengeluaran; porsi portofolio dan porsi dari kekayaan bersih hanya tampilan, tidak menambah aset.
+- Pembaruan hanya atas aksi pengguna (`POST /api/investments/refresh`). Bila sumber gagal, nilai terakhir bertahan dan galat dilaporkan; harga lebih dari 4 hari ditandai "basi".
+- Saham/reksa dana/obligasi IDX **belum** punya sumber terbuka yang terverifikasi: tetap manual atau impor CSV.

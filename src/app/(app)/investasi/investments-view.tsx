@@ -12,6 +12,7 @@ import { api } from "@/lib/api";
 import { emitDataChanged, useDataChanged } from "@/lib/events";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { toDateInput } from "@/lib/periods";
+import { isStale } from "@/lib/market-data";
 import { cn, friendlyError } from "@/lib/utils";
 import { ImportModal, TradesModal } from "./investment-trades";
 
@@ -22,9 +23,10 @@ interface Holding {
   id: string; account_id: string; account_name: string; name: string; asset_type: AssetType; symbol: string | null; units: number | null;
   cost_basis: number; market_value: number; gain: number; gain_pct: number | null; valued_at: string; note: string | null; is_active: boolean;
   realized: number; dividends: number; trade_count: number;
+  external_symbol: string | null; price_divisor: number; price_source: string | null; allocation_pct: number | null;
 }
 interface InvAccount { id: string; name: string; balance: number }
-interface Resp { holdings: Holding[]; accounts: InvAccount[]; summary: { market_value: number; cost: number; unrealized: number; realized: number; dividends: number } }
+interface Resp { holdings: Holding[]; accounts: InvAccount[]; summary: { market_value: number; cost: number; unrealized: number; realized: number; dividends: number; share_of_net_worth: number | null } }
 
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatRupiah(Math.abs(n))}`;
 const gainColor = (n: number) => (n > 0 ? AMOUNT_COLOR.income : n < 0 ? AMOUNT_COLOR.expense : "");
@@ -54,11 +56,25 @@ export function InvestmentsView() {
     catch (e) { toast.error(friendlyError(e)); }
   }
 
+  const [refreshing, setRefreshing] = useState(false);
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      const r = await api<{ updated: number; failed: string[] }>("/api/investments/refresh", { method: "POST" });
+      if (r.failed.length) toast.error(t("inv.refreshFail", { s: r.failed.join(", ") }));
+      else if (r.updated === 0) toast.info(t("inv.refreshNone"));
+      else toast.success(t("inv.refreshed", { n: r.updated }));
+      emitDataChanged(); load();
+    } catch (e) { toast.error(friendlyError(e)); }
+    setRefreshing(false);
+  }
+  const today = toDateInput(new Date());
   const s = data?.summary;
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-2">
         <h1 className="flex-1 text-xl font-bold">{t("inv.title")}</h1>
+        {data && data.holdings.some((h) => h.external_symbol) && <Button variant="secondary" onClick={refresh} loading={refreshing} data-testid="inv-refresh">{t("inv.refresh")}</Button>}
         {data && data.accounts.length > 0 && <Button variant="secondary" onClick={() => setImporting(true)} data-testid="inv-import">{t("inv.import")}</Button>}
         {data && data.accounts.length > 0 && <Button onClick={() => setEditing({ asset_type: "other", account_id: data.accounts[0].id })} data-testid="inv-add"><Plus className="h-4 w-4" /> {t("common.add")}</Button>}
       </div>
@@ -77,6 +93,7 @@ export function InvestmentsView() {
               <div><dt className="text-xs text-slate-500">{t("inv.dividends")}</dt><dd className="tabular font-semibold">{formatRupiah(s?.dividends ?? 0)}</dd></div>
               <div><dt className="text-xs text-slate-500">{t("inv.unrealized")}</dt><dd className={cn("tabular font-semibold", gainColor(s?.unrealized ?? 0))} data-testid="inv-unrealized">{signed(s?.unrealized ?? 0)}</dd></div>
             </dl>
+            {s?.share_of_net_worth != null && <p className="mt-2 text-xs text-slate-500" data-testid="inv-share">{t("inv.share", { pct: s.share_of_net_worth })}</p>}
             <p className="mt-3 text-xs text-slate-500">{t("inv.note")}</p>
           </section>
 
@@ -92,7 +109,7 @@ export function InvestmentsView() {
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{h.name}{h.symbol ? <span className="ml-1.5 text-xs font-normal text-slate-500">{h.symbol}</span> : null}</p>
-                      <p className="truncate text-xs text-slate-500">{t(`inv.type.${h.asset_type}` as MsgKey)} · {h.account_name} · {t("inv.valuedOn", { date: formatDate(h.valued_at) })}{!h.is_active ? ` · ${t("inv.inactive")}` : ""}</p>
+                      <p className="truncate text-xs text-slate-500">{t(`inv.type.${h.asset_type}` as MsgKey)} · {h.account_name} · {t("inv.valuedOn", { date: formatDate(h.valued_at) })}{h.price_source ? ` · ${t(`inv.src.${h.price_source}` as MsgKey)}` : ""}{h.external_symbol && isStale(h.valued_at, today) ? ` · ${t("inv.stale")}` : ""}{h.allocation_pct != null ? ` · ${t("inv.alloc", { pct: h.allocation_pct })}` : ""}{!h.is_active ? ` · ${t("inv.inactive")}` : ""}</p>
                     </div>
                     <div className="text-right">
                       <p className="tabular text-sm font-semibold">{formatRupiah(h.market_value)}</p>
@@ -136,8 +153,9 @@ function HoldingForm({ value, accounts, onClose, onSaved }: { value: Partial<Hol
   const t = useT();
   const [f, setF] = useState<Partial<Holding>>({});
   const [units, setUnits] = useState("");
+  const [divisor, setDivisor] = useState("1");
   const [saving, setSaving] = useState(false);
-  useEffect(() => { if (value) { setF({ valued_at: toDateInput(new Date()), ...value }); setUnits(value.units != null ? String(value.units) : ""); } }, [value]);
+  useEffect(() => { if (value) { setF({ valued_at: toDateInput(new Date()), ...value }); setUnits(value.units != null ? String(value.units) : ""); setDivisor(String(value.price_divisor ?? 1)); } }, [value]);
 
   async function save() {
     if (!value) return;
@@ -147,6 +165,7 @@ function HoldingForm({ value, accounts, onClose, onSaved }: { value: Partial<Hol
     const body = {
       name: f.name.trim(), asset_type: f.asset_type ?? "other", symbol: f.symbol?.trim() || null, units: u !== null && Number.isFinite(u) && u >= 0 ? u : null,
       cost_basis: Number(f.cost_basis ?? 0), market_value: Number(f.market_value ?? 0), valued_at: f.valued_at || undefined,
+      external_symbol: f.external_symbol?.trim().toUpperCase() || null, price_divisor: Number(divisor.replace(",", ".")) > 0 ? Number(divisor.replace(",", ".")) : 1,
     };
     setSaving(true);
     try {
@@ -178,6 +197,8 @@ function HoldingForm({ value, accounts, onClose, onSaved }: { value: Partial<Hol
           <Field label={t("inv.symbol")} htmlFor="inv-symbol"><Input id="inv-symbol" maxLength={20} value={f.symbol ?? ""} onChange={(e) => setF({ ...f, symbol: e.target.value })} /></Field>
         </div>
         <Field label={t("inv.units")} htmlFor="inv-units"><Input id="inv-units" inputMode="decimal" value={units} onChange={(e) => setUnits(e.target.value)} /></Field>
+        <Field label={t("inv.autoSymbol")} htmlFor="inv-auto" hint={t("inv.autoHint")}><Input id="inv-auto" maxLength={10} value={f.external_symbol ?? ""} onChange={(e) => setF({ ...f, external_symbol: e.target.value })} /></Field>
+        {f.external_symbol?.trim() ? <Field label={t("inv.divisor")} htmlFor="inv-div" hint={t("inv.divisorHint")}><Input id="inv-div" inputMode="decimal" value={divisor} onChange={(e) => setDivisor(e.target.value)} /></Field> : null}
         <AmountField id="inv-cost" label={t("inv.costField")} value={Number(f.cost_basis ?? 0)} onChange={(n) => setF({ ...f, cost_basis: n })} />
         <AmountField id="inv-mv" label={t("inv.mvField")} value={Number(f.market_value ?? 0)} onChange={(n) => setF({ ...f, market_value: n })} />
         <Field label={t("inv.date")} htmlFor="inv-date"><Input id="inv-date" type="date" max={toDateInput(new Date())} value={f.valued_at ?? ""} onChange={(e) => setF({ ...f, valued_at: e.target.value })} /></Field>

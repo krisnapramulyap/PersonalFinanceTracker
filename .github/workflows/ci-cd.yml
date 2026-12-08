@@ -90,6 +90,7 @@ jobs:
           GMAIL_TOKEN_URL: http://localhost:4011/token
           GMAIL_REVOKE_URL: http://localhost:4011/revoke
           GMAIL_API_BASE: http://localhost:4011
+          FX_API_BASE: http://localhost:4012
           MAIL_OUTBOX_FILE: ${{ github.workspace }}/outbox.jsonl
           PUSH_OUTBOX_FILE: ${{ github.workspace }}/push-outbox.jsonl
           # nilai tiruan: pengiriman diganti PUSH_OUTBOX_FILE sehingga kunci tidak dipakai

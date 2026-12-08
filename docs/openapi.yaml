@@ -2038,6 +2038,29 @@ paths:
                 "$ref": "#/components/schemas/Error"
         "401":
           description: "Belum masuk / token tidak valid"
+  "/investments/refresh":
+    post:
+      tags:
+        - "Lainnya"
+      summary: "POST /api/investments/refresh"
+      operationId: "post_api_investments_refresh"
+      parameters: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
   "/investments":
     get:
       tags:

@@ -25,9 +25,9 @@ const TABLES = {
   budgets: ["id", "category_id", "month", "amount"],
   savings_goals: ["id", "name", "target_amount", "target_date", "account_id", "icon", "color", "is_archived"],
   savings_movements: ["id", "goal_id", "kind", "amount", "occurred_at", "note", "transfer_id", "client_ref"],
-  investment_holdings: ["id", "account_id", "name", "asset_type", "symbol", "units", "cost_basis", "market_value", "valued_at", "note", "is_active"],
+  investment_holdings: ["id", "account_id", "name", "asset_type", "symbol", "units", "cost_basis", "market_value", "valued_at", "note", "is_active", "external_symbol", "price_divisor"],
   investment_trades: ["id", "holding_id", "trade_type", "units", "price", "amount", "fee", "occurred_at", "note", "transfer_id", "transaction_id", "client_ref"],
-  investment_prices: ["id", "holding_id", "price", "as_of"],
+  investment_prices: ["id", "holding_id", "price", "as_of", "source"],
   transaction_refunds: ["id", "refund_tx_id", "original_tx_id"],
   credit_card_details: ["id", "account_id", "credit_limit", "statement_day", "due_day", "annual_fee", "interest_rate_pct", "status", "note"],
 } as const;
