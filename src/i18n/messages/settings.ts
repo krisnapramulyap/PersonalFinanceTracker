@@ -2,6 +2,7 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
+    "settings.g.data": "Data & ruang", "settings.g.account": "Akun & keamanan",
     "push.title": "Notifikasi push", "push.desc": "Terima pengingat tagihan, utang, anggaran, dan target di HP atau browser ini, meski aplikasi tertutup.",
     "push.enable": "Aktifkan di perangkat ini", "push.disable": "Matikan di perangkat ini", "push.test": "Kirim notifikasi uji",
     "push.on": "Aktif di perangkat ini", "push.off": "Belum aktif di perangkat ini", "push.testSent": "Notifikasi uji dikirim.",
@@ -99,6 +100,7 @@ export default defineMessages({
     "backup.t.budgets": "Anggaran", "backup.t.savings_goals": "Target tabungan", "backup.t.investment_holdings": "Posisi investasi", "backup.t.savings_movements": "Setoran tabungan", "backup.t.import_history": "Riwayat impor",
   },
   en: {
+    "settings.g.data": "Data & spaces", "settings.g.account": "Account & security",
     "push.title": "Push notifications", "push.desc": "Get reminders for bills, debts, budgets, and goals on this phone or browser, even when the app is closed.",
     "push.enable": "Enable on this device", "push.disable": "Turn off on this device", "push.test": "Send a test notification",
     "push.on": "Enabled on this device", "push.off": "Not enabled on this device", "push.testSent": "Test notification sent.",

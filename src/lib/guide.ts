@@ -1,8 +1,8 @@
-import { ChartColumn, HandCoins, Plus, Receipt, ShieldCheck, Sparkles, Target, Wallet, type LucideIcon } from "lucide-react";
+import { ChartColumn, HandCoins, Inbox, Plus, Receipt, ShieldCheck, Sparkles, Target, Wallet, type LucideIcon } from "lucide-react";
 import type { MsgKey } from "@/i18n/messages";
 
 export interface GuideStep {
-  id: "welcome" | "accounts" | "record" | "budget" | "reminders" | "debts" | "reports" | "safe";
+  id: "welcome" | "accounts" | "record" | "budget" | "reminders" | "debts" | "reports" | "inbox" | "safe";
   icon: LucideIcon;
   /** halaman untuk dicoba; "add" = buka pencatatan transaksi */
   href: string | "add" | null;
@@ -16,6 +16,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   { id: "reminders", icon: Receipt, href: "/tagihan" },
   { id: "debts", icon: HandCoins, href: "/utang-piutang" },
   { id: "reports", icon: ChartColumn, href: "/laporan" },
+  { id: "inbox", icon: Inbox, href: "/kotak-masuk" },
   { id: "safe", icon: ShieldCheck, href: "/pengaturan/cadangan" },
 ];
 
