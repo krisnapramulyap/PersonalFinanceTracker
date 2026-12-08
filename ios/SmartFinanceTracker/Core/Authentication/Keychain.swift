@@ -4,6 +4,8 @@ import Security
 struct Credentials: Codable, Equatable {
     let accessToken: String
     let refreshToken: String?
+    /// Memisahkan antrean offline per akun. Sesi lama belum menyimpannya.
+    var userId: String? = nil
 }
 
 protocol CredentialStore {

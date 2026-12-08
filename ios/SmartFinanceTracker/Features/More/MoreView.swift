@@ -1,10 +1,14 @@
 import SwiftUI
+import UserNotifications
 
 struct MoreView: View {
     @Environment(Session.self) private var session
     @Environment(AppLock.self) private var lock
     @State private var message: String?
     @State private var isConfirmingSignOut = false
+    @AppStorage(DueReminders.enabledKey) private var reminds = false
+    @AppStorage(DueReminders.detailsKey) private var showsDetails = false
+    @State private var reminderMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -12,6 +16,27 @@ struct MoreView: View {
                 Section {
                     NavigationLink("Kategori") { CategoriesView() }
                     NavigationLink("Kotak masuk bank") { EmailView() }
+                    NavigationLink {
+                        PendingView()
+                    } label: {
+                        Text("Menunggu dikirim").badge(session.pending.count)
+                    }
+                }
+                Section {
+                    Toggle("Ingatkan jatuh tempo", isOn: Binding(
+                        get: { reminds },
+                        set: { value in Task { await setReminders(value) } }))
+                    if reminds {
+                        Toggle("Tampilkan nama di layar kunci", isOn: $showsDetails)
+                            .onChange(of: showsDetails) { Task { await DueReminders.reschedule(session) } }
+                    }
+                    if let reminderMessage {
+                        Text(reminderMessage).font(.footnote).foregroundStyle(Theme.negative)
+                    }
+                } header: {
+                    Text("Pengingat")
+                } footer: {
+                    Text("Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka.")
                 }
                 Section("AI") {
                     NavigationLink("Asisten keuangan") { AssistantView() }
@@ -29,10 +54,30 @@ struct MoreView: View {
                 Button("Keluar", role: .destructive) { isConfirmingSignOut = true }
                     .confirmationDialog("Keluar dari akun?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
                         Button("Keluar", role: .destructive) { Task { await session.signOut() } }
+                    } message: {
+                        if !session.pending.isEmpty {
+                            Text("\(session.pending.count) transaksi belum terkirim. Tetap tersimpan di iPhone ini dan dikirim saat akun ini masuk lagi.")
+                        }
                     }
             }
             .navigationTitle("Lainnya")
             .screenStyle()
+        }
+    }
+
+    private func setReminders(_ value: Bool) async {
+        reminderMessage = nil
+        if value {
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+            guard granted else {
+                reminderMessage = "Notifikasi belum diizinkan. Aktifkan di Pengaturan iPhone."
+                return
+            }
+            reminds = true
+            await DueReminders.reschedule(session)
+        } else {
+            reminds = false
+            DueReminders.cancelAll()
         }
     }
 }

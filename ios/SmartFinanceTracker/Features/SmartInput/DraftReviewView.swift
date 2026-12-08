@@ -127,7 +127,7 @@ struct DraftReviewView: View {
             guard let index = drafts.firstIndex(where: { $0.id == id }), let request = drafts[index].request else { continue }
             let draft = drafts[index]
             do {
-                let _: OKResponse = try await session.call("POST", "entries", body: request)
+                _ = try await session.submit(request)
                 onSaved?(draft)
                 drafts.removeAll { $0.id == id }
                 saved = true

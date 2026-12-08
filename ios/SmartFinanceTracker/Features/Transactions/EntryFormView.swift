@@ -289,7 +289,15 @@ struct EntryFormView: View {
         defer { isBusy = false }
         if !isSaved {
             do {
-                let _: OKResponse = try await session.call("POST", "entries", body: entry)
+                // Dengan foto, antrean tidak dipakai agar lampirannya tidak hilang.
+                if jpeg == nil {
+                    if try await session.submit(entry) {
+                        dismiss()
+                        return
+                    }
+                } else {
+                    let _: OKResponse = try await session.call("POST", "entries", body: entry)
+                }
                 isSaved = true
                 unconfirmed = nil
                 session.dataChanged()

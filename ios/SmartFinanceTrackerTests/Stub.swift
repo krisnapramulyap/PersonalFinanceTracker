@@ -51,6 +51,10 @@ final class StubProtocol: URLProtocol {
             Self.log.append(seen)
             return Self.handler!(seen)
         }
+        if status == 0 {
+            client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+            return
+        }
         let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(text.utf8))
@@ -82,5 +86,12 @@ extension AISettings {
     /// Tidak menyentuh Keychain atau pengaturan aplikasi di Simulator.
     static func forTests() -> AISettings {
         AISettings(secrets: MemorySecrets(), defaults: UserDefaults(suiteName: "uji.ai.\(UUID().uuidString)")!)
+    }
+}
+
+extension OfflineStore {
+    /// Folder sementara: tes tidak menyentuh antrean milik aplikasi di Simulator.
+    static func forTests() -> OfflineStore {
+        OfflineStore(root: URL.temporaryDirectory.appending(path: "uji-offline-\(UUID().uuidString)"))
     }
 }
