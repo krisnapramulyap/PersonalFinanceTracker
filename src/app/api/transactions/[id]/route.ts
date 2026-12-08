@@ -30,6 +30,7 @@ export const PATCH = route<{ id: string }>(async ({ req, q, params }) => {
   const rows = await q(
     `update transactions set account_id = $2, category_id = $3, amount = $4, occurred_at = $5, description = $6, note = $7, payment_method = $8
       where id = $1 and kind in ('income', 'expense') and bill_id is null and subscription_id is null
+        and not exists (select 1 from transaction_refunds r where r.refund_tx_id = transactions.id)
         and ($9::text is null or ${VERSION_SQL} = $9::text) returning id`,
     [params.id, d.account_id, d.category_id, d.amount, d.occurred_at, d.description, d.note, d.payment_method ?? null, d.if_version ?? null]);
   if (!rows.length && d.if_version) {

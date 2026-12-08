@@ -52,14 +52,16 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok((await nw()) === nw0 - 500 + 20000, "kekayaan bersih naik 20.000 (belum terealisasi)");
 
   // jual 40 @ 1.500 (biaya 250) kas ke BCA: hasil bersih 59.750; modal dilepas 40 x 1.005 = 40.200; untung 19.550
-  const sell = await post(`/api/investments/${hold.id}/trades`, { trade_type: "sell", units: 40, price: 1500, fee: 250, cash_account_id: bank.id });
+  // beli lewat UI tercatat pukul 12:00 lokal; jual via API harus sesudahnya agar tes tidak bergantung jam
+  const LATER = new Date(Date.now() + 36 * 3600e3).toISOString();
+  const sell = await post(`/api/investments/${hold.id}/trades`, { trade_type: "sell", units: 40, price: 1500, fee: 250, cash_account_id: bank.id, occurred_at: LATER });
   ok(sell.ok(), "jual 40 unit");
   const h2 = (await get("/api/investments")).holdings[0];
   ok(Number(h2.units) === 60 && Math.round(Number(h2.realized)) === 19550, "unit 60, untung terealisasi 19.550");
   ok((await bal(bank.id)) === 4899500 + 59750, "kas bertambah 59.750 (hasil − biaya)");
 
   // jual melebihi unit ditolak
-  const over = await post(`/api/investments/${hold.id}/trades`, { trade_type: "sell", units: 61, price: 1500 });
+  const over = await post(`/api/investments/${hold.id}/trades`, { trade_type: "sell", units: 61, price: 1500, occurred_at: LATER });
   ok(!over.ok(), "jual melebihi unit ditolak");
 
   // hapus transaksi jual → kas kembali, unit kembali

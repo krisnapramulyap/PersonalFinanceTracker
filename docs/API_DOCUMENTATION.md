@@ -50,3 +50,10 @@
 - `GET /api/v1/investments` → `{ holdings[], accounts[], summary }`; `POST` `{account_id, name, asset_type, symbol?, units?, cost_basis, market_value, valued_at?, note?}`; `PATCH/DELETE /api/v1/investments/{id}`. Posisi hanya boleh pada rekening bertipe `investment` (galat 23514). - Transaksi aset (migrasi 0020): `GET/POST /api/v1/investments/{id}/trades` (`trade_type` buy|sell|dividend, `units`, `price`, `amount`, `fee`, `occurred_at`, `cash_account_id?`, `client_ref?` idempoten), `DELETE /api/v1/investment-trades/{id}` (ikut membatalkan transfer/pemasukan kas terkait). Modal memakai **rata-rata bergerak**: jual melepas modal = rata-rata × unit; untung terealisasi = (hasil − biaya) − modal dilepas; jual melebihi unit ditolak (23514). Dengan `cash_account_id`: beli = transfer kas→investasi (jumlah + biaya), jual = transfer investasi→kas (hasil − biaya), dividen = pemasukan kas; tanpa itu hanya pembukuan.
 - Harga: `GET/POST /api/v1/investments/{id}/prices` `{price, as_of?}` (satu per tanggal); harga terbaru menetapkan `market_value = unit × harga`. Impor: `POST /api/v1/investments/import` `{account_id, rows[]}` (maks. 500, baris identik dilewati, semua-atau-tidak).
 - Tabel `investment_holdings`, `investment_trades`, `investment_prices` ikut sinkronisasi (`/api/v1/sync`) dan cadangan.
+
+
+## Refund
+- `GET /api/v1/transactions/{id}/refunds` → `{refunds[], refunded, remaining}` untuk pengeluaran `{id}`.
+- `POST /api/v1/transactions/{id}/refunds` `{amount, account_id?, occurred_at?, note?, client_ref?}` → `{id, transaction_id}`. Membuat pemasukan kas (kind `income`, tanpa kategori) ditautkan ke pengeluaran asal. Refund **bukan pemasukan** di laporan: menurunkan total pengeluaran dan terpakai anggaran kategori asal. Total refund ≤ nominal asal (400 bila melebihi).
+- `PATCH /api/v1/refunds/{id}` `{amount, account_id, occurred_at, note?}`; `DELETE /api/v1/refunds/{id}`.
+- Pengeluaran yang punya refund tidak bisa dihapus (hapus refund dulu). `transaction_details.is_refund` menandai baris refund; PATCH `/transactions/{id}` ditolak untuk baris refund.

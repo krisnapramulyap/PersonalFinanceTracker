@@ -7,7 +7,7 @@ export async function collectInsightInput(q: Q, tz: string): Promise<InsightInpu
   const [t] = await q<Record<string, string | number>>(
     `with mm as (select date_trunc('month', now() at time zone $1) as m),
           t as (select x.kind, x.amount, (x.occurred_at at time zone $1) as l
-                  from transactions x where x.kind in ('income','expense') and x.occurred_at >= now() - interval '6 months')
+                  from pl_entries x where x.kind in ('income','expense') and x.occurred_at >= now() - interval '6 months')
      select to_char(now() at time zone $1, 'YYYY-MM-DD') as today,
             extract(day from now() at time zone $1)::int as days_elapsed,
             extract(day from (select m + interval '1 month' - interval '1 day' from mm))::int as days_in_month,
@@ -24,7 +24,7 @@ export async function collectInsightInput(q: Q, tz: string): Promise<InsightInpu
      select coalesce(c.name, 'Tanpa Kategori') as name,
             coalesce(sum(x.amount) filter (where (x.occurred_at at time zone $1) >= m), 0) as cur,
             coalesce(sum(x.amount) filter (where (x.occurred_at at time zone $1) >= m - interval '1 month' and (x.occurred_at at time zone $1) < m), 0) as prev
-       from transactions x left join categories c on c.id = x.category_id, mm
+       from pl_entries x left join categories c on c.id = x.category_id, mm
       where x.kind = 'expense' and x.occurred_at >= now() - interval '3 months'
       group by c.name having sum(x.amount) > 0`, [tz]);
 
