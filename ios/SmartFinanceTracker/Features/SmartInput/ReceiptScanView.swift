@@ -5,6 +5,9 @@ import VisionKit
 struct ReceiptScanView: View {
     @Environment(Session.self) private var session
     @Environment(\.dismiss) private var dismiss
+    /// Foto dari menu Bagikan, langsung dibaca.
+    var initialImage: UIImage? = nil
+    @State private var readInitial = false
     @State private var picked: PhotosPickerItem?
     @State private var isScanning = false
     @State private var isReading = false
@@ -68,6 +71,10 @@ struct ReceiptScanView: View {
             }
             .task {
                 do { reference = try await session.call("GET", "ref") } catch { message = error.localizedDescription }
+                if let initialImage, reference != nil, !readInitial {
+                    readInitial = true
+                    await read([initialImage])
+                }
             }
         }
     }

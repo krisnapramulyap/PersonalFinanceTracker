@@ -4,6 +4,8 @@ import SwiftUI
 struct SmartInputView: View {
     @Environment(Session.self) private var session
     @Environment(\.dismiss) private var dismiss
+    /// Teks dari menu Bagikan; tetap harus dibaca dan diperiksa pengguna.
+    var initialText = ""
     @State private var speech = SpeechRecognizer()
     @State private var text = ""
     @State private var textBeforeSpeaking = ""
@@ -65,7 +67,10 @@ struct SmartInputView: View {
                 text = [textBeforeSpeaking, speech.transcript].filter { !$0.isEmpty }.joined(separator: " ")
             }
             .onDisappear { speech.stop() }
-            .task { await load() }
+            .task {
+                if text.isEmpty { text = initialText }
+                await load()
+            }
         }
     }
 
