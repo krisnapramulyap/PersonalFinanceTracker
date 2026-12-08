@@ -19,6 +19,44 @@
     }
   ],
   "paths": {
+    "/accounts/{id}/adjustments": {
+      "get": {
+        "tags": [
+          "Rekening"
+        ],
+        "summary": "GET /api/accounts/{id}/adjustments",
+        "operationId": "get_api_accounts_id_adjustments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
     "/accounts/{id}/card": {
       "get": {
         "tags": [

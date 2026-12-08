@@ -1,4 +1,5 @@
 "use client";
+import { categoryLabel, sortWithChildren } from "@/lib/category-keys";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
@@ -123,7 +124,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialTab, editTx]);
 
-  const visibleCategories = useMemo(() => categories.filter((c) => c.kind === tab), [categories, tab]);
+  const visibleCategories = useMemo(() => sortWithChildren(categories.filter((c) => c.kind === tab)), [categories, tab]);
   const selectedAccount = accounts?.find((a) => a.id === accountId);
   const isCredit = selectedAccount?.type === "credit";
   const accountPockets = pockets.filter((p) => p.account_id === accountId);
@@ -307,7 +308,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
                       )}
                     >
                       <IconBadge icon={c.icon} color={c.color} size="sm" />
-                      <span className="line-clamp-2">{c.name}</span>
+                      <span className="line-clamp-2">{categoryLabel(c, categories)}</span>
                     </button>
                   ))}
                 </div>
