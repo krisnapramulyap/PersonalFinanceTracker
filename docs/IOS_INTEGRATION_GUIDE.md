@@ -13,7 +13,14 @@ Dokumen ini adalah kontrak antara backend Smart Finance Tracker dan klien iOS. A
 - Token berlaku 30 hari, diperpanjang otomatis bila dipakai lewat separuh masa. Keluar: `POST /api/v1/auth/logout`. Respons 401 = hapus token lokal dan tampilkan layar masuk.
 - Pembatas percobaan: 8 percobaan/15 menit per email+IP (respons 429).
 - ID pengguna tidak pernah dikirim klien; server menentukan dari token. Setiap request berjalan di bawah RLS.
-- **Belum ada:** refresh token terpisah, OIDC/Authorization Code + PKCE, daftar/cabut sesi per perangkat, Sign in with Apple. Ketiga yang pertama direncanakan di Phase 11 dan butuh migrasi (persetujuan terpisah).
+- **Sudah ada:** refresh token berotasi, daftar/cabut sesi perangkat, dan **OAuth 2.0 Authorization Code + PKCE (S256)**:
+  1. Buat `code_verifier` acak (43–128 karakter) dan `code_challenge = base64url(SHA-256(verifier))`.
+  2. Buka `ASWebAuthenticationSession` ke `GET /oauth/authorize?response_type=code&client_id=smart-finance-ios&redirect_uri=smartfinancetracker://oauth/callback&code_challenge=…&code_challenge_method=S256&state=…`. Pengguna masuk (email/kata sandi atau Google) lalu menekan **Izinkan**.
+  3. Aplikasi menerima `smartfinancetracker://oauth/callback?code=…&state=…` (atau `error=access_denied`). Periksa `state`.
+  4. `POST /api/oauth/token` (form atau JSON) `grant_type=authorization_code&client_id=smart-finance-ios&code=…&code_verifier=…&redirect_uri=…` → `{access_token, token_type: "Bearer", expires_in, refresh_token, refresh_expires_at}`. Kode berlaku 2 menit dan sekali pakai (percobaan salah menghanguskannya).
+  5. Perbarui dengan `grant_type=refresh_token&refresh_token=…` (dirotasi; pemakaian ulang mencabut sesi). Simpan token di Keychain.
+  - Metadata: `GET /.well-known/oauth-authorization-server`. Redirect URI tambahan (mis. Universal Link) lewat env server `OAUTH_REDIRECT_URIS` (dipisah koma, harus persis sama).
+- **Belum ada:** Sign in with Apple.
 
 ## 3. Endpoint (ringkas)
 Auth: `auth/token`, `auth/refresh`, `auth/sessions`, `auth/logout`, `auth/me`, `auth/register`, `auth/forgot`, `auth/reset`.

@@ -17,7 +17,7 @@
 - Keluar: `POST /api/v1/auth/logout` dengan token yang sama; token langsung tidak berlaku.
 - Penerbitan token memakai pembatas percobaan yang sama dengan login web (8 percobaan / 15 menit per email+IP).
 - Klien native menyimpan token di Keychain. Permintaan ber-Bearer tidak dibawa otomatis oleh browser, jadi tidak terkena CSRF.
-- Belum ada: refresh token terpisah, OIDC/PKCE, daftar dan cabut sesi per perangkat (rencana berikutnya).
+- OAuth 2.0 Authorization Code + PKCE untuk klien native: `GET /oauth/authorize` (halaman persetujuan), `POST /api/oauth/authorize` (cookie web), `POST /api/oauth/token` (`authorization_code` | `refresh_token`), `GET /.well-known/oauth-authorization-server`. Lihat `IOS_INTEGRATION_GUIDE.md`.
 
 ## Sinkronisasi inkremental
 `GET /api/v1/sync?since=<nomor>&limit=<1..1000, bawaan 500>` mengembalikan perubahan data **ruang aktif** setelah `since` (0 = semuanya).
