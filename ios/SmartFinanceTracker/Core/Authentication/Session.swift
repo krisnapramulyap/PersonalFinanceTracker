@@ -61,6 +61,30 @@ final class Session {
         pending = offline.queue(for: response.user.id)
     }
 
+    /// Apakah server ini menyediakan login web. Server versi lama tidak, dan tombolnya tidak ditampilkan.
+    func supportsWebSignIn() async -> Bool {
+        let url = server.appending(path: ".well-known/oauth-authorization-server")
+        guard let (data, response) = try? await urlSession.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let metadata = try? JSONCoding.decoder.decode(WebSignIn.Metadata.self, from: data) else { return false }
+        return metadata.clientId == WebSignIn.clientId
+    }
+
+    /// Menukar kode dari login web dengan sesi perangkat.
+    func signIn(code: String, verifier: String) async throws {
+        let tokens: WebSignIn.Tokens
+        do {
+            tokens = try await client(token: nil).send(
+                "POST", "oauth/token", body: WebSignIn.Exchange(code: code, codeVerifier: verifier))
+        } catch APIError.server(let status, _) where status == 400 || status == 401 {
+            throw WebSignIn.Failure.rejected
+        }
+        notice = nil
+        pending = []
+        adopt(Credentials(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken))
+        await identify()
+    }
+
     func signOut() async {
         let _: OKResponse? = try? await call("POST", "auth/logout")
         clear()

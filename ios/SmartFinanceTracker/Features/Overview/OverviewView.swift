@@ -70,6 +70,12 @@ struct OverviewView: View {
             .screenStyle()
             .quickAdd()
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { Privacy.shared.hidesAmounts.toggle() } label: {
+                        Image(systemName: Privacy.shared.hidesAmounts ? "eye.slash" : "eye")
+                    }
+                    .accessibilityLabel(Privacy.shared.hidesAmounts ? "Tampilkan saldo" : "Sembunyikan saldo")
+                }
                 ToolbarItem(placement: .topBarTrailing) { WorkspaceMenu(state: workspaces) }
             }
             .refreshable {
