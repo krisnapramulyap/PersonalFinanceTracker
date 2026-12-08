@@ -60,12 +60,18 @@ struct APIClient {
     let baseURL: URL
     var token: String?
 
-    /// Menerima alamat host (tanpa /api/v1). HTTP hanya diizinkan untuk server lokal.
+    /// Hanya skema, host, dan port yang dipakai (path seperti /login dibuang). HTTP hanya untuk server lokal.
     static func normalizedServer(_ input: String) -> URL? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if !text.contains("://") { text = "https://" + text }
-        while text.hasSuffix("/") { text.removeLast() }
-        guard let url = URL(string: text), let host = url.host(), !host.isEmpty else { return nil }
+        guard var components = URLComponents(string: text),
+              let host = components.host, !host.isEmpty else { return nil }
+        components.path = ""
+        components.query = nil
+        components.fragment = nil
+        components.user = nil
+        components.password = nil
+        guard let url = components.url else { return nil }
         let isLocal = host == "localhost" || host == "127.0.0.1"
         guard url.scheme == "https" || (url.scheme == "http" && isLocal) else { return nil }
         return url

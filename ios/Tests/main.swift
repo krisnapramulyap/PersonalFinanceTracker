@@ -10,6 +10,8 @@ let server = URL(string: CommandLine.arguments[1])!
 var client = APIClient(baseURL: server)
 
 check(APIClient.normalizedServer("app.vercel.app/")?.absoluteString == "https://app.vercel.app", "alamat tanpa skema jadi https")
+check(APIClient.normalizedServer("https://app.vercel.app/login?next=%2F#x")?.absoluteString == "https://app.vercel.app", "path /login dibuang")
+check(APIClient.normalizedServer("http://localhost:3000/dashboard")?.absoluteString == "http://localhost:3000", "port dipertahankan")
 check(APIClient.normalizedServer("http://example.com") == nil, "http non-lokal ditolak")
 check(APIClient.normalizedServer("http://127.0.0.1:3000") != nil, "http lokal diizinkan")
 let query = try client.request("GET", "dashboard", query: ["start": "2026-12-01T00:00:00+07:00"]).url!.absoluteString
