@@ -3,6 +3,10 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — mode pelacakan
+- Mode Ringkas/Standar/Lengkap, pilihan menu, serta urutan dan tampilan bagian Ringkasan; tersinkron dengan web.
+- Hanya mengatur tampilan; data tidak dihapus. Saldo likuid selalu tampil.
+
 ### 8 Desember 2026 — periode gajian
 - Anggaran: periode gajian, sisa dibawa ke periode berikutnya, jatah harian, dan layar pengaturannya.
 - Ringkasan, Laporan, dan widget mengikuti periode gajian; aturannya sama dengan web (dipakai ulang di perangkat).

@@ -107,3 +107,9 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 - Server dan migrasi sudah ada di main (#94, #97, #98); ini bagian iOS-nya, tanpa perubahan backend. 115/115 tes lulus.
 - Dicek di Simulator (data uji): Ringkasan, Anggaran, lembar Periode anggaran.
 - Belum dicek: menyimpan pengaturan lewat sentuhan, Laporan dan widget dalam mode gajian, backend asli, iPhone fisik.
+
+## Tahap H (sebagian): mode pelacakan (8 Desember 2026)
+- Memakai `/preferences/tracking` dan `src/lib/tracking.ts` dari #99; tanpa perubahan backend. 120/120 tes lulus.
+- Dicek di Simulator (data uji): urutan Ringkasan, menu Rencana, layar Mode pelacakan.
+- Belum dicek: mengubah pilihan lewat sentuhan, mengurutkan dengan Edit, backend asli.
+- Belum ada di server: aturan transaksi, tag, pecah transaksi.
