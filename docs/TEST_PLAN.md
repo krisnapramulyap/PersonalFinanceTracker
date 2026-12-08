@@ -1,3 +1,26 @@
 # Rencana tes
-Perintah: `npm run test:unit` (210 lulus), `bash db/tests/run_local.sh` (RLS/keuangan), `e2e/tahapN.cjs` (CI), `npm run typecheck`.
-Fixture wajib WEB_MASTER_PROMPT §9: Pocket langsung/manual/pindah, CC beli/reservasi/bayar, transfer, refund, duplikat email/offline, isolasi pengguna — sebagian besar tercakup di `db/tests` dan e2e; **pemetaan satu-per-satu belum dibuat** (tugas berikutnya). Belum ada tes: Space granular, mode pelacakan, kurs, rollover/periode gajian, aksesibilitas pembaca layar, perangkat nyata.
+Perintah: `npm run test:unit`, `bash db/tests/run_local.sh`, `e2e/tahapN.cjs` (CI), `npm run typecheck`.
+
+## Pemetaan fixture WEB_MASTER_PROMPT §9 → tes (hanya yang benar-benar ada)
+| Fixture | Tes | Catatan |
+|---|---|---|
+| Direct Pocket: saldo & pocket turun sekali | `db/tests/tahap10.sql` "direct: …" | angka berbeda dari spesifikasi; logika sama |
+| Manual / unallocated + validasi | tahap10 "manual: …", "unallocated: …" | |
+| Pindah Pocket: total tetap; independen antar rekening | tahap10 "pindah alokasi…", "Mandiri punya alokasi sendiri" | |
+| Overallocated dipertahankan & ditandai | tahap10 "overallocated: saldo pocket tidak diubah diam-diam" | |
+| CC beli: tagihan naik, saldo bank tetap | tahap10 "transaksi CC menambah tagihan", "penyisihan bukan pembayaran" | |
+| Reservasi dari Pocket/unallocated | tahap10 "penyisihan …" | pembatalan: belum ada tes eksplisit |
+| Bayar CC lintas bank, tanpa pengurangan ganda | tahap10 "bayar CC dari Mandiri…" | parsial/overpayment/statement: **belum ada tes** |
+| Transfer: aset tetap sebelum biaya | `financial_rules.sql` "transfer: …" | |
+| Investasi bukan pengeluaran | tahap24/25, e2e tahap45 | |
+| Refund | tahap28 | |
+| Utang/piutang | financial_rules.sql, tahap3 | |
+| Edit/hapus merekonsiliasi | tahap10 "hapus transaksi…", "ubah nominal…" | |
+| Duplikat email | tahap29, unit `bank-email`/`gmail-message` | |
+| Duplikat offline / `client_ref` | tahap22, e2e tahap38/55 | konkurensi Web+iOS paralel: **belum ada tes** |
+| Isolasi pengguna (RLS) | tahap12/27/29/30/33 | Space granular: belum ada |
+| Periode gajian/bulan pendek/kabisat, jatah harian, rollover | `src/lib/financial-period.test.ts` (8 tes) | belum tersambung ke API/UI |
+| OpenAPI sesuai rute | `src/lib/openapi.test.ts` | validasi badan respons terhadap skema: belum |
+| Mode pelacakan, kurs, restore tanpa duplikat | — | **belum ada tes** |
+
+Hasil yang saya jalankan sendiri pada sesi ini: unit 210+8 lulus, typecheck bersih; tes DB: dijalankan lokal, keluaran akhir (tahap33) OK tetapi ringkasan kegagalan tidak saya baca; hasil resmi = CI. Uji perangkat nyata, pembaca layar, Gemini nyata menunggu pengguna.
