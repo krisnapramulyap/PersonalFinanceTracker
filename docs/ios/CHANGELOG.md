@@ -3,6 +3,10 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — periode gajian
+- Anggaran: periode gajian, sisa dibawa ke periode berikutnya, jatah harian, dan layar pengaturannya.
+- Ringkasan, Laporan, dan widget mengikuti periode gajian; aturannya sama dengan web (dipakai ulang di perangkat).
+
 ### 8 Desember 2026 — impor, cadangan, wawasan
 - Impor mutasi CSV/Excel: pemetaan kolom, penanda duplikat, diperiksa dulu sebelum disimpan, bisa dibatalkan dari riwayat.
 - Cadangan JSON (memulihkan tetap di web), ekspor laporan Excel di samping CSV, layar Wawasan.

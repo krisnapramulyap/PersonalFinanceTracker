@@ -8,10 +8,13 @@ struct WidgetSnapshot: Codable, Equatable {
     let expense: String
     let space: String
     let updatedAt: Date
+    /// Akhir periode gajian (eksklusif); nil berarti bulan kalender.
+    var periodEnd: Date? = nil
 
-    /// Pengeluaran bulan lalu tidak boleh tampil sebagai "bulan ini".
-    func isCurrentMonth(now: Date = Date(), calendar: Calendar = .current) -> Bool {
-        calendar.isDate(updatedAt, equalTo: now, toGranularity: .month)
+    /// Pengeluaran periode lalu tidak boleh tampil sebagai periode berjalan.
+    func isCurrentPeriod(now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        if let periodEnd { return now < periodEnd }
+        return calendar.isDate(updatedAt, equalTo: now, toGranularity: .month)
     }
 }
 

@@ -29,8 +29,8 @@ private struct SummaryProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<SummaryEntry>) -> Void) {
         let snapshot = WidgetStore.shared?.snapshot
         var entries = [SummaryEntry(date: .now, snapshot: snapshot)]
-        // Entri kedua di awal bulan berikutnya agar angka lama tidak lagi disebut "bulan ini".
-        if let next = Calendar.current.dateInterval(of: .month, for: .now)?.end {
+        // Entri kedua di akhir periode agar angka lama tidak lagi disebut periode berjalan.
+        if let next = snapshot?.periodEnd ?? Calendar.current.dateInterval(of: .month, for: .now)?.end, next > .now {
             entries.append(SummaryEntry(date: next, snapshot: snapshot))
         }
         completion(Timeline(entries: entries, policy: .never))
@@ -45,8 +45,8 @@ private struct SummaryView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(snapshot.space).font(.caption2).foregroundStyle(.secondary)
                 figure("Saldo likuid", snapshot.balance)
-                if snapshot.isCurrentMonth(now: entry.date) {
-                    figure("Keluar bulan ini", snapshot.expense)
+                if snapshot.isCurrentPeriod(now: entry.date) {
+                    figure(snapshot.periodEnd == nil ? "Keluar bulan ini" : "Keluar periode ini", snapshot.expense)
                 }
                 Spacer(minLength: 0)
                 Text("Per \(snapshot.updatedAt, format: .dateTime.day().month().hour().minute())")

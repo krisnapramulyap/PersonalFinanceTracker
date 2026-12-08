@@ -6,6 +6,7 @@ struct ReportView: View {
     @Environment(Session.self) private var session
     @State private var period = ReportPeriod.thisMonth
     @State private var report: Report?
+    @State private var prefs = PeriodPrefs()
     @State private var exported: URL?
     @State private var message: String?
 
@@ -17,7 +18,11 @@ struct ReportView: View {
     var body: some View {
         List {
             Picker("Periode", selection: $period) {
-                ForEach(ReportPeriod.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(ReportPeriod.allCases) { Text($0.title(payday: prefs.isPayday)).tag($0) }
+            }
+            if prefs.isPayday {
+                Text(PeriodPrefs.text(period.range(now: .now, prefs: prefs)))
+                    .font(.caption).foregroundStyle(Theme.textSecondary)
             }
             if let message {
                 ErrorRow(message: message, retry: load)
@@ -89,13 +94,14 @@ struct ReportView: View {
     }
 
     private var query: [String: String] {
-        let range = period.range(now: .now)
+        let range = period.range(now: .now, prefs: prefs)
         return ["start": range.start.formatted(.iso8601), "end": range.end.formatted(.iso8601),
                 "tz": Format.timeZone.identifier]
     }
 
     private func load() async {
         removeExport()
+        prefs = await PeriodPrefs.load(session)
         do {
             let loaded: Report = try await session.call("GET", "reports", query: query)
             try Task.checkCancellation()

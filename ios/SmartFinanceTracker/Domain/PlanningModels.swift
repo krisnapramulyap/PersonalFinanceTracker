@@ -248,6 +248,25 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    func title(payday: Bool) -> String {
+        guard payday else { return rawValue }
+        switch self {
+        case .thisMonth: return "Periode gajian ini"
+        case .lastMonth: return "Periode gajian lalu"
+        case .threeMonths, .thisYear: return rawValue
+        }
+    }
+
+    /// Periode gajian hanya memengaruhi "bulan ini" dan "bulan lalu", sama seperti web.
+    @MainActor
+    func range(now: Date, prefs: PeriodPrefs) -> (start: Date, end: Date) {
+        switch self {
+        case .thisMonth: prefs.range(now: now) ?? range(now: now)
+        case .lastMonth: prefs.range(now: now, back: 1) ?? range(now: now)
+        case .threeMonths, .thisYear: range(now: now)
+        }
+    }
+
     /// Rentang [awal, akhir) menurut kalender WIB.
     func range(now: Date, calendar: Calendar = Format.calendar) -> (start: Date, end: Date) {
         let month = calendar.dateInterval(of: .month, for: now)!
