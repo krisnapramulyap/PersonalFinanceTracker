@@ -3,6 +3,11 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — widget dan tautan
+- Widget "Tambah cepat" (kecil dan sedang). Tidak menampilkan atau menyimpan data keuangan.
+- Tautan `smartfinancetracker://open/{expense,income,sentence,receipt,dashboard}` hanya membuka layar.
+- iPad (iPadOS 18+) memakai bilah samping.
+
 ### 8 Desember 2026 — sinkronisasi
 - Salinan lokal lewat `GET /sync`: riwayat dan pencarian tetap jalan saat offline.
 - Antrean dikirim saat jaringan pulih dan hanya ke ruang tempat dicatat.
