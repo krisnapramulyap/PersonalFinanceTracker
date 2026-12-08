@@ -4,6 +4,7 @@
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
 ### 8 Desember 2026 — tambah investasi per jenis
+- Emas: pilihan harga dunia atau buyback per merek (Antam, Galeri 24, UBS, dll.). Harga merek aktif setelah server (PR #112) digabung dan `EMAS_API_KEY` dipasang.
 - "Investasi apa?": emas, reksa dana, saham, deposito, SBN, kripto, lainnya; papan angka berkalkulator dan "Dimiliki sejak".
 - Emas (harga dunia per gram, bukan buyback merek) dan 12 koin kripto memakai harga otomatis Frankfurter.
   Saham BEI otomatis lewat server (IDX Edge; perlu PR server dan `IDX_API_KEY`). Reksa dana dan SBN dinilai manual;

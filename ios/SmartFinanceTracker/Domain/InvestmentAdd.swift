@@ -25,7 +25,7 @@ enum InvestmentKind: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .gold: String(localized: "Dalam gram, mengikuti harga emas dunia")
+        case .gold: String(localized: "Dalam gram, harga dunia atau per merek")
         case .mutualFund: String(localized: "Nilainya Anda perbarui sendiri")
         case .stock: String(localized: "Bursa Indonesia atau luar negeri")
         case .deposit: String(localized: "Pokok, bunga, dan jatuh tempo")
@@ -46,6 +46,24 @@ enum InvestmentKind: String, CaseIterable, Identifiable {
         case .other: "square.grid.2x2.fill"
         }
     }
+}
+
+/// Sumber harga emas: harga dunia (XAU, Frankfurter) atau buyback merek (server: Emas API ID, butuh kunci di server).
+struct GoldPricing: Identifiable, Hashable {
+    let code: String
+    let name: String
+    var id: String { code }
+
+    static let world = GoldPricing(code: "XAU", name: String(localized: "Harga emas dunia"))
+    static let brands: [GoldPricing] = [
+        .init(code: "GLDANTAM", name: "Antam"), .init(code: "GLDGALERI", name: "Galeri 24"), .init(code: "GLDUBS", name: "UBS"),
+        .init(code: "GLDEMASKU", name: "Emasku"), .init(code: "GLDWARIS", name: "Waris Sampoerna"),
+        .init(code: "GLDKHALIM", name: "King Halim"), .init(code: "GLDLOTUS", name: "Lotus Archi"), .init(code: "GLDSEMAR", name: "Semar"),
+    ]
+
+    var isWorld: Bool { self == Self.world }
+    /// Harga merek sudah per gram; XAU per troy ounce.
+    var priceDivisor: Decimal { isWorld ? PricedAsset.gramsPerTroyOunce : 1 }
 }
 
 /// Aset yang harganya bisa diambil server dari Frankfurter (`external_symbol`).

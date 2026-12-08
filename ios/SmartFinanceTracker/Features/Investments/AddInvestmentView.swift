@@ -86,6 +86,7 @@ struct InvestmentEntryView: View {
     @State private var quantityText = ""
     @State private var inLots = true
     @State private var isIdx = true
+    @State private var goldPricing = GoldPricing.world
     @State private var amount: Decimal?
     @State private var currentValue: Decimal?
     @State private var since = Date.now
@@ -123,8 +124,8 @@ struct InvestmentEntryView: View {
         switch kind {
         case .gold:
             return InvestmentDraft(name: typed.isEmpty ? String(localized: "Emas") : typed, assetType: kind.assetType,
-                                   units: units, cost: amount, externalSymbol: PricedAsset.gold.code,
-                                   priceDivisor: PricedAsset.gramsPerTroyOunce)
+                                   units: units, cost: amount, externalSymbol: goldPricing.code,
+                                   priceDivisor: goldPricing.priceDivisor)
         case .crypto:
             guard let coin else { return nil }
             return InvestmentDraft(name: coin.name, assetType: kind.assetType, symbol: coin.code, units: units,
@@ -202,11 +203,16 @@ struct InvestmentEntryView: View {
     @ViewBuilder private var goldFields: some View {
         Section {
             TextField("Nama (mis. Emas Antam)", text: $name)
+            Picker("Harga mengikuti", selection: $goldPricing) {
+                ForEach([GoldPricing.world] + GoldPricing.brands) { Text($0.name).tag($0) }
+            }
             NumberRow(title: String(localized: "Berat emas (gram)"), text: $quantityText, decimals: 4)
             AmountEntryRow(title: String(localized: "Modal"), amount: $amount)
             SinceRow(title: String(localized: "Dimiliki sejak"), date: $since)
         } footer: {
-            Text("Nilainya mengikuti harga emas dunia per gram, bukan harga jual atau buyback merek tertentu, jadi bisa berbeda.")
+            Text(goldPricing.isWorld
+                 ? String(localized: "Nilainya mengikuti harga emas dunia per gram, bukan harga jual atau buyback merek tertentu, jadi bisa berbeda.")
+                 : String(localized: "Nilainya mengikuti harga buyback pecahan 1 gram merek ini. Aktif bila server sudah dipasangi kunci harga emas; sebelum itu nilainya tetap isian Anda."))
         }
     }
 

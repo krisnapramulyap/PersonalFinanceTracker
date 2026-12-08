@@ -7401,16 +7401,6 @@
         }
       }
     },
-    "Dalam gram, mengikuti harga emas dunia" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In grams, follows the world gold price"
-          }
-        }
-      }
-    },
     "Dimiliki sejak" : {
       "localizations" : {
         "en" : {
@@ -8101,12 +8091,52 @@
         }
       }
     },
-    "Sumber: Frankfurter; saham BEI dari IDX Edge." : {
+    "Harga emas dunia" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Source: Frankfurter; IDX stocks from IDX Edge."
+            "value" : "World gold price"
+          }
+        }
+      }
+    },
+    "Harga mengikuti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price follows"
+          }
+        }
+      }
+    },
+    "Dalam gram, harga dunia atau per merek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In grams, world or brand price"
+          }
+        }
+      }
+    },
+    "Nilainya mengikuti harga buyback pecahan 1 gram merek ini. Aktif bila server sudah dipasangi kunci harga emas; sebelum itu nilainya tetap isian Anda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follows this brand's 1 gram buyback price. Active once the server has a gold price key; until then the value stays as you entered it."
+          }
+        }
+      }
+    },
+    "Sumber: Frankfurter; saham BEI dari IDX Edge; emas merek dari Emas API ID." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources: Frankfurter; IDX stocks from IDX Edge; brand gold from Emas API ID."
           }
         }
       }

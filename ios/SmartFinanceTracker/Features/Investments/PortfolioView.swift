@@ -52,7 +52,7 @@ struct PortfolioView: View {
                     Button("Perbarui harga otomatis") { Task { await refreshPrices() } }
                         .disabled(isRefreshing)
                 } footer: {
-                    Text(refreshNote ?? String(localized: "Sumber: Frankfurter; saham BEI dari IDX Edge."))
+                    Text(refreshNote ?? String(localized: "Sumber: Frankfurter; saham BEI dari IDX Edge; emas merek dari Emas API ID."))
                 }
             }
             let slices = Portfolio.allocation(portfolio.holdings)

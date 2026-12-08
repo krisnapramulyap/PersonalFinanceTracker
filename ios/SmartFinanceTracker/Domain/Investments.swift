@@ -137,7 +137,7 @@ enum ValueFreshness: Equatable {
             let days = Format.calendar.dateComponents([.day], from: Format.calendar.startOfDay(for: date),
                                                       to: Format.calendar.startOfDay(for: now)).day ?? 0
             let isStale = days > Self.staleAfterDays
-            self = ["frankfurter", "idx"].contains(holding.priceSource) ? .automatic(asOf: asOf, isStale: isStale) : .manual(asOf: asOf, isStale: isStale)
+            self = ["frankfurter", "idx", "emas"].contains(holding.priceSource) ? .automatic(asOf: asOf, isStale: isStale) : .manual(asOf: asOf, isStale: isStale)
         } else {
             self = .unavailable
         }

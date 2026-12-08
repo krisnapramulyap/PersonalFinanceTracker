@@ -23,6 +23,14 @@ final class AddInvestmentTests: XCTestCase {
         XCTAssertEqual(type(["1", "500", "000"]).display, "1.500.000")
     }
 
+    func testBrandGoldIsPricedPerGramDirectly() {
+        XCTAssertEqual(GoldPricing.world.priceDivisor, PricedAsset.gramsPerTroyOunce)
+        for brand in GoldPricing.brands {
+            XCTAssertEqual(brand.priceDivisor, 1)
+            XCTAssertTrue(brand.code.hasPrefix("GLD") && brand.code.count <= 10, brand.code)
+        }
+    }
+
     func testGoldIsPricedPerGramAndKeepsCashUntouched() throws {
         let draft = InvestmentDraft(name: "Emas", assetType: "gold", units: 5, cost: 10_000_000,
                                     externalSymbol: "XAU", priceDivisor: PricedAsset.gramsPerTroyOunce)
