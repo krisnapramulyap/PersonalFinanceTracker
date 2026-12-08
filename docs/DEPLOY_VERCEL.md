@@ -64,6 +64,13 @@ Workflow produksi dipicu oleh push ke **`main`**. Repo saat ini baru punya `feat
 2. *Credentials → Create credentials → OAuth client ID → Web application*.
 3. *Authorized redirect URIs* (harus persis): `https://<domain-produksi>/api/auth/google/callback` (dan `http://localhost:3000/api/auth/google/callback` untuk lokal).
 4. Di Vercel (Production): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (Sensitive), dan `APP_URL=https://<domain-produksi>` bila memakai domain kustom.
+
+## Sambungan Gmail (Kotak masuk, baca-saja)
+1. Google Cloud Console → proyek yang sama → **Gmail API: Enable**.
+2. OAuth consent screen → tambahkan scope `.../auth/gmail.readonly`; status *Testing* + tambahkan email Anda sebagai *Test user* (cukup untuk pemakaian pribadi; izin kedaluwarsa tiap 7 hari — tekan "Hubungkan ulang").
+3. Pada OAuth client (Web) tambahkan Authorized redirect URI: `https://<domain>/api/inbox/connect/gmail/callback` (selain URI login Google yang sudah ada).
+4. Vercel: `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` (Sensitive) — boleh dikosongkan bila memakai client yang sama dengan `GOOGLE_CLIENT_ID/SECRET`. **Wajib** `AI_KEY_VAULT_SECRET` (≥32 karakter) karena token penyegar dienkripsi dengan kunci itu.
+5. Jangan pernah menempel Client Secret di chat/repo; bila bocor, buat secret baru di Google Cloud dan ganti di Vercel.
 Tombol Google otomatis tampil setelah kedua variabel terisi; di deploy Preview sengaja tidak tampil.
 
 **Email reset kata sandi** — pilih salah satu penyedia (SMTP didahulukan bila `SMTP_HOST` terisi):
