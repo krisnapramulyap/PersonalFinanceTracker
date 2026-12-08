@@ -142,7 +142,7 @@ struct PocketFormView: View {
             }
             .onAppear {
                 name = pocket?.name ?? ""
-                targetText = pocket?.targetAmount.map(MoneyText.string) ?? ""
+                targetText = pocket?.targetAmount.map { MoneyText.string($0) } ?? ""
             }
         }
     }

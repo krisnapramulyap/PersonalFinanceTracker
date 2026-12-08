@@ -67,7 +67,9 @@ mendukung pengenalan suara Indonesia secara lokal, suara diproses di server Appl
 - [ ] Aturan impor otomatis (opsional; setelah parser tervalidasi)
 
 ## Phase 8 — Investasi
-- [ ] Layar investasi; riset & pilih sumber harga
+- [x] Portofolio, alokasi, detail aset, beli/jual/dividen, harga manual dengan grafik, impor CSV (server yang sudah ada)
+- [x] Riset sumber harga: Bibit dan Stockbit tidak punya API publik resmi; data BEI berlisensi berbayar. Harga tetap manual.
+- [ ] Harga otomatis (butuh penyedia berlisensi, keputusan Anda)
 
 ## Phase 9 — Offline, widget, pintasan
 - [ ] SwiftData, antrean & konflik, WidgetKit, App Intents, notifikasi

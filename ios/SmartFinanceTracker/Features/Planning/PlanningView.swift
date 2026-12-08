@@ -13,6 +13,7 @@ struct PlanningView: View {
                     link("Utang & piutang", "person.2") { DebtsView() }
                     link("Tagihan", "doc.text") { RecurringView(kind: .bill) }
                     link("Langganan", "repeat") { RecurringView(kind: .subscription) }
+                    link("Investasi", "chart.line.uptrend.xyaxis") { PortfolioView() }
                 }
                 Section {
                     link("Laporan", "chart.bar") { ReportView() }

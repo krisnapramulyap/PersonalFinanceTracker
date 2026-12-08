@@ -1,7 +1,7 @@
 # Progres
 
-**Phase saat ini:** 7 sebagian (8 Desember 2026): kotak masuk (tempel manual) dan Gmail; Gmail belum diuji asli. Phase 6 (NFC) ditunda.
-**Phase berikutnya:** 8.
+**Phase saat ini:** 8 selesai dibuat (8 Desember 2026). Phase 7 sebagian (Gmail belum diuji asli). Phase 6 (NFC) ditunda.
+**Phase berikutnya:** 9.
 
 ## Selesai
 - Phase 0: audit & rencana.
@@ -13,12 +13,13 @@
 - Phase 5: input teks/suara/struk dengan layar periksa, pengaturan Gemini (kunci milik pengguna), asisten keuangan.
 - Phase 7 (sebagian): `main` digabung; kotak masuk bank di iOS (tempel manual) dan Gmail yang mengisi kotak masuk yang
   sama ([EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md)).
+- Phase 8: investasi (portofolio, alokasi, detail, beli/jual/dividen, harga manual, impor CSV). Tanpa perubahan server.
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 58/58 lulus.
+- `xcodebuild test` (Simulator iPhone 17): 65/65 lulus.
 - Dicek di Simulator dengan **server tiruan lokal**: masuk, ringkasan, detail & form ubah transaksi, rekening dan
   form penyesuaian saldo, dialog hapus kategori, form transfer, keluar.
 - Belum ditekan di Simulator: menyimpan perubahan, refund, unggah/pratinjau/hapus lampiran, tambah rekening, filter.
@@ -34,7 +35,8 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 - Sambungan Gmail memakai server dari `main` (#79); iOS hanya menampilkan status dan memeriksa email baru.
 - Layar kotak masuk yang baru **belum dicoba** di Simulator.
 - Belum diuji: izin Google (layar sambung) dan email bank asli.
-- **Belum diuji terhadap backend asli**: semua fitur Phase 2–7, refresh token, daftar/cabut sesi.
+- Layar investasi (Phase 8) **belum dibuka sama sekali** di Simulator: Simulator sedang masuk ke akun asli.
+- **Belum diuji terhadap backend asli**: semua fitur Phase 2–8, refresh token, daftar/cabut sesi.
 - Tes web/database tidak dijalankan di Mac ini; dijalankan CI.
 
 ## Masalah diketahui
@@ -59,3 +61,5 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 - K2: iOS tidak memakai kunci Gemini milik developer; web diputuskan terpisah.
 - K3: angka utama iOS = saldo likuid.
 - K4: urutan phase sesuai roadmap.
+- Server: aset yang diisi manual lalu diberi transaksi dihitung ulang hanya dari transaksi (iOS memperingatkan).
+- Deploy produksi di GitHub Actions gagal (`Error: User not found` dari Vercel), sehingga produksi tertinggal dari `main`.
