@@ -1,7 +1,7 @@
 # Progres
 
 **Phase saat ini:** 9 sebagian (8 Desember 2026): tanpa widget dan tata letak iPad. Phase 7 sebagian (Gmail belum diuji asli). Phase 6 (NFC) ditunda.
-**Phase berikutnya:** 10.
+**Phase 10 sebagian:** pengerasan yang bisa dilakukan tanpa iPhone fisik/akun berbayar ([RELEASE_CHECKLIST](RELEASE_CHECKLIST.md)).
 
 ## Selesai
 - Phase 0: audit & rencana.
@@ -15,6 +15,7 @@
   sama ([EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md)).
 - Phase 8: investasi (portofolio, alokasi, detail, beli/jual/dividen, harga manual, impor CSV). Tanpa perubahan server.
 - Phase 9 (sebagian): antrean offline, data tersimpan, Pintasan, pengingat jatuh tempo lokal.
+- Phase 10 (sebagian): privacy manifest, [tinjauan keamanan](SECURITY_PRIVACY.md), perbaikan teks besar.
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
@@ -40,6 +41,8 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 - Belum ditekan: form investasi, impor CSV, izin dan munculnya notifikasi, Pintasan/Siri.
 - **Belum diuji terhadap backend asli**: semua fitur Phase 2–9, refresh token, daftar/cabut sesi.
 - Tes web/database tidak dijalankan di Mac ini; dijalankan CI.
+- Teks ukuran aksesibilitas + mode gelap dicek di Ringkasan, Transaksi, Rekening; layar lain belum. VoiceOver belum.
+- Build Release/arsip belum dibuat.
 
 ## Masalah diketahui
 - Tambah/pindah alokasi Pocket dan penyisihan tidak punya kunci idempotensi di server; bila jaringan putus,

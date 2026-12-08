@@ -78,4 +78,6 @@ mendukung pengenalan suara Indonesia secara lokal, suara diproses di server Appl
 - Disengaja: berkas JSON, bukan SwiftData. Ubah/hapus transaksi tidak diantre (tetap kontrol versi server).
 
 ## Phase 10 — Pengerasan & rilis
-- [ ] Aksesibilitas, performa, tinjauan keamanan, hapus akun, privacy manifest, TestFlight
+- [x] Privacy manifest, tinjauan keamanan kode, daftar periksa rilis
+- [x] Teks besar: nominal di Transaksi, Rekening, Kotak masuk tidak lagi terpecah
+- [ ] Aksesibilitas layar lain & VoiceOver, performa, hapus akun, build Release, TestFlight
