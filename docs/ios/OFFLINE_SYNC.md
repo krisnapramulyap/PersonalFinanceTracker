@@ -10,10 +10,9 @@ Bila jaringan gagal, salinan itu ditampilkan dan aplikasi menandai diri offline.
 ### Antrean tulis
 Hanya **transaksi baru** (`POST /entries`) yang diantre, setelah dikonfirmasi pengguna.
 - `client_ref` tetap per transaksi, jadi kirim ulang tidak mencatat ganda.
-- Dikirim berurutan saat aplikasi aktif kembali. Tidak ada kerja di latar belakang, dan belum ada pemicu saat
-  jaringan pulih ketika aplikasi sedang terbuka.
+- Dikirim berurutan saat aplikasi aktif kembali atau jaringan pulih. Tidak ada kerja di latar belakang.
 - Yang ditolak server tetap disimpan beserta alasannya, tidak menahan yang lain, dan bisa dibuang pengguna.
-- Antrean dipisah per akun (bukan per ruang) dan tetap ada setelah keluar.
+- Antrean per akun dan mencatat ruangnya; hanya dikirim saat ruang itu aktif. Tetap ada setelah keluar.
 - Bila antrean gagal ditulis ke disk, aplikasi melaporkan galat, bukan "tersimpan".
 
 Berkas JSON di `Application Support/offline`, `completeFileProtection`, tidak ikut cadangan.
@@ -22,9 +21,18 @@ Berkas JSON di `Application Support/offline`, `completeFileProtection`, tidak ik
 Ubah/hapus (butuh `if_version` terbaru), Pocket, penyisihan, target, tagihan, langganan (server belum punya kunci
 idempotensi untuk ini — R13 di [API_REQUIREMENTS](API_REQUIREMENTS.md)).
 
-## Rencana (tahap D)
-SwiftData per akun **dan** per ruang, lapisan repository, `GET /sync?since=`:
-- terapkan upsert dan tombstone, ulang selama `has_more`;
-- nomor urut diberikan saat tulis, bukan saat commit: mundurkan cursor sedikit saat menarik ulang;
-- ubah/hapus memakai `if_version`; konflik 409 ditunjukkan ke pengguna, tidak ditimpa diam-diam;
-- antrean JSON yang ada dipindahkan, bukan dibuang.
+## Sinkronisasi inkremental
+`GET /sync?since=` ditarik saat aplikasi aktif, saat jaringan pulih, saat tarik-untuk-segarkan di Ringkasan, dan lewat
+Lainnya → Sinkronkan sekarang.
+- Disimpan di SwiftData per akun **dan** per ruang; folder terlindungi, tidak ikut cadangan, dihapus saat keluar.
+- Semua halaman dikumpulkan dulu, lalu perubahan dan cursor disimpan sekaligus. Gagal di tengah = tidak ada yang berubah.
+- Cursor dimundurkan 200 nomor, dan sinkronisasi penuh diulang tiap 24 jam (saran server).
+- Salinan ruang yang aksesnya dicabut dibuang.
+- Dipakai untuk riwayat dan pencarian transaksi saat offline, dan untuk memuat ulang layar bila data berubah di
+  tempat lain. **Saldo dan total tidak dihitung dari salinan ini**; angka itu tetap dari server.
+
+## Belum
+- Lapisan repository/ViewModel terpisah (layar masih memanggil `Session`).
+- Antrean tetap berkas JSON, belum dipindah ke SwiftData.
+- Ubah/hapus tidak diantre; konflik versi (409) ditampilkan saat menyimpan.
+- `POST /sync/operations` tidak ada di server. Tanpa kerja latar belakang.

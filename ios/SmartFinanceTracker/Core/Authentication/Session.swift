@@ -30,6 +30,13 @@ final class Session {
     private(set) var isOffline = false
     private(set) var isFlushing = false
     @ObservationIgnored private let offline: OfflineStore
+    @ObservationIgnored private let mirror: SyncStore?
+    private(set) var isSyncing = false
+    private(set) var lastSyncedAt: Date?
+    /// Ruang aktif milik sesi perangkat ini; nil bila belum diketahui.
+    private(set) var activeWorkspaceId: String?
+    /// Dinaikkan hanya saat pengguna sendiri menyimpan sesuatu (umpan balik haptik).
+    private(set) var savedCount = 0
     /// Dinaikkan setiap kali data berubah agar layar lain memuat ulang.
     private(set) var dataVersion = 0
     /// Dinaikkan saat ruang keuangan diganti agar semua layar dibuat ulang tanpa sisa data ruang lama.
@@ -40,14 +47,18 @@ final class Session {
          urlSession: URLSession = APIClient.defaultSession,
          server: URL = Session.defaultServer,
          ai: AISettings? = nil,
-         offline: OfflineStore = .standard) {
+         offline: OfflineStore = .standard,
+         mirror: SyncStore? = nil) {
         self.offline = offline
+        self.mirror = mirror
         self.ai = ai ?? AISettings()
         self.store = store
         self.urlSession = urlSession
         self.server = server
         credentials = store.load()
         pending = credentials?.userId.map(offline.queue(for:)) ?? []
+        activeWorkspaceId = offline.cached(key: "workspaces")
+            .flatMap { try? JSONCoding.decoder.decode(WorkspaceState.self, from: $0) }?.active.id
     }
 
     var isSignedIn: Bool { credentials != nil }
@@ -120,7 +131,7 @@ final class Session {
         } catch APIError.network(let reason) {
             guard let user = credentials?.userId else { throw APIError.network(reason) }
             var queue = offline.queue(for: user).filter { $0.id != entry.clientRef }
-            queue.append(QueuedEntry(request: entry, createdAt: .now))
+            queue.append(QueuedEntry(request: entry, createdAt: .now, workspaceId: activeWorkspaceId))
             guard offline.save(queue, for: user) else { throw APIError.network(reason) }
             pending = queue
             isOffline = true
@@ -137,6 +148,8 @@ final class Session {
         var sent = false
         for item in pending {
             guard credentials?.userId == user else { break }
+            // Transaksi ruang lain menunggu sampai ruang itu aktif lagi.
+            if let space = item.workspaceId, let active = activeWorkspaceId, space != active { continue }
             do {
                 let _: OKResponse = try await call("POST", "entries", body: item.request)
                 update(user) { $0.removeAll { $0.id == item.id } }
@@ -202,6 +215,7 @@ final class Session {
     func switchWorkspace(to id: String) async throws {
         struct Target: Encodable { let id: String }
         let _: OKResponse = try await call("POST", "workspaces/switch", body: Target(id: id))
+        activeWorkspaceId = id
         workspaceChanged()
     }
 
@@ -209,7 +223,12 @@ final class Session {
     /// jadi data tersimpan milik ruang itu dibuang dan layar dimuat ulang.
     func removeWorkspace(_ id: String, method: String, path: String, body: [String: String], wasActive: Bool) async throws {
         let _: OKResponse = try await call(method, "workspaces/\(id)\(path)", body: body)
-        if wasActive { workspaceChanged() } else { dataChanged() }
+        if wasActive {
+            activeWorkspaceId = nil
+            workspaceChanged()
+        } else {
+            dataChanged()
+        }
     }
 
     private func workspaceChanged() {
@@ -219,6 +238,54 @@ final class Session {
 
     func dataChanged() {
         dataVersion += 1
+        savedCount += 1
+    }
+
+    /// Menarik perubahan ruang aktif. Gagal diam-diam saat offline: salinan lama dan cursornya tetap utuh.
+    func sync() async {
+        guard let mirror, !isSyncing, let user = credentials?.userId else { return }
+        isSyncing = true
+        defer { isSyncing = false }
+        guard let spaces: WorkspaceState = try? await call("GET", "workspaces"), !isOffline else { return }
+        let active = spaces.active.id
+        if let previous = activeWorkspaceId, previous != active {
+            // Mis. akses ke ruang dicabut: server sudah memindahkan sesi ke ruang lain.
+            workspaceChanged()
+        }
+        activeWorkspaceId = active
+        mirror.keep(scopes: Set(spaces.list.map { "\(user)|\($0.id)" }), user: user)
+
+        let scope = "\(user)|\(active)"
+        let version = workspaceVersion
+        let state = mirror.state(scope)
+        // Server menyarankan sinkronisasi penuh berkala: nomor urut diberikan saat tulis, bukan saat commit.
+        let isFull = state.map { Date.now.timeIntervalSince($0.fullSyncAt) > 86_400 } ?? true
+        var cursor = isFull ? 0 : max((state?.cursor ?? 0) - 200, 0)
+        var changes: [SyncChange] = []
+        do {
+            while true {
+                let page: SyncPage = try await call("GET", "sync", query: ["since": String(cursor), "limit": "1000"])
+                changes += page.changes
+                guard page.hasMore, page.cursor > cursor else {
+                    cursor = page.cursor
+                    break
+                }
+                cursor = page.cursor
+            }
+            // Ruang atau akun berganti di tengah jalan: halaman yang diterima bisa milik ruang lain.
+            guard version == workspaceVersion, credentials?.userId == user else { return }
+            let changed = try mirror.apply(changes, cursor: cursor, scope: scope, replacing: isFull)
+            lastSyncedAt = .now
+            if changed > 0 && state != nil { dataVersion += 1 }
+        } catch {
+            return
+        }
+    }
+
+    /// Riwayat dari salinan lokal untuk dipakai saat server tidak terjangkau.
+    func localTransactions(_ filter: TransactionFilter) -> [Transaction] {
+        guard let user = credentials?.userId, let active = activeWorkspaceId else { return [] }
+        return mirror?.transactions(scope: "\(user)|\(active)", filter: filter) ?? []
     }
 
     private func renew(replacing used: Credentials, message: String) async throws -> Credentials {
@@ -270,6 +337,9 @@ final class Session {
         ai.reset()
         // Antrean disimpan per akun dan hanya bisa dikirim pemiliknya; data baca dan pengingat dibuang.
         offline.clearCache()
+        mirror?.clear()
+        lastSyncedAt = nil
+        activeWorkspaceId = nil
         DueReminders.cancelAll()
         pending = []
         isOffline = false
