@@ -1,4 +1,5 @@
 "use client";
+import { aiHeaders } from "@/lib/ai-key";
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message); }
@@ -16,7 +17,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     : "";
   const res = await fetch(path + (qs === "?" ? "" : qs), {
     method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
-    headers: opts.body !== undefined ? { "content-type": "application/json" } : undefined,
+    headers: { ...(opts.body !== undefined ? { "content-type": "application/json" } : {}), ...(path.startsWith("/api/ai/") ? aiHeaders() : {}) },
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     credentials: "same-origin",
   });

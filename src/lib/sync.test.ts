@@ -29,5 +29,9 @@ test("daftar tabel sinkronisasi sama dengan migrasi", async () => {
   const sql = readFileSync("db/migrations/0017_sync.sql", "utf8");
   const m = sql.match(/foreach t in array array\[([\s\S]*?)\]/);
   const names = [...(m?.[1] ?? "").matchAll(/'([a-z_]+)'/g)].map((x) => x[1]);
-  assert.deepEqual([...SYNC_TABLES].sort(), names.sort());
+  // tabel dari 0017 semuanya ada; tabel tambahan (migrasi berikutnya) harus punya trigger sync_stamp di salah satu migrasi
+  for (const n of names) assert.ok((SYNC_TABLES as readonly string[]).includes(n), `${n} hilang dari SYNC_TABLES`);
+  const { readdirSync } = await import("node:fs");
+  const all = readdirSync("db/migrations").map((f) => readFileSync("db/migrations/" + f, "utf8")).join("\n");
+  for (const t of SYNC_TABLES.filter((x) => !names.includes(x))) assert.ok(all.includes(`${t}_sync_stamp`) || new RegExp(`foreach t in array array\\[[^\\]]*'${t}'[^\\]]*\\][\\s\\S]*sync_stamp`).test(all), `${t} belum punya trigger sync_stamp`);
 });

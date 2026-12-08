@@ -61,7 +61,7 @@ export function Segmented<T extends string>({ items, value, onChange }: { items:
     <div className="grid gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }} role="tablist">
       {items.map((i) => (
         <button key={i.key} role="tab" aria-selected={value === i.key} onClick={() => onChange(i.key)}
-          className={cn("rounded-lg py-2 text-sm font-semibold", value === i.key ? "bg-white shadow-sm dark:bg-slate-700" : "text-slate-500")}>
+          className={cn("rounded-lg py-2 text-sm font-semibold", value === i.key ? "bg-white shadow-sm dark:bg-slate-700" : "text-slate-600 dark:text-slate-400")}>
           {i.label}
         </button>
       ))}

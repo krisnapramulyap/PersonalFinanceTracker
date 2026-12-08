@@ -19,7 +19,7 @@ export const ICONS: Record<string, LucideIcon> = {
 };
 
 export const ACCOUNT_TYPE_ICON: Record<string, string> = {
-  cash: "banknote", bank: "landmark", ewallet: "smartphone", savings: "piggy-bank", credit: "credit-card", other: "wallet",
+  cash: "banknote", bank: "landmark", ewallet: "smartphone", savings: "piggy-bank", credit: "credit-card", investment: "trending-up", other: "wallet",
 };
 
 /**

@@ -1,4 +1,5 @@
 "use client";
+import { useUserAiActive } from "@/lib/ai-key";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Bot, CheckCircle2, Info, OctagonAlert, Send, Sparkles } from "lucide-react";
@@ -16,16 +17,18 @@ const TONE: Record<Tone, { icon: typeof Info; box: string; icon_c: string }> = {
   bad: { icon: OctagonAlert, box: "border-red-200 bg-red-50/60 dark:border-red-900/60 dark:bg-red-950/20", icon_c: "text-red-600" },
   warn: { icon: AlertTriangle, box: "border-orange-200 bg-orange-50/60 dark:border-orange-900/60 dark:bg-orange-950/20", icon_c: "text-orange-600" },
   info: { icon: Info, box: "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900", icon_c: "text-blue-600" },
-  good: { icon: CheckCircle2, box: "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/20", icon_c: "text-emerald-600" },
+  good: { icon: CheckCircle2, box: "border-income/30 bg-income-soft dark:border-income-dark/30 dark:bg-income-dark/10", icon_c: "text-income dark:text-income-dark" },
 };
 const SUGGESTIONS: MsgKey[] = ["ai.s1", "ai.s2", "ai.s3"];
 
 export function AssistantView() {
   const t = useT();
   const [insights, setInsights] = useState<Insight[] | null>(null);
-  const [aiEnabled, setAiEnabled] = useState(false);
+  const [serverAi, setAiEnabled] = useState(false);
+  const userAi = useUserAiActive();
+  const aiEnabled = serverAi || userAi;
   const [question, setQuestion] = useState("");
-  const [chat, setChat] = useState<{ q: string; a: string }[]>([]);
+  const [chat, setChat] = useState<{ q: string; a: string; tools?: string[] }[]>([]);
   const [asking, setAsking] = useState(false);
 
   const load = useCallback(async () => {
@@ -42,8 +45,8 @@ export function AssistantView() {
     if (q.length < 2 || asking) return;
     setAsking(true);
     try {
-      const r = await api<{ answer: string }>("/api/ai/ask", { body: { question: q, tz: deviceTimeZone() } });
-      setChat((c) => [...c, { q, a: r.answer }]);
+      const r = await api<{ answer: string; tools?: string[] }>("/api/ai/ask", { body: { question: q, tz: deviceTimeZone() } });
+      setChat((c) => [...c, { q, a: r.answer, tools: r.tools }]);
       setQuestion("");
     } catch (e) { toast.error(friendlyError(e)); }
     setAsking(false);
@@ -82,7 +85,7 @@ export function AssistantView() {
       <section className="space-y-3">
         <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("ai.ask")}</h2>
         {!aiEnabled ? (
-          <Card><p className="text-sm text-slate-600 dark:text-slate-300">{t("ai.off1")} <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">GEMINI_API_KEY</code> {t("ai.off2")}</p></Card>
+          <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800"><p className="text-sm text-slate-600 dark:text-slate-300">{t("ai.off1")} <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">GEMINI_API_KEY</code> {t("ai.off2")}</p></section>
         ) : (
           <>
             <div className="flex flex-wrap gap-2">
@@ -92,6 +95,7 @@ export function AssistantView() {
               <div key={idx} className="space-y-2">
                 <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand-700 px-3.5 py-2 text-sm text-white">{c.q}</p>
                 <p className="w-fit max-w-[92%] whitespace-pre-wrap rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3.5 py-2 text-sm dark:border-slate-800 dark:bg-slate-900">{c.a}</p>
+                {c.tools && c.tools.length > 0 && <p className="px-1 text-xs text-slate-500" data-testid="ai-tools-used">{t("ai.toolsUsed", { list: c.tools.map((k) => t(`ai.tool.${k}` as MsgKey)).join(", ") })}</p>}
               </div>
             ))}
             <form onSubmit={(e) => { e.preventDefault(); ask(question); }} className="flex gap-2">

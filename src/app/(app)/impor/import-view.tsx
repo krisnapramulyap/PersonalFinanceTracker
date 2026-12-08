@@ -146,20 +146,20 @@ export function ImportView() {
       <h1 className="text-xl font-bold">{t("im.title")}</h1>
 
       {result && (
-        <Card className="border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/20">
+        <section data-testid="im-result" className="rounded-lg border border-income/30 bg-income-soft p-4 dark:border-income-dark/30 dark:bg-income-dark/10">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 text-income dark:text-income-dark" />
             <div className="text-sm">
               <p className="font-semibold">{t("im.okTitle", { n: result.imported })}</p>
               {result.skipped > 0 && <p className="text-slate-600 dark:text-slate-300">{t("im.skippedNote", { n: result.skipped })}</p>}
               <div className="mt-2 flex gap-3"><Link href="/transaksi" className="font-semibold text-brand-700 dark:text-brand-400">{t("im.viewTx")}</Link><button onClick={reset} className="font-semibold text-brand-700 dark:text-brand-400">{t("im.another")}</button></div>
             </div>
           </div>
-        </Card>
+        </section>
       )}
 
       {!table && (
-        <Card>
+        <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
           <div className="space-y-4">
             <AccountSelect id="im-acc" label={t("im.destAccount")} accounts={accounts} value={account} onChange={setAccount} hint={t("im.destHint")} />
             <input ref={fileInput} type="file" accept=".csv,.txt,.xlsx" className="sr-only" id="im-file" aria-label={t("im.pickFileAria")} onChange={(e) => onFile(e.target.files?.[0])} />
@@ -174,12 +174,12 @@ export function ImportView() {
               <li>{t("im.tip3")}</li>
             </ul>
           </div>
-        </Card>
+        </section>
       )}
 
       {table && map && (
         <>
-          <Card>
+          <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <FileUp className="h-5 w-5 text-slate-500" />
               <p className="min-w-0 flex-1 truncate text-sm font-semibold">{fileName}</p>
@@ -213,11 +213,11 @@ export function ImportView() {
                 </label>
               </div>
             </details>
-          </Card>
+          </section>
 
           {!parsed ? <Skeleton className="h-40" /> : (
             <>
-              <Card>
+              <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
                 <p className="text-sm"><span className="font-semibold">{t("im.rowsRead", { n: parsed.rows.length })}</span>
                   {parsed.skipped.length > 0 && <>, <span className="text-orange-600">{t("im.rowsSkipped", { n: parsed.skipped.length })}</span></>}
                   {rows.some((r) => r.dup) && <>, <span className="text-slate-500">{t("im.rowsDup", { n: rows.filter((r) => r.dup).length })}</span></>}.</p>
@@ -232,9 +232,9 @@ export function ImportView() {
                     <ul className="mt-1 space-y-0.5">{parsed.skipped.slice(0, 30).map((s) => <li key={s.line} className="truncate">{t("im.skipLine", { line: s.line, reason: t(s.reason), raw: s.raw })}</li>)}</ul>
                   </details>
                 )}
-              </Card>
+              </section>
 
-              {rows.length === 0 ? <Card><p className="text-sm text-slate-500">{t("im.noRows")}</p></Card> : (
+              {rows.length === 0 ? <p className="text-sm text-slate-500">{t("im.noRows")}</p> : (
                 <ul className="space-y-2">
                   {rows.map((r) => (
                     <li key={r.key} className={cn("rounded-2xl border bg-white p-3 dark:bg-slate-900", r.include ? "border-slate-200 dark:border-slate-800" : "border-slate-100 opacity-60 dark:border-slate-800")}>
@@ -270,7 +270,7 @@ export function ImportView() {
       <section className="space-y-2">
         <h2 className="flex items-center gap-1.5 px-1 text-sm font-semibold text-slate-600 dark:text-slate-300"><History className="h-4 w-4" /> {t("im.history")}</h2>
         {history === null ? <Skeleton className="h-16" /> : history.length === 0 ? <p className="px-1 text-sm text-slate-500">{t("im.noHistory")}</p> : (
-          <Card className="p-0 sm:p-0">
+          <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {history.map((h) => (
                 <li key={h.id} className="flex items-center gap-3 px-4 py-3">
@@ -282,7 +282,7 @@ export function ImportView() {
                 </li>
               ))}
             </ul>
-          </Card>
+          </section>
         )}
       </section>
 

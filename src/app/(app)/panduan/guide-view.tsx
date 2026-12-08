@@ -23,10 +23,10 @@ export function GuideView() {
         <Button variant="secondary" onClick={() => void patch({ tour: "new" })} data-testid="replay-tour"><PlayCircle className="h-4 w-4" /> {t("guide.replay")}</Button>
       </header>
 
-      <section aria-label={t("guide.topics")} className="space-y-2.5">
+      <section aria-label={t("guide.topics")} className="border-t border-slate-200/70 dark:border-slate-800">
         {GUIDE_STEPS.map((s) => (
-          <details key={s.id} className="group rounded-2xl border border-slate-200/70 bg-white shadow-card open:ring-1 open:ring-brand-200 dark:border-slate-800 dark:bg-slate-900 dark:open:ring-brand-900">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <details key={s.id} className="group border-b border-slate-200/70 dark:border-slate-800">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"><s.icon className="h-5 w-5" /></span>
               <span className="flex-1 text-sm font-semibold">{t(stepKey(s.id, "title"))}</span>
               <ChevronDown className="h-5 w-5 text-slate-400 transition-transform group-open:rotate-180" />
@@ -43,7 +43,7 @@ export function GuideView() {
         ))}
       </section>
 
-      <Card>
+      <section className="pt-5">
         <CardTitle>{t("guide.faq")}</CardTitle>
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -55,7 +55,7 @@ export function GuideView() {
             </details>
           ))}
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

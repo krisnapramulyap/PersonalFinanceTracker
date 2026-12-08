@@ -3,7 +3,7 @@ export type TxKind =
   | "income" | "expense" | "transfer_in" | "transfer_out"
   | "debt_in" | "debt_out" | "debt_repay" | "debt_collect";
 
-export type AccountType = "cash" | "bank" | "ewallet" | "savings" | "credit" | "other";
+export type AccountType = "cash" | "bank" | "ewallet" | "savings" | "credit" | "investment" | "other";
 
 export interface Profile {
   id: string;
@@ -152,6 +152,7 @@ export interface TxDetail {
   alloc_at?: string | null;
   account_type?: AccountType;
   reserved_amount?: number;
+  is_refund?: boolean;
 }
 
 export const PAYMENT_METHOD_LABEL: Record<string, MsgKey> = {

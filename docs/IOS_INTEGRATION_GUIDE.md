@@ -8,7 +8,7 @@ Dokumen ini adalah kontrak antara backend Smart Finance Tracker dan klien iOS. A
 - Uang: string/angka desimal `numeric(18,2)` dari server. Di Swift pakai `Decimal`, bukan `Double`. Kirim ke server sebagai angka JSON dengan paling banyak 2 desimal.
 
 ## 2. Autentikasi
-- Masuk: `POST /api/v1/auth/token` `{email, password}` → `{token, token_type:"Bearer", expires_at, user}`.
+- Masuk: `POST /api/v1/auth/token` `{email, password, device_name?}` → `{token, token_type:"Bearer", expires_at, refresh_token, refresh_expires_at, user}`. Token akses 1 jam; simpan `refresh_token` di Keychain, tukar lewat `POST /api/v1/auth/refresh` (rotasi tiap pakai; refresh token lama yang dipakai ulang mencabut sesi → minta login ulang). Perangkat tampil di Pengaturan › Perangkat & sesi, dan bisa dicabut lewat `/auth/sessions`.
 - Setiap request: `Authorization: Bearer <token>`. Simpan token di **Keychain** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`), jangan di UserDefaults.
 - Token berlaku 30 hari, diperpanjang otomatis bila dipakai lewat separuh masa. Keluar: `POST /api/v1/auth/logout`. Respons 401 = hapus token lokal dan tampilkan layar masuk.
 - Pembatas percobaan: 8 percobaan/15 menit per email+IP (respons 429).
@@ -16,12 +16,12 @@ Dokumen ini adalah kontrak antara backend Smart Finance Tracker dan klien iOS. A
 - **Belum ada:** refresh token terpisah, OIDC/Authorization Code + PKCE, daftar/cabut sesi per perangkat, Sign in with Apple. Ketiga yang pertama direncanakan di Phase 11 dan butuh migrasi (persetujuan terpisah).
 
 ## 3. Endpoint (ringkas)
-Auth: `auth/token`, `auth/logout`, `auth/me`, `auth/register`, `auth/forgot`, `auth/reset`.
+Auth: `auth/token`, `auth/refresh`, `auth/sessions`, `auth/logout`, `auth/me`, `auth/register`, `auth/forgot`, `auth/reset`.
 Referensi & ringkasan: `ref` (rekening, kategori, Pocket aktif), `dashboard`, `net-worth`, `reports`, `insights`, `reminders`.
 Keuangan: `accounts`, `transactions` (baca, filter), `entries` (tulis: income/expense/transfer/utang, idempoten), `categories`, `pockets` (+`allocate`, `move`, `set`), `pocket-schedules`, `reservations` (reservasi kartu kredit), `budgets`, `savings` (+`moves`), `debts` (+`payments`), `bills` (+`pay`), `subscriptions` (+`pay`), `attachments`.
 Sinkronisasi: `sync`. Pengaturan: `preferences`, `lang`, `push`, `workspaces` (ruang bersama), `household`, `onboarding`, `backup`, `export`, `import/*`.
 AI (saat ini): `ai/parse`, `ai/receipt`, `ai/transcribe`, `ai/ask` (lihat bagian 8).
-Detail bentuk request/response yang stabil: `API_DOCUMENTATION.md`. **Belum ada:** spesifikasi OpenAPI (rencana Phase 11), endpoint investasi, email bank, NFC.
+Detail bentuk request/response yang stabil: `API_DOCUMENTATION.md`. Spesifikasi mesin-baca: `docs/openapi.json` (OpenAPI 3.1, dibuat `node scripts/gen-openapi.cjs`, dijaga tes agar sinkron dengan rute). **Belum ada:** skema respons rinci untuk sebagian besar endpoint, email bank, NFC.
 
 ## 4. Galat
 `{ "error": "pesan Indonesia/Inggris sesuai bahasa", "code"?: "..." }`. Status: 400 validasi, 401 belum masuk, 403 izin (izin per bagian di ruang bersama), 404, 409 konflik/duplikat, 429 terlalu banyak percobaan, 5xx galat server. Tampilkan `error` ke pengguna; jangan mengurai teksnya. Kode string terstruktur belum konsisten di semua rute.

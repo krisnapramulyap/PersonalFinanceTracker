@@ -42,7 +42,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   const [accounts, setAccounts] = useState<AccountBalance[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [pockets, setPockets] = useState<Pocket[]>([]);
-  const { userId, queue, online } = useSync();
+  const { userId, queue, queueEdit, online } = useSync();
   const [saving, setSaving] = useState(false);
   const [clientRef, setClientRef] = useState(newClientRef);
 
@@ -57,6 +57,15 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   const [description, setDescription] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const [note, setNote] = useState("");
+  // versi baris saat form ubah dibuka (kontrol bentrok antar-perangkat); null bila belum/tidak bisa diambil (offline) → simpan tanpa kontrol
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    setVersion(null);
+    if (!open || !editTx) return;
+    let alive = true;
+    api<{ version: string }>(`/api/transactions/${editTx.id}`).then((r) => { if (alive) setVersion(r.version); }).catch(() => {});
+    return () => { alive = false; };
+  }, [open, editTx]);
   const [showMore, setShowMore] = useState(false);
   // alokasi Pocket
   const [allocMethod, setAllocMethod] = useState<AllocMethod>("manual");
@@ -176,13 +185,27 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     setSaving(true);
     try {
       if (editTx) {
+        const patch = {
+          account_id: accountId, category_id: categoryId, amount, occurred_at: occurredAt.toISOString(),
+          description: item.description, note: item.note, payment_method: item.payment_method,
+        };
         try {
-          await api(`/api/transactions/${editTx.id}`, { method: "PATCH", body: {
-            account_id: accountId, category_id: categoryId, amount, occurred_at: occurredAt.toISOString(),
-            description: item.description, note: item.note, payment_method: item.payment_method,
-          } });
+          if (!online) throw new TypeError("Failed to fetch");
+          await api(`/api/transactions/${editTx.id}`, { method: "PATCH", body: { ...patch, if_version: version } });
         } catch (err) {
-          toast.error(/fetch|network|load failed/i.test((err as Error).message) ? t("te.offlineEdit") : friendlyError(err));
+          if (/fetch|network|load failed/i.test((err as Error).message)) {
+            // offline: simpan perubahan di antrean dengan versi dasar; bentrok ditangani saat sinkron
+            await queueEdit({
+              client_ref: crypto.randomUUID(), op: "update", target_id: editTx.id, base_version: version, patch,
+              label: editTx.description || editTx.category_name || "—", created_at: new Date().toISOString(), attempts: 0,
+            });
+            toast.success(t("qe.queuedEdit"));
+            onClose();
+            setSaving(false);
+            return;
+          }
+          toast.error(friendlyError(err));
+          if ((err as { status?: number }).status === 409) { emitDataChanged(); onClose(); }
           setSaving(false);
           return;
         }

@@ -1,6 +1,9 @@
 import { getLocale } from "@/i18n/server";
 import { z } from "zod";
-import { aiEnabled, geminiText, rateLimited } from "@/lib/ai/gemini";
+import { aiConfigFor } from "@/server/ai-vault";
+import { aiEnabled, geminiJson, geminiText, rateLimited } from "@/lib/ai/gemini";
+import { normalizePlan, PLAN_SCHEMA } from "@/lib/ai-tools";
+import { runAiTool } from "@/server/ai-tools";
 import { collectInsightInput } from "@/server/insights-data";
 import { body, HttpError, route } from "@/server/http";
 
@@ -16,7 +19,8 @@ const Ask = z.object({
  * (tanpa nama rekening, nama orang, atau keterangan transaksi), dan AI tidak punya akses untuk mengubah data.
  */
 export const POST = route(async ({ req, user, q }) => {
-  if (!aiEnabled()) throw new HttpError(501, "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.");
+  const cfg = await aiConfigFor(req, user.id);
+  if (!aiEnabled(cfg)) throw new HttpError(501, "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.");
   if (rateLimited(user.id, 10)) throw new HttpError(429, "Terlalu banyak pertanyaan. Coba lagi sebentar.");
   const { question, tz } = await body(req, Ask);
   const d = await collectInsightInput(q, tz);
@@ -33,15 +37,25 @@ export const POST = route(async ({ req, user, q }) => {
     sisa_utang: d.debtPayable, sisa_piutang: d.debtReceivable,
     jatuh_tempo_7_hari: d.upcoming.map((u) => ({ jenis: u.type, tanggal: u.date, nominal: u.amount })),
   };
+  // Langkah 1: model memilih alat baca-saja dari daftar putih (maks. 3). Gagal merencanakan → tetap jawab dari ringkasan bulan ini.
+  let tools: { alat: string; parameter: unknown; hasil: unknown }[] = [];
+  try {
+    const plan = normalizePlan(await geminiJson<unknown>([{ text:
+      `Hari ini ${d.today}. Pilih alat (maks. 3) untuk menjawab pertanyaan keuangan pengguna; kosongkan bila ringkasan bulan ini sudah cukup.
+Alat: category_totals(kind, from, to) total per kategori; cashflow_by_month(months) pemasukan/pengeluaran per bulan; top_merchants(from, to, limit) toko terbesar; balances_summary() saldo per jenis rekening.
+Tanggal format YYYY-MM-DD. Pertanyaan: """${question}"""` }], PLAN_SCHEMA, cfg), d.today);
+    tools = await Promise.all(plan.map(async (c) => ({ alat: c.tool, parameter: { jenis: c.kind, dari: c.from, sampai: c.to, bulan: c.months }, hasil: await runAiTool(q, c, tz) })));
+  } catch { tools = []; }
   const lang = (await getLocale()) === "en" ? "English" : "Indonesia";
   const prompt = `Kamu asisten keuangan pribadi. Jawab dalam bahasa ${lang}. Jawab pertanyaan pengguna HANYA berdasarkan data JSON berikut.
 Aturan: jangan mengarang angka; bila data tidak cukup, katakan terus terang; jawaban ringkas (maks. 6 kalimat), praktis, tanpa menghakimi; sebut angka dalam format Rupiah.
 Kamu tidak dapat mengubah data apa pun; jika pengguna meminta mencatat/mengubah sesuatu, arahkan ke menu yang sesuai di aplikasi.
 Data: ${JSON.stringify(context)}
+Hasil alat tambahan (angka nyata dari database; gunakan bila relevan): ${JSON.stringify(tools)}
 Pertanyaan: """${question}"""`;
 
   try {
-    return { answer: await geminiText(prompt) };
+    return { answer: await geminiText(prompt, cfg), tools: tools.map((t) => t.alat) };
   } catch {
     throw new HttpError(502, "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.");
   }

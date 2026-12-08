@@ -17,8 +17,8 @@ export function areaOfApi(pathname: string): Area | "owner-only" | null {
   // /api/v1/* adalah alias /api/* (lihat next.config.ts); izin identik
   const p = pathname.replace(/\/+$/, "").replace(/^\/api\/v1(?=\/)/, "/api");
   if (p === "/api/backup/restore" || p === "/api/preferences") return "owner-only";
-  if (/^\/api\/(entries|transactions|attachments)(\/|$)/.test(p) || /^\/api\/import\/(commit|[0-9a-f-]{36})$/.test(p)) return "transactions";
-  if (/^\/api\/(accounts|pockets|pocket-schedules|allocations|reservations)(\/|$)/.test(p)) return "accounts";
+  if (/^\/api\/(entries|transactions|attachments|refunds)(\/|$)/.test(p) || /^\/api\/import\/(commit|[0-9a-f-]{36})$/.test(p)) return "transactions";
+  if (/^\/api\/(accounts|investments|investment-trades|pockets|pocket-schedules|allocations|reservations)(\/|$)/.test(p)) return "accounts";
   if (/^\/api\/budgets(\/|$)/.test(p)) return "budgets";
   if (/^\/api\/(bills|subscriptions)(\/|$)/.test(p)) return "bills";
   if (/^\/api\/(debts|debt-payments)(\/|$)/.test(p)) return "debts";
@@ -30,7 +30,7 @@ export function areaOfApi(pathname: string): Area | "owner-only" | null {
 /** Bagian aplikasi untuk sebuah halaman (untuk banner "hanya lihat"). */
 export function areaOfPage(pathname: string): Area | null {
   if (/^\/(transaksi|impor)(\/|$)/.test(pathname)) return "transactions";
-  if (/^\/rekening(\/|$)/.test(pathname)) return "accounts";
+  if (/^\/(rekening|investasi)(\/|$)/.test(pathname)) return "accounts";
   if (/^\/anggaran(\/|$)/.test(pathname)) return "budgets";
   if (/^\/(tagihan|langganan)(\/|$)/.test(pathname)) return "bills";
   if (/^\/utang-piutang(\/|$)/.test(pathname)) return "debts";

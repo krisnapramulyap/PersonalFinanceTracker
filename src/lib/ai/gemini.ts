@@ -1,15 +1,35 @@
 import "server-only";
 /** Klien Gemini (opsional). API key hanya dibaca di server. Bila GEMINI_API_KEY kosong, fitur ini nonaktif dan aplikasi memakai pemroses lokal. */
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-export const aiEnabled = () => !!process.env.GEMINI_API_KEY;
+/**
+ * BYOK mode sesi: kunci Gemini milik pengguna dikirim lewat header per-request (x-ai-key / x-ai-model),
+ * dipakai langsung untuk memanggil Gemini, dan TIDAK disimpan, dicatat, atau dikembalikan oleh server.
+ * Tanpa header, dipakai GEMINI_API_KEY server (perilaku lama, sampai BYOK penuh selesai).
+ */
+export interface AiConfig { key: string; model: string }
+const KEY_RE = /^[A-Za-z0-9_-]{20,128}$/;
+const MODEL_RE = /^gemini-[a-z0-9.-]{1,60}$/;
+
+export function userAiConfig(req: Request): AiConfig | null {
+  const key = req.headers.get("x-ai-key")?.trim();
+  if (!key || !KEY_RE.test(key)) return null;
+  const m = req.headers.get("x-ai-model")?.trim();
+  return { key, model: m && MODEL_RE.test(m) ? m : DEFAULT_MODEL };
+}
+
+const resolve = (cfg?: AiConfig | null): AiConfig | null =>
+  cfg ?? (process.env.GEMINI_API_KEY ? { key: process.env.GEMINI_API_KEY, model: DEFAULT_MODEL } : null);
+
+export const aiEnabled = (cfg?: AiConfig | null) => !!resolve(cfg);
 
 type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
 
-export async function geminiJson<T>(parts: Part[], schema: object): Promise<T> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("AI tidak dikonfigurasi");
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+export async function geminiJson<T>(parts: Part[], schema: object, cfg?: AiConfig | null): Promise<T> {
+  const c = resolve(cfg);
+  if (!c) throw new Error("AI tidak dikonfigurasi");
+  const { key, model } = c;
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
@@ -37,10 +57,11 @@ export function rateLimited(userId: string, max = 20, windowMs = 60_000) {
 }
 
 /** Jawaban teks bebas (untuk tanya-jawab). */
-export async function geminiText(prompt: string): Promise<string> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("AI tidak dikonfigurasi");
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+export async function geminiText(prompt: string, cfg?: AiConfig | null): Promise<string> {
+  const c = resolve(cfg);
+  if (!c) throw new Error("AI tidak dikonfigurasi");
+  const { key, model } = c;
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3 } }),

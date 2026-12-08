@@ -4,7 +4,7 @@ export default defineMessages({
   id: {
     "nav.dashboard": "Dashboard", "nav.dashboard.short": "Beranda", "nav.transactions": "Transaksi", "nav.accounts": "Rekening",
     "nav.budgets": "Anggaran", "nav.debts": "Utang & Piutang", "nav.bills": "Tagihan & Cicilan", "nav.subscriptions": "Langganan",
-    "nav.savings": "Target Tabungan", "nav.reports": "Laporan", "nav.import": "Import Mutasi", "nav.assistant": "AI Assistant",
+    "nav.savings": "Target Tabungan", "nav.investments": "Investasi", "nav.reports": "Laporan", "nav.import": "Import Mutasi", "nav.assistant": "AI Assistant",
     "nav.notifications": "Notifikasi", "nav.settings": "Pengaturan", "nav.more": "Lainnya", "nav.menu": "Menu", "nav.group.finance": "Keuangan", "nav.group.tools": "Analisis & alat", "nav.group.account": "Akun & bantuan",
     "shell.addTx": "Catat Transaksi", "shell.addTx.aria": "Catat transaksi",
     "privacy.hide": "Sembunyikan nominal", "privacy.show": "Tampilkan nominal",
@@ -19,7 +19,7 @@ export default defineMessages({
   en: {
     "nav.dashboard": "Dashboard", "nav.dashboard.short": "Home", "nav.transactions": "Transactions", "nav.accounts": "Accounts",
     "nav.budgets": "Budgets", "nav.debts": "Debts & Loans", "nav.bills": "Bills & Installments", "nav.subscriptions": "Subscriptions",
-    "nav.savings": "Savings Goals", "nav.reports": "Reports", "nav.import": "Import Statement", "nav.assistant": "AI Assistant",
+    "nav.savings": "Savings Goals", "nav.investments": "Investments", "nav.reports": "Reports", "nav.import": "Import Statement", "nav.assistant": "AI Assistant",
     "nav.notifications": "Notifications", "nav.settings": "Settings", "nav.more": "More", "nav.menu": "Menu", "nav.group.finance": "Finances", "nav.group.tools": "Analysis & tools", "nav.group.account": "Account & help",
     "shell.addTx": "Add Transaction", "shell.addTx.aria": "Add transaction",
     "privacy.hide": "Hide amounts", "privacy.show": "Show amounts",

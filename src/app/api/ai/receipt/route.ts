@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aiConfigFor } from "@/server/ai-vault";
 import { aiEnabled, geminiJson, rateLimited } from "@/lib/ai/gemini";
 import { getSessionUser } from "@/server/auth";
 import { assertSameOrigin, errorResponse } from "@/server/http";
@@ -27,7 +28,8 @@ export async function POST(request: Request) {
   try { assertSameOrigin(request); } catch (e) { return await errorResponse(e); }
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  if (!aiEnabled()) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
+  const cfg = await aiConfigFor(request, user.id);
+  if (!aiEnabled(cfg)) return NextResponse.json({ error: "ai_disabled" }, { status: 501 });
   if (rateLimited(user.id, 10)) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
 
   const body = (await request.json().catch(() => null)) as { image?: string; categories?: string[] } | null;
@@ -38,7 +40,7 @@ total (total yang dibayar, Rupiah bulat), items (name, qty, price = harga satuan
 categoryName dari daftar: ${(body.categories ?? []).join(", ")}. Jika suatu nilai tidak terbaca, kosongkan — JANGAN menebak atau mengarang angka.`;
   try {
     const out = await geminiJson<Record<string, unknown>>(
-      [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: body.image } }], SCHEMA);
+      [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: body.image } }], SCHEMA, cfg);
     return NextResponse.json(out);
   } catch {
     return NextResponse.json({ error: "ai_failed" }, { status: 502 });
