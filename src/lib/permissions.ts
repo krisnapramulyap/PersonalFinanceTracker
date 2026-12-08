@@ -24,6 +24,8 @@ export function areaOfApi(pathname: string): Area | "owner-only" | null {
   if (/^\/api\/(debts|debt-payments)(\/|$)/.test(p)) return "debts";
   if (/^\/api\/(savings|savings-movements)(\/|$)/.test(p)) return "savings";
   if (/^\/api\/categories(\/|$)/.test(p)) return "categories";
+  if (p === "/api/rules/test") return null; // hanya uji, tidak menyimpan
+  if (/^\/api\/rules(\/|$)/.test(p)) return "categories";
   return null;
 }
 
@@ -35,6 +37,6 @@ export function areaOfPage(pathname: string): Area | null {
   if (/^\/(tagihan|langganan)(\/|$)/.test(pathname)) return "bills";
   if (/^\/utang-piutang(\/|$)/.test(pathname)) return "debts";
   if (/^\/tabungan(\/|$)/.test(pathname)) return "savings";
-  if (/^\/pengaturan\/kategori(\/|$)/.test(pathname)) return "categories";
+  if (/^\/pengaturan\/(kategori|aturan)(\/|$)/.test(pathname)) return "categories";
   return null;
 }

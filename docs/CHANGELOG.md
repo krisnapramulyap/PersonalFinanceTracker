@@ -1,5 +1,6 @@
 # Changelog
 ## Belum dirilis
+- Migrasi 0033: aturan transaksi (`/api/rules`, `/api/rules/test`, halaman Pengaturan → Aturan transaksi); saran muncul di draf Kotak masuk; izin mengikuti bagian "categories"; ikut cadangan. Tes: rules.test.ts, tahap38 (SQL), tahap66 (e2e).
 - API: header `x-request-id` di semua `/api/*`; badan galat memuat `requestId` (aditif).
 - Docs: `openapi.yaml` (dihasilkan dari rute), PROJECT_AUDIT, FEATURE_PARITY_MATRIX, SECURITY, TEST_PLAN, WEB_MASTER_PROMPT.
 - Pustaka `financial-period` (periode gajian/minggu/kustom, jatah harian, rollover) + 8 tes; FINANCIAL_RULES.md; pemetaan fixture di TEST_PLAN.md.

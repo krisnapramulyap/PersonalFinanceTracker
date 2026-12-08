@@ -21,3 +21,9 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - **Tersambung juga** ke Dashboard, Transaksi, dan Laporan (chip "bulan ini" berubah jadi "Periode gajian"; Laporan: "bulan ini" dan "bulan lalu" mengikuti periode; cuplikan offline juga). Satu definisi: `financialRange()` di `src/lib/periods.ts` memakai `periodFor()`; rentang dihitung dari tanggal lokal perangkat.
 - **Insight & Asisten AI** juga memakai periode pengguna: `collectInsightInput` (`src/server/insights-data.ts`) menghitung periode berjalan, sebelumnya, dan rata-rata 3 periode lalu; konteks AI memuat `periode_keuangan` dan perencana alat diberi rentang "bulan ini". Logika bersama di `src/server/budget-period.ts`. (Alat AI tetap menerima rentang tanggal eksplisit yang dipilih model; ketaatannya pada rentang itu bergantung pada model dan belum diuji dengan Gemini nyata.)
 - Masih bulan kalender: pengingat, ringkasan harian push, tren "3 bulan" di Laporan, `cashflow_by_month` pada alat AI, dan filter minggu/tahun (memang kalender).
+
+## Aturan transaksi (rules engine)
+- Aturan (`transaction_rules`) **hanya menyarankan** kategori, rekening, atau catatan pada draf Kotak masuk; hasilnya dihitung saat dibaca, tidak disimpan, dan pengguna tetap mengonfirmasi draf. Aturan tidak pernah mengubah transaksi tersimpan dan tidak menyentuh perhitungan saldo.
+- Syarat (minimal satu): teks (mengandung, tanpa peduli huruf besar/kecil, pada merchant/deskripsi), jenis (expense/income), nominal minimum/maksimum (inklusif). Semua syarat yang diisi harus terpenuhi.
+- Urutan: prioritas kecil lebih dulu; tiap bidang (kategori/rekening/catatan) diambil dari aturan cocok pertama yang mengaturnya. Aturan nonaktif diabaikan. Catatan yang disarankan menggantikan deskripsi draf.
+- Belum ada: log eksekusi aturan, penerapan pada impor mutasi/transaksi manual, dan aksi lain (mis. tag). Dicatat sebagai sisa pekerjaan.

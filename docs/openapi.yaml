@@ -2859,6 +2859,144 @@ paths:
                 "$ref": "#/components/schemas/Error"
         "401":
           description: "Belum masuk / token tidak valid"
+  "/rules/{id}":
+    put:
+      tags:
+        - "Lainnya"
+      summary: "PUT /api/rules/{id}"
+      operationId: "put_api_rules_id"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
+    get:
+      tags:
+        - "Lainnya"
+      summary: "GET /api/rules/{id}"
+      operationId: "get_api_rules_id"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
+    delete:
+      tags:
+        - "Lainnya"
+      summary: "DELETE /api/rules/{id}"
+      operationId: "delete_api_rules_id"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
+  "/rules":
+    get:
+      tags:
+        - "Lainnya"
+      summary: "GET /api/rules"
+      operationId: "get_api_rules"
+      parameters: []
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
+    post:
+      tags:
+        - "Lainnya"
+      summary: "POST /api/rules"
+      operationId: "post_api_rules"
+      parameters: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
+  "/rules/test":
+    post:
+      tags:
+        - "Lainnya"
+      summary: "POST /api/rules/test"
+      operationId: "post_api_rules_test"
+      parameters: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
   "/savings-movements/{id}":
     delete:
       tags:

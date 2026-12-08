@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { body, HttpError, route } from "@/server/http";
 import { parseBankEmail, redactSnippet } from "@/lib/bank-email";
+import { loadRules } from "@/server/rules";
+import { suggest } from "@/lib/rules";
 
 export const runtime = "nodejs";
 
@@ -18,7 +20,14 @@ export const GET = route(async ({ q }) => {
   const rows = await q(
     `select id, source, sender, subject, snippet, received_at, draft, status, transaction_id, created_at
        from inbox_items where status <> 'dismissed' order by (status = 'pending') desc, received_at desc limit 200`);
-  return { items: rows, pending: rows.filter((r) => r.status === "pending").length };
+  // Saran aturan dihitung saat dibaca (tidak disimpan); pengguna tetap mengonfirmasi draf.
+  const rules = await loadRules(q);
+  const items = rows.map((r) => {
+    if (r.status !== "pending" || !rules.length) return r;
+    const d = r.draft as { kind: "expense" | "income"; amount: number; merchant?: string | null; description?: string | null };
+    return { ...r, suggestion: suggest(rules, d) };
+  });
+  return { items, pending: rows.filter((r) => r.status === "pending").length };
 });
 
 /**
