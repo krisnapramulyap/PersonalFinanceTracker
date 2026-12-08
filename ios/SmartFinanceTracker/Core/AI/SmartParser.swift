@@ -54,6 +54,12 @@ final class SmartParser {
           aiReceipt: (i) => SFT.fromAiReceipt(JSON.parse(i.raw), new Date(i.now)),
           category: (i) => SFT.findCategoryId(i.categories, i.name, i.kind),
           investmentCsv: (i) => SFT.parseInvestmentCsv(i.text),
+          period: (i) => {
+            const cfg = { mode: "payday", paydayDay: i.payday };
+            let p = SFT.periodFor(i.today, cfg);
+            for (let k = 0; k < i.back; k++) p = SFT.periodFor(SFT.addDays(p.start, -1), cfg);
+            return p;
+          },
           statement: (i) => {
             const grid = i.text != null ? SFT.parseCsv(i.text) : i.rows;
             const applied = SFT.applyTemplate(grid, i.template || SFT.detectTemplate(grid));
@@ -104,6 +110,11 @@ final class SmartParser {
         if let mapping { input["mapping"] = mapping.object }
         if let year { input["year"] = year }
         return run("statement", input, now: .now)
+    }
+
+    /// Periode gajian yang memuat `today` (YYYY-MM-DD); `back` = sekian periode ke belakang.
+    func paydayPeriod(today: String, payday: Int, back: Int = 0) -> FinancialPeriod? {
+        run("period", ["today": today, "payday": payday, "back": back], now: .now)
     }
 
     func categoryID(named name: String?, kind: String, in categories: [Category]) -> String? {

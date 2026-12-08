@@ -21,7 +21,7 @@ struct OfflineStore {
 
     /// Hanya data yang dibutuhkan untuk melihat ringkasan dan mengisi form saat offline.
     static func cacheKey(_ path: String, query: [String: String]) -> String? {
-        guard ["ref", "dashboard", "net-worth", "transactions", "workspaces"].contains(path), query["q"] == nil else { return nil }
+        guard ["ref", "dashboard", "net-worth", "transactions", "workspaces", "budgets/period"].contains(path), query["q"] == nil else { return nil }
         let text = ([path] + query.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }).joined(separator: "&")
         return String(text.map { $0.isLetter || $0.isNumber || "-=&".contains($0) ? $0 : "_" }.prefix(200))
     }

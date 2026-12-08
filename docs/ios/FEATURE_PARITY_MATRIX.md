@@ -20,7 +20,7 @@ pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
 | Transfer + biaya | ✅ | ✅ | U S | |
 | Pocket, alokasi, jadwal | ✅ | ✅ | U S | |
 | Kartu kredit, penyisihan, bayar | ◐ | ✅ | U S | cicilan, tagihan per siklus (✗ API) |
-| Anggaran | ◐ | ✅ | U S | periode gajian, rollover, jatah harian (✗ API) |
+| Anggaran | ✅ | ✅ | U S | periode gajian, rollover, jatah harian; belum diuji dengan backend asli |
 | Tabungan, utang/piutang | ✅ | ✅ | U S | |
 | Tagihan & langganan | ✅ | ✅ | U S | |
 | Aturan transaksi | ✗ | ✗ | — | |

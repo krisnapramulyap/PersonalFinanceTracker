@@ -7,6 +7,8 @@ struct OverviewView: View {
     @State private var netWorth: NetWorth?
     @State private var workspaces: WorkspaceState?
     @State private var accounts: [Account] = []
+    /// Terisi hanya bila akun memakai periode gajian.
+    @State private var payPeriod: (start: Date, end: Date)?
     @State private var message: String?
 
     var body: some View {
@@ -40,7 +42,10 @@ struct OverviewView: View {
                             }
                         }
                     }
-                    Section("Bulan ini") {
+                    Section(payPeriod == nil ? "Bulan ini" : "Periode gajian") {
+                        if let payPeriod {
+                            Text(PeriodPrefs.text(payPeriod)).font(.caption).foregroundStyle(Theme.textSecondary)
+                        }
                         LabeledContent("Pemasukan", value: "+" + Format.money(dashboard.income))
                         LabeledContent("Pengeluaran", value: "−" + Format.money(dashboard.expense))
                     }
@@ -89,17 +94,19 @@ struct OverviewView: View {
     }
 
     private func load() async {
-        let calendar = Format.calendar
-        guard let month = calendar.dateInterval(of: .month, for: .now) else { return }
+        guard let month = Format.calendar.dateInterval(of: .month, for: .now) else { return }
+        let period = await PeriodPrefs.load(session).range(now: .now)
+        let range = period ?? (month.start, month.end)
         let formatter = ISO8601DateFormatter()
         do {
             let reference: ReferenceData = try await session.call("GET", "ref")
             accounts = reference.accounts
             dashboard = try await session.call("GET", "dashboard", query: [
-                "start": formatter.string(from: month.start),
-                "end": formatter.string(from: month.end),
+                "start": formatter.string(from: range.start),
+                "end": formatter.string(from: range.end),
                 "tz": Format.timeZone.identifier,
             ])
+            payPeriod = period
             netWorth = try await session.call("GET", "net-worth")
             workspaces = try await session.call("GET", "workspaces")
             message = nil
@@ -107,7 +114,7 @@ struct OverviewView: View {
             if let dashboard, !session.isOffline {
                 session.widget?.publish(
                     WidgetSnapshot(balance: Format.money(accounts.liquidBalance), expense: Format.money(dashboard.expense),
-                                   space: workspaces?.active.title ?? "", updatedAt: Date()),
+                                   space: workspaces?.active.title ?? "", updatedAt: Date(), periodEnd: period?.end),
                     allowed: UserDefaults.standard.bool(forKey: WidgetStore.optInKey) && !Privacy.shared.hidesAmounts)
             }
         } catch is CancellationError {

@@ -229,8 +229,26 @@ struct BudgetProgress: Decodable {
         let name: String
         let amount: Decimal
         let spent: Decimal
+        /// Sisa periode lalu yang dibawa (rollover); `limit` = anggaran + bawaan.
+        var carry: Decimal? = nil
+        var limit: Decimal? = nil
+
+        var ceiling: Decimal { limit ?? amount }
     }
 
+    struct Period: Decodable {
+        let mode: String
+        let start: String
+        let end: String
+    }
+
+    struct Daily: Decodable {
+        let perDay: Decimal
+        let days: Int
+    }
+
+    var period: Period? = nil
+    var daily: Daily? = nil
     let totalBudget: Decimal
     let totalSpent: Decimal
     let budgets: [Item]

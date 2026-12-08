@@ -24,8 +24,8 @@ final class WidgetTests: XCTestCase {
         let november = calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 23))!
         let december = calendar.date(from: DateComponents(year: 2026, month: 12, day: 1))!
         let old = WidgetSnapshot(balance: "", expense: "", space: "", updatedAt: november)
-        XCTAssertTrue(old.isCurrentMonth(now: november, calendar: calendar))
-        XCTAssertFalse(old.isCurrentMonth(now: december, calendar: calendar))
+        XCTAssertTrue(old.isCurrentPeriod(now: november, calendar: calendar))
+        XCTAssertFalse(old.isCurrentPeriod(now: december, calendar: calendar))
     }
 
     @MainActor
