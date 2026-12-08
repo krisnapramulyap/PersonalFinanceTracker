@@ -6,7 +6,7 @@
 ## Selesai
 - Phase 0: audit & rencana.
 - Phase 1: `main` digabung; refresh token berotasi; layar Perangkat & sesi; folder baru; warna terang/gelap;
-  5 tab + tambah cepat; kunci Face ID; target XCTest. Belum di-push.
+  5 tab + tambah cepat; kunci Face ID; target XCTest. Sudah di-push ke `feat/ios-app` (belum ada PR).
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
