@@ -72,7 +72,10 @@ mendukung pengenalan suara Indonesia secara lokal, suara diproses di server Appl
 - [ ] Harga otomatis (butuh penyedia berlisensi, keputusan Anda)
 
 ## Phase 9 — Offline, widget, pintasan
-- [ ] SwiftData, antrean & konflik, WidgetKit, App Intents, notifikasi
+- [x] Antrean transaksi offline (berkas terlindungi, per akun, idempoten), data baca tersimpan, status kirim
+- [x] Pintasan/Siri (tambah pengeluaran/pemasukan, catat, pindai struk, ringkasan), pengingat jatuh tempo lokal, Face ID (Phase 1)
+- [ ] WidgetKit, tata letak khusus iPad, deep link URL, pengingat anggaran/tabungan, push dari server
+- Disengaja: berkas JSON, bukan SwiftData. Ubah/hapus transaksi tidak diantre (tetap kontrol versi server).
 
 ## Phase 10 — Pengerasan & rilis
 - [ ] Aksesibilitas, performa, tinjauan keamanan, hapus akun, privacy manifest, TestFlight

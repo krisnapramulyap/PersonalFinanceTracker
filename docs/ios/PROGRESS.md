@@ -1,7 +1,7 @@
 # Progres
 
-**Phase saat ini:** 8 selesai dibuat (8 Desember 2026). Phase 7 sebagian (Gmail belum diuji asli). Phase 6 (NFC) ditunda.
-**Phase berikutnya:** 9.
+**Phase saat ini:** 9 sebagian (8 Desember 2026): tanpa widget dan tata letak iPad. Phase 7 sebagian (Gmail belum diuji asli). Phase 6 (NFC) ditunda.
+**Phase berikutnya:** 10.
 
 ## Selesai
 - Phase 0: audit & rencana.
@@ -14,12 +14,13 @@
 - Phase 7 (sebagian): `main` digabung; kotak masuk bank di iOS (tempel manual) dan Gmail yang mengisi kotak masuk yang
   sama ([EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md)).
 - Phase 8: investasi (portofolio, alokasi, detail, beli/jual/dividen, harga manual, impor CSV). Tanpa perubahan server.
+- Phase 9 (sebagian): antrean offline, data tersimpan, Pintasan, pengingat jatuh tempo lokal.
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 65/65 lulus.
+- `xcodebuild test` (Simulator iPhone 17): 74/74 lulus.
 - Dicek di Simulator dengan **server tiruan lokal**: masuk, ringkasan, detail & form ubah transaksi, rekening dan
   form penyesuaian saldo, dialog hapus kategori, form transfer, keluar.
 - Belum ditekan di Simulator: menyimpan perubahan, refund, unggah/pratinjau/hapus lampiran, tambah rekening, filter.
@@ -33,10 +34,11 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 - Belum diuji: suara sungguhan, kamera pemindai, mode kunci tersinkron, baca kalimat/struk lewat AI di layar,
   **panggilan Gemini asli**, menyimpan draf struk.
 - Sambungan Gmail memakai server dari `main` (#79); iOS hanya menampilkan status dan memeriksa email baru.
-- Layar kotak masuk yang baru **belum dicoba** di Simulator.
 - Belum diuji: izin Google (layar sambung) dan email bank asli.
-- Layar investasi (Phase 8) **belum dibuka sama sekali** di Simulator: Simulator sedang masuk ke akun asli.
-- **Belum diuji terhadap backend asli**: semua fitur Phase 2–8, refresh token, daftar/cabut sesi.
+- Dicoba di salinan uji terpisah (server tiruan): portofolio, detail aset dan grafik harga, mode offline, mencatat saat
+  offline lalu terkirim otomatis, layar Lainnya, Kotak masuk.
+- Belum ditekan: form investasi, impor CSV, izin dan munculnya notifikasi, Pintasan/Siri.
+- **Belum diuji terhadap backend asli**: semua fitur Phase 2–9, refresh token, daftar/cabut sesi.
 - Tes web/database tidak dijalankan di Mac ini; dijalankan CI.
 
 ## Masalah diketahui
