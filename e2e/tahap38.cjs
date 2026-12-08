@@ -1,4 +1,4 @@
-// E2E Tahap 38: PWA: service worker v4, tanpa cache API keuangan, halaman offline, pemulihan saat online.
+// E2E Tahap 38: PWA: service worker v5, tanpa cache API keuangan, halaman offline, pemulihan saat online.
 const { chromium } = require("playwright");
 const BASE = "http://localhost:3000";
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
@@ -27,7 +27,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
     for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname);
     return out;
   });
-  ok(Object.keys(caches1).some((k) => k.endsWith("-v4")), "cache versi v4 (cache ikon lama dibuang)");
+  ok(Object.keys(caches1).some((k) => k.endsWith("-v5")), "cache versi v5 (cache ikon lama dibuang)");
   ok(!Object.values(caches1).flat().some((u) => u.startsWith("/api/")), "tidak ada respons /api/ di cache SW");
   ok(!Object.values(caches1).flat().some((u) => u === "/dashboard" || u === "/transaksi"), "halaman terautentikasi tidak di-cache");
 

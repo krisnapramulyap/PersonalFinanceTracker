@@ -1,4 +1,4 @@
--- Tes Tahap 29: impor email bank — isolasi antar pengguna, satu baris per pesan, dan tidak menyentuh saldo.
+-- Tes Tahap 29: kotak masuk transaksi — isolasi RLS, dedupe, source 'email', konfirmasi idempoten via client_ref.
 \set ON_ERROR_STOP on
 begin;
 create or replace function pg_temp.ok(cond boolean, label text) returns void language plpgsql as $$
@@ -10,29 +10,32 @@ insert into users (id, email, password_hash) values ('11111111-1111-1111-1111-11
 select pg_temp.login('11111111-1111-1111-1111-111111111111');
 delete from accounts;
 insert into accounts (name, type, initial_balance) values ('BCA', 'bank', 1000000);
-insert into email_connections (email, token_enc) values ('a@contoh.test', repeat('x', 40));
-insert into email_imports (message_id, status, bank, kind, amount) values ('m1', 'needs_review', 'BCA', 'expense', 50000);
-insert into email_account_map (bank, last4, account_id) select 'BCA', '1234', id from accounts;
+insert into inbox_items (draft, dedupe_hash, snippet) values ('{"amount":50000,"kind":"expense"}', 'h1', 'Pembayaran Rp50.000');
+select pg_temp.ok((select count(*) from inbox_items) = 1, 'item tersimpan sebagai pending');
+select pg_temp.ok((select status from inbox_items) = 'pending', 'status awal pending');
 
-select pg_temp.ok((select balance from account_balances where name = 'BCA') = 1000000, 'email yang belum dikonfirmasi tidak mengubah saldo');
-select pg_temp.ok((select count(*) from transactions) = 0, 'impor email tidak membuat transaksi sendiri');
+-- dedupe: hash sama tidak boleh dobel
 do $$ begin
-  begin
-    insert into email_imports (message_id, status) values ('m1', 'needs_review');
-    raise exception 'GAGAL: pesan yang sama seharusnya ditolak';
-  exception when unique_violation then raise notice 'OK   pesan yang sama tidak bisa masuk dua kali';
-  end;
+  begin insert into inbox_items (draft, dedupe_hash) values ('{}', 'h1'); raise exception 'GAGAL: duplikat seharusnya ditolak';
+  exception when unique_violation then null; end;
 end $$;
+select pg_temp.ok(true, 'dedupe_hash unik per pengguna');
 
+-- konfirmasi: transaksi source email, client_ref = id item; status diturunkan
+insert into transactions (account_id, kind, amount, occurred_at, source, client_ref)
+  select (select id from accounts limit 1), 'expense', 50000, now(), 'email', (select id from inbox_items) ;
+update inbox_items i set status = 'accepted', transaction_id = t.id from transactions t where t.client_ref = i.id and i.status = 'pending';
+select pg_temp.ok((select status from inbox_items) = 'accepted' and (select transaction_id from inbox_items) is not null, 'status accepted diturunkan dari client_ref');
+select pg_temp.ok((select balance from account_balances where name='BCA') = 950000, 'saldo turun hanya setelah konfirmasi');
+
+-- RLS: pengguna lain tidak melihat/ mengubah
 select pg_temp.login('22222222-2222-2222-2222-222222222222');
-select pg_temp.ok((select count(*) from email_connections) = 0, 'B tidak melihat koneksi email A');
-select pg_temp.ok((select count(*) from email_imports) = 0, 'B tidak melihat impor A');
-select pg_temp.ok((select count(*) from email_account_map) = 0, 'B tidak melihat pemetaan A');
-do $$ begin
-  begin
-    insert into email_imports (user_id, message_id, status) values ('11111111-1111-1111-1111-111111111111', 'm2', 'needs_review');
-    raise exception 'GAGAL: B seharusnya tidak bisa menulis atas nama A';
-  exception when insufficient_privilege then raise notice 'OK   B tidak bisa menulis atas nama A';
-  end;
-end $$;
+select pg_temp.ok((select count(*) from inbox_items) = 0, 'RLS: pengguna lain tidak melihat item');
+update inbox_items set status = 'dismissed';
+select pg_temp.login('11111111-1111-1111-1111-111111111111');
+select pg_temp.ok((select status from inbox_items) = 'accepted', 'RLS: pengguna lain tidak dapat mengubah');
+
+-- hapus transaksi → transaction_id dikosongkan, item tetap
+delete from transactions where source = 'email';
+select pg_temp.ok((select count(*) from inbox_items) = 1 and (select transaction_id from inbox_items) is null, 'hapus transaksi tidak menghapus item');
 rollback;

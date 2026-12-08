@@ -9,7 +9,7 @@ export const BACKUP_VERSION = 1;
 
 /** Tabel yang dicadangkan beserta kolomnya (urutan = urutan pemulihan, sesuai ketergantungan kunci asing). */
 const TABLES = {
-  categories: ["id", "name", "kind", "icon", "color", "sort_order"],
+  categories: ["id", "name", "kind", "icon", "color", "sort_order", "parent_id"],
   accounts: ["id", "name", "type", "icon", "color", "initial_balance", "is_active", "sort_order", "default_alloc_method"],
   pockets: ["id", "account_id", "name", "icon", "color", "target_amount", "status", "sort_order"],
   pocket_schedules: ["id", "pocket_id", "amount", "period", "anchor_day", "next_run_date", "on_short", "is_active", "last_run_date", "last_status"],
@@ -55,6 +55,7 @@ const REFS: Record<string, Partial<Record<string, TableName>>> = {
   cc_reservations: { credit_account_id: "accounts", transaction_id: "transactions", source_account_id: "accounts", source_pocket_id: "pockets", payment_transfer_id: "transfers" },
   pocket_movements: { pocket_id: "pockets", transaction_id: "transactions", reservation_id: "cc_reservations" },
   budgets: { category_id: "categories" },
+  categories: { parent_id: "categories" },
   savings_goals: { account_id: "accounts" },
   savings_movements: { goal_id: "savings_goals", transfer_id: "transfers" },
   investment_holdings: { account_id: "accounts" },

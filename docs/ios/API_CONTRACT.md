@@ -27,9 +27,9 @@ Header: `Authorization: Bearer <access>`. Klien native tidak mengirim `Origin`. 
 `/bills*`, `/subscriptions*` · `/reports`, `/insights`, `/export`, `/import/*`, `/backup*` · `/investments*` ·
 `/attachments*` · `/ai/*` · `/sync` · `/push`, `/reminders*`
 
-## Email bank (Phase 7)
-`GET /email-integrations` · `POST /email-integrations/gmail/{start,connect,sync}` · `DELETE /email-integrations/gmail?data=1`
-· `GET|DELETE /email-integrations/imports` · `PATCH /email-integrations/imports/{id}`. Milik akun yang login.
+## Kotak masuk & Gmail (Phase 7)
+`GET|POST /inbox` · `PATCH /inbox/{id}` (ruang aktif) · `GET /email-integrations` ·
+`POST /email-integrations/gmail/{start,connect,sync}` · `DELETE /email-integrations/gmail?data=1` (akun yang login).
 Lihat [EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md).
 
 ## Tambahan server yang mungkin dibutuhkan (semuanya menambah, tidak mengubah)

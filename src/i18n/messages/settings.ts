@@ -2,6 +2,7 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
+    "settings.g.data": "Data & ruang", "settings.g.account": "Akun & keamanan",
     "push.title": "Notifikasi push", "push.desc": "Terima pengingat tagihan, utang, anggaran, dan target di HP atau browser ini, meski aplikasi tertutup.",
     "push.enable": "Aktifkan di perangkat ini", "push.disable": "Matikan di perangkat ini", "push.test": "Kirim notifikasi uji",
     "push.on": "Aktif di perangkat ini", "push.off": "Belum aktif di perangkat ini", "push.testSent": "Notifikasi uji dikirim.",
@@ -70,7 +71,7 @@ export default defineMessages({
     "settings.notif.savings": "Target tabungan", "settings.notif.savings.hint": "Tenggat dalam 30 hari dan belum tercapai",
     "settings.notif.summary": "Ringkasan harian", "settings.notif.summary.hint": "Setelah pukul 19.00: total keluar & masuk hari ini (bila ada transaksi)", "notif.type.daily_summary": "Ringkasan harian",
     "settings.notif.daily": "Pengingat catat harian", "settings.notif.daily.hint": "Setelah pukul 19.00 bila belum ada transaksi hari ini",
-    "cat.title": "Kategori", "cat.expense": "Pengeluaran", "cat.income": "Pemasukan", "cat.empty": "Belum ada kategori",
+    "cat.parent": "Induk (opsional)", "cat.noParent": "— Tanpa induk (kategori utama) —", "cat.title": "Kategori", "cat.expense": "Pengeluaran", "cat.income": "Pemasukan", "cat.empty": "Belum ada kategori",
     "cat.edit": "Ubah {name}", "cat.delete": "Hapus {name}", "cat.deleteTitle": "Hapus \"{name}\"?",
     "cat.deleteUsed": "{n} transaksi memakai kategori ini. Transaksinya tetap ada, tetapi menjadi tanpa kategori. Anggaran untuk kategori ini ikut terhapus.",
     "cat.deleteUnused": "Kategori ini belum dipakai oleh transaksi mana pun.", "cat.deleted": "Kategori dihapus.", "cat.saved": "Kategori tersimpan.",
@@ -99,6 +100,7 @@ export default defineMessages({
     "backup.t.budgets": "Anggaran", "backup.t.savings_goals": "Target tabungan", "backup.t.investment_holdings": "Posisi investasi", "backup.t.savings_movements": "Setoran tabungan", "backup.t.import_history": "Riwayat impor",
   },
   en: {
+    "settings.g.data": "Data & spaces", "settings.g.account": "Account & security",
     "push.title": "Push notifications", "push.desc": "Get reminders for bills, debts, budgets, and goals on this phone or browser, even when the app is closed.",
     "push.enable": "Enable on this device", "push.disable": "Turn off on this device", "push.test": "Send a test notification",
     "push.on": "Enabled on this device", "push.off": "Not enabled on this device", "push.testSent": "Test notification sent.",
@@ -167,7 +169,7 @@ export default defineMessages({
     "settings.notif.savings": "Savings goals", "settings.notif.savings.hint": "Deadline within 30 days and not yet reached",
     "settings.notif.summary": "Daily summary", "settings.notif.summary.hint": "After 7 PM: today's total spent & income (if there are transactions)", "notif.type.daily_summary": "Daily summary",
     "settings.notif.daily": "Daily logging reminder", "settings.notif.daily.hint": "After 7 PM if no transaction was logged today",
-    "cat.title": "Categories", "cat.expense": "Expense", "cat.income": "Income", "cat.empty": "No categories yet",
+    "cat.parent": "Parent (optional)", "cat.noParent": "— No parent (top-level) —", "cat.title": "Categories", "cat.expense": "Expense", "cat.income": "Income", "cat.empty": "No categories yet",
     "cat.edit": "Edit {name}", "cat.delete": "Delete {name}", "cat.deleteTitle": "Delete \"{name}\"?",
     "cat.deleteUsed": "{n} transaction(s) use this category. They will remain but become uncategorized. Budgets for this category are deleted too.",
     "cat.deleteUnused": "No transaction uses this category yet.", "cat.deleted": "Category deleted.", "cat.saved": "Category saved.",

@@ -1,4 +1,5 @@
 "use client";
+import { categoryLabel, sortWithChildren } from "@/lib/category-keys";
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Power, Repeat, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -166,7 +167,7 @@ function SubForm({ value, accounts, onClose, onSaved }: { value: Partial<Sub> | 
         <Field label={t("rc.categoryOpt")} htmlFor="sb-cat">
           <Select id="sb-cat" value={f.category_id ?? ""} onChange={(e) => set("category_id", e.target.value || null)}>
             <option value="">{t("rc.noCategory")}</option>
-            {categories.filter((c) => c.kind === "expense").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {sortWithChildren(categories.filter((c) => c.kind === "expense")).map((c) => <option key={c.id} value={c.id}>{categoryLabel(c, categories)}</option>)}
           </Select>
         </Field>
         <Field label={t("rc.remindBefore")} htmlFor="sb-rem">

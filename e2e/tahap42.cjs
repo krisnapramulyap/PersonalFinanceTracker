@@ -22,7 +22,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   // server: tanpa header -> AI belum aktif; dengan header berformat benar -> dikenali (bukan 501) dan kunci tidak pernah dipantulkan
   const noKey = await p.request.post(BASE + "/api/ai/ask", { data: { question: "pengeluaran bulan ini" }, headers: H });
   const withKey = await p.request.post(BASE + "/api/ai/ask", { data: { question: "pengeluaran bulan ini" }, headers: { ...H, "x-ai-key": FAKE } });
-  const hasServerKey = noKey.status() !== 501; // CI/lokal tanpa GEMINI_API_KEY server: 501
+  const hasServerKey = noKey.status() !== 501; // tanpa kunci pengguna: 501 (tidak ada kunci developer bersama)
   ok(hasServerKey || (noKey.status() === 501 && withKey.status() !== 501), "header x-ai-key dikenali server (tidak lagi 'AI belum aktif')");
   ok(!(await withKey.text()).includes(FAKE), "kunci tidak dipantulkan di respons");
   const badFmt = await p.request.post(BASE + "/api/ai/ask", { data: { question: "pengeluaran bulan ini" }, headers: { ...H, "x-ai-key": "pendek" } });

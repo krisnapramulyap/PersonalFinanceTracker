@@ -5,7 +5,7 @@ struct DraftReviewView: View {
     @Environment(Session.self) private var session
     let reference: ReferenceData
     var note: String? = nil
-    var onSaved: ((TransactionDraft) async -> Void)? = nil
+    var onSaved: ((TransactionDraft) -> Void)? = nil
     let onFinished: () -> Void
 
     @State private var drafts: [TransactionDraft]
@@ -13,7 +13,7 @@ struct DraftReviewView: View {
     @State private var isSaving = false
 
     init(drafts: [TransactionDraft], reference: ReferenceData, note: String? = nil,
-         onSaved: ((TransactionDraft) async -> Void)? = nil, onFinished: @escaping () -> Void) {
+         onSaved: ((TransactionDraft) -> Void)? = nil, onFinished: @escaping () -> Void) {
         _drafts = State(initialValue: drafts)
         self.reference = reference
         self.note = note
@@ -128,7 +128,7 @@ struct DraftReviewView: View {
             let draft = drafts[index]
             do {
                 let _: OKResponse = try await session.call("POST", "entries", body: request)
-                await onSaved?(draft)
+                onSaved?(draft)
                 drafts.removeAll { $0.id == id }
                 saved = true
             } catch let error as APIError {

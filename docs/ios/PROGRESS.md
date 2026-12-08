@@ -1,6 +1,6 @@
 # Progres
 
-**Phase saat ini:** 7 sebagian (8 Desember 2026): kode ada, belum diuji dengan Gmail. Phase 6 (NFC) ditunda.
+**Phase saat ini:** 7 sebagian (8 Desember 2026): kotak masuk (tempel manual) dan Gmail; Gmail belum diuji asli. Phase 6 (NFC) ditunda.
 **Phase berikutnya:** 8.
 
 ## Selesai
@@ -11,13 +11,14 @@
 - Phase 3: Pocket dan kartu kredit (lihat batasan di roadmap).
 - Phase 4: anggaran, tabungan, utang/piutang, tagihan, langganan, laporan, pengingat (batasan di roadmap).
 - Phase 5: input teks/suara/struk dengan layar periksa, pengaturan Gemini (kunci milik pengguna), asisten keuangan.
-- Phase 7 (sebagian): sambung Gmail, parser umum, kotak tinjau, deteksi duplikat ([EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md)).
+- Phase 7 (sebagian): `main` digabung; kotak masuk bank di iOS (tempel manual) dan Gmail yang mengisi kotak masuk yang
+  sama ([EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md)).
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 57/57 lulus.
+- `xcodebuild test` (Simulator iPhone 17): 58/58 lulus.
 - Dicek di Simulator dengan **server tiruan lokal**: masuk, ringkasan, detail & form ubah transaksi, rekening dan
   form penyesuaian saldo, dialog hapus kategori, form transfer, keluar.
 - Belum ditekan di Simulator: menyimpan perubahan, refund, unggah/pratinjau/hapus lampiran, tambah rekening, filter.
@@ -31,16 +32,14 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 - Belum diuji: suara sungguhan, kamera pemindai, mode kunci tersinkron, baca kalimat/struk lewat AI di layar,
   **panggilan Gemini asli**, menyimpan draf struk.
 - `node --experimental-strip-types --test src/server/ai-vault.test.ts src/lib/nlp/ios-bundle.test.ts`: 6/6 lulus.
-- Phase 7 dicoba di Simulator: daftar kotak tinjau dan menyimpan satu transaksi dari email tiruan.
-  Typecheck dan tes unit server 201 lulus di Mac ini. CI branch (run 47981822962, tanpa deploy): tes database dan e2e
-  lulus, termasuk `tahap29.sql` dan `e2e/tahap54.cjs`; `e2e` tahap 28 sempat gagal sekali lalu lulus saat diulang.
-- Belum diuji: izin Google (layar sambung), email bank asli, abaikan, putuskan.
+- Setelah `main` digabung: tes server terkait 24/24 lulus; typecheck, tes database, dan e2e (`tahap33.sql`,
+  `tahap60.cjs`) **belum dijalankan** pada gabungan ini.
+- Layar kotak masuk yang baru **belum dicoba** di Simulator.
+- Belum diuji: izin Google (layar sambung) dan email bank asli.
 - **Belum diuji terhadap backend asli**: semua fitur Phase 2–7, refresh token, daftar/cabut sesi.
 - Tes web/database tidak dijalankan di Mac ini.
 
 ## Masalah diketahui
-- `main` sudah punya kotak masuk email (tempel manual, `inbox_items`, migrasi 0025–0028) yang tumpang tindih dengan
-  Phase 7 di branch ini. Gabungkan `main` dan sambungkan Gmail ke kotak masuk itu sebelum merge.
 - Tambah/pindah alokasi Pocket dan penyisihan tidak punya kunci idempotensi di server; bila jaringan putus,
   iOS meminta memeriksa saldo dulu, bukan mengirim ulang.
 - Hal yang sama untuk membuat target tabungan, tagihan, dan langganan baru: iOS meminta memeriksa daftar dulu.
@@ -48,8 +47,7 @@ T3–T9 di [PROJECT_AUDIT](PROJECT_AUDIT.md) (T1 dan T2 sudah ditangani).
 - Keluar akun saat offline hanya menghapus token di perangkat; sesi di server tetap ada sampai kedaluwarsa atau dicabut.
 - Bila jaringan putus tepat saat token dirotasi, server dapat menganggap pemakaian ulang dan meminta masuk lagi.
 
-- Penjaga `x-ai-byok` ada di server (`src/server/ai-vault.ts`) dan baru berlaku setelah di-merge & deploy. Sebelum itu,
-  pada mode tersinkron, kunci tersimpan yang gagal didekripsi membuat server memakai kunci server. Mode perangkat aman.
+- iOS belum menampilkan subkategori dan riwayat penyesuaian saldo yang baru ada di `main`.
 
 ## Penghalang
 Disk hampir penuh; NFC butuh iPhone fisik & (kemungkinan) akun developer berbayar.

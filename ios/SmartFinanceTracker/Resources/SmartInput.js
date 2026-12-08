@@ -1,5 +1,5 @@
 // DIBUAT OTOMATIS oleh scripts/build-ios-parser.mjs. Jangan diubah langsung.
-// sources-sha256: f21002c19426e310747739818a0c235ae1010b3eb62fbdce26c859eab71d90d0
+// sources-sha256: 45871ac6ebaf6659e0a47a9d3b092a17bd0289b647cf275134d11b82e4a15a99
 const SFT = {};
 // src/lib/nlp/amount.ts
 (() => {
@@ -1087,5 +1087,16 @@ function findCategoryId(cats                                                    
   )?.id ?? "";
 }
 
-Object.assign(SFT, { CANON_KEY, findCategoryId });
+/** Subkategori (satu tingkat): urutkan induk lalu anak-anaknya; label "Induk › Anak" untuk pilihan. */
+function sortWithChildren                                                     (cats     )      {
+  const ids = new Set(cats.map((c) => c.id));
+  const top = cats.filter((c) => !c.parent_id || !ids.has(c.parent_id));
+  return top.flatMap((p) => [p, ...cats.filter((c) => c.parent_id === p.id)]);
+}
+function categoryLabel(c                                             , all                                )         {
+  const p = c.parent_id ? all.find((x) => x.id === c.parent_id) : null;
+  return p ? `${p.name} › ${c.name}` : c.name;
+}
+
+Object.assign(SFT, { CANON_KEY, findCategoryId, sortWithChildren, categoryLabel });
 })();

@@ -10,7 +10,7 @@ export const GET = route(async ({ req, q }) => {
               al.pockets_total, al.pocket_count, al.reserved_total, al.unallocated, al.overallocated, al.allocated_pct, al.default_alloc_method
          from account_balances ab join account_allocations al on al.account_id = ab.id
         where ($1::boolean or ab.is_active) order by ab.sort_order, ab.created_at`, [all]),
-    q("select id, name, kind, icon, color, sort_order, default_key from categories order by sort_order, name"),
+    q("select id, name, kind, icon, color, sort_order, default_key, parent_id from categories order by sort_order, name"),
     q("select id, account_id, name, icon, color, target_amount, balance from pocket_balances where status = 'active' order by account_id, sort_order, created_at"),
   ]);
   return { accounts, categories, pockets };

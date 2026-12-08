@@ -32,11 +32,10 @@ test("areaOfPage memetakan halaman", () => {
 // Penjaga: rute API baru yang mengubah data HARUS masuk ke sebuah bagian izin, atau sengaja didaftarkan di sini sebagai tidak dibatasi.
 const UNRESTRICTED = new Set([
   "/api/ai/ask", "/api/ai/key", "/api/ai/parse", "/api/ai/receipt", "/api/ai/test", "/api/ai/transcribe", // hitung/analisis saja
-  "/api/auth/forgot", "/api/auth/login", "/api/auth/logout", "/api/auth/token", "/api/auth/refresh", "/api/auth/sessions", "/api/auth/sessions/123e4567-e89b-12d3-a456-426614174000", "/api/auth/register", "/api/auth/reset", // akun sendiri
+  "/api/auth/forgot", "/api/auth/login", "/api/auth/logout", "/api/auth/token", "/api/auth/refresh", "/api/auth/sessions", "/api/auth/sessions/123e4567-e89b-12d3-a456-426614174000", "/api/auth/register", "/api/auth/reset", "/api/oauth/authorize", "/api/oauth/token", // akun sendiri
   "/api/household", "/api/workspaces", "/api/workspaces/switch", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000/members", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000/respond", "/api/onboarding", "/api/lang", "/api/push", "/api/push/test", "/api/reminders/read", // milik pengguna sendiri
   "/api/import/check", "/api/import/parse", // hanya membaca berkas
-  "/api/email-integrations/gmail", "/api/email-integrations/gmail/start", "/api/email-integrations/gmail/connect", "/api/email-integrations/gmail/sync",
-  "/api/email-integrations/imports", "/api/email-integrations/imports/123e4567-e89b-12d3-a456-426614174000", // kotak surat milik akun sendiri; transaksinya tetap lewat /api/entries
+  "/api/email-integrations/gmail", "/api/email-integrations/gmail/start", "/api/email-integrations/gmail/connect", // sambungan Gmail milik akun sendiri
 ]);
 
 function routes(dir: string, out: string[] = []): string[] {

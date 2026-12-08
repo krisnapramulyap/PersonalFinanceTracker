@@ -90,7 +90,7 @@ jobs:
           VAPID_PRIVATE_KEY: ci-test-private-key
           # rahasia uji untuk brankas kunci Gemini (e2e tahap 49); produksi memakai rahasia sendiri
           AI_KEY_VAULT_SECRET: ci-test-vault-secret-0123456789abcdef
-          # impor email (e2e tahap 54): seluruh endpoint Google diganti server tiruan di dalam tes
+          # impor email (e2e tahap 60): seluruh endpoint Google diganti server tiruan di dalam tes
           GMAIL_CLIENT_ID: gmail-cid
           GMAIL_CLIENT_SECRET: gmail-sec
           EMAIL_TOKEN_SECRET: ci-test-email-secret-0123456789abcdef

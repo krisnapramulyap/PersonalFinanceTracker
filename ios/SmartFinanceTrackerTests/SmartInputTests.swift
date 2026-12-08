@@ -105,7 +105,6 @@ final class SmartInputTests: XCTestCase {
         XCTAssertTrue(ai.saveDeviceKey(fakeKey))
         let headers = try await GeminiProvider(session: session(ai)).headers()
         XCTAssertEqual(headers["x-ai-key"], fakeKey)
-        XCTAssertEqual(headers["x-ai-byok"], "required")
     }
 
     func testSyncedModeWithoutStoredKeyNeverCallsAI() async {

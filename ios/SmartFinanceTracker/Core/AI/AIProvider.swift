@@ -57,7 +57,7 @@ struct GeminiProvider: AIProvider {
 
     func headers() async throws -> [String: String] {
         guard settings.isEnabled else { throw AIError.off }
-        var headers = ["x-ai-byok": "required"]
+        var headers: [String: String] = [:]
         switch settings.mode {
         case .device:
             guard let key = settings.deviceKey, AISettings.isValidKey(key) else { throw AIError.noKey }

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ICONS, IconBadge } from "@/components/category-icon";
-import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, Skeleton } from "@/components/ui";
+import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, Select, Skeleton } from "@/components/ui";
+import { sortWithChildren } from "@/lib/category-keys";
 import { emitDataChanged } from "@/lib/events";
 import { api } from "@/lib/api";
 import { useT } from "@/i18n/provider";
@@ -54,7 +55,7 @@ export function CategoriesView() {
     emitDataChanged();
   }
 
-  const list = (cats ?? []).filter((c) => c.kind === kind);
+  const list = sortWithChildren((cats ?? []).filter((c) => c.kind === kind));
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -67,7 +68,7 @@ export function CategoriesView() {
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="tablist">
         {(["expense", "income"] as const).map((k) => (
           <button key={k} role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
-            className={cn("rounded-lg py-2 text-sm font-semibold", kind === k ? "bg-white shadow-sm dark:bg-slate-700" : "text-slate-500")}>
+            className={cn("rounded-lg py-2 text-sm font-semibold", kind === k ? "bg-white shadow-sm dark:bg-slate-700" : "text-slate-600 dark:text-slate-400")}>
             {k === "expense" ? t("cat.expense") : t("cat.income")}
           </button>
         ))}
@@ -78,7 +79,7 @@ export function CategoriesView() {
           {list.length === 0 ? <EmptyState icon={<Plus className="h-5 w-5" />} title={t("cat.empty")} /> : (
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {list.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 px-4 py-3">
+                <li key={c.id} className={cn("flex items-center gap-3 px-4 py-3", c.parent_id && "pl-10")} data-testid={c.parent_id ? "cat-child" : "cat-top"}>
                   <IconBadge icon={c.icon} color={c.color} />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
                   <button onClick={() => setEditing(c)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800" aria-label={t("cat.edit", { name: c.name })}><Pencil className="h-4 w-4" /></button>
@@ -90,7 +91,7 @@ export function CategoriesView() {
         </Card>
       )}
 
-      <CategoryForm value={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); emitDataChanged(); }} />
+      <CategoryForm cats={cats ?? []} value={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); emitDataChanged(); }} />
       <ConfirmDialog
         open={!!deleting} danger loading={busy} title={t("cat.deleteTitle", { name: deleting?.name ?? "" })} confirmLabel={t("common.delete")}
         message={usage > 0 ? t("cat.deleteUsed", { n: usage }) : t("cat.deleteUnused")}
@@ -100,19 +101,25 @@ export function CategoriesView() {
   );
 }
 
-function CategoryForm({ value, onClose, onSaved }: { value: Partial<Category> | null; onClose: () => void; onSaved: () => void }) {
+function CategoryForm({ cats, value, onClose, onSaved }: { cats: Category[]; value: Partial<Category> | null; onClose: () => void; onSaved: () => void }) {
   const t = useT();
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("circle");
   const [color, setColor] = useState(COLORS[6]);
+  const [parentId, setParentId] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!value) return;
+    setParentId(value.parent_id ?? "");
     setName(value.name ?? "");
     setIcon(value.icon ?? "circle");
     setColor(value.color ?? COLORS[6]);
   }, [value]);
+
+  // induk yang sah: kategori tingkat atas, jenis sama, bukan dirinya; kategori yang sudah punya anak tidak bisa menjadi anak
+  const hasChildren = !!value?.id && cats.some((c) => c.parent_id === value.id);
+  const parentOptions = hasChildren ? [] : cats.filter((c) => c.kind === value?.kind && !c.parent_id && c.id !== value?.id);
 
   async function save() {
     if (!value) return;
@@ -120,8 +127,8 @@ function CategoryForm({ value, onClose, onSaved }: { value: Partial<Category> | 
     if (!clean) return toast.error(t("cat.nameRequired"));
     setSaving(true);
     try {
-      if (value.id) await api(`/api/categories/${value.id}`, { method: "PATCH", body: { name: clean, icon, color } });
-      else await api("/api/categories", { body: { name: clean, kind: value.kind, icon, color } });
+      if (value.id) await api(`/api/categories/${value.id}`, { method: "PATCH", body: { name: clean, icon, color, parent_id: parentId || null } });
+      else await api("/api/categories", { body: { name: clean, kind: value.kind, icon, color, parent_id: parentId || null } });
     } catch (error) {
       setSaving(false);
       return toast.error(friendlyError(error));
@@ -136,6 +143,14 @@ function CategoryForm({ value, onClose, onSaved }: { value: Partial<Category> | 
       <div className="space-y-4">
         <div className="flex justify-center"><IconBadge icon={icon} color={color} size="lg" /></div>
         <Field label={t("common.name")} htmlFor="cat-name"><Input id="cat-name" maxLength={50} value={name} onChange={(e) => setName(e.target.value)} autoFocus /></Field>
+        {parentOptions.length > 0 && (
+          <Field label={t("cat.parent")} htmlFor="cat-parent">
+            <Select id="cat-parent" value={parentId} onChange={(e) => setParentId(e.target.value)}>
+              <option value="">{t("cat.noParent")}</option>
+              {parentOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </Select>
+          </Field>
+        )}
         <div>
           <p className="mb-2 text-sm font-medium">{t("cat.color")}</p>
           <div className="grid grid-cols-8 gap-2">

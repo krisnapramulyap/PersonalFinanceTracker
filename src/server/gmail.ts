@@ -2,7 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { pkceChallenge } from "@/lib/oauth";
-import { bankFor, BANK_DOMAINS, fingerprintSource, messageText, parseBankEmail, type MailPart } from "@/lib/email/parse";
+import { dedupeKey, parseBankEmail } from "@/lib/bank-email";
+import { BANK_DOMAINS, bankSender, isTransactionMail, messageText, type MailPart } from "@/lib/email/gmail-message";
 import { makeState, readState } from "@/lib/email/state";
 import { rateLimited } from "@/lib/ai/gemini";
 import { decryptKey, encryptKey } from "./ai-vault";
@@ -99,100 +100,72 @@ export async function disconnect(userId: string): Promise<{ revoked: boolean }> 
   return { revoked };
 }
 
-/** Menghapus isi hasil bacaan. Hanya ID pesan yang tersisa agar email yang sama tidak diimpor lagi. */
+/** Menghapus draf kotak masuk yang berasal dari Gmail akun ini. ID pesan tetap disimpan agar tidak diimpor lagi. */
 export async function deleteImportData(userId: string) {
-  await withUser(userId, async (q) => {
-    await q(`update email_imports set status = case when status = 'confirmed' then status else 'ignored' end,
-             bank = null, sender = null, subject = null, kind = null, amount = null, occurred_at = null,
-             merchant = null, reference = null, last4 = null, fingerprint = null`);
-    await q("delete from email_account_map");
-  });
+  const rows = await withUser(userId, (q) => q<{ space_id: string; item_id: string }>(
+    "select space_id, item_id from gmail_messages where item_id is not null"));
+  for (const space of new Set(rows.map((r) => r.space_id))) {
+    await withUser(space, (q) => q("delete from inbox_items where id = any($1::uuid[]) and source = 'gmail'",
+      [rows.filter((r) => r.space_id === space).map((r) => r.item_id)]), userId);
+  }
+  await withUser(userId, (q) => q("update gmail_messages set space_id = null, item_id = null"));
 }
 
 interface Message { id: string; internalDate: string; payload: MailPart & { headers?: { name: string; value: string }[] } }
 
-/** Sinkronisasi manual: membaca email terbaru dari pengirim bank yang dikenal. Tidak ada sinkronisasi latar belakang. */
-export async function sync(userId: string): Promise<{ added: number; more: boolean }> {
+/**
+ * Sinkronisasi manual: email terbaru dari pengirim bank menjadi draf di kotak masuk ruang yang sedang aktif
+ * (sama seperti tempel manual). Tidak ada sinkronisasi latar belakang, dan isi email tidak disimpan.
+ */
+export async function sync(user: SessionUser): Promise<{ added: number; unread: number; more: boolean }> {
   assertAvailable();
-  if (rateLimited(`mail:${userId}`, 6)) throw new HttpError(429, "Terlalu banyak permintaan. Coba lagi sebentar.");
-  const refresh = await refreshToken(userId);
+  if (user.household?.role === "member" && user.household.permissions.transactions === "view") {
+    throw new HttpError(403, "Anda hanya dapat melihat bagian ini. Minta pemilik data mengubah izin di Pengaturan > Akun gabungan.");
+  }
+  if (rateLimited(`mail:${user.id}`, 6)) throw new HttpError(429, "Terlalu banyak permintaan. Coba lagi sebentar.");
+  const refresh = await refreshToken(user.id);
   if (refresh === null) throw new HttpError(400, "Gmail belum disambungkan.");
   const t = refresh ? await token({ refresh_token: refresh, grant_type: "refresh_token" }) : { ok: false, error: "invalid_grant", access_token: undefined };
   if (!t.ok || !t.access_token) {
     if (t.error !== "invalid_grant") throw new HttpError(502, "Gmail tidak dapat dihubungi. Coba lagi nanti.");
-    await withUser(userId, (q) => q("update email_connections set needs_reconnect = true"));
+    await withUser(user.id, (q) => q("update email_connections set needs_reconnect = true"));
     throw new HttpError(409, "Izin Gmail sudah berakhir. Sambungkan ulang.", "reconnect");
   }
 
-  const q_ = `from:(${Object.keys(BANK_DOMAINS).join(" OR ")}) newer_than:30d`;
-  const list = await api<{ messages?: { id: string }[] }>(t.access_token, `/users/me/messages?maxResults=200&q=${encodeURIComponent(q_)}`);
+  const search = `from:(${BANK_DOMAINS.join(" OR ")}) newer_than:30d`;
+  const list = await api<{ messages?: { id: string }[] }>(t.access_token, `/users/me/messages?maxResults=200&q=${encodeURIComponent(search)}`);
   const ids = (list.messages ?? []).map((m) => m.id);
-  const known = new Set((await withUser(userId, (q) => q<{ message_id: string }>(
-    "select message_id from email_imports where message_id = any($1)", [ids]))).map((r) => r.message_id));
+  const known = new Set((await withUser(user.id, (q) => q<{ message_id: string }>(
+    "select message_id from gmail_messages where message_id = any($1)", [ids]))).map((r) => r.message_id));
   const fresh = ids.filter((id) => !known.has(id));
 
-  let added = 0;
-  // dari yang terlama, supaya notifikasi kedua yang ditandai sebagai duplikat
-  for (const id of fresh.slice(0, MAX_PER_SYNC).reverse()) {
+  let added = 0, unread = 0;
+  for (const id of fresh.slice(0, MAX_PER_SYNC)) {
     const m = await api<Message>(t.access_token, `/users/me/messages/${encodeURIComponent(id)}?format=full`);
     const header = (name: string) => m.payload.headers?.find((h) => h.name.toLowerCase() === name)?.value ?? "";
-    const from = bankFor(header("from"));
+    const sender = bankSender(header("from"));
+    const subject = header("subject").slice(0, 300);
+    const text = messageText(m.payload);
     const received = new Date(Number(m.internalDate));
-    const p = from ? parseBankEmail({ subject: header("subject"), text: messageText(m.payload), received }) : null;
-    await withUser(userId, async (q) => {
-      if (!from || !p || p.status === "ignored") {
-        await q("insert into email_imports (message_id, status) values ($1, 'ignored') on conflict do nothing", [id]);
-        return;
+    let itemId: string | null = null;
+    if (sender && isTransactionMail(subject, text)) {
+      const draft = parseBankEmail({ subject, body: text, sender, receivedAt: received });
+      if (!draft) unread++;
+      else {
+        const hash = createHash("sha256").update(dedupeKey(sender, draft)).digest("hex");
+        const [row] = await withUser(user.dataId, (q) => q<{ id: string }>(
+          `insert into inbox_items (source, sender, subject, received_at, draft, dedupe_hash)
+           values ('gmail', $1, $2, $3, $4::jsonb, $5) on conflict (user_id, dedupe_hash) do nothing returning id`,
+          [sender.slice(0, 200), subject, received.toISOString(), JSON.stringify({ ...draft, occurredAt: draft.occurredAt.toISOString() }), hash]), user.id);
+        itemId = row?.id ?? null;
+        if (itemId) added++;
       }
-      const source = fingerprintSource(from.bank, p);
-      const print = source ? createHash("sha256").update(source).digest("hex") : null;
-      const twin = print ? await q("select 1 from email_imports where fingerprint = $1 limit 1", [print]) : [];
-      const rows = await q(
-        `insert into email_imports (message_id, status, bank, sender, subject, kind, amount, occurred_at, merchant, reference, last4, fingerprint)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) on conflict do nothing returning id`,
-        [id, twin.length ? "possible_duplicate" : p.status, from.bank, from.address.slice(0, 320), header("subject").slice(0, 200),
-         p.kind, p.amount, p.occurredAt.toISOString(), p.merchant, p.reference, p.last4, print]);
-      added += rows.length;
-    });
+    }
+    await withUser(user.id, (q) => q("insert into gmail_messages (message_id, space_id, item_id) values ($1, $2, $3) on conflict do nothing",
+      [id, itemId ? user.dataId : null, itemId]));
   }
-  await withUser(userId, (q) => q("update email_connections set last_sync_at = now(), needs_reconnect = false"));
-  return { added, more: fresh.length > MAX_PER_SYNC };
-}
-
-/** Kotak tinjau. Rekening saran dan tanda "sudah tercatat" mengikuti ruang keuangan aktif. */
-export async function pendingImports(user: SessionUser) {
-  const { items, map } = await withUser(user.id, async (q) => ({
-    items: await q<{ id: string; status: string; bank: string | null; kind: string | null; amount: number | null; occurred_at: Date | null; last4: string | null }>(
-      `select id, status, bank, sender, subject, kind, amount, occurred_at, merchant, reference, last4 from email_imports
-        where status in ('needs_review', 'possible_duplicate', 'failed') order by occurred_at desc nulls last limit 100`),
-    map: await q<{ bank: string; last4: string; account_id: string }>("select bank, last4, account_id from email_account_map"),
-  }));
-  return withUser(user.dataId, async (q) => {
-    const accounts = new Set((await q<{ id: string }>("select id from accounts")).map((a) => a.id));
-    const out = [];
-    for (const it of items) {
-      const same = it.amount && it.occurred_at ? await q(
-        `select 1 from transactions where amount = $1 and occurred_at between $2::timestamptz - interval '1 day' and $2::timestamptz + interval '1 day' limit 1`,
-        [it.amount, it.occurred_at]) : [];
-      const hit = map.find((m) => m.bank === it.bank && m.last4 === (it.last4 ?? "") && accounts.has(m.account_id));
-      out.push({ ...it, status: same.length ? "possible_duplicate" : it.status, account_id: hit?.account_id ?? null });
-    }
-    return out;
-  }, user.id);
-}
-
-/** Menandai satu impor. Transaksinya sendiri dicatat klien lewat POST /entries dengan client_ref = id impor (idempoten). */
-export async function resolveImport(userId: string, id: string, status: "confirmed" | "ignored", accountId: string | null) {
-  await withUser(userId, async (q) => {
-    const rows = await q<{ bank: string | null; last4: string | null }>(
-      "update email_imports set status = $2 where id = $1 returning bank, last4", [id, status]);
-    if (!rows[0]) throw new HttpError(404, "Data tidak ditemukan.");
-    if (status === "confirmed" && accountId && rows[0].bank) {
-      await q(`insert into email_account_map (bank, last4, account_id) values ($1, $2, $3)
-               on conflict (user_id, bank, last4) do update set account_id = excluded.account_id, updated_at = now()`,
-        [rows[0].bank, rows[0].last4 ?? "", accountId]);
-    }
-  });
+  await withUser(user.id, (q) => q("update email_connections set last_sync_at = now(), needs_reconnect = false"));
+  return { added, unread, more: fresh.length > MAX_PER_SYNC };
 }
 
 export async function status(userId: string) {

@@ -14,7 +14,7 @@ kategori, Pocket (alokasi, pindah, jadwal, 3 metode saat belanja, riwayat), kart
 pembayaran), anggaran per bulan (salin bulan lalu), target tabungan, utang/piutang, tagihan, langganan,
 laporan dengan ekspor CSV, daftar pengingat, pindah ruang keuangan, mode gelap,
 input teks/suara/pindai struk (selalu diperiksa sebelum disimpan), Gemini dengan kunci sendiri, asisten keuangan,
-impor email bank lewat Gmail (butuh disiapkan di server: `docs/EMAIL_INTEGRATION.md`).
+kotak masuk bank (tempel notifikasi; Gmail perlu disiapkan di server: `docs/EMAIL_INTEGRATION.md`).
 
 ## Parser bersama
 `SmartFinanceTracker/Resources/SmartInput.js` dibuat dari parser web. Setelah mengubah `src/lib/nlp/` atau

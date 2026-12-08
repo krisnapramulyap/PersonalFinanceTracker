@@ -15,12 +15,12 @@ const Ask = z.object({
 });
 
 /**
- * Tanya asisten (opsional, butuh GEMINI_API_KEY). Hanya MEMBACA: yang dikirim ke AI adalah angka agregat bulan ini
+ * Tanya asisten (opsional, butuh kunci Gemini milik pengguna). Hanya MEMBACA: yang dikirim ke AI adalah angka agregat bulan ini
  * (tanpa nama rekening, nama orang, atau keterangan transaksi), dan AI tidak punya akses untuk mengubah data.
  */
 export const POST = route(async ({ req, user, q }) => {
   const cfg = await aiConfigFor(req, user.id);
-  if (!aiEnabled(cfg)) throw new HttpError(501, "Asisten AI belum diaktifkan (GEMINI_API_KEY belum diisi). Analisis otomatis tetap tersedia.");
+  if (!aiEnabled(cfg)) throw new HttpError(501, "Asisten AI belum aktif. Masukkan kunci Gemini Anda di Pengaturan → AI. Analisis otomatis tetap tersedia.");
   if (rateLimited(user.id, 10)) throw new HttpError(429, "Terlalu banyak pertanyaan. Coba lagi sebentar.");
   const { question, tz } = await body(req, Ask);
   const d = await collectInsightInput(q, tz);

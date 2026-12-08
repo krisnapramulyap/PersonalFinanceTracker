@@ -132,6 +132,8 @@ export function AccountDetailView({ id }: { id: string }) {
         </section>
       )}
 
+      {a.type !== "credit" && <AdjustmentHistory accountId={a.id} />}
+
       <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("acc.history", { n: total })}</h2>
       <div data-testid="acc-detail-history">
         {rows.length === 0 ? <EmptyState icon={<Wallet className="h-5 w-5" />} title={t("acc.noTx")} /> : (
@@ -206,5 +208,31 @@ function AdjustModal({ open, account, onClose, onDone }: { open: boolean; accoun
         <Button className="w-full" onClick={save} loading={busy} disabled={plan.diff === 0} data-testid="adjust-save">{t("acc.adjust.save")}</Button>
       </div>
     </Modal>
+  );
+}
+
+interface Adj { id: string; old_initial: number; new_initial: number; diff: number; created_at: string }
+
+/** Riwayat penyesuaian saldo (catatan audit; bukan pemasukan/pengeluaran). Tampil hanya bila pernah ada. */
+function AdjustmentHistory({ accountId }: { accountId: string }) {
+  const t = useT();
+  const [items, setItems] = useState<Adj[]>([]);
+  const load = useCallback(() => { api<{ adjustments: Adj[] }>(`/api/accounts/${accountId}/adjustments`).then((r) => setItems(r.adjustments)).catch(() => {}); }, [accountId]);
+  useEffect(() => { load(); }, [load]);
+  useDataChanged(load);
+  if (items.length === 0) return null;
+  return (
+    <section data-testid="adjust-history" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
+      <h2 className="px-1 pb-2 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("acc.adjust.history")}</h2>
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        {items.map((a) => (
+          <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="text-xs text-slate-500">{formatDateTime(a.created_at)}</span>
+            <span className={cn("tabular font-semibold", a.diff > 0 ? "text-income dark:text-income-dark" : "text-expense dark:text-expense-dark")}>{a.diff > 0 ? "+" : "−"}{formatRupiah(Math.abs(a.diff))}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="px-1 pt-2 text-xs text-slate-500">{t("acc.adjust.historyNote")}</p>
+    </section>
   );
 }
