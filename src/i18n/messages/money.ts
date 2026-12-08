@@ -3,6 +3,10 @@ import { defineMessages } from "../define";
 /** Anggaran serta utang & piutang. */
 export default defineMessages({
   id: {
+    "bg.periodSettings": "Periode & rollover", "bg.periodMode": "Periode anggaran", "bg.periodMonth": "Bulan kalender (tgl 1 – akhir bulan)", "bg.periodPayday": "Berdasarkan tanggal gajian",
+    "bg.paydayDay": "Tanggal gajian (1–31)", "bg.paydayHint": "Bulan yang lebih pendek memakai hari terakhir bulan itu.", "bg.rollover": "Bawa sisa anggaran ke periode berikutnya",
+    "bg.rolloverHint": "Hanya sisa yang positif yang dibawa; kelebihan belanja tidak dikurangkan. Tidak mengubah saldo kas.", "bg.periodSaved": "Pengaturan periode disimpan",
+    "bg.range": "Periode: {from} – {to}", "bg.daily": "Jatah harian {amt} · {days} hari tersisa", "bg.dailyHint": "Sisa anggaran ÷ sisa hari (termasuk hari ini).", "bg.carryNote": "+{amt} dibawa dari periode lalu",
     "bg.over": "Melebihi", "bg.near": "Hampir habis", "bg.safe": "Aman", "bg.title": "Anggaran", "bg.prev": "Bulan sebelumnya", "bg.next": "Bulan berikutnya",
     "bg.copied": "{n} anggaran disalin dari bulan lalu.", "bg.copyNone": "Tidak ada anggaran bulan lalu untuk disalin.", "bg.pickCategory": "Pilih kategori.", "bg.amountPos": "Nominal anggaran harus lebih dari 0.",
     "bg.saved": "Anggaran tersimpan.", "bg.deleted": "Anggaran dihapus.", "bg.usedOf": "Terpakai dari total anggaran", "bg.ofTotal": "dari {amt}", "bg.left": "Sisa {amt}", "bg.exceeded": "Lebih {amt}",
@@ -28,6 +32,10 @@ export default defineMessages({
     "dt.cancelTitle": "Batalkan pembayaran?", "dt.cancelBtn": "Batalkan", "dt.cancelMsg": "Pembayaran {amt} dibatalkan, sisa bertambah dan saldo rekening dikembalikan.",
   },
   en: {
+    "bg.periodSettings": "Period & rollover", "bg.periodMode": "Budget period", "bg.periodMonth": "Calendar month (1st – end of month)", "bg.periodPayday": "Based on payday",
+    "bg.paydayDay": "Payday (1–31)", "bg.paydayHint": "Shorter months use the last day of that month.", "bg.rollover": "Carry unused budget to the next period",
+    "bg.rolloverHint": "Only positive leftovers carry over; overspending is not deducted. Does not change cash balances.", "bg.periodSaved": "Period settings saved",
+    "bg.range": "Period: {from} – {to}", "bg.daily": "Daily allowance {amt} · {days} days left", "bg.dailyHint": "Remaining budget ÷ remaining days (including today).", "bg.carryNote": "+{amt} carried from last period",
     "bg.over": "Over budget", "bg.near": "Almost used", "bg.safe": "On track", "bg.title": "Budgets", "bg.prev": "Previous month", "bg.next": "Next month",
     "bg.copied": "{n} budget(s) copied from last month.", "bg.copyNone": "No budgets from last month to copy.", "bg.pickCategory": "Select a category.", "bg.amountPos": "Budget amount must be greater than 0.",
     "bg.saved": "Budget saved.", "bg.deleted": "Budget deleted.", "bg.usedOf": "Spent of total budget", "bg.ofTotal": "of {amt}", "bg.left": "{amt} left", "bg.exceeded": "{amt} over",

@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Copy, Plus, Target, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Plus, Settings2, Target, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { IconBadge } from "@/components/category-icon";
 import { AmountField, useRef2 } from "@/components/forms";
-import { Button, Card, ConfirmDialog, EmptyState, Field, Modal, Select, Skeleton } from "@/components/ui";
+import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, Select, Skeleton } from "@/components/ui";
 import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
@@ -13,9 +13,12 @@ import { formatMonthLabel, formatRupiah } from "@/lib/format";
 import { deviceTimeZone } from "@/lib/periods";
 import { cn, friendlyError } from "@/lib/utils";
 
-interface Row { id: string; category_id: string; name: string; icon: string; color: string; amount: number; spent: number; cnt: number }
+interface Row { id: string; category_id: string; name: string; icon: string; color: string; amount: number; spent: number; cnt: number; carry?: number; limit?: number }
 interface Unbudgeted { category_id: string | null; name: string; icon: string; color: string; spent: number }
-interface Progress { month: string; total_budget: number; total_spent: number; unbudgeted_spent: number; budgets: Row[]; unbudgeted: Unbudgeted[] }
+interface Period { mode: "month" | "payday"; start: string; end: string; days: number; rollover: boolean }
+interface Daily { perDay: number; remaining: number; days: number }
+interface Prefs { period_mode: "month" | "payday"; payday_day: number | null; budget_rollover: boolean }
+interface Progress { period?: Period; daily?: Daily | null; month: string; total_budget: number; total_spent: number; unbudgeted_spent: number; budgets: Row[]; unbudgeted: Unbudgeted[] }
 
 const ym = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 const shift = (m: string, n: number) => { const [y, mo] = m.split("-").map(Number); return ym(new Date(y, mo - 1 + n, 1)); };
@@ -34,12 +37,23 @@ export function BudgetsView() {
   const [editing, setEditing] = useState<{ id?: string; category_id: string; amount: number } | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
+  const [prefs, setPrefs] = useState<Prefs | null>(null);
 
   const load = useCallback(async () => {
     try { setData(await api<Progress>("/api/budgets", { query: { month, tz: deviceTimeZone() } })); } catch (e) { toast.error(friendlyError(e)); }
   }, [month]);
   useEffect(() => { setData(null); load(); }, [load]);
   useDataChanged(load);
+
+  async function savePrefs() {
+    if (!prefs) return;
+    if (prefs.period_mode === "payday" && !(prefs.payday_day && prefs.payday_day >= 1 && prefs.payday_day <= 31)) return toast.error(t("bg.paydayDay"));
+    setBusy(true);
+    try { await api("/api/budgets/period", { method: "PUT", body: prefs }); } catch (e) { setBusy(false); return toast.error(friendlyError(e)); }
+    setBusy(false); setPrefs(null);
+    toast.success(t("bg.periodSaved"));
+    emitDataChanged(); load();
+  }
 
   const isCurrent = month === ym(new Date());
   const now = new Date();
@@ -82,12 +96,16 @@ export function BudgetsView() {
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-2">
         <h1 className="flex-1 text-xl font-bold">{t("bg.title")}</h1>
+        <Button variant="secondary" aria-label={t("bg.periodSettings")} onClick={async () => { try { setPrefs(await api<Prefs>("/api/budgets/period")); } catch (e) { toast.error(friendlyError(e)); } }}><Settings2 className="h-4 w-4" /></Button>
         <Button onClick={() => setEditing({ category_id: available[0]?.id ?? "", amount: 0 })} disabled={available.length === 0}><Plus className="h-4 w-4" /> {t("common.add")}</Button>
       </div>
 
       <div className="flex items-center justify-between rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
         <button onClick={() => setMonth(shift(month, -1))} className="rounded-lg p-2 hover:bg-white dark:hover:bg-slate-700" aria-label={t("bg.prev")}><ChevronLeft className="h-5 w-5" /></button>
-        <p className="text-sm font-semibold">{formatMonthLabel(month)}</p>
+        <div className="text-center">
+          <p className="text-sm font-semibold">{formatMonthLabel(month)}</p>
+          {data?.period && data.period.mode === "payday" && <p data-testid="bg-range" className="text-xs text-slate-500">{t("bg.range", { from: data.period.start, to: data.period.end })}</p>}
+        </div>
         <button onClick={() => setMonth(shift(month, 1))} className="rounded-lg p-2 hover:bg-white dark:hover:bg-slate-700" aria-label={t("bg.next")}><ChevronRight className="h-5 w-5" /></button>
       </div>
 
@@ -107,6 +125,7 @@ export function BudgetsView() {
               </div>
               <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(totalPct))} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tone(totalPct).bar)} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
               {projected !== null && <p className="mt-2 text-xs text-slate-500">{t("bg.projected", { amt: formatRupiah(Math.round(projected)) })}{projected > data.total_budget ? t("bg.projectedOver") : ""}</p>}
+              {data.daily && <p data-testid="bg-daily" className="mt-2 text-sm font-medium">{t("bg.daily", { amt: formatRupiah(data.daily.perDay), days: data.daily.days })} <span className="block text-xs font-normal text-slate-500">{t("bg.dailyHint")}</span></p>}
               <p className="mt-1 text-xs text-slate-500">{t("bg.onlyExpense")}</p>
             </section>
           )}
@@ -117,7 +136,8 @@ export function BudgetsView() {
           ) : (
             <ul data-testid="bg-list" className="divide-y divide-slate-100 border-b border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
               {data.budgets.map((b) => {
-                const pct = (Number(b.spent) / Number(b.amount)) * 100;
+                const lim = Number(b.limit ?? b.amount);
+                const pct = (Number(b.spent) / lim) * 100;
                 const tn = tone(pct);
                 return (
                   <li key={b.id} className="py-4">
@@ -129,11 +149,12 @@ export function BudgetsView() {
                       </div>
                       <div className="text-right">
                         <p className="tabular text-sm font-semibold">{formatRupiah(b.spent)}</p>
-                        <p className="tabular text-xs text-slate-500">{t("bg.ofTotal", { amt: formatRupiah(b.amount) })}</p>
+                        <p className="tabular text-xs text-slate-500">{t("bg.ofTotal", { amt: formatRupiah(lim) })}</p>
+                        {Number(b.carry) > 0 && <p className="tabular text-xs text-slate-500">{t("bg.carryNote", { amt: formatRupiah(Number(b.carry)) })}</p>}
                       </div>
                     </button>
                     <div role="progressbar" aria-label={b.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(pct))} className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tn.bar)} style={{ width: `${Math.min(100, pct)}%` }} /></div>
-                    <p className="mt-1.5 text-xs text-slate-500">{Number(b.amount) - Number(b.spent) >= 0 ? t("bg.left", { amt: formatRupiah(Number(b.amount) - Number(b.spent)) }) : t("bg.exceededBy", { amt: formatRupiah(Number(b.spent) - Number(b.amount)) })}</p>
+                    <p className="mt-1.5 text-xs text-slate-500">{lim - Number(b.spent) >= 0 ? t("bg.left", { amt: formatRupiah(lim - Number(b.spent)) }) : t("bg.exceededBy", { amt: formatRupiah(Number(b.spent) - lim) })}</p>
                   </li>
                 );
               })}
@@ -177,6 +198,28 @@ export function BudgetsView() {
                 <Trash2 className="h-4 w-4" /> {t("bg.delete")}
               </Button>
             )}
+          </div>
+        )}
+      </Modal>
+      <Modal open={!!prefs} onClose={() => setPrefs(null)} title={t("bg.periodSettings")}>
+        {prefs && (
+          <div className="space-y-4">
+            <Field label={t("bg.periodMode")} htmlFor="bg-pmode">
+              <Select id="bg-pmode" value={prefs.period_mode} onChange={(e) => setPrefs({ ...prefs, period_mode: e.target.value as Prefs["period_mode"], payday_day: e.target.value === "payday" ? prefs.payday_day ?? 25 : null })}>
+                <option value="month">{t("bg.periodMonth")}</option>
+                <option value="payday">{t("bg.periodPayday")}</option>
+              </Select>
+            </Field>
+            {prefs.period_mode === "payday" && (
+              <Field label={t("bg.paydayDay")} htmlFor="bg-payday" hint={t("bg.paydayHint")}>
+                <Input id="bg-payday" type="number" min={1} max={31} inputMode="numeric" value={prefs.payday_day ?? ""} onChange={(e) => setPrefs({ ...prefs, payday_day: e.target.value ? Number(e.target.value) : null })} />
+              </Field>
+            )}
+            <label className="flex items-start gap-3 text-sm">
+              <input id="bg-rollover" type="checkbox" className="mt-1 h-4 w-4" checked={prefs.budget_rollover} onChange={(e) => setPrefs({ ...prefs, budget_rollover: e.target.checked })} />
+              <span><span className="font-medium">{t("bg.rollover")}</span><span className="block text-xs text-slate-500">{t("bg.rolloverHint")}</span></span>
+            </label>
+            <Button className="w-full" onClick={savePrefs} loading={busy}>{t("common.save")}</Button>
           </div>
         )}
       </Modal>

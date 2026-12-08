@@ -15,4 +15,7 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 `carry = max(0, anggaran_lalu − terpakai_lalu)` bila diaktifkan; kelebihan belanja tidak dibawa; carry hanya menambah batas periode berikutnya, bukan kas.
 
 ## Status penerapan
-Fungsi di atas sudah ada dan teruji, **belum tersambung** ke `budget_progress`/dasbor/laporan (masih bulan kalender). Menyambungkannya butuh preferensi periode per pengguna (kolom/tabel baru → migrasi, perlu persetujuan) dan perubahan fungsi SQL.
+- **Tersambung ke anggaran** (migrasi 0030): `profiles.period_mode` (`month`|`payday`), `payday_day`, `budget_rollover`. `GET /api/budgets?month=YYYY-MM` memakai `budget_progress_window()` bila mode gajian atau rollover aktif; selain itu fungsi lama (perilaku tidak berubah). Label bulan = bulan tempat periode dimulai (gajian 25, label 2025-11 → 25 Nov–24 Des). Respons menambah `period{mode,start,end,days,rollover}`, `daily{perDay,remaining,days}` (hanya bila hari ini dalam periode), dan per anggaran `carry` + `limit`.
+- Pengaturan: `GET/PUT /api/budgets/period`; ikut cadangan/pemulihan.
+- Mode anggaran yang didukung: bulan kalender dan gajian. Mingguan/kustom ada di pustaka tetapi **belum** dipakai anggaran (baris anggaran dikunci pada label bulan).
+- Belum tersambung: dasbor, laporan, arus kas, dan analisis AI masih memakai bulan kalender (konsistensi lintas modul belum tercapai).

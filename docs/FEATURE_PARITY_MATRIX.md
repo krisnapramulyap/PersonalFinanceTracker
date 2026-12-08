@@ -10,7 +10,7 @@ Status: Planned · In progress · Implemented · Tested · Blocked · Unsupporte
 | Pocket + 3 mode alokasi | Tested | |
 | Kartu kredit + reservasi + pembayaran | Tested | |
 | Utang/piutang, tabungan, tagihan, langganan | Tested | |
-| Anggaran | Implemented | periode gajian/rollover/jatah harian: Tested (pustaka), belum tersambung ke API/UI |
+| Anggaran | Implemented | periode gajian + rollover + jatah harian: Tested (SQL tahap35, e2e tahap61) hanya di Anggaran; dasbor/laporan: Planned |
 | Investasi manual + impor CSV | Tested | harga otomatis: Blocked (butuh penyedia/kunci) |
 | Gemini BYOK + analis | Implemented | uji kunci nyata: Blocked (pengguna) |
 | Input teks/suara/struk → draf konfirmasi | Tested | |

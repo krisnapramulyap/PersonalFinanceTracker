@@ -130,6 +130,9 @@ export const EXACT_EN: Record<string, string> = {
   "Parameter ekspor tidak valid.": "Invalid export parameters.",
   "Parameter periode tidak valid.": "Invalid period parameters.",
   "Parameter bulan tidak valid.": "Invalid month parameter.",
+  "Periode tidak valid": "Invalid period",
+  "Tanggal gajian 1–31": "Payday must be between 1 and 31",
+  "Isi tanggal gajian.": "Enter the payday date.",
   "Tanggal akhir harus setelah tanggal awal.": "The end date must be after the start date.",
   "Zona waktu tidak valid.": "Invalid time zone.",
   // auth

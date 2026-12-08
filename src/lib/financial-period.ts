@@ -95,3 +95,14 @@ export function dailyAllowance(budget: number, spent: number, today: string, p: 
 export function rolloverCarry(prevBudget: number, prevSpent: number, enabled: boolean): number {
   return enabled ? Math.max(0, Math.round((prevBudget - prevSpent) * 100) / 100) : 0;
 }
+
+/** Periode anggaran untuk label bulan `YYYY-MM` (hanya mode month/payday): payday → mulai tgl H bulan itu. */
+export function periodForLabel(label: string, cfg: PeriodConfig): FinancialPeriod {
+  const m = /^(\d{4})-(\d{2})$/.exec(label);
+  if (!m) throw new RangeError("Bulan tidak valid");
+  const y = Number(m[1]), mo = Number(m[2]);
+  if (mo < 1 || mo > 12) throw new RangeError("Bulan tidak valid");
+  if (cfg.mode === "payday") return periodFor(paydayStart(y, mo, cfg.paydayDay ?? 1), cfg);
+  return periodFor(`${label}-01`, { mode: "month" });
+}
+export const prevLabel = (label: string) => { const [y, m] = label.split("-").map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`; };

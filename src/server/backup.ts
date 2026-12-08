@@ -80,7 +80,7 @@ export async function createBackup(q: Q): Promise<Backup> {
     const order = t === "transactions" ? "occurred_at, created_at" : "created_at, id";
     tables[t] = await q(`select ${TABLES[t].join(", ")} from ${t} order by ${order}`);
   }
-  const [profile] = await q("select full_name, currency, date_format, timezone, theme, notification_prefs from profiles limit 1");
+  const [profile] = await q("select full_name, currency, date_format, timezone, theme, notification_prefs, period_mode, payday_day, budget_rollover from profiles limit 1");
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exported_at: new Date().toISOString(), profile: profile ?? {}, tables };
 }
 
@@ -169,8 +169,12 @@ export async function restoreBackup(q: Q, b: Backup): Promise<Record<TableName, 
             currency = case when $2::text ~ '^[A-Z]{3}$' then $2 else currency end,
             date_format = coalesce($3, date_format),
             timezone = coalesce($4, timezone),
-            theme = case when $5::text in ('light','dark','system') then $5 else theme end`,
-    [str(p.full_name, 100), str(p.currency, 3), str(p.date_format, 20), str(p.timezone, 64), str(p.theme, 10)]);
+            theme = case when $5::text in ('light','dark','system') then $5 else theme end,
+            period_mode = case when $6::text = 'month' or ($6::text = 'payday' and $7::int between 1 and 31) then $6 else period_mode end,
+            payday_day = case when $6::text = 'month' then null when $6::text = 'payday' and $7::int between 1 and 31 then $7::int else payday_day end,
+            budget_rollover = coalesce($8::boolean, budget_rollover)`,
+    [str(p.full_name, 100), str(p.currency, 3), str(p.date_format, 20), str(p.timezone, 64), str(p.theme, 10),
+     str(p.period_mode, 10), typeof p.payday_day === "number" ? p.payday_day : null, typeof p.budget_rollover === "boolean" ? p.budget_rollover : null]);
 
   return summarize(b);
 }
