@@ -26,6 +26,8 @@ final class Session {
     private(set) var credentials: Credentials?
     /// Transaksi akun ini yang belum terkirim.
     private(set) var pending: [QueuedEntry] = []
+    /// Ubah/hapus akun ini yang belum terkirim.
+    private(set) var changes: [QueuedChange] = []
     /// Layar sedang menampilkan data tersimpan karena server tidak terjangkau.
     private(set) var isOffline = false
     private(set) var isFlushing = false
@@ -65,11 +67,13 @@ final class Session {
         self.server = server
         credentials = store.load()
         pending = credentials?.userId.map(offline.queue(for:)) ?? []
+        changes = credentials?.userId.map(offline.changes(for:)) ?? []
         activeWorkspaceId = offline.cached(key: "workspaces")
             .flatMap { try? JSONCoding.decoder.decode(WorkspaceState.self, from: $0) }?.active.id
     }
 
     var isSignedIn: Bool { credentials != nil }
+    var waitingCount: Int { pending.count + changes.count }
 
     func signIn(email: String, password: String, deviceName: String) async throws {
         let response: TokenResponse = try await client(token: nil).send(
@@ -78,6 +82,7 @@ final class Session {
         notice = nil
         adopt(Credentials(accessToken: response.token, refreshToken: response.refreshToken, userId: response.user.id))
         pending = offline.queue(for: response.user.id)
+        changes = offline.changes(for: response.user.id)
     }
 
     /// Apakah server ini menyediakan login web. Server versi lama tidak, dan tombolnya tidak ditampilkan.
@@ -100,6 +105,7 @@ final class Session {
         }
         notice = nil
         pending = []
+        changes = []
         adopt(Credentials(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken))
         await identify()
     }
@@ -150,7 +156,7 @@ final class Session {
     /// Mengirim antrean berurutan. Berhenti bila belum tersambung; yang ditolak server tetap disimpan beserta alasannya
     /// dan tidak menahan yang lain (misalnya transaksi milik ruang keuangan yang sedang tidak aktif).
     func flush() async {
-        guard !isFlushing, let user = credentials?.userId, !pending.isEmpty else { return }
+        guard !isFlushing, let user = credentials?.userId, !(pending.isEmpty && changes.isEmpty) else { return }
         isFlushing = true
         defer { isFlushing = false }
         var sent = false
@@ -171,7 +177,110 @@ final class Session {
                 break
             }
         }
+        if await sendChanges(user) { sent = true }
         if sent { dataChanged() }
+    }
+
+    /// Mengantre ubah (`update`) atau hapus (nil). Satu perubahan per transaksi.
+    func queueChange(_ transaction: Transaction, update: TransactionFields?) throws {
+        guard let user = credentials?.userId, let base = transaction.fields else {
+            throw APIError.network("Perubahan ini butuh koneksi.")
+        }
+        var queue = offline.changes(for: user).filter { $0.id != transaction.id }
+        queue.append(QueuedChange(transactionId: transaction.id, title: transaction.title, base: base,
+                                  update: update, workspaceId: activeWorkspaceId))
+        guard offline.save(queue, for: user) else { throw APIError.network("Perubahan gagal disimpan di iPhone.") }
+        changes = queue
+    }
+
+    func discard(_ change: QueuedChange) {
+        guard let user = credentials?.userId else { return }
+        updateChanges(user) { $0.removeAll { $0.id == change.id } }
+    }
+
+    /// Pengguna memilih tetap menerapkan perubahannya di atas isian server yang sudah ia lihat.
+    func overwrite(_ change: QueuedChange) async {
+        guard let user = credentials?.userId, let current = change.current else { return }
+        updateChanges(user) { queue in
+            guard let index = queue.firstIndex(where: { $0.id == change.id }) else { return }
+            queue[index].base = current
+            queue[index].isConflict = false
+            queue[index].current = nil
+        }
+        await flush()
+    }
+
+    /// Setiap perubahan diperiksa terhadap salinan server terbaru sebelum dikirim, karena PATCH mengganti
+    /// seluruh isian. Yang sudah berbeda ditahan sebagai bentrok.
+    private func sendChanges(_ user: String) async -> Bool {
+        let waiting = changes.filter { !$0.isConflict }
+        guard !waiting.isEmpty, await sync(), let active = activeWorkspaceId else { return false }
+        var sent = false
+        for change in waiting {
+            guard credentials?.userId == user else { break }
+            if let space = change.workspaceId, space != active { continue }
+            let path = "transactions/\(change.transactionId)"
+            do {
+                let server: TransactionVersion
+                do {
+                    server = try await call("GET", path)
+                } catch APIError.server(404, _) {
+                    if change.update == nil {
+                        updateChanges(user) { $0.removeAll { $0.id == change.id } }
+                        sent = true
+                    } else {
+                        markConflict(user, change.id, current: nil)
+                    }
+                    continue
+                }
+                guard let current = mirror?.transactions(scope: "\(user)|\(active)", filter: TransactionFilter())
+                    .first(where: { $0.id == change.transactionId })?.fields,
+                      current.amount == server.server.amount,
+                      (current.description ?? "") == (server.server.description ?? "") else { continue }
+                if let update = change.update, current.matches(update) {
+                    // Kiriman sebelumnya sudah sampai; hanya jawabannya yang hilang.
+                } else if !current.matches(change.base) {
+                    markConflict(user, change.id, current: current)
+                    continue
+                } else if let update = change.update {
+                    let _: OKResponse = try await call("PATCH", path, body: TransactionUpdate(
+                        accountId: update.accountId, categoryId: update.categoryId ?? "", amount: update.amount,
+                        occurredAt: update.occurredAt, description: update.description, note: update.note,
+                        paymentMethod: update.paymentMethod, ifVersion: server.version))
+                } else {
+                    let _: OKResponse = try await call("DELETE", path, query: ["if_version": server.version])
+                }
+                updateChanges(user) { $0.removeAll { $0.id == change.id } }
+                sent = true
+            } catch APIError.server(409, _) {
+                continue  // berubah di sela pemeriksaan; diperiksa lagi pada pengiriman berikutnya
+            } catch APIError.server(_, let message) {
+                updateChanges(user) { queue in
+                    if let index = queue.firstIndex(where: { $0.id == change.id }) { queue[index].error = message }
+                }
+            } catch {
+                break
+            }
+        }
+        // Salinan lokal disegarkan agar riwayat offline tidak menampilkan isian lama.
+        if sent { await sync() }
+        return sent
+    }
+
+    private func markConflict(_ user: String, _ id: String, current: TransactionFields?) {
+        updateChanges(user) { queue in
+            guard let index = queue.firstIndex(where: { $0.id == id }) else { return }
+            queue[index].isConflict = true
+            queue[index].current = current
+            queue[index].error = nil
+        }
+    }
+
+    private func updateChanges(_ user: String, _ change: (inout [QueuedChange]) -> Void) {
+        var queue = offline.changes(for: user)
+        change(&queue)
+        offline.save(queue, for: user)
+        if credentials?.userId == user { changes = queue }
     }
 
     func discard(_ item: QueuedEntry) {
@@ -186,6 +295,7 @@ final class Session {
               let me: Me = try? await call("GET", "auth/me"), let now = credentials else { return }
         adopt(Credentials(accessToken: now.accessToken, refreshToken: now.refreshToken, userId: me.id))
         pending = offline.queue(for: me.id)
+        changes = offline.changes(for: me.id)
     }
 
     private func update(_ user: String, _ change: (inout [QueuedEntry]) -> Void) {
@@ -251,11 +361,12 @@ final class Session {
     }
 
     /// Menarik perubahan ruang aktif. Gagal diam-diam saat offline: salinan lama dan cursornya tetap utuh.
-    func sync() async {
-        guard let mirror, !isSyncing, let user = credentials?.userId else { return }
+    @discardableResult
+    func sync() async -> Bool {
+        guard let mirror, !isSyncing, let user = credentials?.userId else { return false }
         isSyncing = true
         defer { isSyncing = false }
-        guard let spaces: WorkspaceState = try? await call("GET", "workspaces"), !isOffline else { return }
+        guard let spaces: WorkspaceState = try? await call("GET", "workspaces"), !isOffline else { return false }
         let active = spaces.active.id
         if let previous = activeWorkspaceId, previous != active {
             // Mis. akses ke ruang dicabut: server sudah memindahkan sesi ke ruang lain.
@@ -282,12 +393,13 @@ final class Session {
                 cursor = page.cursor
             }
             // Ruang atau akun berganti di tengah jalan: halaman yang diterima bisa milik ruang lain.
-            guard version == workspaceVersion, credentials?.userId == user else { return }
+            guard version == workspaceVersion, credentials?.userId == user else { return false }
             let changed = try mirror.apply(changes, cursor: cursor, scope: scope, replacing: isFull)
             lastSyncedAt = .now
             if changed > 0 && state != nil { dataVersion += 1 }
+            return true
         } catch {
-            return
+            return false
         }
     }
 
@@ -353,6 +465,7 @@ final class Session {
         activeWorkspaceId = nil
         DueReminders.cancelAll()
         pending = []
+        changes = []
         isOffline = false
         credentials = nil
     }

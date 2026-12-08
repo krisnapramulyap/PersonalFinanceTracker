@@ -113,3 +113,7 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 - Dicek di Simulator (data uji): urutan Ringkasan, menu Rencana, layar Mode pelacakan.
 - Belum dicek: mengubah pilihan lewat sentuhan, mengurutkan dengan Edit, backend asli.
 - Belum ada di server: aturan transaksi, tag, pecah transaksi.
+
+## Ubah/hapus offline (8 Desember 2026)
+Antrean ubah/hapus dengan deteksi bentrok. 126 tes iOS lolos; alur ubah offline → bentrok → kirim dicek di Simulator
+dengan server tiruan. Belum diuji dengan backend asli maupun iPhone fisik.

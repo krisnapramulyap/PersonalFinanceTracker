@@ -25,7 +25,7 @@ struct MoreView: View {
                     NavigationLink {
                         PendingView()
                     } label: {
-                        Text("Menunggu dikirim").badge(session.pending.count)
+                        Text("Menunggu dikirim").badge(session.waitingCount)
                     }
                     Button { Task { await session.sync() } } label: {
                         LabeledContent("Sinkronkan sekarang", value: syncStatus)
@@ -80,8 +80,8 @@ struct MoreView: View {
                     .confirmationDialog("Keluar dari akun?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
                         Button("Keluar", role: .destructive) { Task { await session.signOut() } }
                     } message: {
-                        if !session.pending.isEmpty {
-                            Text("\(session.pending.count) transaksi belum terkirim. Tetap tersimpan di iPhone ini dan dikirim saat akun ini masuk lagi.")
+                        if session.waitingCount > 0 {
+                            Text("\(session.waitingCount) perubahan belum terkirim. Tetap tersimpan di iPhone ini dan dikirim saat akun ini masuk lagi.")
                         }
                     }
             }
