@@ -4,9 +4,32 @@
 
 :root {
   color-scheme: light;
+  --slate-50: 247 247 244;
+  --slate-100: 239 240 234;
+  --slate-200: 228 229 223;
+  --slate-300: 205 207 199;
+  --slate-400: 154 159 149;
+  --slate-500: 107 112 103;
+  --slate-600: 90 95 87;
+  --slate-700: 66 70 63;
+  --slate-800: 42 46 40;
+  --slate-900: 27 30 26;
+  --slate-950: 17 20 17;
 }
 .dark {
   color-scheme: dark;
+  /* Mode gelap: abu netral (tanpa rona hijau) */
+  --slate-50: 250 250 250;
+  --slate-100: 244 244 245;
+  --slate-200: 228 228 231;
+  --slate-300: 207 207 211;
+  --slate-400: 161 161 166;
+  --slate-500: 142 142 147;
+  --slate-600: 99 99 102;
+  --slate-700: 58 58 60;
+  --slate-800: 44 44 46;
+  --slate-900: 28 28 30;
+  --slate-950: 11 11 12;
 }
 
 @layer base {

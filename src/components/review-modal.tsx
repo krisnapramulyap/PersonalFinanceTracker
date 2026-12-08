@@ -6,6 +6,7 @@ import { sendQueued, useSync } from "@/components/sync-provider";
 import { Button, Field, Input, Modal, Select } from "@/components/ui";
 import { DRAFT_KIND_LABEL, draftToQueued, validateDraft, type Draft } from "@/lib/drafts";
 import { emitDataChanged } from "@/lib/events";
+import { ZeroKeys } from "@/components/forms";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
 import type { DraftKind } from "@/lib/nlp/parse";
 import type { MsgKey } from "@/i18n/messages";
@@ -145,6 +146,7 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
 
             <Field label={t("rv.amountRp")}>
               <Input inputMode="numeric" value={formatAmountInput(d.amount)} onChange={(e) => patch(d.key, { amount: parseAmount(e.target.value) })} placeholder="0" className="text-lg font-semibold" />
+              <ZeroKeys value={d.amount} onChange={(n) => patch(d.key, { amount: n })} className="mt-2" />
             </Field>
 
             {d.kind.startsWith("debt_") && (
