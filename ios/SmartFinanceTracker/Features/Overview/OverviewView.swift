@@ -103,6 +103,13 @@ struct OverviewView: View {
             netWorth = try await session.call("GET", "net-worth")
             workspaces = try await session.call("GET", "workspaces")
             message = nil
+            // Hanya angka segar dari server; salinan offline tidak diberi cap waktu baru.
+            if let dashboard, !session.isOffline {
+                session.widget?.publish(
+                    WidgetSnapshot(balance: Format.money(accounts.liquidBalance), expense: Format.money(dashboard.expense),
+                                   space: workspaces?.active.title ?? "", updatedAt: Date()),
+                    allowed: UserDefaults.standard.bool(forKey: WidgetStore.optInKey) && !Privacy.shared.hidesAmounts)
+            }
         } catch is CancellationError {
         } catch {
             message = error.localizedDescription

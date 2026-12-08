@@ -1,8 +1,15 @@
 import SwiftUI
 import WidgetKit
 
-/// Tombol tambah cepat di layar utama. Tidak menyimpan atau menampilkan data keuangan.
 @main
+struct FinanceWidgets: WidgetBundle {
+    var body: some Widget {
+        QuickAddWidget()
+        SummaryWidget()
+    }
+}
+
+/// Tombol tambah cepat di layar utama. Tidak menyimpan atau menampilkan data keuangan.
 struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "QuickAdd", provider: Provider()) { _ in

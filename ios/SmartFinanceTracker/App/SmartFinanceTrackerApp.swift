@@ -3,8 +3,13 @@ import SwiftUI
 
 @main
 struct SmartFinanceTrackerApp: App {
-    @State private var session = Session(mirror: SyncStore.standard(), inbox: SharedInbox.shared)
+    @State private var session = Session(mirror: SyncStore.standard(), inbox: SharedInbox.shared,
+                                 widget: WidgetStore.shared)
     @State private var lock = AppLock()
+
+    init() {
+        Privacy.shared.onHide = { WidgetStore.shared?.clear() }
+    }
 
     var body: some Scene {
         WindowGroup {

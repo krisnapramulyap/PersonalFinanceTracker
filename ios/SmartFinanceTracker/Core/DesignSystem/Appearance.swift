@@ -34,8 +34,14 @@ final class Privacy: @unchecked Sendable {
 
     @ObservationIgnored private let defaults: UserDefaults
 
+    /// Dipanggil begitu saldo disembunyikan, untuk membuang angka di luar aplikasi.
+    @ObservationIgnored var onHide: (() -> Void)?
+
     var hidesAmounts: Bool {
-        didSet { defaults.set(hidesAmounts, forKey: Self.key) }
+        didSet {
+            defaults.set(hidesAmounts, forKey: Self.key)
+            if hidesAmounts { onHide?() }
+        }
     }
 
     init(defaults: UserDefaults = .standard) {

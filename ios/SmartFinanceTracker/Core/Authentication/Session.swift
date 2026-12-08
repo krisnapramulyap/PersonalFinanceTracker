@@ -33,6 +33,8 @@ final class Session {
     @ObservationIgnored private let mirror: SyncStore?
     /// Kiriman dari Share Extension yang belum diperiksa.
     let inbox: SharedInbox?
+    /// Angka untuk widget; dibuang saat keluar atau ganti ruang.
+    let widget: WidgetStore?
     private(set) var isSyncing = false
     private(set) var lastSyncedAt: Date?
     /// Ruang aktif milik sesi perangkat ini; nil bila belum diketahui.
@@ -51,7 +53,9 @@ final class Session {
          ai: AISettings? = nil,
          offline: OfflineStore = .standard,
          mirror: SyncStore? = nil,
-         inbox: SharedInbox? = nil) {
+         inbox: SharedInbox? = nil,
+         widget: WidgetStore? = nil) {
+        self.widget = widget
         self.inbox = inbox
         self.offline = offline
         self.mirror = mirror
@@ -237,6 +241,7 @@ final class Session {
 
     private func workspaceChanged() {
         offline.clearCache()
+        widget?.clear()
         workspaceVersion += 1
     }
 
@@ -343,6 +348,7 @@ final class Session {
         offline.clearCache()
         mirror?.clear()
         inbox?.clear()
+        widget?.clear()
         lastSyncedAt = nil
         activeWorkspaceId = nil
         DueReminders.cancelAll()
