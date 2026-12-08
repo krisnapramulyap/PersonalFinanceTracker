@@ -11,6 +11,7 @@ struct MoreView: View {
             Form {
                 Section {
                     NavigationLink("Kategori") { CategoriesView() }
+                    NavigationLink("Email bank") { EmailView() }
                 }
                 Section("AI") {
                     NavigationLink("Asisten keuangan") { AssistantView() }

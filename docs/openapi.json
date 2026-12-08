@@ -2157,6 +2157,302 @@
         }
       }
     },
+    "/email-integrations/gmail/callback": {
+      "get": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "GET /api/email-integrations/gmail/callback",
+        "operationId": "get_api_email_integrations_gmail_callback",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/email-integrations/gmail/connect": {
+      "post": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "POST /api/email-integrations/gmail/connect",
+        "operationId": "post_api_email_integrations_gmail_connect",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/email-integrations/gmail": {
+      "delete": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "DELETE /api/email-integrations/gmail",
+        "operationId": "delete_api_email_integrations_gmail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/email-integrations/gmail/start": {
+      "post": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "POST /api/email-integrations/gmail/start",
+        "operationId": "post_api_email_integrations_gmail_start",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/email-integrations/gmail/sync": {
+      "post": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "POST /api/email-integrations/gmail/sync",
+        "operationId": "post_api_email_integrations_gmail_sync",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/email-integrations/imports/{id}": {
+      "patch": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "PATCH /api/email-integrations/imports/{id}",
+        "operationId": "patch_api_email_integrations_imports_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/email-integrations/imports": {
+      "get": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "GET /api/email-integrations/imports",
+        "operationId": "get_api_email_integrations_imports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "DELETE /api/email-integrations/imports",
+        "operationId": "delete_api_email_integrations_imports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
+    "/email-integrations": {
+      "get": {
+        "tags": [
+          "Lainnya"
+        ],
+        "summary": "GET /api/email-integrations",
+        "operationId": "get_api_email_integrations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "Parameter tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum masuk / token tidak valid"
+          }
+        }
+      }
+    },
     "/entries": {
       "post": {
         "tags": [

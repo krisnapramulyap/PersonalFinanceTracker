@@ -58,10 +58,13 @@ bisa dipilih pada mode perangkat. Kunci di perangkat dihapus saat keluar atau se
 mendukung pengenalan suara Indonesia secara lokal, suara diproses di server Apple.
 
 ## Phase 6 — NFC
-- [ ] Uji coba baca kartu di iPhone fisik → lanjut atau tetap manual
+- [ ] Uji coba baca kartu di iPhone fisik → lanjut atau tetap manual (**ditunda**: belum ada perangkat fisik)
 
 ## Phase 7 — Email bank
-- [ ] OAuth Gmail, parser per bank, kotak tinjau, deteksi duplikat
+- [x] OAuth Gmail, token terenkripsi, kotak tinjau, pemetaan rekening, deteksi duplikat, cabut izin (Google tiruan)
+- [ ] Parser per bank (menunggu contoh email yang disamarkan)
+- [ ] Uji dengan akun Gmail asli
+- [ ] Aturan impor otomatis (opsional; setelah parser tervalidasi)
 
 ## Phase 8 — Investasi
 - [ ] Layar investasi; riset & pilih sumber harga

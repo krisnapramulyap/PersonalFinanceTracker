@@ -35,6 +35,8 @@ const UNRESTRICTED = new Set([
   "/api/auth/forgot", "/api/auth/login", "/api/auth/logout", "/api/auth/token", "/api/auth/refresh", "/api/auth/sessions", "/api/auth/sessions/123e4567-e89b-12d3-a456-426614174000", "/api/auth/register", "/api/auth/reset", // akun sendiri
   "/api/household", "/api/workspaces", "/api/workspaces/switch", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000/members", "/api/workspaces/123e4567-e89b-12d3-a456-426614174000/respond", "/api/onboarding", "/api/lang", "/api/push", "/api/push/test", "/api/reminders/read", // milik pengguna sendiri
   "/api/import/check", "/api/import/parse", // hanya membaca berkas
+  "/api/email-integrations/gmail", "/api/email-integrations/gmail/start", "/api/email-integrations/gmail/connect", "/api/email-integrations/gmail/sync",
+  "/api/email-integrations/imports", "/api/email-integrations/imports/123e4567-e89b-12d3-a456-426614174000", // kotak surat milik akun sendiri; transaksinya tetap lewat /api/entries
 ]);
 
 function routes(dir: string, out: string[] = []): string[] {

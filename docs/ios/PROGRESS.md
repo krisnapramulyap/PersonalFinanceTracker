@@ -1,7 +1,7 @@
 # Progres
 
-**Phase saat ini:** 5 selesai (8 Desember 2026); Phase 2–5 diuji hanya dengan server tiruan.
-**Phase berikutnya:** 6.
+**Phase saat ini:** 7 sebagian (8 Desember 2026): kode ada, belum diuji dengan Gmail. Phase 6 (NFC) ditunda.
+**Phase berikutnya:** 8.
 
 ## Selesai
 - Phase 0: audit & rencana.
@@ -11,12 +11,13 @@
 - Phase 3: Pocket dan kartu kredit (lihat batasan di roadmap).
 - Phase 4: anggaran, tabungan, utang/piutang, tagihan, langganan, laporan, pengingat (batasan di roadmap).
 - Phase 5: input teks/suara/struk dengan layar periksa, pengaturan Gemini (kunci milik pengguna), asisten keuangan.
+- Phase 7 (sebagian): sambung Gmail, parser umum, kotak tinjau, deteksi duplikat ([EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md)).
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 54/54 lulus.
+- `xcodebuild test` (Simulator iPhone 17): 57/57 lulus.
 - Dicek di Simulator dengan **server tiruan lokal**: masuk, ringkasan, detail & form ubah transaksi, rekening dan
   form penyesuaian saldo, dialog hapus kategori, form transfer, keluar.
 - Belum ditekan di Simulator: menyimpan perubahan, refund, unggah/pratinjau/hapus lampiran, tambah rekening, filter.
@@ -30,7 +31,11 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 - Belum diuji: suara sungguhan, kamera pemindai, mode kunci tersinkron, baca kalimat/struk lewat AI di layar,
   **panggilan Gemini asli**, menyimpan draf struk.
 - `node --experimental-strip-types --test src/server/ai-vault.test.ts src/lib/nlp/ios-bundle.test.ts`: 6/6 lulus.
-- **Belum diuji terhadap backend asli**: semua fitur Phase 2–5, refresh token, daftar/cabut sesi.
+- Phase 7 dicoba di Simulator: daftar kotak tinjau dan menyimpan satu transaksi dari email tiruan.
+  Typecheck dan tes unit server 201 lulus di Mac ini; `tahap29.sql` dan `e2e/tahap54.cjs` **belum dijalankan**
+  (tidak ada Postgres lokal).
+- Belum diuji: izin Google (layar sambung), email bank asli, abaikan, putuskan.
+- **Belum diuji terhadap backend asli**: semua fitur Phase 2–7, refresh token, daftar/cabut sesi.
 - Tes web/database tidak dijalankan di Mac ini.
 
 ## Masalah diketahui

@@ -5,16 +5,19 @@ struct DraftReviewView: View {
     @Environment(Session.self) private var session
     let reference: ReferenceData
     var note: String? = nil
+    var onSaved: ((TransactionDraft) async -> Void)? = nil
     let onFinished: () -> Void
 
     @State private var drafts: [TransactionDraft]
     @State private var duplicates: Set<String> = []
     @State private var isSaving = false
 
-    init(drafts: [TransactionDraft], reference: ReferenceData, note: String? = nil, onFinished: @escaping () -> Void) {
+    init(drafts: [TransactionDraft], reference: ReferenceData, note: String? = nil,
+         onSaved: ((TransactionDraft) async -> Void)? = nil, onFinished: @escaping () -> Void) {
         _drafts = State(initialValue: drafts)
         self.reference = reference
         self.note = note
+        self.onSaved = onSaved
         self.onFinished = onFinished
     }
 
@@ -88,7 +91,7 @@ struct DraftReviewView: View {
         .disabled(value.isLocked || isSaving)
 
         if !value.unresolved.isEmpty {
-            Button("Sudah benar (\(Self.names(value.unresolved)) kurang jelas di kalimat)") {
+            Button("Sudah benar (\(Self.names(value.unresolved)) belum pasti)") {
                 draft.wrappedValue.unresolved = []
             }
             .foregroundStyle(Theme.warning)
@@ -122,8 +125,10 @@ struct DraftReviewView: View {
         var saved = false
         for id in drafts.map(\.id) {
             guard let index = drafts.firstIndex(where: { $0.id == id }), let request = drafts[index].request else { continue }
+            let draft = drafts[index]
             do {
                 let _: OKResponse = try await session.call("POST", "entries", body: request)
+                await onSaved?(draft)
                 drafts.removeAll { $0.id == id }
                 saved = true
             } catch let error as APIError {
@@ -142,7 +147,7 @@ struct DraftReviewView: View {
 
     private func findDuplicates() async {
         let calendar = Calendar.current
-        for draft in drafts where draft.source == "ocr" {
+        for draft in drafts where draft.source != "voice" {
             guard let amount = draft.amount,
                   let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: draft.date)) else { continue }
             let query = ["from": calendar.startOfDay(for: draft.date).ISO8601Format(), "to": end.ISO8601Format(), "limit": "100"]

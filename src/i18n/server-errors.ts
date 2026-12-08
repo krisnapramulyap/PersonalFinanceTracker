@@ -154,6 +154,12 @@ export const EXACT_EN: Record<string, string> = {
   "Terlalu banyak pertanyaan. Coba lagi sebentar.": "Too many questions. Try again shortly.",
   "Format kunci tidak valid.": "Invalid key format.",
   "Penyimpanan kunci di server belum diaktifkan.": "Server-side key storage is not enabled.",
+  "Integrasi Gmail belum diaktifkan di server.": "Gmail integration is not enabled on the server.",
+  "Gmail tidak dapat dihubungi. Coba lagi nanti.": "Gmail could not be reached. Try again later.",
+  "Permintaan sambung Gmail tidak valid atau sudah kedaluwarsa. Coba lagi.": "The Gmail connection request is invalid or has expired. Try again.",
+  "Google menolak permintaan sambung Gmail.": "Google rejected the Gmail connection request.",
+  "Gmail belum disambungkan.": "Gmail is not connected.",
+  "Izin Gmail sudah berakhir. Sambungkan ulang.": "Gmail access has expired. Reconnect it.",
   "Terlalu banyak permintaan. Coba lagi sebentar.": "Too many requests. Try again shortly.",
   "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.": "The AI assistant can't be reached right now. Try again later.",
   // zod
