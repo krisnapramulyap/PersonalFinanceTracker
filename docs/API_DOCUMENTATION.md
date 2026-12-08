@@ -56,6 +56,9 @@
 - `GET /api/v1/transactions/{id}/refunds` → `{refunds[], refunded, remaining}` untuk pengeluaran `{id}`.
 - `POST /api/v1/transactions/{id}/refunds` `{amount, account_id?, occurred_at?, note?, client_ref?}` → `{id, transaction_id}`. Membuat pemasukan kas (kind `income`, tanpa kategori) ditautkan ke pengeluaran asal. Refund **bukan pemasukan** di laporan: menurunkan total pengeluaran dan terpakai anggaran kategori asal. Total refund ≤ nominal asal (400 bila melebihi).
 - `PATCH /api/v1/refunds/{id}` `{amount, account_id, occurred_at, note?}`; `DELETE /api/v1/refunds/{id}`.
+- `GET /api/v1/inbox` → `{items[], pending}` draf dari email/notifikasi bank (status `pending|accepted`). Item `accepted` diturunkan dari transaksi ber-`client_ref` = id item.
+- `POST /api/v1/inbox` `{text, subject?, sender?}` → `{id, duplicate, status}`. Mengurai teks menjadi **draf** (bukan transaksi); 422 bila tak ada nominal. Isi yang disimpan hanya cuplikan dengan nomor panjang disamarkan.
+- `PATCH /api/v1/inbox/{id}` `{status: "dismissed"|"pending"}`. Konfirmasi dilakukan klien lewat `POST /entries` dengan `source: "email"` dan `client_ref` = id item (idempoten).
 - Pengeluaran yang punya refund tidak bisa dihapus (hapus refund dulu). `transaction_details.is_refund` menandai baris refund; PATCH `/transactions/{id}` ditolak untuk baris refund.
 ## Perubahan offline (kontrol versi)
 - `GET /api/v1/transactions/{id}` → `{id, version, server:{amount, occurred_at, description}}`.

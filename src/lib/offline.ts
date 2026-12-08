@@ -24,7 +24,7 @@ export interface QueuedTx {
   description: string | null;
   note: string | null;
   payment_method: string | null;
-  source: "manual" | "voice" | "ocr";
+  source: "manual" | "voice" | "ocr" | "email";
   merchant?: string | null;
   items?: unknown;
   person_name?: string | null; // untuk utang/piutang

@@ -134,7 +134,7 @@ export interface TxDetail {
   payment_method: string | null;
   merchant: string | null;
   items: { name: string; qty: number; price: number }[] | null;
-  source: "manual" | "voice" | "ocr" | "import" | "recurring" | "system";
+  source: "manual" | "voice" | "ocr" | "import" | "recurring" | "system" | "email";
   transfer_id: string | null;
   debt_id: string | null;
   account_name: string;
@@ -159,5 +159,5 @@ export const PAYMENT_METHOD_LABEL: Record<string, MsgKey> = {
   cash: "pay.cash", debit: "pay.debit", credit: "pay.credit", transfer: "pay.transfer", qris: "pay.qris", ewallet: "pay.ewallet", other: "pay.other",
 };
 export const SOURCE_LABEL: Record<TxDetail["source"], MsgKey> = {
-  manual: "src.manual", voice: "src.voice", ocr: "src.ocr", import: "src.import", recurring: "src.recurring", system: "src.system",
+  manual: "src.manual", voice: "src.voice", ocr: "src.ocr", import: "src.import", recurring: "src.recurring", system: "src.system", email: "src.email",
 };

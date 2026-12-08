@@ -19,7 +19,7 @@ export const EntrySchema = z.object({
   description: nullableText(200),
   note: nullableText(1000),
   payment_method: z.enum(["cash", "debit", "credit", "transfer", "qris", "ewallet", "other"]).nullish(),
-  source: z.enum(["manual", "voice", "ocr"]).default("manual"),
+  source: z.enum(["manual", "voice", "ocr", "email"]).default("manual"),
   merchant: nullableText(120),
   items: z.array(z.object({ name: z.string().max(120), qty: z.number(), price: z.number() })).max(60).nullish(),
   person_name: nullableText(80),
