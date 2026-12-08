@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/login", "/register", "/forgot-password", "/reset-password", "/offline"];
+const PUBLIC = ["/login", "/register", "/forgot-password", "/reset-password", "/offline", "/.well-known"];
 
 /**
  * Pengalihan ringan berdasarkan ADA-nya cookie sesi (middleware tidak mengakses database).
@@ -15,7 +15,7 @@ export function middleware(request: NextRequest) {
   if (!hasSession && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : "";
+    url.search = pathname !== "/" ? `?next=${encodeURIComponent(pathname + request.nextUrl.search)}` : "";
     return NextResponse.redirect(url);
   }
   if (hasSession && (pathname === "/login" || pathname === "/register" || pathname === "/")) {

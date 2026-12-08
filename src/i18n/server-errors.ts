@@ -142,6 +142,8 @@ export const EXACT_EN: Record<string, string> = {
   "Jika email terdaftar, tautan untuk mengatur ulang kata sandi telah dikirim.": "If the email is registered, a link to reset the password has been sent.",
   // AI
   "Asisten AI belum aktif. Masukkan kunci Gemini Anda di Pengaturan → AI. Analisis otomatis tetap tersedia.": "The AI assistant isn't active. Add your Gemini key in Settings → AI. The automatic analysis is still available.",
+  "redirect_uri tidak diizinkan.": "redirect_uri is not allowed.",
+  "code_challenge tidak valid.": "Invalid code_challenge.",
   "Refresh token tidak valid.": "Invalid refresh token.",
   "Refresh token sudah dipakai. Sesi dicabut, silakan masuk kembali.": "Refresh token already used. The session was revoked, please sign in again.",
   "Refresh token tidak valid atau kedaluwarsa. Silakan masuk kembali.": "Refresh token is invalid or expired. Please sign in again.",
