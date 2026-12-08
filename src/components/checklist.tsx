@@ -43,7 +43,7 @@ export function Checklist({ onAdd }: { onAdd: () => void }) {
           const inner = (
             <>
               {ok ? <Check className="h-5 w-5 rounded-full bg-emerald-100 p-0.5 text-emerald-700 dark:bg-emerald-950" /> : <Circle className="h-5 w-5 text-slate-300 dark:text-slate-600" />}
-              <span className={cn("text-sm", ok && "text-slate-400 line-through")}>{t(it.label)}</span>
+              <span className={cn("text-sm", ok && "text-slate-500 line-through")}>{t(it.label)}</span>
             </>
           );
           const cls = "flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60";

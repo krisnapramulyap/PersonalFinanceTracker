@@ -155,7 +155,7 @@ export function ReportsView() {
 
               <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800">
                 <CardTitle>{t("rp.perAccount")}</CardTitle>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("rp.perAccount")}>
                   <table className="w-full min-w-[30rem] text-sm">
                     <thead className="text-left text-xs uppercase tracking-wide text-slate-500"><tr><th className="py-2 pr-2 font-semibold">{t("common.account")}</th><th className="px-2 text-right font-semibold">{t("rp.in")}</th><th className="px-2 text-right font-semibold">{t("rp.out")}</th><th className="pl-2 text-right font-semibold">{t("common.balance")}</th></tr></thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
