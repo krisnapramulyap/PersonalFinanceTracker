@@ -137,6 +137,7 @@ struct HoldingDetailView: View {
                         }
                     }
                     .chartYScale(domain: .automatic(includesZero: false))
+                    .chartYAxis(Privacy.shared.hidesAmounts ? .hidden : .automatic)
                     .environment(\.timeZone, Format.timeZone)
                     .frame(height: 160)
                 }

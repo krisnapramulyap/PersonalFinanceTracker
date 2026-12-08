@@ -50,6 +50,7 @@ struct OverviewView: View {
                                 BarMark(x: .value("Jumlah", NSDecimalNumber(decimal: item.total).doubleValue),
                                         y: .value("Kategori", item.name))
                             }
+                            .chartXAxis(Privacy.shared.hidesAmounts ? .hidden : .automatic)
                             .frame(height: CGFloat(dashboard.byCategory.count) * 36 + 24)
                             ForEach(dashboard.byCategory, id: \.name) { item in
                                 LabeledContent(item.name, value: Format.money(item.total))
