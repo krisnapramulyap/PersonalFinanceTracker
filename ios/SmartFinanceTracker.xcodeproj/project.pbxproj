@@ -158,6 +158,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				C10000000000000000000002 /* SmartFinanceWidget */,
+				D1000000000000000000000D /* Shared */,
 			);
 			name = SmartFinanceWidget;
 			productName = SmartFinanceWidget;
@@ -382,6 +383,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = "Config/AppGroup.entitlements";
 				INFOPLIST_FILE = "Config/Widget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Smart Finance";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -404,6 +406,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = "Config/AppGroup.entitlements";
 				INFOPLIST_FILE = "Config/Widget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Smart Finance";
 				LD_RUNPATH_SEARCH_PATHS = (

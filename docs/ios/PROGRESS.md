@@ -91,3 +91,8 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 - Dicek di Simulator: kiriman teks di folder App Group membuka layar draf dan terhapus setelah ditutup.
 - Belum dicek: memilih Smart Finance dari menu Bagikan sistem (aplikasi Foto Simulator tidak tampil), kiriman gambar,
   penandatanganan App Group di iPhone dengan akun gratis.
+
+## Tahap E, bagian 3: widget ringkasan (8 Desember 2026)
+- Saldo likuid dan pengeluaran bulan ini, pilihan pengguna (mati bawaan). 105/105 tes lulus.
+- Dicek di Simulator: angka tertulis di App Group sesuai Ringkasan saat dinyalakan.
+- Belum dicek: tampilan widget di layar utama, sakelar di Lainnya lewat sentuhan.

@@ -3,6 +3,10 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — widget ringkasan
+- Widget saldo likuid dan pengeluaran bulan ini. Mati bawaan; dinyalakan di Lainnya.
+- Angka dibuang saat keluar, ganti ruang, saldo disembunyikan, atau dimatikan.
+
 ### 8 Desember 2026 — menu Bagikan
 - Gambar atau teks bisa dibagikan ke Smart Finance; dibuka sebagai draf yang harus diperiksa.
 - Ekstensi hanya menitipkan berkas di App Group: tanpa jaringan, tanpa kredensial. Dihapus setelah ditutup atau saat keluar.

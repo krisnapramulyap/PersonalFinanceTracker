@@ -10,6 +10,7 @@ Tinjauan kode pada 8 Desember 2026. Ini bukan uji penetrasi, dan sisi server tid
 | Kunci Gemini (mode perangkat) | Keychain | `WhenUnlockedThisDeviceOnly` | keluar / sesi berakhir |
 | Data baca untuk mode offline | Application Support/offline | `completeFileProtection`, tidak ikut cadangan | keluar, ganti ruang |
 | Salinan sinkronisasi (SwiftData) | Application Support/sync, per akun & ruang | perlindungan berkas penuh, tidak ikut cadangan | keluar, akses ruang dicabut |
+| Angka widget (dua teks nominal, nama ruang) | UserDefaults App Group, hanya bila diaktifkan | bawaan iOS; `privacySensitive` | keluar, ganti ruang, sembunyikan saldo, dimatikan |
 | Kiriman menu Bagikan | folder App Group `inbox` | perlindungan berkas penuh | layar draf ditutup, keluar |
 | Antrean transaksi offline | sama, per akun | sama | terkirim atau dibuang; **tetap ada setelah keluar** |
 | Ekspor CSV | folder sementara | `completeFileProtection` | saat layar laporan membuangnya |

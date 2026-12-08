@@ -10,6 +10,7 @@ struct MoreView: View {
     @AppStorage(DueReminders.detailsKey) private var showsDetails = false
     @State private var reminderMessage: String?
     @AppStorage(Appearance.key) private var appearance = Appearance.system
+    @AppStorage(WidgetStore.optInKey) private var widgetShowsAmounts = false
 
     var body: some View {
         NavigationStack {
@@ -55,6 +56,12 @@ struct MoreView: View {
                     Toggle("Sembunyikan saldo", isOn: Binding(
                         get: { Privacy.shared.hidesAmounts },
                         set: { Privacy.shared.hidesAmounts = $0 }))
+                }
+                Section {
+                    Toggle("Tampilkan angka di widget", isOn: $widgetShowsAmounts)
+                        .onChange(of: widgetShowsAmounts) { if !widgetShowsAmounts { session.widget?.clear() } }
+                } footer: {
+                    Text("Saldo likuid dan pengeluaran bulan ini terlihat di layar utama tanpa membuka kunci aplikasi. Terisi saat Ringkasan dibuka; kosong bila saldo disembunyikan.")
                 }
                 Section("Keamanan") {
                     Toggle("Kunci dengan Face ID / kode sandi", isOn: Binding(

@@ -89,7 +89,7 @@ Urutan mengikuti §54, hanya sisa pekerjaan. **S** = bisa di Simulator tanpa per
 | B | Kelola Space: buat, undang, anggota, izin — **selesai** (server tiruan) | S |
 | C | **Selesai**: sembunyikan saldo, haptik, duplikat transaksi, subkategori, riwayat penyesuaian | S |
 | D | SwiftData + sinkronisasi `GET /sync`, status — **selesai**; lapisan repository ditunda | S |
-| E | Widget tambah cepat, tautan dalam, iPad — **selesai**; Share Extension — **selesai**; widget angka menyusul | S (uji penuh butuh perangkat) |
+| E | Widget tambah cepat, tautan dalam, iPad — **selesai**; Share Extension, widget ringkasan — **selesai** | S (uji penuh butuh perangkat) |
 | F | Impor/ekspor berkas (xlsx, JSON), jadwal Pocket, wawasan | S |
 | G | Periode gajian, rollover, jatah harian | **perubahan server + migrasi** |
 | H | Aturan transaksi, dasbor & mode pelacakan tersimpan, tag/pecah | **server + migrasi** |
