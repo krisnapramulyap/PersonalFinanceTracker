@@ -1,6 +1,13 @@
 import PhotosUI
 import SwiftUI
 
+/// Isian awal, mis. saat membayar kartu kredit.
+struct EntryPreset {
+    var kind = "expense"
+    var toAccountId = ""
+    var amount: Decimal? = nil
+}
+
 struct EntryFormView: View {
     @Environment(Session.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -24,6 +31,51 @@ struct EntryFormView: View {
     @State private var unconfirmed: EntryRequest?
     /// Transaksi sudah tersimpan tetapi lampirannya belum.
     @State private var isSaved = false
+    @State private var allocation = AllocationDraft()
+    @State private var reservesNow = false
+    @State private var reserveText = ""
+    @State private var reserveSourceId = ""
+    @State private var reservePocketId = ""
+    @State private var destPocketId = ""
+    @State private var held: [Reservation] = []
+    @State private var usedReservationIds: Set<String> = []
+
+    init(preset: EntryPreset = EntryPreset()) {
+        _kind = State(initialValue: preset.kind)
+        _toAccountId = State(initialValue: preset.toAccountId)
+        _amountText = State(initialValue: preset.amount.map(MoneyText.string) ?? "")
+    }
+
+    private var account: Account? { reference?.accounts.first { $0.id == accountId } }
+    private var destination: Account? { reference?.accounts.first { $0.id == toAccountId } }
+
+    private func pockets(of id: String) -> [Pocket] {
+        reference?.pockets?.filter { $0.accountId == id } ?? []
+    }
+
+    private var showsAllocation: Bool {
+        kind == "expense" && account != nil && account?.type != "credit" && !pockets(of: accountId).isEmpty
+    }
+
+    private var showsReservation: Bool { kind == "expense" && account?.type == "credit" }
+
+    private var usedTotal: Decimal {
+        held.filter { usedReservationIds.contains($0.id) }.reduce(0) { $0 + $1.amount }
+    }
+
+    private var problem: String? {
+        guard let amount else { return nil }
+        if showsAllocation {
+            return allocation.problem(amount: amount, unallocated: account?.unallocated ?? 0, pockets: pockets(of: accountId))
+        }
+        if showsReservation && reservesNow {
+            guard let value = MoneyText.parse(reserveText), value > 0 else { return "Isi jumlah yang disisihkan." }
+            if value > amount { return "Penyisihan melebihi nominal pembelian." }
+            if reserveSourceId.isEmpty { return "Pilih rekening sumber dana." }
+        }
+        if kind == "transfer" && usedTotal > amount { return "Penyisihan yang dipakai melebihi nominal pembayaran." }
+        return nil
+    }
 
     private var categories: [Category] {
         reference?.categories.filter { $0.kind == kind } ?? []
@@ -35,7 +87,7 @@ struct EntryFormView: View {
     }
 
     private var isValid: Bool {
-        guard amount != nil, !accountId.isEmpty else { return false }
+        guard amount != nil, !accountId.isEmpty, problem == nil else { return false }
         return kind == "transfer" ? !toAccountId.isEmpty && toAccountId != accountId : !categoryId.isEmpty
     }
 
@@ -65,6 +117,17 @@ struct EntryFormView: View {
                 }
                 .disabled(unconfirmed != nil || isSaved)
 
+                Group {
+                    if showsAllocation { allocationSection }
+                    if showsReservation { reservationSection }
+                    if kind == "transfer" { transferExtras }
+                }
+                .disabled(unconfirmed != nil || isSaved)
+
+                if let problem {
+                    Text(problem).foregroundStyle(Theme.warning)
+                }
+
                 PhotosPicker(selection: $photo, matching: .images) {
                     Label(jpeg == nil ? "Lampirkan foto" : "Foto terpilih (ganti)", systemImage: "paperclip")
                 }
@@ -77,7 +140,7 @@ struct EntryFormView: View {
                         .font(.footnote)
                 }
             }
-            .navigationTitle("Transaksi Baru")
+            .navigationTitle(kind == "transfer" && destination?.type == "credit" ? "Bayar kartu" : "Transaksi Baru")
             .navigationBarTitleDisplayMode(.inline)
             .screenStyle()
             .toolbar {
@@ -93,9 +156,80 @@ struct EntryFormView: View {
                 }
             }
             .onChange(of: kind) { categoryId = "" }
+            .onChange(of: accountId) { allocation = AllocationDraft(method: account?.defaultAllocMethod ?? "manual") }
+            .onChange(of: toAccountId) { destPocketId = "" }
+            .task(id: "\(accountId)|\(toAccountId)|\(destination?.type ?? "")") { await loadReservations() }
             .onChange(of: photo) { Task { await loadPhoto() } }
             .task { await loadReference() }
         }
+    }
+
+    private var allocationSection: some View {
+        Section("Alokasi Pocket") {
+            Picker("Metode", selection: $allocation.method) {
+                ForEach(AllocMethod.all, id: \.self) { Text(AllocMethod.title($0)).tag($0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            if allocation.method == "direct" {
+                Picker("Pocket", selection: $allocation.pocketId) {
+                    Text("Pilih").tag("")
+                    ForEach(pockets(of: accountId)) { Text("\($0.name) (\(Format.money($0.balance)))").tag($0.id) }
+                }
+            }
+            if allocation.method == "unallocated", let amount, amount > max(account?.unallocated ?? 0, 0) {
+                Toggle("Tetap catat, tandai kelebihan alokasi", isOn: $allocation.overdraw)
+            }
+        }
+    }
+
+    private var reservationSection: some View {
+        Section {
+            Toggle("Sisihkan dana sekarang", isOn: $reservesNow)
+                .onChange(of: reservesNow) {
+                    if reservesNow && reserveText.isEmpty { reserveText = amountText }
+                }
+            if reservesNow {
+                MoneyField(title: "Jumlah disisihkan (boleh sebagian)", text: $reserveText)
+                FundingSourcePicker(reference: reference, sourceId: $reserveSourceId, pocketId: $reservePocketId)
+            }
+        } footer: {
+            Text("Opsional. Bisa juga disisihkan nanti dari layar kartu. Saldo bank tidak berkurang.")
+        }
+    }
+
+    @ViewBuilder
+    private var transferExtras: some View {
+        if destination?.type == "credit" {
+            if !held.isEmpty {
+                Section("Pakai penyisihan") {
+                    ForEach(held) { reservation in
+                        Toggle(isOn: Binding(
+                            get: { usedReservationIds.contains(reservation.id) },
+                            set: { isOn in
+                                if isOn { usedReservationIds.insert(reservation.id) } else { usedReservationIds.remove(reservation.id) }
+                            }
+                        )) {
+                            LabeledContent(reservation.source, value: Format.money(reservation.amount))
+                        }
+                    }
+                }
+            }
+        } else if !pockets(of: toAccountId).isEmpty {
+            Picker("Masukkan ke Pocket", selection: $destPocketId) {
+                Text("Tidak").tag("")
+                ForEach(pockets(of: toAccountId)) { Text($0.name).tag($0.id) }
+            }
+        }
+    }
+
+    private func loadReservations() async {
+        held = []
+        usedReservationIds = []
+        guard kind == "transfer", destination?.type == "credit", !accountId.isEmpty else { return }
+        let list: ReservationList? = try? await session.call("GET", "reservations",
+            query: ["credit": toAccountId, "source": accountId])
+        held = list?.reservations ?? []
     }
 
     private func accountPicker(_ title: String, selection: Binding<String>) -> some View {
@@ -109,7 +243,9 @@ struct EntryFormView: View {
         do {
             let data: ReferenceData = try await session.call("GET", "ref")
             reference = data
-            if accountId.isEmpty { accountId = data.accounts.first?.id ?? "" }
+            if accountId.isEmpty {
+                accountId = data.accounts.first { $0.id != toAccountId && (toAccountId.isEmpty || $0.type != "credit") }?.id ?? ""
+            }
         } catch {
             message = error.localizedDescription
         }
@@ -124,7 +260,7 @@ struct EntryFormView: View {
     private func save() async {
         guard let amount else { return }
         let isTransfer = kind == "transfer"
-        let entry = unconfirmed ?? EntryRequest(
+        var draft = EntryRequest(
             clientRef: clientRef,
             kind: kind,
             amount: amount,
@@ -135,6 +271,20 @@ struct EntryFormView: View {
             description: note.isEmpty ? nil : String(note.prefix(200)),
             fee: isTransfer ? MoneyText.parse(feeText) : nil
         )
+        if showsAllocation {
+            draft.allocMethod = allocation.method
+            draft.allocPocketId = allocation.method == "direct" ? allocation.pocketId : nil
+            draft.allocOverdraw = allocation.method == "unallocated" ? allocation.overdraw : nil
+        }
+        if showsReservation && reservesNow, let value = MoneyText.parse(reserveText) {
+            draft.reserve = [ReserveLine(sourceAccountId: reserveSourceId,
+                                         sourcePocketId: reservePocketId.isEmpty ? nil : reservePocketId, amount: value)]
+        }
+        if isTransfer {
+            draft.destPocketId = destination?.type != "credit" && !destPocketId.isEmpty ? destPocketId : nil
+            draft.useReservationIds = usedReservationIds.isEmpty ? nil : usedReservationIds.sorted()
+        }
+        let entry = unconfirmed ?? draft
         isBusy = true
         defer { isBusy = false }
         if !isSaved {

@@ -57,6 +57,9 @@ struct Account: Decodable, Identifiable, Hashable {
     var unallocated: Decimal? = nil
     var initialBalance: Decimal? = nil
     var isActive: Bool? = nil
+    var reservedTotal: Decimal? = nil
+    var overallocated: Decimal? = nil
+    var defaultAllocMethod: String? = nil
 
     var active: Bool { isActive ?? true }
 
@@ -97,6 +100,7 @@ struct Category: Decodable, Identifiable, Hashable {
 struct ReferenceData: Decodable {
     let accounts: [Account]
     let categories: [Category]
+    var pockets: [Pocket]? = nil
 }
 
 enum TxKind: String, Decodable {
@@ -227,6 +231,12 @@ struct EntryRequest: Encodable {
     let occurredAt: Date
     let description: String?
     var fee: Decimal? = nil
+    var allocMethod: String? = nil
+    var allocPocketId: String? = nil
+    var allocOverdraw: Bool? = nil
+    var reserve: [ReserveLine]? = nil
+    var destPocketId: String? = nil
+    var useReservationIds: [String]? = nil
 }
 
 struct BudgetRequest: Encodable {
@@ -328,6 +338,7 @@ struct AccountChange: Encodable {
     var type: String? = nil
     var initialBalance: Decimal? = nil
     var isActive: Bool? = nil
+    var defaultAllocMethod: String? = nil
 }
 
 struct NewCategory: Encodable {

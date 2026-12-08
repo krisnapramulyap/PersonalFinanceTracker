@@ -30,9 +30,15 @@ Batasan Phase 2: lampiran hanya foto dan hanya ditambahkan saat transaksi dibuat
 dengan hapus lalu catat ulang; ikon/warna rekening dan kategori belum bisa diubah.
 
 ## Phase 3 — Pocket & kartu kredit
-- [ ] Pocket, pindah dana, jadwal, 3 metode alokasi
-- [ ] Detail kartu, penyisihan opsional, pembayaran
-- [ ] Pemetaan 17 skenario uji
+- [x] Pocket, pindah dana, jadwal, 3 metode alokasi
+- [x] Detail kartu, penyisihan opsional, pembayaran
+- [x] Pemetaan 17 skenario uji ([FINANCIAL_RULES](FINANCIAL_RULES.md))
+
+Tidak ada di Phase 3 karena server belum mendukung (perlu migrasi/persetujuan): penerbit & 4 digit akhir kartu,
+transaksi pending/posted, periode tagihan, cicilan kartu, ubah penyisihan (lepas lalu buat ulang), Pocket cadangan kartu
+(keputusan K1), satu belanja dibiayai beberapa Pocket, matikan Pocket per rekening.
+Belum dibuat di iOS walau server mendukung: ikon/warna Pocket, atur banyak saldo Pocket sekaligus, Pocket arsip,
+iuran/bunga/status/catatan kartu (nilai lama tetap dipertahankan saat menyimpan).
 
 ## Phase 4 — Perencanaan
 - [ ] Anggaran, tabungan, utang/piutang, tagihan, langganan, laporan, pengingat

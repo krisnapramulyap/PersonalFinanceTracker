@@ -23,6 +23,16 @@ struct AccountDetailView: View {
                     LabeledContent("Belum dialokasikan", value: Format.money(free))
                 }
             }
+            Section {
+                if shown.type == "credit" {
+                    NavigationLink("Kartu, penyisihan & pembayaran") { CardView(account: shown) }
+                } else {
+                    NavigationLink("Pocket") { PocketListView(accountId: shown.id) }
+                    if let over = shown.overallocated, over > 0 {
+                        Text("Alokasi melebihi saldo sebesar \(Format.money(over)).").foregroundStyle(Theme.warning)
+                    }
+                }
+            }
             if let message {
                 Text(message).foregroundStyle(Theme.negative)
             }

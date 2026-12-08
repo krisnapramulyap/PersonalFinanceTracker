@@ -37,5 +37,26 @@ pengeluaran negatif (`pl_entries`), bukan pemasukan. Total refund ≤ nominal as
 3. Cadangan kartu = entitas terpisah, bukan Pocket (K1).
 
 ## Skenario uji
-17 skenario wajib di prompt dipetakan ke `db/tests` dan tes iOS pada Phase 2–3; belum dipetakan satu per satu
-dan belum dijalankan di Mac ini.
+
+Dipetakan dari 17 skenario wajib (dibaca dari judul/komentar tes; `db/tests` dijalankan CI, tidak di Mac ini).
+"Sebagian" = aturannya ada, tetapi belum ada tes yang meniru skenario persis.
+
+| # | Skenario | Tes yang ada | Status |
+|---|----------|--------------|--------|
+| 1 | Potong langsung dari Pocket | `db/tests/tahap10.sql`; iOS `PocketTests` (validasi) | Ada |
+| 2 | Alokasi manual | `tahap10.sql`; `PocketTests` | Ada |
+| 3 | Pindah antar-Pocket | `tahap10.sql` | Ada |
+| 4 | Pocket banyak rekening | `tahap10.sql` | Ada |
+| 5 | Belanja kartu kredit | `tahap23.sql` | Ada |
+| 6 | Penyisihan sebagian | `tahap10.sql`; `PocketTests.testPartialReservation…` | Ada |
+| 7 | Bayar kartu dari penyisihan | `tahap10.sql` | Sebagian (K1: tanpa Pocket cadangan) |
+| 8 | Bayar kartu lintas bank | `tahap10.sql` | Sebagian |
+| 9 | Transfer internal | `financial_rules.sql` | Ada |
+| 10 | Beli investasi | `tahap24.sql` | Ada |
+| 11 | Notifikasi email ganda | — | Belum (Phase 7) |
+| 12 | Sinkron offline berulang | `financial_rules.sql` (client_ref) | Sebagian (antrean offline iOS di Phase 9) |
+| 13 | Ubah/hapus transaksi terkait Pocket/kartu | `tahap10.sql` | Sebagian |
+| 14 | Isolasi pengguna | `financial_rules.sql` dan tes RLS tiap tahap | Ada |
+| 15 | Rekening kelebihan alokasi | `tahap10.sql` | Ada |
+| 16 | Batalkan penyisihan | `tahap10.sql` | Ada |
+| 17 | Operasi bersamaan web & iOS | `tahap22.sql` (sinkron); `if_version` | Sebagian |
