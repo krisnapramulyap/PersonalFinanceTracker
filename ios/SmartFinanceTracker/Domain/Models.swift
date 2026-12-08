@@ -1,0 +1,376 @@
+import Foundation
+
+// Bentuk respons mengikuti rute di src/app/api. Uang selalu Decimal.
+
+struct User: Decodable {
+    let id: String
+    let email: String
+    let name: String
+}
+
+struct TokenResponse: Decodable {
+    let token: String
+    let refreshToken: String?
+    let user: User
+}
+
+struct RefreshResponse: Decodable {
+    let token: String
+    let refreshToken: String
+}
+
+struct LoginRequest: Encodable {
+    let email: String
+    let password: String
+    let deviceName: String
+}
+
+struct RefreshRequest: Encodable {
+    let refreshToken: String
+}
+
+/// Satu sesi aktif dari GET /auth/sessions.
+struct DeviceSession: Decodable, Identifiable {
+    let id: String
+    let kind: String
+    let label: String?
+    let userAgent: String?
+    let lastUsedAt: Date
+    let current: Bool
+
+    var title: String {
+        if let label, !label.isEmpty { return label }
+        return kind == "web" ? "Peramban web" : "Perangkat"
+    }
+}
+
+struct DeviceSessionList: Decodable {
+    let sessions: [DeviceSession]
+}
+
+struct Account: Decodable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let type: String
+    let balance: Decimal
+    var pocketsTotal: Decimal? = nil
+    var unallocated: Decimal? = nil
+    var initialBalance: Decimal? = nil
+    var isActive: Bool? = nil
+    var reservedTotal: Decimal? = nil
+    var overallocated: Decimal? = nil
+    var defaultAllocMethod: String? = nil
+
+    var active: Bool { isActive ?? true }
+
+    static let types = ["bank", "cash", "ewallet", "savings", "credit", "investment", "other"]
+
+    /// Uang yang bisa langsung dipakai: tanpa kartu kredit dan rekening investasi.
+    var isLiquid: Bool { type != "credit" && type != "investment" }
+
+    var typeTitle: String {
+        Self.title(of: type)
+    }
+
+    static func title(of type: String) -> String {
+        switch type {
+        case "cash": "Tunai"
+        case "bank": "Bank"
+        case "ewallet": "Dompet digital"
+        case "savings": "Tabungan"
+        case "credit": "Kartu kredit"
+        case "investment": "Investasi"
+        default: "Lainnya"
+        }
+    }
+}
+
+extension [Account] {
+    var liquidBalance: Decimal { filter(\.isLiquid).reduce(0) { $0 + $1.balance } }
+}
+
+struct Category: Decodable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let kind: String
+    var icon: String? = nil
+    var color: String? = nil
+    var defaultKey: String? = nil
+}
+
+struct ReferenceData: Decodable {
+    let accounts: [Account]
+    let categories: [Category]
+    var pockets: [Pocket]? = nil
+}
+
+enum TxKind: String, Decodable {
+    case income, expense
+    case transferIn = "transfer_in"
+    case transferOut = "transfer_out"
+    case debtIn = "debt_in"
+    case debtOut = "debt_out"
+    case debtRepay = "debt_repay"
+    case debtCollect = "debt_collect"
+
+    var isInflow: Bool {
+        switch self {
+        case .income, .transferIn, .debtIn, .debtCollect: true
+        case .expense, .transferOut, .debtOut, .debtRepay: false
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .income: "Pemasukan"
+        case .expense: "Pengeluaran"
+        case .transferIn: "Transfer masuk"
+        case .transferOut: "Transfer keluar"
+        case .debtIn: "Terima pinjaman"
+        case .debtOut: "Beri pinjaman"
+        case .debtRepay: "Bayar utang"
+        case .debtCollect: "Terima piutang"
+        }
+    }
+
+    var isTransfer: Bool { self == .transferIn || self == .transferOut }
+}
+
+struct Transaction: Decodable, Identifiable {
+    let id: String
+    let kind: TxKind
+    let amount: Decimal
+    let occurredAt: Date
+    let description: String?
+    let merchant: String?
+    let accountName: String
+    let categoryName: String?
+    // Hanya ada pada GET /transactions (bukan ringkasan dasbor).
+    var accountId: String? = nil
+    var categoryId: String? = nil
+    var note: String? = nil
+    var paymentMethod: String? = nil
+    var billId: String? = nil
+    var subscriptionId: String? = nil
+
+    var isRefund: Bool { kind == .income && categoryId == nil && description?.hasPrefix("Refund:") == true }
+
+    /// Hanya pemasukan/pengeluaran biasa yang boleh diubah dari sini (sama dengan aturan server).
+    var isEditable: Bool {
+        (kind == .income || kind == .expense) && billId == nil && subscriptionId == nil && !isRefund && accountId != nil
+    }
+
+    var isDebt: Bool { [.debtIn, .debtOut, .debtRepay, .debtCollect].contains(kind) }
+
+    var title: String {
+        [description, merchant, categoryName]
+            .compactMap { $0 }
+            .first { !$0.isEmpty } ?? kind.title
+    }
+}
+
+struct TransactionPage: Decodable {
+    let rows: [Transaction]
+    let total: Int
+}
+
+struct Dashboard: Decodable {
+    struct CategoryTotal: Decodable {
+        let id: String?
+        let name: String
+        let total: Decimal
+    }
+
+    let totalBalance: Decimal
+    let income: Decimal
+    let expense: Decimal
+    let byCategory: [CategoryTotal]
+    let recent: [Transaction]
+}
+
+struct NetWorth: Decodable {
+    struct Assets: Decodable {
+        let accounts: Decimal
+        let investments: Decimal?
+        let receivables: Decimal
+        let total: Decimal
+    }
+
+    struct Liabilities: Decodable {
+        let creditCards: Decimal
+        let borrowed: Decimal
+        let total: Decimal
+    }
+
+    let netWorth: Decimal
+    var assets: Assets? = nil
+    var liabilities: Liabilities? = nil
+}
+
+struct BudgetProgress: Decodable {
+    struct Item: Decodable, Identifiable {
+        let id: String
+        let categoryId: String
+        let name: String
+        let amount: Decimal
+        let spent: Decimal
+    }
+
+    let totalBudget: Decimal
+    let totalSpent: Decimal
+    let budgets: [Item]
+}
+
+/// Isi POST /entries. `clientRef` membuat pengiriman ulang tidak menggandakan data.
+struct EntryRequest: Encodable {
+    let clientRef: String
+    let kind: String
+    let amount: Decimal
+    let accountId: String
+    let toAccountId: String?
+    let categoryId: String?
+    let occurredAt: Date
+    let description: String?
+    var fee: Decimal? = nil
+    var allocMethod: String? = nil
+    var allocPocketId: String? = nil
+    var allocOverdraw: Bool? = nil
+    var reserve: [ReserveLine]? = nil
+    var destPocketId: String? = nil
+    var useReservationIds: [String]? = nil
+    var personName: String? = nil
+    var source: String? = nil
+    var merchant: String? = nil
+    var items: [ReceiptItem]? = nil
+    var paymentMethod: String? = nil
+}
+
+struct BudgetRequest: Encodable {
+    let categoryId: String
+    let month: String
+    let amount: Decimal
+}
+
+struct Workspace: Decodable, Identifiable {
+    let id: String
+    let name: String
+    let kind: String
+
+    var title: String { kind == "personal" ? "Pribadi" : name }
+
+    var icon: String {
+        switch kind {
+        case "shared": "person.2"
+        case "business": "briefcase"
+        default: "person"
+        }
+    }
+}
+
+struct WorkspaceState: Decodable {
+    let active: Workspace
+    let list: [Workspace]
+}
+
+struct OKResponse: Decodable {}
+
+struct TransactionVersion: Decodable {
+    struct Server: Decodable {
+        let amount: Decimal
+        let occurredAt: Date
+        let description: String?
+    }
+
+    let version: String
+    let server: Server
+}
+
+/// PATCH /transactions/{id} mengganti seluruh isian: catatan dan metode bayar yang lama wajib ikut dikirim.
+struct TransactionUpdate: Encodable {
+    let accountId: String
+    let categoryId: String
+    let amount: Decimal
+    let occurredAt: Date
+    let description: String?
+    let note: String?
+    let paymentMethod: String?
+    let ifVersion: String
+}
+
+struct Refund: Decodable, Identifiable {
+    let id: String
+    let amount: Decimal
+    let occurredAt: Date
+    let accountName: String
+}
+
+struct RefundList: Decodable {
+    let refunds: [Refund]
+    let refunded: Decimal
+    let remaining: Decimal
+}
+
+struct RefundRequest: Encodable {
+    let amount: Decimal
+    let accountId: String
+    let occurredAt: Date
+    let note: String?
+    let clientRef: String
+}
+
+struct Attachment: Decodable, Identifiable {
+    let id: String
+    let fileName: String?
+    let mimeType: String
+}
+
+struct AttachmentList: Decodable {
+    let files: [Attachment]
+}
+
+struct AccountDetail: Decodable {
+    let account: Account
+}
+
+struct NewAccount: Encodable {
+    let name: String
+    let type: String
+    let initialBalance: Decimal
+}
+
+/// PATCH /accounts/{id}: hanya field yang diisi yang diubah.
+struct AccountChange: Encodable {
+    var name: String? = nil
+    var type: String? = nil
+    var initialBalance: Decimal? = nil
+    var isActive: Bool? = nil
+    var defaultAllocMethod: String? = nil
+}
+
+struct NewCategory: Encodable {
+    let name: String
+    let kind: String
+}
+
+/// PATCH /categories/{id} mewajibkan ketiganya.
+struct CategoryChange: Encodable {
+    let name: String
+    let icon: String
+    let color: String
+}
+
+struct CategoryUsage: Decodable {
+    let count: Int
+}
+
+/// Penyamaan saldo dengan saldo sebenarnya: selisihnya menjadi koreksi saldo awal,
+/// bukan pemasukan/pengeluaran (aturan yang sama dengan web, src/lib/adjust.ts).
+struct BalanceAdjustment: Equatable {
+    let difference: Decimal
+    let newInitialBalance: Decimal
+
+    init(balance: Decimal, initialBalance: Decimal, actual: Decimal) {
+        difference = actual - balance
+        newInitialBalance = initialBalance + difference
+    }
+}
