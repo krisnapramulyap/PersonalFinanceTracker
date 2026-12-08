@@ -1,0 +1,74 @@
+import SwiftUI
+import Charts
+
+struct DashboardView: View {
+    @Environment(Session.self) private var session
+    @State private var dashboard: Dashboard?
+    @State private var netWorth: NetWorth?
+    @State private var message: String?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if let message {
+                    ErrorRow(message: message, retry: load)
+                }
+                if let dashboard {
+                    Section("Total saldo") {
+                        Text(Format.money(dashboard.totalBalance))
+                            .font(.largeTitle.weight(.semibold))
+                            .monospacedDigit()
+                        if let netWorth {
+                            LabeledContent("Kekayaan bersih", value: Format.money(netWorth.netWorth))
+                        }
+                    }
+                    Section("Bulan ini") {
+                        LabeledContent("Pemasukan", value: "+" + Format.money(dashboard.income))
+                        LabeledContent("Pengeluaran", value: "−" + Format.money(dashboard.expense))
+                    }
+                    if !dashboard.byCategory.isEmpty {
+                        Section("Pengeluaran per kategori") {
+                            Chart(dashboard.byCategory, id: \.name) { item in
+                                BarMark(x: .value("Jumlah", NSDecimalNumber(decimal: item.total).doubleValue),
+                                        y: .value("Kategori", item.name))
+                            }
+                            .frame(height: CGFloat(dashboard.byCategory.count) * 36 + 24)
+                            ForEach(dashboard.byCategory, id: \.name) { item in
+                                LabeledContent(item.name, value: Format.money(item.total))
+                            }
+                        }
+                    }
+                    Section("Transaksi terbaru") {
+                        if dashboard.recent.isEmpty {
+                            Text("Belum ada transaksi.").foregroundStyle(.secondary)
+                        }
+                        ForEach(dashboard.recent) { TransactionRow(transaction: $0) }
+                    }
+                } else if message == nil {
+                    ProgressView()
+                }
+            }
+            .navigationTitle("Dasbor")
+            .refreshable { await load() }
+            .task(id: session.dataVersion) { await load() }
+        }
+    }
+
+    private func load() async {
+        let calendar = Format.calendar
+        guard let month = calendar.dateInterval(of: .month, for: .now) else { return }
+        let formatter = ISO8601DateFormatter()
+        do {
+            dashboard = try await session.call("GET", "dashboard", query: [
+                "start": formatter.string(from: month.start),
+                "end": formatter.string(from: month.end),
+                "tz": Format.timeZone.identifier,
+            ])
+            netWorth = try await session.call("GET", "net-worth")
+            message = nil
+        } catch is CancellationError {
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+}
