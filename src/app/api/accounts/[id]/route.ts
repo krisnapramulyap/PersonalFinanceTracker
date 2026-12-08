@@ -21,8 +21,8 @@ export const GET = route<{ id: string }>(async ({ q, params }) => {
        from account_balances ab join account_allocations al on al.account_id = ab.id where ab.id = $1::uuid`, [params.id]);
   if (!acc) throw new HttpError(404, "Rekening tidak ditemukan.");
   const [sum] = await q(
-    `select coalesce(sum(amount) filter (where kind = 'income'), 0) as income,
-            coalesce(sum(amount) filter (where kind = 'expense'), 0) as expense,
+    `select coalesce(sum(amount) filter (where kind = 'income' and not exists (select 1 from transaction_refunds r where r.refund_tx_id = transactions.id)), 0) as income,
+            coalesce(sum(amount) filter (where kind = 'expense'), 0) - coalesce(sum(amount) filter (where exists (select 1 from transaction_refunds r where r.refund_tx_id = transactions.id)), 0) as expense,
             coalesce(sum(amount) filter (where kind = 'transfer_in'), 0) as transfer_in,
             coalesce(sum(amount) filter (where kind = 'transfer_out'), 0) as transfer_out
        from transactions where account_id = $1::uuid`, [params.id]);
