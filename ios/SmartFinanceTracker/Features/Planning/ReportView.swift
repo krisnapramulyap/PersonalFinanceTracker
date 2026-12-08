@@ -6,7 +6,7 @@ struct ReportView: View {
     @Environment(Session.self) private var session
     @State private var period = ReportPeriod.thisMonth
     @State private var report: Report?
-    @State private var csv: URL?
+    @State private var exported: URL?
     @State private var message: String?
 
     private struct Key: Equatable {
@@ -49,10 +49,12 @@ struct ReportView: View {
                     }
                 }
                 Section {
-                    if let csv {
-                        ShareLink("Bagikan CSV", item: csv)
+                    if let exported {
+                        ShareLink("Bagikan \(exported.pathExtension.uppercased())", item: exported)
+                        Button("Pilih format lain") { removeExport() }
                     } else {
-                        Button("Siapkan ekspor CSV") { Task { await export() } }
+                        Button("Siapkan ekspor CSV") { Task { await export("csv") } }
+                        Button("Siapkan ekspor Excel") { Task { await export("xlsx") } }
                     }
                 }
             } else if message == nil {
@@ -105,12 +107,12 @@ struct ReportView: View {
         }
     }
 
-    private func export() async {
+    private func export(_ format: String) async {
         do {
-            let data = try await session.raw("GET", "export", query: query.merging(["format": "csv"]) { $1 })
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("laporan-keuangan.csv")
+            let data = try await session.raw("GET", "export", query: query.merging(["format": format]) { $1 })
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("laporan-keuangan.\(format)")
             try data.write(to: url, options: [.atomic, .completeFileProtection])
-            csv = url
+            exported = url
         } catch {
             message = error.localizedDescription
         }
@@ -118,7 +120,7 @@ struct ReportView: View {
 
     /// Berkas ekspor berisi data keuangan: jangan ditinggal di perangkat.
     private func removeExport() {
-        if let csv { try? FileManager.default.removeItem(at: csv) }
-        csv = nil
+        if let exported { try? FileManager.default.removeItem(at: exported) }
+        exported = nil
     }
 }

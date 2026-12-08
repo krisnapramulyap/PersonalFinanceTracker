@@ -18,6 +18,8 @@ struct MoreView: View {
                 Section {
                     NavigationLink("Ruang keuangan") { SpacesView() }
                     NavigationLink("Kategori") { CategoriesView() }
+                    NavigationLink("Wawasan") { InsightsView() }
+                    NavigationLink("Impor & cadangan") { DataView() }
                     NavigationLink("Kotak masuk bank") { EmailView() }
                     NavigationLink {
                         PendingView()

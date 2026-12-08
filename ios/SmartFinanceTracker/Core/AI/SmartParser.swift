@@ -54,6 +54,16 @@ final class SmartParser {
           aiReceipt: (i) => SFT.fromAiReceipt(JSON.parse(i.raw), new Date(i.now)),
           category: (i) => SFT.findCategoryId(i.categories, i.name, i.kind),
           investmentCsv: (i) => SFT.parseInvestmentCsv(i.text),
+          statement: (i) => {
+            const grid = i.text != null ? SFT.parseCsv(i.text) : i.rows;
+            const applied = SFT.applyTemplate(grid, i.template || SFT.detectTemplate(grid));
+            const mapping = i.mapping || SFT.detectMapping(applied.grid);
+            const result = SFT.normalizeRows(applied.grid, mapping, { defaultYear: i.year || undefined });
+            return {
+              template: applied.id, mapping, columns: applied.grid[Math.max(mapping.headerRow, 0)] || [], skipped: result.skipped.length,
+              rows: result.rows.map((r) => ({ ...r, categoryId: SFT.suggestCategory(r.description, r.kind, i.categories) })),
+            };
+          },
         };
         """)
         return context
@@ -78,6 +88,22 @@ final class SmartParser {
 
     func investmentCSV(_ text: String) -> ImportPreview? {
         run("investmentCsv", ["text": text], now: .now)
+    }
+
+    /// Mutasi rekening, memakai parser yang sama dengan web. `template` dan `mapping` nil berarti dideteksi.
+    func statement(_ source: StatementSource, template: String? = nil, mapping: StatementMapping? = nil,
+                   year: Int? = nil, categories: [Category]) -> Statement? {
+        var input: [String: Any] = ["categories": categories.map {
+            ["id": $0.id, "name": $0.name, "kind": $0.kind, "default_key": $0.defaultKey ?? ""]
+        }]
+        switch source {
+        case .csv(let text): input["text"] = text
+        case .table(let rows): input["rows"] = rows
+        }
+        if let template { input["template"] = template }
+        if let mapping { input["mapping"] = mapping.object }
+        if let year { input["year"] = year }
+        return run("statement", input, now: .now)
     }
 
     func categoryID(named name: String?, kind: String, in categories: [Category]) -> String? {

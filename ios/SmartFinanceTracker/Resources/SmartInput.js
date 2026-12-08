@@ -1,5 +1,5 @@
 // DIBUAT OTOMATIS oleh scripts/build-ios-parser.mjs. Jangan diubah langsung.
-// sources-sha256: 658fd9a5277b7c74644aa8809de11affd092739c05009b34b476b373ec50ab57
+// sources-sha256: 3f47e1d45e8427dc70d40dd382bc84933f2182fa75ab4c47c07b26d0a64dbb2c
 const SFT = {};
 // src/lib/nlp/amount.ts
 (() => {
@@ -1195,4 +1195,428 @@ function parseInvestmentCsv(text        )               {
 }
 
 Object.assign(SFT, { parseNumber, parseDate, parseType, parseInvestmentCsv });
+})();
+// src/lib/import/statement.ts
+(() => {
+const { findCategoryId } = SFT;
+/**
+ * Pemroses mutasi rekening (CSV/XLSX yang sudah dijadikan tabel string).
+ * Murni (tanpa I/O) agar mudah diuji. Format bank Indonesia sangat beragam, jadi pengguna selalu
+ * memeriksa & dapat mengoreksi hasil sebelum disimpan.
+ */
+
+/* ------------------------------------------------------------------ CSV */
+
+/** Memecah teks CSV; mendeteksi pemisah (`,` `;` tab) dan menangani tanda kutip. */
+function parseCsv(text        )             {
+  const src = text.replace(/^﻿/, "");
+  const firstLines = src.split(/\r?\n/).slice(0, 10).join("\n");
+  const count = (c        ) => (firstLines.match(new RegExp(c === "\t" ? "\t" : `\\${c}`, "g")) ?? []).length;
+  const delim = [",", ";", "\t"].sort((a, b) => count(b) - count(a))[0];
+
+  const rows             = [];
+  let row           = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quoted) {
+      if (ch === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === delim) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && src[i + 1] === "\n") i++;
+      row.push(cell); cell = "";
+      if (row.some((c) => c.trim() !== "")) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell);
+  if (row.some((c) => c.trim() !== "")) rows.push(row);
+  return rows.map((r) => r.map((c) => c.trim()));
+}
+
+/* ------------------------------------------------------------------ tanggal */
+
+const MONTHS                         = {
+  jan: 1, januari: 1, january: 1, feb: 2, februari: 2, february: 2, mar: 3, maret: 3, march: 3, apr: 4, april: 4,
+  mei: 5, may: 5, jun: 6, juni: 6, june: 6, jul: 7, juli: 7, july: 7, agu: 8, agt: 8, agustus: 8, aug: 8, august: 8,
+  sep: 9, sept: 9, september: 9, okt: 10, oktober: 10, oct: 10, october: 10, nov: 11, november: 11, des: 12, desember: 12, dec: 12, december: 12,
+};
+
+const pad = (n        ) => String(n).padStart(2, "0");
+function valid(y        , m        , d        )                {
+  if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1) return null;
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return d <= last ? `${y}-${pad(m)}-${pad(d)}` : null;
+}
+
+/** Mengembalikan "YYYY-MM-DD" atau null. `defaultYear` dipakai untuk format tanpa tahun (mis. "05/03"). */
+function parseDate(input        , defaultYear         )                {
+  const s = input.trim().replace(/[T\s]+\d{1,2}[:.]\d{2}([:.]\d{2})?(\s*(am|pm|wib|wita|wit))?.*$/i, "").trim();
+  if (!s) return null;
+  let m                         ;
+  if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/))) return valid(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) return valid(+m[3], +m[2], +m[1]);
+  if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2})$/))) return valid(2000 + +m[3], +m[2], +m[1]);
+  if ((m = s.match(/^(\d{1,2})[-/ .]([A-Za-z]{3,9})[-/ .,]*(\d{4}|\d{2})?$/))) {
+    const mo = MONTHS[m[2].toLowerCase()];
+    if (!mo) return null;
+    const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : defaultYear;
+    return y ? valid(y, mo, +m[1]) : null;
+  }
+  if (defaultYear && (m = s.match(/^(\d{1,2})[/-](\d{1,2})$/))) return valid(defaultYear, +m[2], +m[1]);
+  return null;
+}
+
+/* ------------------------------------------------------------------ nominal */
+
+/**
+ * Membaca nominal dari berbagai format: "1.250.000,50", "1,250,000.50", "Rp 1.250.000", "(1.250.000)",
+ * "-1.250.000", "1.250.000 DB". Hasil bertanda: negatif bila minus / kurung / DB / DR. Null bila bukan angka.
+ */
+function parseMoney(input        )                {
+  let s = input.trim();
+  if (!s) return null;
+  let negative = false;
+  if (/^\(.*\)$/.test(s)) { negative = true; s = s.slice(1, -1); }
+  if (/(\bDB\b|\bDR\b|\bD\b)\s*$/i.test(s)) negative = true;
+  s = s.replace(/(\bCR\b|\bDB\b|\bDR\b|\bCD\b|\bD\b|\bK\b)\s*$/i, "");
+  if (/^[-−–]/.test(s.trim()) || /[-−–]$/.test(s.trim())) negative = true;
+  s = s.replace(/rp\.?/i, "").replace(/idr/i, "").replace(/[-−–\s]/g, "");
+  if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return null;
+
+  const lastDot = s.lastIndexOf(".");
+  const lastComma = s.lastIndexOf(",");
+  let normalized        ;
+  if (lastDot >= 0 && lastComma >= 0) {
+    const dec = lastDot > lastComma ? "." : ",";
+    const thou = dec === "." ? "," : ".";
+    normalized = s.split(thou).join("").replace(dec, ".");
+  } else if (lastDot >= 0 || lastComma >= 0) {
+    const sep = lastDot >= 0 ? "." : ",";
+    const parts = s.split(sep);
+    const tail = parts[parts.length - 1];
+    // beberapa pemisah, atau tepat 3 digit di belakang -> pemisah ribuan; selain itu desimal
+    normalized = parts.length > 2 || tail.length === 3 ? parts.join("") : parts.join(".");
+  } else normalized = s;
+  const n = Number(normalized);
+  if (!Number.isFinite(n)) return null;
+  return negative ? -n : n;
+}
+
+/* ------------------------------------------------------------------ kolom */
+
+                          
+               
+                      
+                                       
+                 
+                                                                              
+                                                          
+                                                              
+ 
+
+const HEAD = {
+  date: /^(tanggal|tgl|date|tanggal transaksi|tgl transaksi|waktu|posting date)\b/i,
+  description: /(keterangan|deskripsi|description|uraian|remark|berita|transaksi|narasi|detail|rincian)/i,
+  debit: /^(debit|db|debet|uang keluar|pengeluaran|keluar|withdrawal|mutasi debit)\b/i,
+  credit: /^(kredit|credit|cr|uang masuk|pemasukan|masuk|deposit|mutasi kredit)\b/i,
+  amount: /^(nominal|jumlah|amount|mutasi|nilai|total)\b/i,
+  type: /^(jenis|tipe|type|cr\/db|db\/cr|d\/k|k\/d|dc)\b/i,
+  balance: /^(saldo|balance)\b/i,
+};
+
+function detectMapping(rows            )          {
+  const empty          = { date: -1, description: -1, debit: -1, credit: -1, amount: -1, type: -1, headerRow: -1 };
+  const limit = Math.min(rows.length, 25);
+  for (let r = 0; r < limit; r++) {
+    const cells = rows[r];
+    const m = { ...empty, headerRow: r };
+    cells.forEach((c, i) => {
+      const t = c.trim();
+      if (!t) return;
+      if (m.date < 0 && HEAD.date.test(t)) m.date = i;
+      else if (m.type < 0 && HEAD.type.test(t)) m.type = i;
+      else if (m.debit < 0 && HEAD.debit.test(t)) m.debit = i;
+      else if (m.credit < 0 && HEAD.credit.test(t)) m.credit = i;
+      else if (m.amount < 0 && HEAD.amount.test(t) && !HEAD.balance.test(t)) m.amount = i;
+      else if (m.description < 0 && HEAD.description.test(t)) m.description = i;
+    });
+    const hasMoney = m.debit >= 0 || m.credit >= 0 || m.amount >= 0;
+    if (m.date >= 0 && hasMoney) {
+      if (m.description < 0) m.description = cells.findIndex((_, i) => ![m.date, m.debit, m.credit, m.amount, m.type].includes(i) && !HEAD.balance.test(cells[i]));
+      return m;
+    }
+  }
+  // tanpa judul: tebak dari isi baris pertama yang berisi tanggal
+  for (let r = 0; r < limit; r++) {
+    const cells = rows[r];
+    const di = cells.findIndex((c) => parseDate(c, 2000) !== null);
+    if (di < 0) continue;
+    const money = cells.map((c, i) => ({ i, v: i === di ? null : parseMoney(c) })).filter((x) => x.v !== null);
+    if (!money.length) continue;
+    const desc = cells.findIndex((c, i) => i !== di && !money.some((x) => x.i === i) && c.length > 2);
+    return { ...empty, date: di, description: desc, amount: money[0].i, headerRow: -1 };
+  }
+  return empty;
+}
+
+/* ------------------------------------------------------------------ normalisasi */
+
+                                
+                                                                  
+                                             
+                      
+                                                 
+                             
+ 
+/** `reason` adalah kunci pesan (im.skip.*) yang diterjemahkan di tampilan. */
+                                                                                                    
+
+const DEBIT_WORDS = /^(db|dr|d|debit|debet|keluar|out)$/i;
+const CREDIT_WORDS = /^(cr|cd|k|kredit|credit|masuk|in)$/i;
+
+function normalizeRows(rows            , map         , opts                           = {})                                                   {
+  const out                  = [];
+  const skipped               = [];
+  const start = map.headerRow + 1;
+  for (let r = start; r < rows.length; r++) {
+    const c = rows[r];
+    const raw = c.join(" | ").slice(0, 120);
+    const line = r + 1;
+    if (c.every((x) => !x.trim())) continue;
+    const date = map.date >= 0 ? parseDate(c[map.date] ?? "", opts.defaultYear) : null;
+    if (!date) { skipped.push({ line, reason: "im.skip.date", raw }); continue; }
+    const description = (map.description >= 0 ? c[map.description] ?? "" : "").replace(/\s+/g, " ").trim();
+
+    let signed                = null;
+    const debit = map.debit >= 0 ? parseMoney(c[map.debit] ?? "") : null;
+    const credit = map.credit >= 0 ? parseMoney(c[map.credit] ?? "") : null;
+    if ((debit && debit !== 0) || (credit && credit !== 0)) {
+      if (credit && Math.abs(credit) > 0 && (!debit || debit === 0)) signed = Math.abs(credit);
+      else if (debit && Math.abs(debit) > 0 && (!credit || credit === 0)) signed = -Math.abs(debit);
+      else signed = Math.abs(credit ?? 0) - Math.abs(debit ?? 0);
+    } else if (map.amount >= 0) {
+      const v = parseMoney(c[map.amount] ?? "");
+      if (v !== null) {
+        signed = v;
+        const t = map.type >= 0 ? (c[map.type] ?? "").trim() : "";
+        if (DEBIT_WORDS.test(t)) signed = -Math.abs(v);
+        else if (CREDIT_WORDS.test(t)) signed = Math.abs(v);
+      }
+    }
+    if (signed === null || signed === 0) { skipped.push({ line, reason: "im.skip.amount", raw }); continue; }
+    out.push({ line, date, description, amount: Math.abs(signed), kind: signed > 0 ? "income" : "expense" });
+  }
+  return { rows: out, skipped };
+}
+
+/* ------------------------------------------------------------------ kategori otomatis */
+
+const RULES                                                                      = [
+  { kind: "income", category: "Gaji", pattern: /\b(gaji|salary|payroll)\b/i },
+  { kind: "income", category: "Bonus", pattern: /\b(bonus|thr|insentif)\b/i },
+  { kind: "income", category: "Investasi", pattern: /\b(dividen|bunga|interest|kupon)\b/i },
+  { kind: "expense", category: "Makanan & Minuman", pattern: /(gofood|grabfood|shopeefood|kfc|mcd|mcdonald|starbucks|kopi|warung|resto|restoran|cafe|bakso|nasi|ayam|indomaret|alfamart|alfa mart|food|bakery|burger|pizza|restaurant|coffee|grocer|supermarket food|doordash|ubereats|uber eats)/i },
+  { kind: "expense", category: "Transportasi", pattern: /(gojek|goride|gocar|grab(?!food)|maxim|bluebird|tol\b|e-?toll|etoll|parkir|bensin|pertamina|shell|spbu|kai\b|krl|transjakarta|mrt|lrt|tiket kereta|uber|lyft|fuel|parking|toll)/i },
+  { kind: "expense", category: "Belanja", pattern: /(tokopedia|shopee|lazada|blibli|bukalapak|tiktok ?shop|zalora|supermarket|hypermart|transmart|superindo|giant|lotte|ikea|ace hardware|uniqlo|h&m|amazon|walmart|target)/i },
+  { kind: "expense", category: "Tagihan", pattern: /(pln|listrik|token|pdam|telkom|indihome|firstmedia|biznet|telkomsel|xl\b|indosat|smartfren|pulsa|bpjs|asuransi|pajak|pbb|electricity|insurance|utility|utilities|internet|phone bill)/i },
+  { kind: "expense", category: "Hiburan", pattern: /(netflix|spotify|youtube|disney|vidio|cgv|xxi|steam|playstation|bioskop|games?|cinema|hulu|movie)/i },
+  { kind: "expense", category: "Kesehatan", pattern: /(apotek|apotik|kimia farma|guardian|klinik|rumah sakit|rs\b|dokter|halodoc|k24|pharmacy|hospital|clinic|doctor)/i },
+  { kind: "expense", category: "Pendidikan", pattern: /(sekolah|kuliah|spp|ruangguru|udemy|coursera|buku|gramedia|tuition|school|bookstore)/i },
+  { kind: "expense", category: "Cicilan", pattern: /(cicilan|angsuran|kredit motor|kredit mobil|adira|fif\b|kpr|leasing|mortgage|installment)/i },
+  { kind: "expense", category: "Biaya Admin", pattern: /(biaya admin|admin fee|biaya adm|adm bulanan|biaya layanan|biaya transfer)/i },
+  { kind: "expense", category: "Investasi", pattern: /(bibit|bareksa|ajaib|reksa ?dana|saham|stockbit|emas|pluang)/i },
+];
+
+/** Saran kategori dari kata kunci pada keterangan. Mengembalikan id kategori atau null (pengguna memilih sendiri). */
+function suggestCategory(description        , kind                      , categories                                                                           )                {
+  for (const r of RULES) {
+    if (r.kind !== kind || !r.pattern.test(description)) continue;
+    const id = findCategoryId(categories, r.category, kind);
+    if (id) return id;
+  }
+  return null;
+}
+
+Object.assign(SFT, { parseCsv, parseDate, parseMoney, detectMapping, normalizeRows, suggestCategory });
+})();
+// src/lib/import/templates.ts
+(() => {
+const { parseDate, parseMoney } = SFT;
+
+/**
+ * Template format mutasi per bank / dompet digital. Setiap template mengubah tabel mentah dari berkas menjadi tabel baku
+ * [Tanggal, Keterangan, Debit, Kredit] (baris judul di indeks 0, tanggal ISO, nominal positif) yang lalu diproses
+ * seperti biasa oleh `detectMapping` + `normalizeRows`. Murni (tanpa I/O).
+ *
+ * Catatan: tata letak disusun dari format ekspor yang umum diketahui; bank dapat mengubah formatnya sewaktu-waktu.
+ * Pengguna selalu memeriksa hasil sebelum disimpan, dan dapat memilih "Format umum" bila template tidak cocok.
+ */
+
+                                                                           
+
+                                                                                                     
+
+const TEMPLATES                 = [
+  { id: "bca", name: "BCA (KlikBCA / myBCA)", group: "bank" },
+  { id: "bni", name: "BNI (BNI Direct)", group: "bank" },
+  { id: "mandiri", name: "Mandiri (Internet Banking / Cash Management)", group: "bank" },
+  { id: "ewallet", name: "GoPay / OVO / DANA / ShopeePay", group: "ewallet" },
+  { id: "generic", name: "generic", group: "generic" },
+];
+
+const CANON_HEADER = ["Tanggal", "Keterangan", "Debit", "Kredit"];
+
+const norm = (s        ) => s.toLowerCase().replace(/\s+/g, " ").trim();
+const clean = (s        ) => s.replace(/^['’`´]+/, "").replace(/\s+/g, " ").trim();
+const num = (n        ) => String(Math.round(n * 100) / 100);
+
+function findHeader(grid            , pred                              , limit = 30)         {
+  for (let r = 0; r < Math.min(grid.length, limit); r++) if (pred(grid[r].map(norm))) return r;
+  return -1;
+}
+const idx = (cells          , re        ) => cells.findIndex((c) => re.test(c));
+
+/** Tahun tiap bulan pada baris bertanggal "dd/mm" berdasarkan baris "Periode : dd/mm/yyyy - dd/mm/yyyy". */
+function periodYear(grid            )                                     {
+  for (let r = 0; r < Math.min(grid.length, 20); r++) {
+    const line = grid[r].join(" ");
+    const m = line.match(/period[e]?\s*:?\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\s*(?:-|s\/d|sd|to|sampai)\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/i);
+    if (m) {
+      const [sm, sy, ey] = [+m[2], +m[3], +m[6]];
+      return (month) => (sy === ey ? sy : month >= sm ? sy : ey);
+    }
+  }
+  return null;
+}
+
+/** "01/03" / "'01/03" -> ISO memakai tahun dari periode; tanggal lengkap dibiarkan apa adanya. */
+function isoDate(raw        , yearOf                                )         {
+  const s = clean(raw);
+  const short = s.match(/^(\d{1,2})[/-](\d{1,2})$/);
+  if (short && yearOf) return parseDate(s, yearOf(+short[2])) ?? s;
+  return parseDate(s) ?? s;
+}
+
+function emit(date        , desc        , signed        )           {
+  return [date, desc, signed < 0 ? num(-signed) : "", signed > 0 ? num(signed) : ""];
+}
+
+/* ------------------------------------------------------------------ BCA */
+const BCA = {
+  head: (c          ) => c.some((x) => /^tanggal( transaksi)?$/.test(x)) && c.some((x) => x === "keterangan") && c.some((x) => x === "jumlah") && c.some((x) => x === "cabang"),
+  prepare(grid            )                    {
+    const h = findHeader(grid, BCA.head);
+    if (h < 0) return null;
+    const head = grid[h].map(norm);
+    const di = idx(head, /^tanggal/), ki = idx(head, /^keterangan$/), ji = idx(head, /^jumlah$/);
+    const yearOf = periodYear(grid);
+    const out             = [CANON_HEADER];
+    for (const row of grid.slice(h + 1)) {
+      const date = isoDate(row[di] ?? "", yearOf);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;   // PEND, Saldo Awal/Akhir, total, dll.
+      const amount = parseMoney(clean(row[ji] ?? "").replace(/\s*(CR|DB)\s*$/i, ""));
+      if (amount === null || amount === 0) continue;
+      const side = ((row[ji + 1] ?? "").trim() || (row[ji] ?? "").match(/\b(CR|DB)\s*$/i)?.[1] || "").toUpperCase();
+      const signed = side === "DB" ? -Math.abs(amount) : side === "CR" ? Math.abs(amount) : amount;
+      out.push(emit(date, clean(row[ki] ?? ""), signed));
+    }
+    return out;
+  },
+};
+
+/* ------------------------------------------------------------------ BNI Direct */
+const BNI = {
+  head: (c          ) => c.some((x) => x === "posting date") && c.some((x) => /transaction description|description/.test(x)) && c.some((x) => x === "amount") && c.some((x) => /^db\/cr$|^cr\/db$/.test(x)),
+  prepare(grid            )                    {
+    const h = findHeader(grid, BNI.head);
+    if (h < 0) return null;
+    const head = grid[h].map(norm);
+    const di = idx(head, /^posting date$/), ki = idx(head, /description/), ai = idx(head, /^amount$/), ti = idx(head, /^(db\/cr|cr\/db)$/);
+    const out             = [CANON_HEADER];
+    for (const row of grid.slice(h + 1)) {
+      const date = isoDate(row[di] ?? "", null);
+      const amount = parseMoney(row[ai] ?? "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || amount === null || amount === 0) continue;
+      const side = (row[ti] ?? "").trim().toUpperCase();
+      out.push(emit(date, clean(row[ki] ?? ""), side.startsWith("D") ? -Math.abs(amount) : Math.abs(amount)));
+    }
+    return out;
+  },
+};
+
+/* ------------------------------------------------------------------ Mandiri */
+const MANDIRI = {
+  head: (c          ) => c.some((x) => /^(date|tanggal)$/.test(x)) && c.some((x) => /^(val(ue)? date|tgl valuta|tanggal valuta)$/.test(x)) && c.some((x) => /^(debit|debet)$/.test(x)) && c.some((x) => /^(credit|kredit)$/.test(x)),
+  prepare(grid            )                    {
+    const h = findHeader(grid, MANDIRI.head);
+    if (h < 0) return null;
+    const head = grid[h].map(norm);
+    const di = idx(head, /^(date|tanggal)$/), db = idx(head, /^(debit|debet)$/), cr = idx(head, /^(credit|kredit)$/);
+    const descCols = head.map((c, i) => (/description|keterangan|remark/.test(c) ? i : -1)).filter((i) => i >= 0);
+    const out             = [CANON_HEADER];
+    for (const row of grid.slice(h + 1)) {
+      const date = isoDate(row[di] ?? "", null);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+      const d = parseMoney(row[db] ?? "") ?? 0, k = parseMoney(row[cr] ?? "") ?? 0;
+      const signed = Math.abs(k) - Math.abs(d);
+      if (signed === 0) continue;
+      out.push(emit(date, clean(descCols.map((i) => row[i] ?? "").filter(Boolean).join(" ")), signed));
+    }
+    return out;
+  },
+};
+
+/* ------------------------------------------------------------------ dompet digital */
+const FAILED = /\b(gagal|failed|dibatalkan|cancel(l)?ed|expired|kedaluwarsa|ditolak|rejected|pending|menunggu)\b/i;
+const IN_WORDS = /\b(masuk|terima|diterima|top ?-?up|isi saldo|refund|pengembalian|cashback|received|incoming|deposit)\b/i;
+const OUT_WORDS = /\b(keluar|bayar|pembayaran|kirim|dikirim|transfer ke|payment|purchase|pembelian|withdraw|tarik|beli|tagihan|outgoing)\b/i;
+
+const EWALLET = {
+  head: (c          ) =>
+    c.some((x) => /^(waktu|tanggal|tgl|date|time|tanggal transaksi)\b/.test(x)) && c.some((x) => /^(jumlah|nominal|amount|total)\b/.test(x)) &&
+    c.some((x) => /^(status|jenis|tipe|type|kategori)\b/.test(x)),
+  prepare(grid            )                    {
+    const h = findHeader(grid, EWALLET.head);
+    if (h < 0) return null;
+    const head = grid[h].map(norm);
+    const di = idx(head, /^(waktu|tanggal|tgl|date|time|tanggal transaksi)\b/), ai = idx(head, /^(jumlah|nominal|amount|total)\b/);
+    const si = idx(head, /^status\b/), ti = idx(head, /^(jenis|tipe|type|kategori)\b/);
+    const descCols = head.map((c, i) => (i !== di && i !== ai && i !== si && /(nama|merchant|keterangan|deskripsi|description|tujuan|penerima|pengirim|detail|judul|title|transaksi)/.test(c) ? i : -1)).filter((i) => i >= 0);
+    const out             = [CANON_HEADER];
+    for (const row of grid.slice(h + 1)) {
+      const date = isoDate(row[di] ?? "", null);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+      if (si >= 0 && FAILED.test(row[si] ?? "")) continue;          // transaksi gagal/dibatalkan tidak menggerakkan saldo
+      const amount = parseMoney(row[ai] ?? "");
+      if (amount === null || amount === 0) continue;
+      const type = ti >= 0 ? row[ti] ?? "" : "";
+      const words = `${type} ${descCols.map((i) => row[i] ?? "").join(" ")}`;
+      // nominal sudah bertanda (+/-) -> pakai tandanya; selain itu tebak dari kata jenis transaksi
+      const signed = amount < 0 || /^\s*\+/.test(row[ai] ?? "") ? amount : IN_WORDS.test(type) ? Math.abs(amount) : OUT_WORDS.test(type) ? -Math.abs(amount) : IN_WORDS.test(words) && !OUT_WORDS.test(words) ? Math.abs(amount) : -Math.abs(amount);
+      out.push(emit(date, clean([type, ...descCols.map((i) => row[i] ?? "")].filter(Boolean).join(" · ")), signed));
+    }
+    return out.length > 1 ? out : null;
+  },
+};
+
+const IMPL                                                                                                                            = { bca: BCA, bni: BNI, mandiri: MANDIRI, ewallet: EWALLET };
+
+/** Template yang cocok dengan tabel ini (urutan: yang paling spesifik dulu), atau "generic". */
+function detectTemplate(grid            )             {
+  for (const id of ["bca", "bni", "mandiri", "ewallet"]         ) if (findHeader(grid, IMPL[id].head) >= 0 && IMPL[id].prepare(grid)) return id;
+  return "generic";
+}
+
+/** Terapkan template. `generic` mengembalikan tabel apa adanya. Template yang tidak cocok jatuh ke tabel asli. */
+function applyTemplate(grid            , id            )                                       {
+  if (id === "generic") return { id, grid };
+  const out = IMPL[id].prepare(grid);
+  return out && out.length > 1 ? { id, grid: out } : { id: "generic", grid };
+}
+
+Object.assign(SFT, { TEMPLATES, CANON_HEADER, detectTemplate, applyTemplate });
 })();
