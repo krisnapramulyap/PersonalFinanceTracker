@@ -6,7 +6,8 @@ import { formatRupiah } from "@/lib/format";
 export interface InsightInput {
   today: string;                // YYYY-MM-DD (zona waktu pengguna)
   daysElapsed: number;          // hari ke-berapa dalam bulan ini
-  daysInMonth: number;
+  daysInMonth: number;          // panjang periode keuangan berjalan (hari); nama lama dipertahankan
+  period?: { mode: "month" | "payday"; start: string; end: string };
   curIncome: number;
   curExpense: number;
   prevIncome: number;

@@ -27,6 +27,7 @@ export const POST = route(async ({ req, user, q }) => {
 
   const context = {
     tanggal: d.today, hari_ke: d.daysElapsed, jumlah_hari_bulan_ini: d.daysInMonth,
+    periode_keuangan: d.period ? { mode: d.period.mode === "payday" ? "gajian" : "bulan kalender", mulai: d.period.start, selesai: d.period.end, catatan: "'bulan ini' berarti periode ini, 'bulan lalu' berarti periode sebelumnya" } : undefined,
     bulan_ini: { pemasukan: d.curIncome, pengeluaran: d.curExpense },
     bulan_lalu: { pemasukan: d.prevIncome, pengeluaran: d.prevExpense },
     rata_rata_pengeluaran_bulanan: Math.round(d.avgMonthlyExpense),
@@ -41,7 +42,7 @@ export const POST = route(async ({ req, user, q }) => {
   let tools: { alat: string; parameter: unknown; hasil: unknown }[] = [];
   try {
     const plan = normalizePlan(await geminiJson<unknown>([{ text:
-      `Hari ini ${d.today}. Pilih alat (maks. 3) untuk menjawab pertanyaan keuangan pengguna; kosongkan bila ringkasan bulan ini sudah cukup.
+      `Hari ini ${d.today}.${d.period?.mode === "payday" ? ` Periode keuangan pengguna berdasarkan gajian: ${d.period.start} s.d. ${d.period.end} (untuk "bulan ini" pakai rentang ini).` : ""} Pilih alat (maks. 3) untuk menjawab pertanyaan keuangan pengguna; kosongkan bila ringkasan bulan ini sudah cukup.
 Alat: category_totals(kind, from, to) total per kategori; cashflow_by_month(months) pemasukan/pengeluaran per bulan; top_merchants(from, to, limit) toko terbesar; balances_summary() saldo per jenis rekening.
 Tanggal format YYYY-MM-DD. Pertanyaan: """${question}"""` }], PLAN_SCHEMA, cfg), d.today);
     tools = await Promise.all(plan.map(async (c) => ({ alat: c.tool, parameter: { jenis: c.kind, dari: c.from, sampai: c.to, bulan: c.months }, hasil: await runAiTool(q, c, tz) })));
