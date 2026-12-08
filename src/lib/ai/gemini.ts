@@ -1,11 +1,11 @@
 import "server-only";
-/** Klien Gemini (opsional). API key hanya dibaca di server. Bila GEMINI_API_KEY kosong, fitur ini nonaktif dan aplikasi memakai pemroses lokal. */
+/** Klien Gemini (opsional). API key hanya dibaca di server. Tanpa kunci milik pengguna, fitur ini nonaktif dan aplikasi memakai pemroses lokal. */
 const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 /**
  * BYOK mode sesi: kunci Gemini milik pengguna dikirim lewat header per-request (x-ai-key / x-ai-model),
  * dipakai langsung untuk memanggil Gemini, dan TIDAK disimpan, dicatat, atau dikembalikan oleh server.
- * Tanpa header, dipakai GEMINI_API_KEY server (perilaku lama, sampai BYOK penuh selesai).
+ * Tanpa header dan tanpa kunci tersimpan milik pengguna, AI nonaktif (tidak ada kunci developer bersama).
  */
 export interface AiConfig { key: string; model: string }
 const KEY_RE = /^[A-Za-z0-9_-]{20,128}$/;
@@ -18,8 +18,8 @@ export function userAiConfig(req: Request): AiConfig | null {
   return { key, model: m && MODEL_RE.test(m) ? m : DEFAULT_MODEL };
 }
 
-const resolve = (cfg?: AiConfig | null): AiConfig | null =>
-  cfg ?? (process.env.GEMINI_API_KEY ? { key: process.env.GEMINI_API_KEY, model: DEFAULT_MODEL } : null);
+/** BYOK murni: tidak ada kunci developer bersama. Tanpa kunci pengguna, fitur AI nonaktif (aplikasi tetap berfungsi penuh). */
+const resolve = (cfg?: AiConfig | null): AiConfig | null => cfg ?? null;
 
 export const aiEnabled = (cfg?: AiConfig | null) => !!resolve(cfg);
 

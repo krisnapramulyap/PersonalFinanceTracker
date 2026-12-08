@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 const SCHEMA = { type: "OBJECT", properties: { text: { type: "STRING" } }, required: ["text"] };
 const MIME = /^audio\/(webm|mp4|ogg|mpeg|wav|x-m4a|aac)(;.*)?$/;
 
-/** Cadangan untuk browser tanpa Web Speech API (Firefox, browser dalam-aplikasi): audio direkam lalu ditranskripsi Gemini. Butuh GEMINI_API_KEY. */
+/** Cadangan untuk browser tanpa Web Speech API (Firefox, browser dalam-aplikasi): audio direkam lalu ditranskripsi Gemini. Butuh kunci Gemini milik pengguna. */
 export async function POST(request: Request) {
   try { assertSameOrigin(request); } catch (e) { return await errorResponse(e); }
   const user = await getSessionUser();
