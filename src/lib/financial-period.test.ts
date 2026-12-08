@@ -70,3 +70,13 @@ test("rollover hanya membawa sisa positif dan hanya bila aktif", () => {
   assert.equal(rolloverCarry(1_000_000, 1_300_000, true), 0);
   assert.equal(rolloverCarry(1_000_000, 700_000, false), 0);
 });
+
+import { periodForLabel, prevLabel } from "./financial-period";
+test("periodForLabel: label bulan → periode gajian/kalender; prevLabel lintas tahun", () => {
+  const p = periodForLabel("2025-11", { mode: "payday", paydayDay: 25 });
+  assert.deepEqual([p.start, p.end, p.nextStart], ["2025-11-25", "2025-12-24", "2025-12-25"]);
+  assert.deepEqual([periodForLabel("2026-02", { mode: "month" }).start, periodForLabel("2026-02", { mode: "month" }).end], ["2026-02-01", "2026-02-28"]);
+  assert.equal(periodForLabel("2026-02", { mode: "payday", paydayDay: 31 }).start, "2026-02-28");
+  assert.equal(prevLabel("2026-01"), "2025-12");
+  assert.throws(() => periodForLabel("2026-13", { mode: "month" }));
+});
