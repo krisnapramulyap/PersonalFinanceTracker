@@ -122,7 +122,7 @@ export function SettingsView({ lockId }: { lockId: string }) {
         <InstallButton />
       </section>
 
-      <button onClick={logout} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-semibold text-red-600 dark:border-slate-700">
+      <button onClick={logout} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-semibold text-red-600 dark:border-slate-700 dark:text-red-400">
         <LogOut className="h-4 w-4" /> {t("auth.logout")}
       </button>
     </div>

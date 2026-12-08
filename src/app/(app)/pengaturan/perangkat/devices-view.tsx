@@ -43,7 +43,7 @@ export function DevicesView() {
         {(list ?? []).map((s) => (
           <li key={s.id} data-testid="device-item" className="flex items-center gap-3 py-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{nameOf(s, t("dev.unknown"))} {s.current && <span data-testid="device-current" className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700 dark:bg-brand-950/50">{t("dev.current")}</span>}</p>
+              <p className="truncate text-sm font-semibold">{nameOf(s, t("dev.unknown"))} {s.current && <span data-testid="device-current" className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">{t("dev.current")}</span>}</p>
               <p className="text-xs text-slate-500">{s.kind === "device" ? t("dev.kindDevice") : t("dev.kindWeb")} · {t("dev.lastUsed")} {fmt(s.last_used_at)}</p>
             </div>
             {!s.current && <Button variant="secondary" className="text-red-600" onClick={() => revoke(s.id)} data-testid="device-revoke">{t("dev.signOut")}</Button>}
