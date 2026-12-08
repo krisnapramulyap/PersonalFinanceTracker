@@ -5,7 +5,7 @@
 **Uji**: U = tes unit · S = dilihat di Simulator dengan server tiruan · — = tidak ada.
 
 **Tidak satu pun baris sudah diverifikasi penuh terhadap backend asli.** Hanya masuk dan membaca ringkasan yang
-pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo; produksi masih versi lama.
+pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
 
 | Fitur | API | iOS | Uji | Yang kurang di iOS |
 |-------|-----|-----|-----|--------------------|
