@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Briefcase, Check, LogOut, Trash2, User, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card, CardTitle, Input } from "@/components/ui";
+import { ActivityLog } from "@/components/activity-log";
 import { PermissionEditor } from "@/components/permission-editor";
 import type { WorkspaceInfoClient } from "@/components/workspace-switcher";
 import { useT } from "@/i18n/provider";
@@ -66,6 +67,7 @@ export function WorkspacesView() {
       {state && mine.length === 0 && <Card><p className="text-sm text-slate-500">{t("ws.none")}</p></Card>}
 
       {mine.map((w) => <WorkspaceCard key={w.id} w={w} myId={state?.list.find((x) => x.kind === "personal")?.id ?? ""} active={state?.active.id === w.id} busy={busy} run={run} />)}
+      {state && state.active.kind !== "personal" && <ActivityLog />}
     </div>
   );
 }
