@@ -3,8 +3,9 @@
 Aplikasi **belum siap dirilis**. Urutan yang disarankan:
 
 ## 1. Perbaiki produksi
-- [ ] Deploy Vercel di GitHub Actions gagal (`User not found`): perbarui `VERCEL_TOKEN`. Selama ini produksi
-      tertinggal dari `main` (misalnya sambungan Gmail belum aktif).
+- [ ] Pastikan deploy produksi berhasil. Pada 8 Desember 2026 gagal karena kuota unggah paket gratis Vercel
+      (`api-upload-free`, lebih dari 5000 berkas per 24 jam). Alur CI kini mengunggah satu arsip dan berhenti
+      dengan pesan asli bila deploy gagal. Migrasi database berjalan saat build, **sebelum** unggahan.
 
 ## 2. Uji terhadap backend asli (belum pernah dilakukan untuk Phase 2–9)
 - [ ] Simpan, ubah, hapus: transaksi, transfer, rekening, refund, lampiran

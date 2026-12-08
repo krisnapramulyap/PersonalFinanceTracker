@@ -67,4 +67,5 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 - K3: angka utama iOS = saldo likuid.
 - K4: urutan phase sesuai roadmap.
 - Server: aset yang diisi manual lalu diberi transaksi dihitung ulang hanya dari transaksi (iOS memperingatkan).
-- Deploy produksi di GitHub Actions gagal (`Error: User not found` dari Vercel), sehingga produksi tertinggal dari `main`.
+- Deploy produksi gagal karena kuota unggah Vercel (`api-upload-free`); `User not found` hanya efek lanjutannya.
+  Diperbaiki di alur CI; keberhasilannya perlu diperiksa pada deploy berikutnya.
