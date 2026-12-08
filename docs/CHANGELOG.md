@@ -1,5 +1,6 @@
 # Changelog
 ## Belum dirilis
+- Tagihan kartu kredit per siklus (`/api/accounts/{id}/statements`, riwayat di detail rekening kartu), diturunkan dari transaksi tanpa migrasi. Tes: card-cycle.test.ts, tahap67 (e2e).
 - Anggaran (mode gajian) membuka periode yang sedang berjalan; proyeksi mengikuti panjang periode. Tes: periods.test.ts, e2e tahap61.
 - API: header `x-request-id` di semua `/api/*`; badan galat memuat `requestId` (aditif).
 - Docs: `openapi.yaml` (dihasilkan dari rute), PROJECT_AUDIT, FEATURE_PARITY_MATRIX, SECURITY, TEST_PLAN, WEB_MASTER_PROMPT.

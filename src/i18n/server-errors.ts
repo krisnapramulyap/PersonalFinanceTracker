@@ -93,6 +93,7 @@ export const EXACT_EN: Record<string, string> = {
   "Target tidak ditemukan.": "Goal not found.",
   "Transaksi ini sudah diubah di perangkat lain. Muat ulang lalu ubah lagi.": "This transaction was changed on another device. Reload and edit again.",
   "Aset tidak ditemukan.": "Asset not found.",
+  "Tagihan hanya untuk rekening Kartu kredit.": "Statements are only for Credit card accounts.",
   "Data kartu hanya bisa dicatat pada rekening bertipe Kartu kredit.": "Card details can only be recorded on a Credit card account.",
   "Isi jumlah unit.": "Enter the number of units.",
   "Isi harga per unit atau total.": "Enter the price per unit or the total.",

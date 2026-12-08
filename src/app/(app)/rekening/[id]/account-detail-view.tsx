@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowLeftRight, Pencil, Power, Scale, Trash2, Wallet } from 
 import { toast } from "sonner";
 import { AccountForm, ACCOUNT_TYPE_LABEL } from "@/components/account-form";
 import { CardDetails } from "@/components/card-details";
+import { CardStatements } from "@/components/card-statements";
 import { ACCOUNT_TYPE_ICON, IconBadge } from "@/components/category-icon";
 import { AmountField, useRef2 } from "@/components/forms";
 import { AllocationSummary, PocketsSection, ReservationsSection } from "@/components/pocket-ui";
@@ -123,6 +124,7 @@ export function AccountDetailView({ id }: { id: string }) {
       </section>
 
       {a.type === "credit" && <CardDetails accountId={a.id} balance={Number(a.balance)} />}
+      {a.type === "credit" && <CardStatements accountId={a.id} />}
       {a.type === "credit" ? (
         <section data-testid="acc-detail-pockets" className="border-b border-slate-200/70 pb-5 dark:border-slate-800"><ReservationsSection account={a} accounts={accounts} pockets={pockets} /></section>
       ) : (
