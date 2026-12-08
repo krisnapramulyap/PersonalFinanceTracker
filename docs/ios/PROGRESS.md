@@ -117,3 +117,7 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 ## Ubah/hapus offline (8 Desember 2026)
 Antrean ubah/hapus dengan deteksi bentrok. 126 tes iOS lolos; alur ubah offline → bentrok → kirim dicek di Simulator
 dengan server tiruan. Belum diuji dengan backend asli maupun iPhone fisik.
+
+## Tes kontrak backend lokal (8 Desember 2026)
+Model dan antrean iOS dijalankan terhadap backend `main` (skema 0031) di database kosong: 2 tes lolos, tidak ada
+ketidakcocokan pada alur yang dicakup.

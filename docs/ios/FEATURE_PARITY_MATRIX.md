@@ -4,8 +4,9 @@
 **iOS**: ✅ dibangun · ◐ sebagian · ✗ belum.
 **Uji**: U = tes unit · S = dilihat di Simulator dengan server tiruan · — = tidak ada.
 
-**Tidak satu pun baris sudah diverifikasi penuh terhadap backend asli.** Hanya masuk dan membaca ringkasan yang
-pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
+Sebagian besar alur data sudah cocok dengan backend asli yang dijalankan lokal ([tes kontrak](TEST_PLAN.md));
+**layar-layarnya belum diverifikasi penuh terhadap backend asli**, dan di akun asli hanya masuk serta membaca ringkasan
+yang pernah dicoba. Kolom web berarti rutenya ada di repo.
 
 | Fitur | API | iOS | Uji | Yang kurang di iOS |
 |-------|-----|-----|-----|--------------------|
