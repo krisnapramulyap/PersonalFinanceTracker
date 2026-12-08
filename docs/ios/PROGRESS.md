@@ -79,3 +79,9 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 - K4: urutan phase sesuai roadmap.
 - Server: aset yang diisi manual lalu diberi transaksi dihitung ulang hanya dari transaksi (iOS memperingatkan).
 - Deploy produksi sempat gagal karena kuota unggah Vercel; berhasil lagi setelah perbaikan alur CI (#84).
+
+## Tahap E, bagian 1 (8 Desember 2026)
+- Widget tambah cepat, tautan dalam, bilah samping iPad. 97/97 tes lulus.
+- Dicek di Simulator: tautan pemasukan membuka formulirnya; widget terdaftar di sistem.
+- Belum dicek: tampilan widget di layar utama (galeri widget Simulator kosong), tata letak iPad.
+- Berikutnya: Share Extension dan widget angka, keduanya butuh App Group.

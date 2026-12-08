@@ -35,6 +35,9 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(appearance.colorScheme)
+        .onOpenURL { url in
+            if let action = AppAction(url: url) { AppRouter.shared.pending = action }
+        }
         .opacity(isShielded ? 0 : 1)
         .onChange(of: isShielded, initial: true) { shield.update(visible: isShielded, lock: lock) }
         .onChange(of: scenePhase, initial: true) {
@@ -92,6 +95,7 @@ struct MainTabView: View {
                 .tag(4)
                 .tabItem { Label("Lainnya", systemImage: "ellipsis") }
         }
+        .sidebarOnPad()
         .sensoryFeedback(.success, trigger: session.savedCount)
         .onChange(of: router.pending, initial: true) {
             guard let next = router.pending else { return }
@@ -107,5 +111,12 @@ struct MainTabView: View {
             case .dashboard: EmptyView()
             }
         }
+    }
+}
+
+private extension View {
+    /// iPad (iPadOS 18+) memakai bilah samping; iPhone tetap tab bawah.
+    @ViewBuilder func sidebarOnPad() -> some View {
+        if #available(iOS 18.0, *) { tabViewStyle(.sidebarAdaptable) } else { self }
     }
 }

@@ -4,9 +4,16 @@ import Observation
 enum AppAction: String, Identifiable {
     case expense, income, sentence, receipt, dashboard
     var id: String { rawValue }
+
+    /// `smartfinancetracker://open/<aksi>` dari widget. Hanya membuka layar; tidak ada yang tersimpan.
+    init?(url: URL) {
+        guard url.scheme == WebSignIn.callbackScheme, url.host() == "open",
+              url.pathComponents.count == 2, let action = AppAction(rawValue: url.pathComponents[1]) else { return nil }
+        self = action
+    }
 }
 
-/// Permintaan dari Pintasan/Siri yang menunggu dibuka. Kunci aplikasi tetap menutupi layarnya.
+/// Permintaan dari Pintasan/Siri/widget yang menunggu dibuka. Kunci aplikasi tetap menutupi layarnya.
 @MainActor
 @Observable
 final class AppRouter {
