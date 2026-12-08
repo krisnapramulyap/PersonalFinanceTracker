@@ -85,6 +85,11 @@ async function fetchServer(id: string): Promise<QueuedEdit["server"]> {
   try { return (await api<{ server: QueuedEdit["server"] }>(`/api/transactions/${id}`)).server; } catch { return null; }
 }
 
+/** Minta Background Sync (Chromium) agar antrean dikosongkan saat koneksi kembali walau tab ditutup; browser lain memakai event online/timer. */
+function requestBackgroundSync() {
+  navigator.serviceWorker?.ready.then((r) => (r as unknown as { sync?: { register: (t: string) => Promise<void> } }).sync?.register("sft-flush")).catch(() => {});
+}
+
 export function SyncProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const t = useT();
   const [online, setOnline] = useState(true);
@@ -179,10 +184,13 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
     const down = () => setOnline(false);
     window.addEventListener("online", up);
     window.addEventListener("offline", down);
+    const onSw = (e: MessageEvent) => { if (e.data?.type === "FLUSH_QUEUE") syncNow(); };
+    navigator.serviceWorker?.addEventListener("message", onSw);
     const timer = setInterval(() => { syncNow(); refreshSnapshot(); }, 60_000); // jaga-jaga bila event online terlewat
     return () => {
       window.removeEventListener("online", up);
       window.removeEventListener("offline", down);
+      navigator.serviceWorker?.removeEventListener("message", onSw);
       clearInterval(timer);
     };
   }, [refreshCount, syncNow, refreshSnapshot]);
@@ -191,12 +199,14 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
   const queue = useCallback(async (item: QueuedTx) => {
     await enqueueTx(userId, item);
     await refreshCount();
+    requestBackgroundSync();
   }, [userId, refreshCount, t]);
 
   const queueEdit = useCallback(async (edit: QueuedEdit) => {
     const existing = (await listQueue(userId)).filter(isEdit);
     const merged = mergeEdit(existing, edit).find((e) => e.target_id === edit.target_id)!;
     for (const old of existing.filter((e) => e.target_id === edit.target_id && e.client_ref !== merged.client_ref)) await removeQueued(userId, old.client_ref);
+    requestBackgroundSync();
     await enqueueTx(userId, merged);
     await refreshCount();
   }, [userId, refreshCount]);

@@ -147,6 +147,8 @@ export const EXACT_EN: Record<string, string> = {
   "Subkategori hanya satu tingkat: induk tidak boleh berupa subkategori.": "Subcategories are one level only: the parent can't be a subcategory.",
   "Induk harus berjenis sama (pemasukan/pengeluaran).": "The parent must be the same type (income/expense).",
   "Kategori yang punya subkategori tidak bisa dijadikan subkategori.": "A category that has subcategories can't become a subcategory.",
+  "redirect_uri tidak diizinkan.": "redirect_uri is not allowed.",
+  "code_challenge tidak valid.": "Invalid code_challenge.",
   "Refresh token tidak valid.": "Invalid refresh token.",
   "Refresh token sudah dipakai. Sesi dicabut, silakan masuk kembali.": "Refresh token already used. The session was revoked, please sign in again.",
   "Refresh token tidak valid atau kedaluwarsa. Silakan masuk kembali.": "Refresh token is invalid or expired. Please sign in again.",
