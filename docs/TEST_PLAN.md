@@ -4,13 +4,13 @@ Perintah: `npm run test:unit`, `bash db/tests/run_local.sh`, `e2e/tahapN.cjs` (C
 ## Pemetaan fixture WEB_MASTER_PROMPT §9 → tes (hanya yang benar-benar ada)
 | Fixture | Tes | Catatan |
 |---|---|---|
-| Direct Pocket: saldo & pocket turun sekali | `db/tests/tahap10.sql` "direct: …" | angka berbeda dari spesifikasi; logika sama |
-| Manual / unallocated + validasi | tahap10 "manual: …", "unallocated: …" | |
+| Direct Pocket: saldo & pocket turun sekali | tahap10 "direct: …"; tahap34 (angka spesifikasi 10jt/2jt/150rb) | |
+| Manual / unallocated + validasi | tahap10; tahap34 (10jt, 500rb, unallocated 1,5jt) | |
 | Pindah Pocket: total tetap; independen antar rekening | tahap10 "pindah alokasi…", "Mandiri punya alokasi sendiri" | |
 | Overallocated dipertahankan & ditandai | tahap10 "overallocated: saldo pocket tidak diubah diam-diam" | |
 | CC beli: tagihan naik, saldo bank tetap | tahap10 "transaksi CC menambah tagihan", "penyisihan bukan pembayaran" | |
-| Reservasi dari Pocket/unallocated | tahap10 "penyisihan …" | pembatalan: belum ada tes eksplisit |
-| Bayar CC lintas bank, tanpa pengurangan ganda | tahap10 "bayar CC dari Mandiri…" | parsial/overpayment/statement: **belum ada tes** |
+| Reservasi dari Pocket/unallocated, batal/lepas | tahap10 "penyisihan …", "lepas penyisihan…"; tahap34 "batal reservasi…" | |
+| Bayar CC lintas bank, tanpa pengurangan ganda | tahap10 "bayar CC dari Mandiri…"; tahap34 parsial 2,5jt dari 3jt + overpayment | statement (tagihan per siklus): belum ada tes |
 | Transfer: aset tetap sebelum biaya | `financial_rules.sql` "transfer: …" | |
 | Investasi bukan pengeluaran | tahap24/25, e2e tahap45 | |
 | Refund | tahap28 | |
