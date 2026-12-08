@@ -222,7 +222,7 @@ struct BudgetProgress: Decodable {
 }
 
 /// Isi POST /entries. `clientRef` membuat pengiriman ulang tidak menggandakan data.
-struct EntryRequest: Encodable {
+struct EntryRequest: Codable, Equatable {
     let clientRef: String
     let kind: String
     let amount: Decimal

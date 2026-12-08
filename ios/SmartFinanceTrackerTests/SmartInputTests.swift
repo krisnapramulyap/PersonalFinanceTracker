@@ -25,7 +25,7 @@ final class SmartInputTests: XCTestCase {
 
     private func session(_ ai: AISettings, handler: @escaping (StubRequest) -> (Int, String) = { _ in (200, "{}") }) -> Session {
         Session(store: MemoryStore(Credentials(accessToken: "t", refreshToken: "r")),
-                urlSession: StubProtocol.session(handler), server: URL(string: "https://uji.test")!, ai: ai)
+                urlSession: StubProtocol.session(handler), server: URL(string: "https://uji.test")!, ai: ai, offline: .forTests())
     }
 
     func testBundledParserReadsIndonesianSentences() {

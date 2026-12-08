@@ -142,7 +142,7 @@ struct AllocationDraft: Equatable {
 // MARK: - Kartu kredit
 
 /// Penyisihan BUKAN pembayaran: saldo rekening dan utang kartu tidak berubah.
-struct ReserveLine: Encodable, Equatable {
+struct ReserveLine: Codable, Equatable {
     let sourceAccountId: String
     let sourcePocketId: String?
     let amount: Decimal

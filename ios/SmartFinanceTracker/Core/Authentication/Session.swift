@@ -24,6 +24,12 @@ final class Session {
     @ObservationIgnored private var refreshTask: Task<Credentials, Error>?
 
     private(set) var credentials: Credentials?
+    /// Transaksi akun ini yang belum terkirim.
+    private(set) var pending: [QueuedEntry] = []
+    /// Layar sedang menampilkan data tersimpan karena server tidak terjangkau.
+    private(set) var isOffline = false
+    private(set) var isFlushing = false
+    @ObservationIgnored private let offline: OfflineStore
     /// Dinaikkan setiap kali data berubah agar layar lain memuat ulang.
     private(set) var dataVersion = 0
     /// Dinaikkan saat ruang keuangan diganti agar semua layar dibuat ulang tanpa sisa data ruang lama.
@@ -33,12 +39,15 @@ final class Session {
     init(store: CredentialStore = KeychainStore(),
          urlSession: URLSession = APIClient.defaultSession,
          server: URL = Session.defaultServer,
-         ai: AISettings? = nil) {
+         ai: AISettings? = nil,
+         offline: OfflineStore = .standard) {
+        self.offline = offline
         self.ai = ai ?? AISettings()
         self.store = store
         self.urlSession = urlSession
         self.server = server
         credentials = store.load()
+        pending = credentials?.userId.map(offline.queue(for:)) ?? []
     }
 
     var isSignedIn: Bool { credentials != nil }
@@ -48,7 +57,8 @@ final class Session {
             "POST", "auth/token",
             body: LoginRequest(email: email, password: password, deviceName: deviceName))
         notice = nil
-        adopt(Credentials(accessToken: response.token, refreshToken: response.refreshToken))
+        adopt(Credentials(accessToken: response.token, refreshToken: response.refreshToken, userId: response.user.id))
+        pending = offline.queue(for: response.user.id)
     }
 
     func signOut() async {
@@ -59,7 +69,85 @@ final class Session {
 
     /// Request terautentikasi dengan jawaban JSON.
     func call<T: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable)? = nil) async throws -> T {
-        try await authorized { try await $0.send(method, path, query: query, body: body) }
+        guard method == "GET", body == nil, let key = OfflineStore.cacheKey(path, query: query) else {
+            return try await authorized { try await $0.send(method, path, query: query, body: body) }
+        }
+        do {
+            let data = try await raw(method, path, query: query)
+            guard let value = try? JSONCoding.decoder.decode(T.self, from: data) else { throw APIError.invalidResponse }
+            if isSignedIn { offline.cache(data, key: key) }
+            isOffline = false
+            return value
+        } catch APIError.network(let reason) {
+            guard let data = offline.cached(key: key), let value = try? JSONCoding.decoder.decode(T.self, from: data) else {
+                throw APIError.network(reason)
+            }
+            isOffline = true
+            return value
+        }
+    }
+
+    /// Menyimpan transaksi. Bila server tidak terjangkau, masuk antrean (`true`) dan dikirim nanti;
+    /// `client_ref` menjamin tidak tercatat ganda walau kiriman pertama sebenarnya sampai.
+    func submit(_ entry: EntryRequest) async throws -> Bool {
+        do {
+            let _: OKResponse = try await call("POST", "entries", body: entry)
+            return false
+        } catch APIError.network(let reason) {
+            guard let user = credentials?.userId else { throw APIError.network(reason) }
+            var queue = offline.queue(for: user).filter { $0.id != entry.clientRef }
+            queue.append(QueuedEntry(request: entry, createdAt: .now))
+            guard offline.save(queue, for: user) else { throw APIError.network(reason) }
+            pending = queue
+            isOffline = true
+            return true
+        }
+    }
+
+    /// Mengirim antrean berurutan. Berhenti bila belum tersambung; yang ditolak server tetap disimpan beserta alasannya
+    /// dan tidak menahan yang lain (misalnya transaksi milik ruang keuangan yang sedang tidak aktif).
+    func flush() async {
+        guard !isFlushing, let user = credentials?.userId, !pending.isEmpty else { return }
+        isFlushing = true
+        defer { isFlushing = false }
+        var sent = false
+        for item in pending {
+            guard credentials?.userId == user else { break }
+            do {
+                let _: OKResponse = try await call("POST", "entries", body: item.request)
+                update(user) { $0.removeAll { $0.id == item.id } }
+                sent = true
+                isOffline = false
+            } catch APIError.server(_, let message) {
+                update(user) { queue in
+                    if let index = queue.firstIndex(where: { $0.id == item.id }) { queue[index].error = message }
+                }
+            } catch {
+                break
+            }
+        }
+        if sent { dataChanged() }
+    }
+
+    func discard(_ item: QueuedEntry) {
+        guard let user = credentials?.userId else { return }
+        update(user) { $0.removeAll { $0.id == item.id } }
+    }
+
+    /// Sesi dari versi lama belum tahu id akunnya; diambil sekali agar antrean bisa dipakai.
+    func identify() async {
+        struct Me: Decodable { let id: String }
+        guard let current = credentials, current.userId == nil,
+              let me: Me = try? await call("GET", "auth/me"), let now = credentials else { return }
+        adopt(Credentials(accessToken: now.accessToken, refreshToken: now.refreshToken, userId: me.id))
+        pending = offline.queue(for: me.id)
+    }
+
+    private func update(_ user: String, _ change: (inout [QueuedEntry]) -> Void) {
+        var queue = offline.queue(for: user)
+        change(&queue)
+        offline.save(queue, for: user)
+        if credentials?.userId == user { pending = queue }
     }
 
     func raw(_ method: String, _ path: String, query: [String: String] = [:], upload: (data: Data, type: String)? = nil,
@@ -90,6 +178,7 @@ final class Session {
     func switchWorkspace(to id: String) async throws {
         struct Target: Encodable { let id: String }
         let _: OKResponse = try await call("POST", "workspaces/switch", body: Target(id: id))
+        offline.clearCache()
         workspaceVersion += 1
     }
 
@@ -113,7 +202,7 @@ final class Session {
                 let response: RefreshResponse = try await client(token: nil)
                     .send("POST", "auth/refresh", body: RefreshRequest(refreshToken: refreshToken))
                 guard credentials == current else { throw APIError.unauthorized(message) }
-                let next = Credentials(accessToken: response.token, refreshToken: response.refreshToken)
+                let next = Credentials(accessToken: response.token, refreshToken: response.refreshToken, userId: current.userId)
                 adopt(next)
                 return next
             } catch APIError.unauthorized(let reason) {
@@ -144,6 +233,11 @@ final class Session {
         store.clear()
         // Kunci Gemini milik akun ini tidak boleh terpakai oleh akun berikutnya.
         ai.reset()
+        // Antrean disimpan per akun dan hanya bisa dikirim pemiliknya; data baca dan pengingat dibuang.
+        offline.clearCache()
+        DueReminders.cancelAll()
+        pending = []
+        isOffline = false
         credentials = nil
     }
 }

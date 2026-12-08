@@ -15,6 +15,7 @@ struct OverviewView: View {
                 if let message {
                     ErrorRow(message: message, retry: load)
                 }
+                OfflineStatus()
                 if let dashboard {
                     Section {
                         VStack(alignment: .leading, spacing: 6) {
@@ -71,7 +72,10 @@ struct OverviewView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { WorkspaceMenu(state: workspaces) }
             }
-            .refreshable { await load() }
+            .refreshable {
+                await session.flush()
+                await load()
+            }
             .task(id: session.dataVersion) { await load() }
         }
     }

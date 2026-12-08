@@ -36,26 +36,58 @@ struct RootView: View {
         .onChange(of: isShielded, initial: true) { shield.update(visible: isShielded, lock: lock) }
         .onChange(of: scenePhase, initial: true) {
             Task { await lock.sceneChanged(to: scenePhase) }
+            if scenePhase == .active { Task { await refresh() } }
         }
         .onChange(of: session.isSignedIn) {
             if !session.isSignedIn { lock.reset() }
         }
     }
+
+    /// Saat aplikasi aktif: kirim antrean, lalu selaraskan pengingat. Tidak ada janji kerja di latar.
+    private func refresh() async {
+        guard session.isSignedIn else { return }
+        await session.identify()
+        await session.flush()
+        await DueReminders.reschedule(session)
+    }
 }
 
 struct MainTabView: View {
+    @State private var router = AppRouter.shared
+    @State private var tab = 0
+    @State private var action: AppAction?
+
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             OverviewView()
+                .tag(0)
                 .tabItem { Label("Ringkasan", systemImage: "house") }
             TransactionsView()
+                .tag(1)
                 .tabItem { Label("Transaksi", systemImage: "arrow.left.arrow.right") }
             AccountsView()
+                .tag(2)
                 .tabItem { Label("Rekening", systemImage: "wallet.bifold") }
             PlanningView()
+                .tag(3)
                 .tabItem { Label("Rencana", systemImage: "target") }
             MoreView()
+                .tag(4)
                 .tabItem { Label("Lainnya", systemImage: "ellipsis") }
+        }
+        .onChange(of: router.pending, initial: true) {
+            guard let next = router.pending else { return }
+            router.pending = nil
+            if next == .dashboard { tab = 0 } else { action = next }
+        }
+        .sheet(item: $action) { action in
+            switch action {
+            case .expense: EntryFormView()
+            case .income: EntryFormView(preset: EntryPreset(kind: "income"))
+            case .sentence: SmartInputView()
+            case .receipt: ReceiptScanView()
+            case .dashboard: EmptyView()
+            }
         }
     }
 }

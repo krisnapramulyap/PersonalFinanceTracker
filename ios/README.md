@@ -15,7 +15,8 @@ pembayaran), anggaran per bulan (salin bulan lalu), target tabungan, utang/piuta
 laporan dengan ekspor CSV, daftar pengingat, pindah ruang keuangan, mode gelap,
 input teks/suara/pindai struk (selalu diperiksa sebelum disimpan), Gemini dengan kunci sendiri, asisten keuangan,
 kotak masuk bank (tempel notifikasi; Gmail perlu disiapkan di server: `docs/EMAIL_INTEGRATION.md`),
-investasi (aset, beli/jual/dividen, harga manual, impor CSV).
+investasi (aset, beli/jual/dividen, harga manual, impor CSV), antrean transaksi saat offline, Pintasan/Siri,
+pengingat jatuh tempo.
 
 ## Parser bersama
 `SmartFinanceTracker/Resources/SmartInput.js` dibuat dari parser web. Setelah mengubah `src/lib/nlp/` atau
