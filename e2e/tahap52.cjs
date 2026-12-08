@@ -30,6 +30,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   };
   const row = async (id) => (await get("/api/transactions?limit=50")).rows.find((t) => t.id === id);
   const amountOf = async (id) => Number((await row(id))?.amount);
+  const waitIdb = async (n) => { for (let i = 0; i < 30; i++) { if ((await idbCount()) === n) return true; await p.waitForTimeout(300); } return false; };
   const idbCount = () => p.evaluate(async () => {
     const dbs = await indexedDB.databases();
     const name = dbs.find((d) => d.name?.startsWith("sft-"))?.name;
@@ -57,13 +58,13 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.fill("#amount", "25000");
   await p.getByRole("button", { name: /Simpan perubahan|Save changes/ }).click();
   await p.waitForFunction(() => /offline|Offline|menunggu|tersimpan/i.test(document.body.innerText));
-  ok((await idbCount()) === 1, "perubahan offline masuk antrean lokal");
+  ok(await waitIdb(1), "perubahan offline masuk antrean lokal");
   ok((await amountOf(t1.id)) === 20000, "server belum berubah selama offline");
   await ctx.setOffline(false);
   await p.waitForFunction(async () => true);
   for (let i = 0; i < 40 && (await amountOf(t1.id)) !== 25000; i++) await p.waitForTimeout(500);
   ok((await amountOf(t1.id)) === 25000, "setelah online: perubahan tersinkron ke server");
-  ok((await idbCount()) === 0, "antrean kosong setelah sinkron");
+  ok(await waitIdb(0), "antrean kosong setelah sinkron");
 
   // 2) hapus saat offline
   await p.goto(BASE + "/transaksi");
@@ -74,7 +75,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.getByRole("button", { name: /^Hapus$|^Delete$/ }).first().click();
   await p.getByRole("button", { name: /^Hapus$|^Delete$/ }).last().click();
   await p.waitForTimeout(800);
-  ok((await idbCount()) === 1, "hapus offline masuk antrean");
+  ok(await waitIdb(1), "hapus offline masuk antrean");
   await ctx.setOffline(false);
   for (let i = 0; i < 40 && (await row(t3.id)); i++) await p.waitForTimeout(500);
   ok(!(await row(t3.id)), "setelah online: transaksi terhapus di server");
@@ -100,7 +101,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok(/60\.000/.test(txt) && /70\.000/.test(txt), "UI konflik menampilkan versi saya (60.000) dan server (70.000)");
   await p.click('[data-testid="conflict-server"]');
   await p.waitForFunction(() => !document.querySelector('[data-testid="conflict-item"]'));
-  ok((await amountOf(t2.id)) === 70000 && (await idbCount()) === 0, "pilih versi server: perubahan saya dibuang");
+  ok((await amountOf(t2.id)) === 70000 && (await waitIdb(0)), "pilih versi server: perubahan saya dibuang");
 
   // 4) konflik lagi → pilih "perubahan saya"
   await openEdit("Buku konflik");
