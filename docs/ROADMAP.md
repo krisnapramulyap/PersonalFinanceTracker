@@ -7,7 +7,7 @@ Status: ✅ selesai · 🔄 berjalan · ⏳ belum
 | 0 | Audit aplikasi existing | ✅ |
 | 1 | Merek, sistem desain, token, ikon | ✅ |
 | 2 | Fondasi backend: Bearer/`/api/v1`, sinkronisasi inkremental, kekayaan bersih | ✅ |
-| 3 | Redesign Web/PWA seluruh halaman | 🔄 Dashboard, navigasi mobile, Rekening (+detail/Pocket), Transaksi, Anggaran, Tabungan, Utang/Piutang, Tagihan, Langganan, Laporan selesai. Sisa: Pengaturan, kartu kredit sebagai halaman sendiri, auth, onboarding |
+| 3 | Redesign Web/PWA seluruh halaman | 🔄 Dashboard, navigasi mobile, Rekening (+detail/Pocket), Transaksi, Anggaran, Tabungan, Utang/Piutang, Tagihan, Langganan, Laporan selesai. Kartu kredit kini punya halaman sendiri (`/kartu-kredit`). Sisa: penyegaran visual Pengaturan, auth, onboarding |
 | 4 | Modul keuangan inti (kartu kredit & reservasi sebagai entitas, refund, penyesuaian saldo, subkategori) | ✅ Sudah: data kartu kredit (0021), **refund** (0024: pemasukan kas ditautkan ke pengeluaran asal; laporan/anggaran/ringkasan netto lewat view `pl_entries`; bukan pemasukan; total ≤ nominal asal), penyesuaian saldo (koreksi saldo awal) + **riwayat penyesuaian bertanggal** (0027, pemicu otomatis; hanya catatan audit), **subkategori satu tingkat** (0028, `categories.parent_id`; laporan tetap per kategori yang dipilih transaksi) |
 | 5 | Gemini BYOK: halaman Pengaturan AI, kunci sesi/terenkripsi, tanpa kunci developer bersama | ✅ BYOK murni (fallback `GEMINI_API_KEY` server dihapus) |
 | 6 | Input cerdas: teks, OCR, suara, draf + dampak keuangan | ✅ Pratinjau dampak saldo, peringatan saldo negatif, deteksi duplikat (menahan simpan sampai dikonfirmasi) |

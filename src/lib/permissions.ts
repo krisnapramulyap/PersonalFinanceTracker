@@ -30,7 +30,7 @@ export function areaOfApi(pathname: string): Area | "owner-only" | null {
 /** Bagian aplikasi untuk sebuah halaman (untuk banner "hanya lihat"). */
 export function areaOfPage(pathname: string): Area | null {
   if (/^\/(transaksi|impor)(\/|$)/.test(pathname)) return "transactions";
-  if (/^\/(rekening|investasi)(\/|$)/.test(pathname)) return "accounts";
+  if (/^\/(rekening|investasi|kartu-kredit)(\/|$)/.test(pathname)) return "accounts";
   if (/^\/anggaran(\/|$)/.test(pathname)) return "budgets";
   if (/^\/(tagihan|langganan)(\/|$)/.test(pathname)) return "bills";
   if (/^\/utang-piutang(\/|$)/.test(pathname)) return "debts";
