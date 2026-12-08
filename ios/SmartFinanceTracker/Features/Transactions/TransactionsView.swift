@@ -66,7 +66,7 @@ struct TransactionsView: View {
                     }
                     Picker("Kategori", selection: $categoryId) {
                         Text("Semua kategori").tag("")
-                        ForEach(reference?.categories ?? []) { Text($0.name).tag($0.id) }
+                        ForEach((reference?.categories ?? []).arranged) { Text(reference?.categories.label($0) ?? $0.name).tag($0.id) }
                     }
                 } label: {
                     Image(systemName: accountId.isEmpty && categoryId.isEmpty

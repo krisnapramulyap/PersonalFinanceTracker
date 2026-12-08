@@ -209,7 +209,7 @@ private struct RecurringFormView: View {
             }
             Picker("Kategori", selection: $categoryId) {
                 Text("Tanpa kategori").tag("")
-                ForEach(reference?.categories.filter { $0.kind == "expense" } ?? []) { Text($0.name).tag($0.id) }
+                ForEach((reference?.categories.filter { $0.kind == "expense" } ?? []).arranged) { Text(reference?.categories.label($0) ?? $0.name).tag($0.id) }
             }
             if kind == .bill && repeats != "once" {
                 TextField("Jumlah cicilan (opsional)", text: $installmentsText).keyboardType(.numberPad)

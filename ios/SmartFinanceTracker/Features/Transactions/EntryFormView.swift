@@ -1,11 +1,28 @@
 import PhotosUI
 import SwiftUI
 
-/// Isian awal, mis. saat membayar kartu kredit.
+/// Isian awal, mis. saat membayar kartu kredit atau mencatat ulang transaksi.
 struct EntryPreset {
     var kind = "expense"
     var toAccountId = ""
     var amount: Decimal? = nil
+    var accountId = ""
+    var categoryId = ""
+    var note = ""
+    var merchant: String? = nil
+    var paymentMethod: String? = nil
+}
+
+extension EntryPreset {
+    /// Salinan pemasukan/pengeluaran biasa. Tanggalnya hari ini dan mendapat client_ref baru;
+    /// tidak tersimpan sebelum pengguna menekan Simpan.
+    init?(duplicating transaction: Transaction) {
+        guard transaction.isEditable else { return nil }
+        self.init(kind: transaction.kind.rawValue, amount: transaction.amount,
+                  accountId: transaction.accountId ?? "", categoryId: transaction.categoryId ?? "",
+                  note: transaction.description ?? "", merchant: transaction.merchant,
+                  paymentMethod: transaction.paymentMethod)
+    }
 }
 
 struct EntryFormView: View {
@@ -40,7 +57,13 @@ struct EntryFormView: View {
     @State private var held: [Reservation] = []
     @State private var usedReservationIds: Set<String> = []
 
+    private let preset: EntryPreset
+
     init(preset: EntryPreset = EntryPreset()) {
+        self.preset = preset
+        _accountId = State(initialValue: preset.accountId)
+        _categoryId = State(initialValue: preset.categoryId)
+        _note = State(initialValue: preset.note)
         _kind = State(initialValue: preset.kind)
         _toAccountId = State(initialValue: preset.toAccountId)
         _amountText = State(initialValue: preset.amount.map { MoneyText.string($0) } ?? "")
@@ -109,7 +132,7 @@ struct EntryFormView: View {
                     } else {
                         Picker("Kategori", selection: $categoryId) {
                             Text("Pilih").tag("")
-                            ForEach(categories) { Text($0.name).tag($0.id) }
+                            ForEach(categories.arranged) { Text(categories.label($0)).tag($0.id) }
                         }
                     }
                     DatePicker("Tanggal", selection: $date)
@@ -243,6 +266,10 @@ struct EntryFormView: View {
         do {
             let data: ReferenceData = try await session.call("GET", "ref")
             reference = data
+            // Isian salinan bisa merujuk rekening atau kategori yang sudah tidak ada.
+            if !accountId.isEmpty && !data.accounts.contains(where: { $0.id == accountId }) { accountId = "" }
+            if !categoryId.isEmpty && !data.categories.contains(where: { $0.id == categoryId }) { categoryId = "" }
+            if !accountId.isEmpty { allocation = AllocationDraft(method: account?.defaultAllocMethod ?? "manual") }
             if accountId.isEmpty {
                 accountId = data.accounts.first { $0.id != toAccountId && (toAccountId.isEmpty || $0.type != "credit") }?.id ?? ""
             }
@@ -271,6 +298,10 @@ struct EntryFormView: View {
             description: note.isEmpty ? nil : String(note.prefix(200)),
             fee: isTransfer ? MoneyText.parse(feeText) : nil
         )
+        if !isTransfer && kind == preset.kind {
+            draft.merchant = preset.merchant
+            draft.paymentMethod = preset.paymentMethod
+        }
         if showsAllocation {
             draft.allocMethod = allocation.method
             draft.allocPocketId = allocation.method == "direct" ? allocation.pocketId : nil
