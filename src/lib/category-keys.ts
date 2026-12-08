@@ -19,3 +19,14 @@ export function findCategoryId(cats: { id: string; name: string; kind: string; d
     cats.find((c) => c.kind === kind && c.name.toLowerCase() === lower)
   )?.id ?? "";
 }
+
+/** Subkategori (satu tingkat): urutkan induk lalu anak-anaknya; label "Induk › Anak" untuk pilihan. */
+export function sortWithChildren<T extends { id: string; parent_id?: string | null }>(cats: T[]): T[] {
+  const ids = new Set(cats.map((c) => c.id));
+  const top = cats.filter((c) => !c.parent_id || !ids.has(c.parent_id));
+  return top.flatMap((p) => [p, ...cats.filter((c) => c.parent_id === p.id)]);
+}
+export function categoryLabel(c: { name: string; parent_id?: string | null }, all: { id: string; name: string }[]): string {
+  const p = c.parent_id ? all.find((x) => x.id === c.parent_id) : null;
+  return p ? `${p.name} › ${c.name}` : c.name;
+}

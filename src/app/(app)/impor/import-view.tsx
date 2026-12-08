@@ -1,4 +1,5 @@
 "use client";
+import { categoryLabel, sortWithChildren } from "@/lib/category-keys";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, FileUp, History, Trash2, Upload } from "lucide-react";
@@ -252,7 +253,7 @@ export function ImportView() {
                         </Select>
                         <Select className="h-9 text-xs" aria-label={t("common.category")} value={r.categoryId} onChange={(e) => update(r.key, { categoryId: e.target.value })}>
                           <option value="">{t("im.noCategory")}</option>
-                          {categories.filter((c) => c.kind === r.kind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          {sortWithChildren(categories.filter((c) => c.kind === r.kind)).map((c) => <option key={c.id} value={c.id}>{categoryLabel(c, categories)}</option>)}
                         </Select>
                       </div>
                     </li>
