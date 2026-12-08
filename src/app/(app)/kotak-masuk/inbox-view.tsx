@@ -13,6 +13,7 @@ import { formatDate, formatRupiah } from "@/lib/format";
 import { findCategoryId } from "@/lib/category-keys";
 import { toDateInput, toTimeInput } from "@/lib/periods";
 import type { Draft } from "@/lib/drafts";
+import type { Suggestion } from "@/lib/rules";
 import { friendlyError } from "@/lib/utils";
 
 interface DraftJson {
@@ -23,6 +24,7 @@ interface MailStatus { available: boolean; connected: boolean; email: string | n
 interface Item {
   id: string; sender: string | null; subject: string | null; snippet: string | null; received_at: string;
   draft: DraftJson; status: "pending" | "accepted" | "dismissed";
+  suggestion?: Suggestion | null;
 }
 
 export function InboxView() {
@@ -86,8 +88,8 @@ export function InboxView() {
     const when = new Date(it.draft.occurredAt);
     const d: Draft = {
       key: it.id, // = client_ref → konfirmasi idempoten; status item diturunkan dari transaksi
-      kind: it.draft.kind, amount: it.draft.amount, description: it.draft.description,
-      categoryId: findCategoryId(categories, null, it.draft.kind), accountId: accounts[0]?.id ?? "", toAccountId: "", person: "",
+      kind: it.draft.kind, amount: it.draft.amount, description: it.suggestion?.note ?? it.draft.description,
+      categoryId: it.suggestion?.category_id ?? findCategoryId(categories, null, it.draft.kind), accountId: it.suggestion?.account_id ?? accounts[0]?.id ?? "", toAccountId: "", person: "",
       date: toDateInput(when), time: toTimeInput(when), merchant: it.draft.merchant ?? undefined, source: "email",
     };
     setReview([d]); setOpen(true);
@@ -145,6 +147,7 @@ export function InboxView() {
                   <p className="text-xs text-muted">
                     {it.draft.bank ? `${it.draft.bank} · ` : ""}{formatDate(it.draft.occurredAt)} · {it.draft.kind === "income" ? t("inbox.income") : t("inbox.expense")} · {formatRupiah(it.draft.amount)}
                   </p>
+                  {it.suggestion && it.status === "pending" && <p className="text-xs text-brand-700 dark:text-brand-300" data-testid="inbox-suggestion">{t("rl.suggested", { names: it.suggestion.rule_names.join(", ") })}</p>}
                   {it.draft.uncertain && it.status === "pending" && <p className="text-xs text-warning">{t("inbox.uncertain")}</p>}
                 </div>
                 {it.status === "pending" ? (

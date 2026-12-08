@@ -1,6 +1,8 @@
 # Changelog
 ## Belum dirilis
 - Tagihan kartu kredit per siklus (`/api/accounts/{id}/statements`, riwayat di detail rekening kartu), diturunkan dari transaksi tanpa migrasi. Tes: card-cycle.test.ts, tahap67 (e2e).
+- Migrasi 0033: aturan transaksi (`/api/rules`, `/api/rules/test`, halaman Pengaturan → Aturan transaksi); saran muncul di draf Kotak masuk; izin mengikuti bagian "categories"; ikut cadangan. Tes: rules.test.ts, tahap38 (SQL), tahap66 (e2e).
+- Migrasi 0032: harga aset otomatis dari Frankfurter (`POST /api/investments/refresh`, `external_symbol`, `price_divisor`, sumber harga, alokasi portofolio, porsi kekayaan bersih); ikut cadangan. Tes: market-data.test.ts, tahap37 (SQL), tahap65 (e2e dengan server FX tiruan).
 - Anggaran (mode gajian) membuka periode yang sedang berjalan; proyeksi mengikuti panjang periode. Tes: periods.test.ts, e2e tahap61.
 - API: header `x-request-id` di semua `/api/*`; badan galat memuat `requestId` (aditif).
 - Docs: `openapi.yaml` (dihasilkan dari rute), PROJECT_AUDIT, FEATURE_PARITY_MATRIX, SECURITY, TEST_PLAN, WEB_MASTER_PROMPT.

@@ -3,6 +3,10 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — ubah/hapus saat offline
+- Pemasukan dan pengeluaran bisa diubah atau dihapus tanpa koneksi; dikirim saat tersambung lagi.
+- Bila data sudah berubah di web atau perangkat lain, perubahan ditahan dan pengguna yang memutuskan.
+
 ### 8 Desember 2026 — mode pelacakan
 - Mode Ringkas/Standar/Lengkap, pilihan menu, serta urutan dan tampilan bagian Ringkasan; tersinkron dengan web.
 - Hanya mengatur tampilan; data tidak dihapus. Saldo likuid selalu tampil.

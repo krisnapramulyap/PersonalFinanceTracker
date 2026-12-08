@@ -7,6 +7,8 @@ struct TransactionDetailView: View {
 
     @State private var version: String?
     @State private var isStale = false
+    /// Server tidak terjangkau: ubah/hapus diantre.
+    @State private var isUnreachable = false
     @State private var refunds: RefundList?
     @State private var files: [Attachment] = []
     @State private var preview: Attachment?
@@ -60,16 +62,22 @@ struct TransactionDetailView: View {
                     }
                 }
             }
-            if transaction.isDebt {
+            if isUnreachable {
+                Text("Tidak tersambung. Ubah atau hapus akan dikirim saat tersambung lagi.")
+                    .foregroundStyle(Theme.warning)
+            }
+            if isWaiting {
+                NavigationLink("Ada perubahan yang menunggu dikirim") { PendingView() }
+            } else if transaction.isDebt {
                 Text("Transaksi utang/piutang dikelola dari fitur utang.").foregroundStyle(Theme.textSecondary)
             } else {
                 Section {
                     if transaction.isEditable {
-                        Button("Ubah") { isEditing = true }.disabled(version == nil)
+                        Button("Ubah") { isEditing = true }.disabled(version == nil && !isUnreachable)
                         Button("Catat lagi") { isDuplicating = true }
                     }
                     Button("Hapus", role: .destructive) { isConfirmingDelete = true }
-                        .disabled(!transaction.kind.isTransfer && version == nil)
+                        .disabled(!transaction.kind.isTransfer && version == nil && !isUnreachable)
                         .confirmationDialog("Hapus transaksi ini?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                             Button("Hapus", role: .destructive) { Task { await delete() } }
                         } message: {
@@ -83,7 +91,7 @@ struct TransactionDetailView: View {
         .screenStyle()
         .sheet(isPresented: $isEditing) {
             // Setelah tersimpan, kembali ke daftar yang memuat data baru.
-            EditTransactionView(transaction: transaction, version: version ?? "") { dismiss() }
+            EditTransactionView(transaction: transaction, version: version) { dismiss() }
         }
         .sheet(isPresented: $isRefunding) {
             RefundFormView(original: transaction, remaining: refunds?.remaining ?? 0)
@@ -100,8 +108,11 @@ struct TransactionDetailView: View {
         .task(id: session.dataVersion) { await load() }
     }
 
+    private var isWaiting: Bool { session.changes.contains { $0.id == transaction.id } }
+
     private func load() async {
         do {
+            isUnreachable = false
             if !transaction.isDebt && !transaction.kind.isTransfer {
                 version = try await session.version(of: transaction)
                 isStale = version == nil
@@ -112,6 +123,10 @@ struct TransactionDetailView: View {
             let list: AttachmentList = try await session.call("GET", "transactions/\(transaction.id)/attachments")
             files = list.files
         } catch is CancellationError {
+        } catch APIError.network(let reason) {
+            // Hanya pemasukan/pengeluaran dengan isian lengkap yang bisa diantre.
+            isUnreachable = !transaction.isDebt && !transaction.kind.isTransfer && transaction.fields != nil
+            message = isUnreachable ? nil : reason
         } catch {
             message = error.localizedDescription
         }
@@ -119,7 +134,16 @@ struct TransactionDetailView: View {
 
     private func delete() async {
         do {
-            try await session.delete(transaction, ifVersion: version)
+            if isUnreachable {
+                try session.queueChange(transaction, update: nil)
+                await session.flush()
+            } else {
+                do {
+                    try await session.delete(transaction, ifVersion: version)
+                } catch APIError.network(_) where !transaction.kind.isTransfer {
+                    try session.queueChange(transaction, update: nil)
+                }
+            }
             dismiss()
         } catch {
             message = error.localizedDescription

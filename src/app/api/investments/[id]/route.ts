@@ -13,6 +13,8 @@ const Patch = z.object({
   valued_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   note: z.string().trim().max(300).nullable().optional(),
   is_active: z.boolean().optional(),
+  external_symbol: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,10}$/).nullable().optional(),
+  price_divisor: z.number().positive().max(1e9).optional(),
 });
 
 export const PATCH = route<{ id: string }>(async ({ req, q, params }) => {

@@ -4,8 +4,9 @@
 **iOS**: ✅ dibangun · ◐ sebagian · ✗ belum.
 **Uji**: U = tes unit · S = dilihat di Simulator dengan server tiruan · — = tidak ada.
 
-**Tidak satu pun baris sudah diverifikasi penuh terhadap backend asli.** Hanya masuk dan membaca ringkasan yang
-pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
+Sebagian besar alur data sudah cocok dengan backend asli yang dijalankan lokal ([tes kontrak](TEST_PLAN.md));
+**layar-layarnya belum diverifikasi penuh terhadap backend asli**, dan di akun asli hanya masuk serta membaca ringkasan
+yang pernah dicoba. Kolom web berarti rutenya ada di repo.
 
 | Fitur | API | iOS | Uji | Yang kurang di iOS |
 |-------|-----|-----|-----|--------------------|
@@ -36,8 +37,8 @@ pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
 | Split bill, WhatsApp, Telegram | ✗ | ✗ | — | |
 | Laporan & ekspor | ✅ | ◐ | U S | CSV dan Excel; belum diuji dengan backend asli |
 | Impor transaksi (csv/xlsx), cadangan | ✅ | ◐ | U S | pemilih berkas belum dicoba; pemulihan hanya di web |
-| Antrean offline | ✅ | ◐ | U S | hanya catatan baru |
-| Sinkronisasi inkremental & konflik | ✅ | ◐ | U S | ubah/hapus offline; belum diuji dengan backend asli |
+| Antrean offline | ✅ | ◐ | U S | catatan baru, serta ubah/hapus pemasukan & pengeluaran |
+| Sinkronisasi inkremental & konflik | ✅ | ◐ | U S | bentrok ditahan untuk diputuskan pengguna; belum diuji dengan backend asli |
 | Notifikasi | ◐ | ◐ | U | anggaran, tabungan, push |
 | Menu Bagikan (gambar/teks) | — | ◐ | U S | menu sistem belum dicoba; PDF belum |
 | Widget, tautan dalam, iPad | — | ◐ | U S | widget belum dilihat di layar utama; budget/kartu/target belum di widget; iPad belum dilihat; Universal Links belum |

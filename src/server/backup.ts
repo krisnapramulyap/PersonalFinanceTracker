@@ -25,10 +25,11 @@ const TABLES = {
   budgets: ["id", "category_id", "month", "amount"],
   savings_goals: ["id", "name", "target_amount", "target_date", "account_id", "icon", "color", "is_archived"],
   savings_movements: ["id", "goal_id", "kind", "amount", "occurred_at", "note", "transfer_id", "client_ref"],
-  investment_holdings: ["id", "account_id", "name", "asset_type", "symbol", "units", "cost_basis", "market_value", "valued_at", "note", "is_active"],
+  investment_holdings: ["id", "account_id", "name", "asset_type", "symbol", "units", "cost_basis", "market_value", "valued_at", "note", "is_active", "external_symbol", "price_divisor"],
   investment_trades: ["id", "holding_id", "trade_type", "units", "price", "amount", "fee", "occurred_at", "note", "transfer_id", "transaction_id", "client_ref"],
-  investment_prices: ["id", "holding_id", "price", "as_of"],
+  investment_prices: ["id", "holding_id", "price", "as_of", "source"],
   transaction_refunds: ["id", "refund_tx_id", "original_tx_id"],
+  transaction_rules: ["id", "name", "priority", "is_active", "match_text", "match_kind", "min_amount", "max_amount", "set_category_id", "set_account_id", "set_note"],
   credit_card_details: ["id", "account_id", "credit_limit", "statement_day", "due_day", "annual_fee", "interest_rate_pct", "status", "note"],
 } as const;
 type TableName = keyof typeof TABLES;
@@ -62,6 +63,7 @@ const REFS: Record<string, Partial<Record<string, TableName>>> = {
   investment_trades: { holding_id: "investment_holdings", transfer_id: "transfers", transaction_id: "transactions" },
   investment_prices: { holding_id: "investment_holdings" },
   credit_card_details: { account_id: "accounts" },
+  transaction_rules: { set_category_id: "categories", set_account_id: "accounts" },
   transaction_refunds: { refund_tx_id: "transactions", original_tx_id: "transactions" },
 };
 const REQUIRED_REFS = new Set(["transaction_refunds.refund_tx_id", "transaction_refunds.original_tx_id", "transfers.from_account_id", "transfers.to_account_id", "debt_payments.debt_id", "transactions.account_id", "pockets.account_id", "pocket_schedules.pocket_id", "pocket_movements.pocket_id", "cc_reservations.credit_account_id", "cc_reservations.source_account_id", "budgets.category_id", "savings_movements.goal_id", "investment_holdings.account_id", "investment_trades.holding_id", "investment_prices.holding_id"]);
@@ -126,7 +128,7 @@ export async function restoreBackup(q: Q, b: Backup): Promise<Record<TableName, 
   }
 
   // hapus data lama (urutan menghormati kunci asing; RLS membatasi pada milik pengguna ini)
-  for (const t of ["transaction_refunds", "credit_card_details", "investment_prices", "investment_trades", "investment_holdings", "pocket_schedules", "cc_reservations", "pocket_movements", "pockets", "transactions", "savings_movements", "savings_goals", "budgets", "debt_payments", "debts", "transfers", "bills", "subscriptions", "import_history", "categories", "accounts"]) {
+  for (const t of ["transaction_rules", "transaction_refunds", "credit_card_details", "investment_prices", "investment_trades", "investment_holdings", "pocket_schedules", "cc_reservations", "pocket_movements", "pockets", "transactions", "savings_movements", "savings_goals", "budgets", "debt_payments", "debts", "transfers", "bills", "subscriptions", "import_history", "categories", "accounts"]) {
     await q(`delete from ${t}`);
   }
 
