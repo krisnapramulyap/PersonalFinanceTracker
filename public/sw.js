@@ -3,7 +3,7 @@
  * - Halaman (navigasi): network-first, jatuh ke /offline saat tidak ada koneksi.
  * - /api/* dan halaman terautentikasi TIDAK di-cache di sini (tanpa cache publik untuk data keuangan);
  *   data offline hanya disimpan lokal lewat IndexedDB per akun dan dihapus saat keluar. */
-const VERSION = "v4"; // naikkan saat ikon/aset tak-berhash berubah agar cache lama dibuang
+const VERSION = "v5"; // naikkan saat ikon/aset tak-berhash berubah agar cache lama dibuang
 const STATIC_CACHE = `sft-static-${VERSION}`;
 const PAGE_CACHE = `sft-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -22,7 +22,8 @@ async function precacheOffline() {
 }
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(precacheOffline().then(() => self.skipWaiting()));
+  // Tidak langsung mengambil alih: versi baru menunggu sampai pengguna memilih "Muat ulang" (SKIP_WAITING) agar data yang sedang diisi tidak hilang.
+  event.waitUntil(precacheOffline());
 });
 
 self.addEventListener("activate", (event) => {
@@ -35,6 +36,14 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
+});
+
+// Background Sync (Chromium): saat koneksi kembali, minta halaman yang terbuka mengosongkan antrean offline.
+self.addEventListener("sync", (event) => {
+  if (event.tag !== "sft-flush") return;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => { cs.forEach((c) => c.postMessage({ type: "FLUSH_QUEUE" })); }),
+  );
 });
 
 self.addEventListener("fetch", (event) => {

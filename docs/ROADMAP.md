@@ -22,7 +22,8 @@ Aturan lintas fase: tanpa migrasi produksi atau deploy produksi tanpa persetujua
 
 ## Catatan Phase 10 (PWA/offline)
 - Selesai: SW v4, precache halaman offline + asetnya, retry antrean terbatas, **cuplikan baca-saja** (saldo/kekayaan bersih, pemasukan/pengeluaran bulan berjalan, transaksi terakhir) di layar offline, bercap waktu, di IndexedDB per ruang dan dihapus saat keluar. Tidak ada halaman/API keuangan di Cache Storage SW.
-- Belum: halaman aplikasi penuh saat offline (navigasi offline selalu ke layar cuplikan), suntingan offline, penanganan konflik antar perangkat (`if_version`), background sync, pembaruan SW dengan prompt muat ulang.
+- Selesai (SW v5): **prompt pembaruan** (versi baru menunggu, toast "Muat ulang"), **Background Sync** (tag `sft-flush`, Chromium; browser lain memakai event online/timer), suntingan offline & konflik `if_version`.
+- Belum: halaman aplikasi penuh saat offline (navigasi offline selalu ke layar cuplikan).
 
 ## Catatan Phase 5 (Gemini BYOK)
 - Selesai: **mode sesi**: halaman Pengaturan → AI & Kecerdasan (`/pengaturan/ai`): kunci milik pengguna di sessionStorage tab (bukan localStorage), uji koneksi + pilih model, status (belum dikonfigurasi/aktif/tidak valid/kuota/model/gagal), matikan/hapus, info privasi dan biaya. Header `x-ai-key`/`x-ai-model` hanya ke `/api/ai/*` dan diteruskan ke Google tanpa disimpan/dicatat/dipantulkan. Dihapus saat keluar.
