@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { body, HttpError, query, route } from "@/server/http";
-import { dailyAllowance, periodForLabel, prevLabel, type PeriodConfig } from "@/lib/financial-period";
+import { dailyAllowance } from "@/lib/financial-period";
+import { budgetProgressFor, loadPeriodPrefs, todayIn } from "@/server/budget-period";
 
 export const runtime = "nodejs";
 
@@ -16,25 +17,11 @@ export const GET = route(async ({ req, q }) => {
   if (!m.success) throw new HttpError(400, "Parameter bulan tidak valid.");
   const tz = sp.get("tz") || "Asia/Jakarta";
   try {
-    const [pf] = await q<{ period_mode: "month" | "payday"; payday_day: number | null; budget_rollover: boolean }>("select period_mode, payday_day, budget_rollover from profiles limit 1");
-    const cfg: PeriodConfig = { mode: pf?.period_mode ?? "month", paydayDay: pf?.payday_day ?? undefined };
-    const rollover = !!pf?.budget_rollover;
-    const cur = periodForLabel(m.data, cfg);
-    let data: Record<string, unknown>;
-    if (cfg.mode === "month" && !rollover) {
-      const [r] = await q<{ d: Record<string, unknown> }>("select budget_progress($1::date, $2) as d", [`${m.data}-01`, tz]);
-      data = r.d;
-    } else {
-      const pl = prevLabel(m.data);
-      const prev = periodForLabel(pl, cfg);
-      const [r] = await q<{ d: Record<string, unknown> }>(
-        "select budget_progress_window($1::date, $2::date, $3::date, $4::date, $5::date, $6::date, $7, $8) as d",
-        [`${m.data}-01`, cur.start, cur.nextStart, `${pl}-01`, prev.start, prev.nextStart, rollover, tz]);
-      data = r.d;
-    }
-    const [{ today }] = await q<{ today: string }>("select to_char((now() at time zone $1)::date, 'YYYY-MM-DD') as today", [tz]);
+    const prefs = await loadPeriodPrefs(q);
+    const { data, period: cur } = await budgetProgressFor(q, m.data, tz, prefs);
+    const today = await todayIn(q, tz);
     const daily = today >= cur.start && today <= cur.end ? dailyAllowance(Number(data.total_budget), Number(data.total_spent), today, cur) : null;
-    return { ...data, period: { mode: cfg.mode, start: cur.start, end: cur.end, days: cur.days, rollover }, daily };
+    return { ...data, period: { mode: prefs.cfg.mode, start: cur.start, end: cur.end, days: cur.days, rollover: prefs.rollover }, daily };
   } catch (e) {
     if ((e as { code?: string }).code === "22023") throw new HttpError(400, "Zona waktu tidak valid.");
     throw e;
