@@ -13,7 +13,8 @@ import { TxRow } from "@/components/tx-row";
 import { CategoryDonut, IncomeExpenseBar } from "@/components/lazy-charts";
 import { useDataChanged } from "@/lib/events";
 import { formatCompact, formatDayLabel, formatMonthLabel, formatRupiah } from "@/lib/format";
-import { deviceTimeZone, getRange, PERIOD_LABELS, toDateInput, type PeriodKey } from "@/lib/periods";
+import { usePeriodCfg } from "@/lib/period-prefs";
+import { deviceTimeZone, getRange, periodLabelKey, toDateInput, type PeriodKey } from "@/lib/periods";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import type { DashboardSummary } from "@/lib/types";
@@ -35,9 +36,11 @@ export function DashboardView() {
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [nw, setNw] = useState<NetWorth | null>(null);
   const [loading, setLoading] = useState(true);
+  const pcfg = usePeriodCfg();
 
   const load = useCallback(async () => {
-    const { start, end } = getRange(period, custom);
+    if (!pcfg) return;
+    const { start, end } = getRange(period, custom, new Date(), pcfg);
     try {
       const [d, n] = await Promise.all([
         api<DashboardSummary>("/api/dashboard", { query: { start: start.toISOString(), end: end.toISOString(), tz: deviceTimeZone() } }),
@@ -48,7 +51,7 @@ export function DashboardView() {
       toast.error(friendlyError(error));
     }
     setLoading(false);
-  }, [period, custom]);
+  }, [period, custom, pcfg]);
 
   useEffect(() => {
     setLoading(true);
@@ -56,7 +59,7 @@ export function DashboardView() {
   }, [load]);
   useDataChanged(load);
 
-  const periodLabel = period === "custom" ? t("period.selected") : t(PERIOD_LABELS[period]).toLowerCase();
+  const periodLabel = period === "custom" ? t("period.selected") : t(periodLabelKey(period, pcfg)).toLowerCase();
 
   return (
     <div className="min-w-0 space-y-5">
@@ -73,7 +76,7 @@ export function DashboardView() {
                   period === p ? "bg-brand-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700",
                 )}
               >
-                {t(PERIOD_LABELS[p])}
+                {t(periodLabelKey(p, pcfg))}
               </button>
             ))}
           </div>

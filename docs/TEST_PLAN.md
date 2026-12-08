@@ -19,7 +19,7 @@ Perintah: `npm run test:unit`, `bash db/tests/run_local.sh`, `e2e/tahapN.cjs` (C
 | Duplikat email | tahap29, unit `bank-email`/`gmail-message` | |
 | Duplikat offline / `client_ref` | tahap22, e2e tahap38/55 | konkurensi Web+iOS paralel: **belum ada tes** |
 | Isolasi pengguna (RLS) | tahap12/27/29/30/33 | Space granular: belum ada |
-| Periode gajian/bulan pendek/kabisat, jatah harian, rollover | `financial-period.test.ts` (9), `db/tests/tahap35.sql`, `e2e/tahap61.cjs` | hanya Anggaran; dasbor/laporan belum |
+| Periode gajian/bulan pendek/kabisat, jatah harian, rollover | `financial-period.test.ts` (9), `db/tests/tahap35.sql`, `e2e/tahap61.cjs` | + `periods.test.ts`, `e2e/tahap62.cjs` (Dashboard/Transaksi/Laporan); AI/insight belum |
 | OpenAPI sesuai rute | `src/lib/openapi.test.ts` | validasi badan respons terhadap skema: belum |
 | Mode pelacakan, kurs, restore tanpa duplikat | — | **belum ada tes** |
 

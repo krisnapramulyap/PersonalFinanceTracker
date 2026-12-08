@@ -10,7 +10,8 @@ import { AMOUNT_COLOR, TxLeadIcon } from "@/components/tx-row";
 import { Button, Card, EmptyState, Input, Select, Skeleton } from "@/components/ui";
 import { useDataChanged } from "@/lib/events";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
-import { getRange, PERIOD_LABELS, toDateInput, type PeriodKey } from "@/lib/periods";
+import { usePeriodCfg } from "@/lib/period-prefs";
+import { getRange, periodLabelKey, toDateInput, type PeriodKey } from "@/lib/periods";
 import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
@@ -32,6 +33,7 @@ export function TransactionsView() {
   const quickAdd = useQuickAdd();
   const [kind, setKind] = useState<KindFilter>("all");
   const [period, setPeriod] = useState<PeriodKey | "all">("month");
+  const pcfg = usePeriodCfg();
   const [custom, setCustom] = useState({ from: toDateInput(new Date()), to: toDateInput(new Date()) });
   const [accountId, setAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -60,14 +62,14 @@ export function TransactionsView() {
   }, []);
 
   const fetchPage = useCallback((offset: number) => {
-    const range = period !== "all" ? getRange(period, custom) : null;
+    const range = period !== "all" ? getRange(period, custom, new Date(), pcfg) : null;
     return api<{ rows: TxDetail[]; total: number }>("/api/transactions", {
       query: {
         kind, account: accountId, category: categoryId, q: debounced, offset, limit: PAGE,
         from: range?.start.toISOString(), to: range?.end.toISOString(),
       },
     });
-  }, [kind, period, custom, accountId, categoryId, debounced]);
+  }, [kind, period, custom, accountId, categoryId, debounced, pcfg]);
 
   const reload = useCallback(async () => {
     const id = ++reqId.current;
@@ -82,7 +84,7 @@ export function TransactionsView() {
     if (id === reqId.current) setLoading(false);
   }, [fetchPage]);
 
-  useEffect(() => { setLoading(true); reload(); }, [reload]);
+  useEffect(() => { if (!pcfg) return; setLoading(true); reload(); }, [reload, pcfg]);
   useDataChanged(reload);
 
   async function loadMore() {
@@ -118,7 +120,7 @@ export function TransactionsView() {
         </div>
 
         <Chips items={KIND_FILTERS.map((k) => ({ key: k.key, label: t(k.label) }))} value={kind} onChange={(k) => { setKind(k as KindFilter); setCategoryId(""); }} />
-        <Chips items={PERIODS.map((p) => ({ key: p, label: p === "all" ? t("period.all") : t(PERIOD_LABELS[p]) }))} value={period} onChange={(p) => setPeriod(p as PeriodKey | "all")} />
+        <Chips items={PERIODS.map((p) => ({ key: p, label: p === "all" ? t("period.all") : t(periodLabelKey(p, pcfg)) }))} value={period} onChange={(p) => setPeriod(p as PeriodKey | "all")} />
 
         {period === "custom" && (
           <div className="flex flex-wrap items-center gap-2">

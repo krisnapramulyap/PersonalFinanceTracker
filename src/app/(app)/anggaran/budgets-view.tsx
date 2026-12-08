@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { emitDataChanged, useDataChanged } from "@/lib/events";
 import { formatMonthLabel, formatRupiah } from "@/lib/format";
 import { deviceTimeZone } from "@/lib/periods";
+import { resetPeriodCfg } from "@/lib/period-prefs";
 import { cn, friendlyError } from "@/lib/utils";
 
 interface Row { id: string; category_id: string; name: string; icon: string; color: string; amount: number; spent: number; cnt: number; carry?: number; limit?: number }
@@ -50,7 +51,7 @@ export function BudgetsView() {
     if (prefs.period_mode === "payday" && !(prefs.payday_day && prefs.payday_day >= 1 && prefs.payday_day <= 31)) return toast.error(t("bg.paydayDay"));
     setBusy(true);
     try { await api("/api/budgets/period", { method: "PUT", body: prefs }); } catch (e) { setBusy(false); return toast.error(friendlyError(e)); }
-    setBusy(false); setPrefs(null);
+    setBusy(false); setPrefs(null); resetPeriodCfg();
     toast.success(t("bg.periodSaved"));
     emitDataChanged(); load();
   }

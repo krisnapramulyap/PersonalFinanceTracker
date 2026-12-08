@@ -11,7 +11,9 @@ import type { TFn } from "@/i18n/translate";
 import { api } from "@/lib/api";
 import { useDataChanged } from "@/lib/events";
 import { formatCompact, formatDate, formatDayLabel, formatMonthLabel, formatRupiah } from "@/lib/format";
-import { deviceTimeZone, toDateInput } from "@/lib/periods";
+import { deviceTimeZone, financialRange, toDateInput } from "@/lib/periods";
+import { usePeriodCfg } from "@/lib/period-prefs";
+import type { PeriodConfig } from "@/lib/financial-period";
 import type { ExportRow, ReportData } from "@/server/reports";
 import { cn, friendlyError } from "@/lib/utils";
 
@@ -23,8 +25,13 @@ const OPTIONS: { key: Key; label: MsgKey }[] = [
 const INCOME = "#47745D";
 const EXPENSE = "#dc2626";
 
-function rangeFor(key: Key, custom: { from: string; to: string }, t: TFn) {
+function rangeFor(key: Key, custom: { from: string; to: string }, t: TFn, cfg: PeriodConfig | null) {
   const n = new Date();
+  if (cfg?.mode === "payday" && (key === "month" || key === "lastmonth")) {
+    const r = financialRange(cfg, n, key === "lastmonth" ? 1 : 0);
+    const last = new Date(r.end.getFullYear(), r.end.getMonth(), r.end.getDate() - 1);
+    return { ...r, label: t("rp.range", { from: formatDate(toDateInput(r.start)), to: formatDate(toDateInput(last)) }) };
+  }
   const first = (y: number, m: number) => new Date(y, m, 1);
   switch (key) {
     case "lastmonth": return { start: first(n.getFullYear(), n.getMonth() - 1), end: first(n.getFullYear(), n.getMonth()), label: formatMonthLabel(`${first(n.getFullYear(), n.getMonth() - 1).getFullYear()}-${String(first(n.getFullYear(), n.getMonth() - 1).getMonth() + 1).padStart(2, "0")}`) };
@@ -59,12 +66,14 @@ export function ReportsView() {
   const [data, setData] = useState<ReportData | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const range = useMemo(() => rangeFor(key, custom, t), [key, custom, t]);
+  const pcfg = usePeriodCfg();
+  const range = useMemo(() => rangeFor(key, custom, t, pcfg), [key, custom, t, pcfg]);
   const params = useMemo(() => ({ start: range.start.toISOString(), end: range.end.toISOString(), tz: deviceTimeZone() }), [range]);
 
   const load = useCallback(async () => {
+    if (!pcfg) return;
     try { setData(await api<ReportData>("/api/reports", { query: params })); } catch (e) { toast.error(friendlyError(e)); }
-  }, [params]);
+  }, [params, pcfg]);
   useEffect(() => { setData(null); load(); }, [load]);
   useDataChanged(load);
 
@@ -108,7 +117,7 @@ export function ReportsView() {
         <div className="flex gap-2">
           {OPTIONS.map((o) => (
             <button key={o.key} onClick={() => setKey(o.key)} aria-pressed={key === o.key}
-              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium", key === o.key ? "border-brand-700 bg-brand-700 text-white" : "border-slate-200 dark:border-slate-700")}>{t(o.label)}</button>
+              className={cn("shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium", key === o.key ? "border-brand-700 bg-brand-700 text-white" : "border-slate-200 dark:border-slate-700")}>{t(o.key === "month" && pcfg?.mode === "payday" ? "period.payday" : o.label)}</button>
           ))}
         </div>
       </div>
