@@ -96,3 +96,9 @@ butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin 
 - Saldo likuid dan pengeluaran bulan ini, pilihan pengguna (mati bawaan). 105/105 tes lulus.
 - Dicek di Simulator: angka tertulis di App Group sesuai Ringkasan saat dinyalakan.
 - Belum dicek: tampilan widget di layar utama, sakelar di Lainnya lewat sentuhan.
+
+## Tahap F: berkas dan wawasan (8 Desember 2026)
+- Impor mutasi, cadangan JSON, ekspor Excel, Wawasan; jadwal Pocket sudah ada sebelumnya. 109/109 tes lulus.
+- Dicek di Simulator (data uji): layar Wawasan, Impor & cadangan, riwayat impor, lembar impor.
+- Belum dicek: memilih berkas nyata, membuat cadangan/ekspor lewat sentuhan, semuanya terhadap backend asli.
+- Berikutnya: tahap G–J butuh perubahan backend dan migrasi; masing-masing menunggu persetujuan.
