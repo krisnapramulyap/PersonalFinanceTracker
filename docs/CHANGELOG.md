@@ -1,5 +1,6 @@
 # Changelog
 ## Belum dirilis
+- Penghemat kuota IDX: `POST /api/investments/refresh` melewati saham yang disinkronkan <10 menit lalu (`throttled`). Tes: tahap71.
 - Migrasi 0034: log aktivitas ruang bersama (`workspace_activity`, `GET /api/workspace-activity`, panel di Pengaturan → Ruang). Tes: tahap39 (SQL), tahap68 (e2e).
 - Tagihan kartu kredit per siklus (`/api/accounts/{id}/statements`, riwayat di detail rekening kartu), diturunkan dari transaksi tanpa migrasi. Tes: card-cycle.test.ts, tahap67 (e2e).
 - Migrasi 0035 (juga): harga buyback emas per merek dari Emas API ID (`external_symbol` = `GLD…`, sumber `emas`, butuh `EMAS_API_KEY`, hasil disimpan 24 jam). Tes: market-data.test.ts, tahap40 (SQL), tahap72 (e2e dengan server tiruan).

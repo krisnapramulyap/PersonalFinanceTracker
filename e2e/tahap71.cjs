@@ -39,9 +39,14 @@ const fx = http.createServer((req, res) => { state.fx.push(req.url); res.writeHe
   const h = (await get("/api/investments")).holdings.find((x) => x.id === bbca.id);
   ok(Number(h.market_value) === 3112500 && h.price_source === "idx", `nilai = 500 lembar x 6.225 (${h.market_value})`);
 
+  // penghemat kuota: BBCA baru saja disinkronkan, jadi tidak dipanggil lagi; hanya ZZZZ (belum pernah berhasil) yang dicoba
+  const before = state.calls.length;
+  const again = await (await send("POST", "/api/investments/refresh")).json();
+  ok(again.throttled === 1 && state.calls.length === before + 1 && state.calls[before].codes === "ZZZZ", `aset yang baru disinkronkan dilewati tanpa memanggil sumber (${JSON.stringify(again)})`);
+
   state.down = true;
   const bad = await (await send("POST", "/api/investments/refresh")).json();
-  ok(bad.updated === 0 && bad.failed.length === 2, "kuota habis/sumber mati: dilaporkan gagal");
+  ok(bad.updated === 0 && JSON.stringify(bad.failed) === '["ZZZZ"]' && bad.throttled === 1, "kuota habis/sumber mati: yang dicoba dilaporkan gagal, yang dilewati tidak");
   ok(Number((await get("/api/investments")).holdings.find((x) => x.id === bbca.id).market_value) === 3112500, "nilai terakhir bertahan");
 
   await browser.close(); idx.close(); fx.close();

@@ -60,8 +60,9 @@ export function InvestmentsView() {
   async function refresh() {
     setRefreshing(true);
     try {
-      const r = await api<{ updated: number; failed: string[] }>("/api/investments/refresh", { method: "POST" });
+      const r = await api<{ updated: number; throttled?: number; failed: string[] }>("/api/investments/refresh", { method: "POST" });
       if (r.failed.length) toast.error(t("inv.refreshFail", { s: r.failed.join(", ") }));
+      else if (r.updated === 0 && (r.throttled ?? 0) > 0) toast.info(t("inv.refreshRecent"));
       else if (r.updated === 0) toast.info(t("inv.refreshNone"));
       else toast.success(t("inv.refreshed", { n: r.updated }));
       emitDataChanged(); load();

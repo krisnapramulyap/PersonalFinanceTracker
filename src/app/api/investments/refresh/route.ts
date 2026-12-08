@@ -6,9 +6,15 @@ export const runtime = "nodejs";
 
 /** Perbarui harga aset berkode (external_symbol): saham BEI dari IDX Edge, emas bermerek dari Emas API ID, lainnya dari Frankfurter. Aksi pengguna; nilai pasar diturunkan dari unit × harga. */
 export const POST = route(async ({ q }) => {
-  const hs = await q<{ id: string; external_symbol: string; price_divisor: string; units: string | null }>(
-    "select id, external_symbol, price_divisor::text, units::text from investment_holdings where external_symbol is not null and is_active");
-  const symbols = [...new Set(hs.map((h) => h.external_symbol))];
+  // Saham BEI memakai kuota kunci milik pemasang aplikasi: aset yang baru disinkronkan (default 10 menit) dilewati tanpa memanggil sumber.
+  const minGap = Math.max(0, Number(process.env.IDX_MIN_INTERVAL_SECONDS ?? 600) || 0);
+  const hs = await q<{ id: string; external_symbol: string; price_divisor: string; units: string | null; recent: boolean }>(
+    `select id, external_symbol, price_divisor::text, units::text,
+            (price_synced_at is not null and price_synced_at > now() - make_interval(secs => $1::int)) as recent
+       from investment_holdings where external_symbol is not null and is_active`, [minGap]);
+  const throttled = (h: { external_symbol: string; recent: boolean }) => !!idxCode(h.external_symbol) && h.recent;
+  const live = hs.filter((h) => !throttled(h));
+  const symbols = [...new Set(live.map((h) => h.external_symbol))];
   const isGold = (s: string) => s in GOLD_BRANDS;
   const [rates, stocks, gold] = await Promise.all([
     Promise.all(symbols.filter((s) => !idxCode(s) && !isGold(s)).map(async (s) => [s, await fetchIdrRate(s)] as const)).then((r) => new Map(r)),
@@ -16,7 +22,7 @@ export const POST = route(async ({ q }) => {
     symbols.some(isGold) ? fetchGoldPrices() : new Map<string, { price: number; date: string }>(),
   ]);
   let updated = 0; const skipped: string[] = []; const failed: string[] = [];
-  for (const h of hs) {
+  for (const h of live) {
     const code = idxCode(h.external_symbol);
     const rate = rates.get(h.external_symbol);
     const brand = isGold(h.external_symbol);
@@ -31,5 +37,5 @@ export const POST = route(async ({ q }) => {
     await q("update investment_holdings set price_synced_at = now() where id = $1::uuid", [h.id]);
     updated++;
   }
-  return { updated, skipped: skipped.length, failed: [...new Set(failed)], source: "frankfurter" };
+  return { updated, skipped: skipped.length, throttled: hs.length - live.length, failed: [...new Set(failed)], source: "frankfurter" };
 });
