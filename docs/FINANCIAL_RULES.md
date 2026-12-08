@@ -40,3 +40,8 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - **Saham BEI**: `external_symbol` = `IDX` + kode 4 huruf (mis. `IDXBBCA`), unit dalam lembar, `source = 'idx'`. Sumber: IDX Edge (`stock.arjum.com`, layanan pihak ketiga, bukan data resmi bursa), butuh `IDX_API_KEY` di server; kuota 1 per kode saham. Tanpa kunci atau saat gagal, nilai tetap manual.
 - **Emas per merek**: `external_symbol` = `GLDANTAM`, `GLDGALERI`, `GLDUBS`, `GLDEMASKU`, `GLDWARIS`, `GLDKHALIM`, `GLDLOTUS`, atau `GLDSEMAR`; unit dalam gram, `source = 'emas'`, dinilai dengan harga **buyback** pecahan 1 gram (pecahan lain bisa berbeda). Sumber: Emas API ID (layanan pihak ketiga yang mengambil data situs merek), butuh `EMAS_API_KEY` di server; hasil disimpan 24 jam. `XAU` tetap tersedia sebagai harga emas dunia.
 - Reksa dana/obligasi belum punya sumber: tetap manual atau impor CSV.
+
+## Log aktivitas ruang
+- `workspace_activity` mencatat siapa (`app_actor()`) menambah/mengubah/menghapus transaksi dan rekening, hanya pada ruang yang punya anggota aktif selain pemilik (ruang bersama; akun gabungan lama juga dihitung). Ruang pribadi tidak mencatat apa pun. Hanya ringkasan kecil disimpan (jenis, nominal, deskripsi/nama); perubahan yang tidak relevan (mis. catatan, urutan) tidak dicatat.
+- Diisi trigger `security definer`; `app_user` hanya bisa membaca (RLS per pemilik data). Tidak memengaruhi saldo, laporan, atau logika keuangan, dan tidak ikut cadangan (data audit, bukan data keuangan).
+- Belum ada: peran admin/editor/viewer, undangan berkedaluwarsa, log untuk entitas lain (anggaran, tagihan, dst.).
