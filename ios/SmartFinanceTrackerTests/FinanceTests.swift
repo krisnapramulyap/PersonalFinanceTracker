@@ -5,7 +5,7 @@ import XCTest
 final class FinanceTests: XCTestCase {
     private func session(_ handler: @escaping (StubRequest) -> (Int, String)) -> Session {
         Session(store: MemoryStore(Credentials(accessToken: "t", refreshToken: "r")),
-                urlSession: StubProtocol.session(handler), server: URL(string: "https://uji.test")!)
+                urlSession: StubProtocol.session(handler), server: URL(string: "https://uji.test")!, ai: .forTests())
     }
 
     private func account(_ balance: Decimal) -> Account {

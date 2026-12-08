@@ -66,5 +66,8 @@ export async function storedAiConfig(userId: string): Promise<AiConfig | null> {
 
 /** Urutan: header per-request (mode sesi) > kunci tersimpan di brankas > null (lalu GEMINI_API_KEY server bila ada). */
 export async function aiConfigFor(req: Request, userId: string): Promise<AiConfig | null> {
-  return userAiConfig(req) ?? (await storedAiConfig(userId));
+  const own = userAiConfig(req) ?? (await storedAiConfig(userId));
+  // "x-ai-byok: required" (dikirim iOS): tanpa kunci pengguna, panggilan harus gagal, bukan memakai GEMINI_API_KEY server.
+  if (!own && req.headers.get("x-ai-byok") === "required") return { key: "", model: "gemini-2.5-flash" };
+  return own;
 }

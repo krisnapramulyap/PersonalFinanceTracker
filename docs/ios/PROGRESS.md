@@ -1,7 +1,7 @@
 # Progres
 
-**Phase saat ini:** 4 selesai (8 Desember 2026); Phase 2–4 diuji hanya dengan server tiruan.
-**Phase berikutnya:** 5.
+**Phase saat ini:** 5 selesai (8 Desember 2026); Phase 2–5 diuji hanya dengan server tiruan.
+**Phase berikutnya:** 6.
 
 ## Selesai
 - Phase 0: audit & rencana.
@@ -10,12 +10,13 @@
   kategori, rincian kekayaan bersih. Alamat server dikunci ke Vercel dan tidak ditampilkan.
 - Phase 3: Pocket dan kartu kredit (lihat batasan di roadmap).
 - Phase 4: anggaran, tabungan, utang/piutang, tagihan, langganan, laporan, pengingat (batasan di roadmap).
+- Phase 5: input teks/suara/struk dengan layar periksa, pengaturan Gemini (kunci milik pengguna), asisten keuangan.
 
 ## Belum
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 44/44 lulus.
+- `xcodebuild test` (Simulator iPhone 17): 54/54 lulus.
 - Dicek di Simulator dengan **server tiruan lokal**: masuk, ringkasan, detail & form ubah transaksi, rekening dan
   form penyesuaian saldo, dialog hapus kategori, form transfer, keluar.
 - Belum ditekan di Simulator: menyimpan perubahan, refund, unggah/pratinjau/hapus lampiran, tambah rekening, filter.
@@ -24,7 +25,12 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 - Phase 4 dicek tampilannya: menu Rencana, anggaran, daftar tabungan, daftar & form utang, detail & form bayar tagihan,
   laporan (bagian atas), pengingat.
 - Belum dibuka/ditekan di Simulator: semua tombol simpan Phase 4, detail tabungan dan utang, layar langganan, ekspor CSV.
-- **Belum diuji terhadap backend asli**: semua fitur Phase 2–4, refresh token, daftar/cabut sesi.
+- Phase 5 dicoba di Simulator: menu "+", kalimat menjadi 2 draf dan satu disimpan, pindai struk dari gambar buatan
+  (dibaca di perangkat), uji & simpan kunci palsu, pertanyaan ke asisten, penolakan izin suara.
+- Belum diuji: suara sungguhan, kamera pemindai, mode kunci tersinkron, baca kalimat/struk lewat AI di layar,
+  **panggilan Gemini asli**, menyimpan draf struk.
+- `node --experimental-strip-types --test src/server/ai-vault.test.ts src/lib/nlp/ios-bundle.test.ts`: 6/6 lulus.
+- **Belum diuji terhadap backend asli**: semua fitur Phase 2–5, refresh token, daftar/cabut sesi.
 - Tes web/database tidak dijalankan di Mac ini.
 
 ## Masalah diketahui
@@ -35,11 +41,15 @@ T3–T9 di [PROJECT_AUDIT](PROJECT_AUDIT.md) (T1 dan T2 sudah ditangani).
 - Keluar akun saat offline hanya menghapus token di perangkat; sesi di server tetap ada sampai kedaluwarsa atau dicabut.
 - Bila jaringan putus tepat saat token dirotasi, server dapat menganggap pemakaian ulang dan meminta masuk lagi.
 
+- Penjaga `x-ai-byok` ada di server (`src/server/ai-vault.ts`) dan baru berlaku setelah di-merge & deploy. Sebelum itu,
+  pada mode tersinkron, kunci tersimpan yang gagal didekripsi membuat server memakai kunci server. Mode perangkat aman.
+
 ## Penghalang
 Disk hampir penuh; NFC butuh iPhone fisik & (kemungkinan) akun developer berbayar.
 
 ## Kredensial
-Belum ada yang dibutuhkan sampai Phase 4 kecuali Anda ingin login Google native.
+Fitur AI butuh kunci Gemini milik Anda, dimasukkan di aplikasi (Lainnya → AI), bukan di chat atau repo. Mode tersinkron
+butuh `AI_KEY_VAULT_SECRET` di server. Selain itu belum ada, kecuali Anda ingin login Google native.
 
 ## Keputusan (disetujui)
 - K1: penyisihan kartu kredit dipertahankan.

@@ -78,7 +78,8 @@ struct APIClient {
         return url
     }
 
-    func request(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable)? = nil) throws -> URLRequest {
+    func request(_ method: String, _ path: String, query: [String: String] = [:], body: (any Encodable)? = nil,
+                 headers: [String: String] = [:]) throws -> URLRequest {
         var components = URLComponents(url: baseURL.appending(path: "api/v1/" + path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty {
             components.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
@@ -87,6 +88,7 @@ struct APIClient {
         }
         var request = URLRequest(url: components.url!)
         request.httpMethod = method
+        for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -105,8 +107,9 @@ struct APIClient {
     }
 
     /// Isi mentah, untuk mengunggah dan mengunduh lampiran.
-    func raw(_ method: String, _ path: String, query: [String: String] = [:], upload: (data: Data, type: String)? = nil) async throws -> Data {
-        var request = try request(method, path, query: query)
+    func raw(_ method: String, _ path: String, query: [String: String] = [:], upload: (data: Data, type: String)? = nil,
+             headers: [String: String] = [:]) async throws -> Data {
+        var request = try request(method, path, query: query, headers: headers)
         if let upload {
             request.setValue(upload.type, forHTTPHeaderField: "Content-Type")
             request.httpBody = upload.data

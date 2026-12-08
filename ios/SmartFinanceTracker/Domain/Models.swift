@@ -95,6 +95,7 @@ struct Category: Decodable, Identifiable, Hashable {
     let kind: String
     var icon: String? = nil
     var color: String? = nil
+    var defaultKey: String? = nil
 }
 
 struct ReferenceData: Decodable {
@@ -237,6 +238,11 @@ struct EntryRequest: Encodable {
     var reserve: [ReserveLine]? = nil
     var destPocketId: String? = nil
     var useReservationIds: [String]? = nil
+    var personName: String? = nil
+    var source: String? = nil
+    var merchant: String? = nil
+    var items: [ReceiptItem]? = nil
+    var paymentMethod: String? = nil
 }
 
 struct BudgetRequest: Encodable {

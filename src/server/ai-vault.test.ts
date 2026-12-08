@@ -43,3 +43,10 @@ test("round trip, isolasi antar pengguna, dan deteksi manipulasi", () => {
   const raw = Buffer.from(b, "base64"); raw[raw.length - 1] ^= 1;
   assert.throws(() => dec(raw.toString("base64"), "user-a", S));
 });
+
+test("x-ai-byok: required tidak pernah jatuh ke GEMINI_API_KEY server", () => {
+  // konfigurasi berkunci kosong (bukan null) menghentikan cadangan `cfg ?? env` di klien Gemini
+  assert.match(src, /!own && req\.headers\.get\("x-ai-byok"\) === "required"\) return \{ key: "",/);
+  const gemini = fs.readFileSync(new URL("../lib/ai/gemini.ts", import.meta.url), "utf8");
+  assert.match(gemini, /cfg \?\? \(process\.env\.GEMINI_API_KEY/);
+});

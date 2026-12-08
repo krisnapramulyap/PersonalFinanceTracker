@@ -24,22 +24,38 @@ extension View {
 }
 
 private struct QuickAdd: ViewModifier {
-    @State private var isAdding = false
+    private enum Method: String, Identifiable {
+        case manual, sentence, receipt
+        var id: String { rawValue }
+    }
+
+    @State private var method: Method?
 
     func body(content: Content) -> some View {
         content
             .contentMargins(.bottom, 80, for: .scrollContent)
             .overlay(alignment: .bottomTrailing) {
-                Button { isAdding = true } label: {
+                Menu {
+                    Button { method = .manual } label: { Label("Isi manual", systemImage: "square.and.pencil") }
+                    Button { method = .sentence } label: { Label("Ketik atau bicara", systemImage: "mic") }
+                    Button { method = .receipt } label: { Label("Pindai struk", systemImage: "doc.viewfinder") }
+                } label: {
                     Image(systemName: "plus")
                         .font(.title2.weight(.semibold))
                         .foregroundStyle(Theme.background)
                         .frame(width: 56, height: 56)
                         .background(Theme.accent, in: Circle())
                 }
+                .menuOrder(.fixed)
                 .accessibilityLabel("Tambah transaksi")
                 .padding(20)
             }
-            .sheet(isPresented: $isAdding) { EntryFormView() }
+            .sheet(item: $method) { method in
+                switch method {
+                case .manual: EntryFormView()
+                case .sentence: SmartInputView()
+                case .receipt: ReceiptScanView()
+                }
+            }
     }
 }

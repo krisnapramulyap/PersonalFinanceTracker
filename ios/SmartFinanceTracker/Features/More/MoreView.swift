@@ -12,6 +12,10 @@ struct MoreView: View {
                 Section {
                     NavigationLink("Kategori") { CategoriesView() }
                 }
+                Section("AI") {
+                    NavigationLink("Asisten keuangan") { AssistantView() }
+                    NavigationLink("AI (Gemini)") { AISettingsView() }
+                }
                 Section("Keamanan") {
                     Toggle("Kunci dengan Face ID / kode sandi", isOn: Binding(
                         get: { lock.isEnabled },

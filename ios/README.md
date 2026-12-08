@@ -12,7 +12,12 @@ kekayaan bersih dan rinciannya), rekening (tambah, ubah, nonaktif, hapus, sesuai
 cari, ubah, hapus, refund, lampiran foto), tambah pemasukan/pengeluaran/transfer dengan biaya admin (idempoten),
 kategori, Pocket (alokasi, pindah, jadwal, 3 metode saat belanja, riwayat), kartu kredit (limit & tanggal, penyisihan,
 pembayaran), anggaran per bulan (salin bulan lalu), target tabungan, utang/piutang, tagihan, langganan,
-laporan dengan ekspor CSV, daftar pengingat, pindah ruang keuangan, mode gelap.
+laporan dengan ekspor CSV, daftar pengingat, pindah ruang keuangan, mode gelap,
+input teks/suara/pindai struk (selalu diperiksa sebelum disimpan), Gemini dengan kunci sendiri, asisten keuangan.
+
+## Parser bersama
+`SmartFinanceTracker/Resources/SmartInput.js` dibuat dari parser web. Setelah mengubah `src/lib/nlp/` atau
+`src/lib/category-keys.ts`, jalankan `node scripts/build-ios-parser.mjs` (tes unit gagal bila terlupa).
 
 ## Belum ada
 Lihat `docs/ios/DEVELOPMENT_ROADMAP.md`.

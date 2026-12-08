@@ -193,7 +193,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Smart Finance";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Kamera dipakai untuk memindai struk.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID dipakai untuk membuka kunci aplikasi.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mikrofon dipakai untuk mencatat transaksi dengan suara.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Ucapan diubah menjadi teks agar bisa dicatat sebagai transaksi.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.krisnapramulya.SmartFinanceTracker;
@@ -211,7 +214,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Smart Finance";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Kamera dipakai untuk memindai struk.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID dipakai untuk membuka kunci aplikasi.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mikrofon dipakai untuk mencatat transaksi dengan suara.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Ucapan diubah menjadi teks agar bisa dicatat sebagai transaksi.";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.krisnapramulya.SmartFinanceTracker;

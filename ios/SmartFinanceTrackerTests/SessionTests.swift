@@ -8,7 +8,7 @@ final class SessionTests: XCTestCase {
     private let expired = (401, #"{"error":"Silakan masuk terlebih dahulu."}"#)
 
     private func make(_ store: MemoryStore, _ handler: @escaping (StubRequest) -> (Int, String)) -> Session {
-        Session(store: store, urlSession: StubProtocol.session(handler), server: URL(string: "https://uji.test")!)
+        Session(store: store, urlSession: StubProtocol.session(handler), server: URL(string: "https://uji.test")!, ai: .forTests())
     }
 
     /// Token "lama" selalu ditolak, token "baru" diterima.

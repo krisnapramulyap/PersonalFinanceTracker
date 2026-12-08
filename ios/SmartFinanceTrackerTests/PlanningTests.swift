@@ -5,7 +5,7 @@ import XCTest
 final class PlanningTests: XCTestCase {
     private func session() -> Session {
         Session(store: MemoryStore(Credentials(accessToken: "t", refreshToken: "r")),
-                urlSession: StubProtocol.session { _ in (200, "{}") }, server: URL(string: "https://uji.test")!)
+                urlSession: StubProtocol.session { _ in (200, "{}") }, server: URL(string: "https://uji.test")!, ai: .forTests())
     }
 
     private func input(_ kind: RecurringKind, date: String?) -> RecurringInput {

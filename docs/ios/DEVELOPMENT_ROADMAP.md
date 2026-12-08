@@ -48,8 +48,14 @@ jenis, catatan, dan hari pengingat tagihan tidak bisa diubah; pengingat hanya da
 (notifikasi perangkat di Phase 9); ekspor hanya CSV; wawasan (insights) dari server belum ditampilkan.
 
 ## Phase 5 — Input pintar & BYOK
-- [ ] Suara (Speech), struk (Vision/VisionKit), teks, selalu dikonfirmasi
-- [ ] Kunci Gemini: mode perangkat & tersinkron
+- [x] Suara (Speech), struk (Vision/VisionKit), teks, selalu dikonfirmasi (suara & kamera belum diuji)
+- [x] Kunci Gemini: mode perangkat & tersinkron (belum diuji dengan Gemini asli)
+- [x] Asisten keuangan dan pilihan privasi (AI mati/hidup, kirim foto)
+
+Belum dibuat: foto struk tidak dilampirkan ke transaksi; draf tidak menawarkan alokasi Pocket/penyisihan kartu (sama
+seperti web); pencatat pemakaian AI, penyeragaman nama merchant, deteksi anomali, dan perkiraan belum ada; model hanya
+bisa dipilih pada mode perangkat. Kunci di perangkat dihapus saat keluar atau sesi berakhir. Bila perangkat tidak
+mendukung pengenalan suara Indonesia secara lokal, suara diproses di server Apple.
 
 ## Phase 6 — NFC
 - [ ] Uji coba baca kartu di iPhone fisik → lanjut atau tetap manual

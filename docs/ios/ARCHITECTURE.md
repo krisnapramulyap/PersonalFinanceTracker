@@ -51,5 +51,7 @@ dan pratinjau (mis. sisa alokasi Pocket); server tetap penentu.
 - Mode **tersinkron**: `PUT /ai/key`; disimpan terenkripsi AES-256-GCM (`user_ai_keys`), butuh `AI_KEY_VAULT_SECRET`;
   kunci tidak pernah dikembalikan ke klien.
 - Kunci tidak masuk log, UserDefaults, cache, atau cadangan.
-- Tanpa kunci pengguna, iOS **tidak boleh diam-diam memakai kunci server** (butuh keputusan K2 di server).
+- Tanpa kunci pengguna, iOS **tidak memakai kunci server** (K2): aplikasi tidak mengirim permintaan AI tanpa kunci
+  sendiri dan selalu mengirim `x-ai-byok: required`, sehingga server gagal tertutup (berlaku setelah di-deploy).
+- Teks dan struk dibaca parser web yang sama, dijalankan di perangkat lewat JavaScriptCore; AI hanya cadangan.
 - Semua hasil suara/foto/AI dikonfirmasi sebelum disimpan. OCR dan suara di perangkat (Vision, Speech) lebih dulu.

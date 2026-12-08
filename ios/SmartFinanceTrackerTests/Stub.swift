@@ -70,3 +70,17 @@ func testDefaults() -> UserDefaults {
     let name = "tests-\(UUID().uuidString)"
     return UserDefaults(suiteName: name)!
 }
+
+final class MemorySecrets: SecretStore {
+    var secret: String?
+    func load() -> String? { secret }
+    func save(_ secret: String) -> Bool { self.secret = secret; return true }
+    func clear() { secret = nil }
+}
+
+extension AISettings {
+    /// Tidak menyentuh Keychain atau pengaturan aplikasi di Simulator.
+    static func forTests() -> AISettings {
+        AISettings(secrets: MemorySecrets(), defaults: UserDefaults(suiteName: "uji.ai.\(UUID().uuidString)")!)
+    }
+}

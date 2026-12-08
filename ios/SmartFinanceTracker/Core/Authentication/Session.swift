@@ -16,6 +16,8 @@ final class Session {
     }
 
     @ObservationIgnored private let store: CredentialStore
+    /// Pengaturan dan kunci Gemini milik pengguna yang sedang masuk.
+    @ObservationIgnored let ai: AISettings
     @ObservationIgnored private let urlSession: URLSession
     @ObservationIgnored private let server: URL
     /// Hanya satu pembaruan token yang boleh berjalan: memakai refresh token lama mencabut sesi.
@@ -30,7 +32,9 @@ final class Session {
 
     init(store: CredentialStore = KeychainStore(),
          urlSession: URLSession = APIClient.defaultSession,
-         server: URL = Session.defaultServer) {
+         server: URL = Session.defaultServer,
+         ai: AISettings? = nil) {
+        self.ai = ai ?? AISettings()
         self.store = store
         self.urlSession = urlSession
         self.server = server
@@ -58,8 +62,9 @@ final class Session {
         try await authorized { try await $0.send(method, path, query: query, body: body) }
     }
 
-    func raw(_ method: String, _ path: String, query: [String: String] = [:], upload: (data: Data, type: String)? = nil) async throws -> Data {
-        try await authorized { try await $0.raw(method, path, query: query, upload: upload) }
+    func raw(_ method: String, _ path: String, query: [String: String] = [:], upload: (data: Data, type: String)? = nil,
+             headers: [String: String] = [:]) async throws -> Data {
+        try await authorized { try await $0.raw(method, path, query: query, upload: upload, headers: headers) }
     }
 
     /// Token akses yang kedaluwarsa diperbarui lalu request diulang sekali
@@ -137,6 +142,8 @@ final class Session {
 
     private func clear() {
         store.clear()
+        // Kunci Gemini milik akun ini tidak boleh terpakai oleh akun berikutnya.
+        ai.reset()
         credentials = nil
     }
 }

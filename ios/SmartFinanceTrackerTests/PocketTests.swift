@@ -7,7 +7,7 @@ final class PocketTests: XCTestCase {
 
     private func session() -> Session {
         Session(store: MemoryStore(Credentials(accessToken: "t", refreshToken: "r")),
-                urlSession: StubProtocol.session { _ in (200, "{}") }, server: URL(string: "https://uji.test")!)
+                urlSession: StubProtocol.session { _ in (200, "{}") }, server: URL(string: "https://uji.test")!, ai: .forTests())
     }
 
     func testDirectNeedsPocketWithEnoughBalance() {
