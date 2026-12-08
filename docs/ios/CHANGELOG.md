@@ -3,6 +3,14 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — tambah investasi per jenis
+- "Investasi apa?": emas, reksa dana, saham, deposito, SBN, kripto, lainnya; papan angka berkalkulator dan "Dimiliki sejak".
+- Emas (harga dunia per gram, bukan buyback merek) dan 12 koin kripto memakai harga otomatis Frankfurter.
+  Saham, reksa dana, dan SBN dinilai manual; sambungan Bibit tidak ada.
+- Deposito dan SBN: tenor, bunga, dan jatuh tempo disimpan di catatan aset. Belum ada pengingat atau kupon otomatis
+  (perlu perubahan database).
+- Rekening "Investasi" dibuat otomatis bila belum ada. Uang hanya berpindah bila sumber dana dipilih (transfer, bukan pengeluaran).
+
 ### 8 Desember 2026 — layar masuk, daftar, dan Ringkasan baru
 - Layar masuk dan daftar baru, sama dengan web; daftar akun kini bisa dari aplikasi (aturan sama dengan web).
 - "Masuk dengan Google" langsung ke Google, tampil bila server memberi client ID iOS; sebelum itu pilihan masuk lewat web tetap ada.
