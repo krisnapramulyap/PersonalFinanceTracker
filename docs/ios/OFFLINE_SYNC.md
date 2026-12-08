@@ -17,8 +17,17 @@ Hanya **transaksi baru** (`POST /entries`) yang diantre, setelah dikonfirmasi pe
 
 Berkas JSON di `Application Support/offline`, `completeFileProtection`, tidak ikut cadangan.
 
+### Ubah/hapus pemasukan & pengeluaran
+Antrean terpisah per akun (`changes-<user>.json`), satu perubahan per transaksi, menyimpan isian sebelum (`base`) dan sesudah.
+Karena `PATCH` mengganti seluruh isian dan `GET /transactions/{id}` hanya memuat jumlah/tanggal/keterangan, sebelum
+mengirim aplikasi menyegarkan salinan sinkronisasi lalu membandingkan **semua** isian dengan `base`:
+- sama → dikirim dengan `if_version` terbaru; 409 diperiksa lagi pada pengiriman berikutnya;
+- sudah sama dengan isian baru, atau sudah terhapus saat akan dihapus → dianggap selesai;
+- berbeda → ditahan sebagai bentrok. Pengguna memilih "Pakai perubahan saya"/"Tetap hapus" atau membatalkan;
+- diubah offline tetapi sudah dihapus di server → hanya bisa dibatalkan.
+
 ### Yang tidak diantre
-Ubah/hapus (butuh `if_version` terbaru), Pocket, penyisihan, target, tagihan, langganan (server belum punya kunci
+Transfer, utang/piutang, refund, Pocket, penyisihan, target, tagihan, langganan (server belum punya kunci
 idempotensi untuk ini — R13 di [API_REQUIREMENTS](API_REQUIREMENTS.md)).
 
 ## Sinkronisasi inkremental
@@ -34,5 +43,5 @@ Lainnya → Sinkronkan sekarang.
 ## Belum
 - Lapisan repository/ViewModel terpisah (layar masih memanggil `Session`).
 - Antrean tetap berkas JSON, belum dipindah ke SwiftData.
-- Ubah/hapus tidak diantre; konflik versi (409) ditampilkan saat menyimpan.
+- Daftar riwayat tetap menampilkan isian lama sampai perubahan yang diantre terkirim.
 - `POST /sync/operations` tidak ada di server. Tanpa kerja latar belakang.
