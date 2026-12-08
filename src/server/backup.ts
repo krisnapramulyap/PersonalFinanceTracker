@@ -80,7 +80,7 @@ export async function createBackup(q: Q): Promise<Backup> {
     const order = t === "transactions" ? "occurred_at, created_at" : "created_at, id";
     tables[t] = await q(`select ${TABLES[t].join(", ")} from ${t} order by ${order}`);
   }
-  const [profile] = await q("select full_name, currency, date_format, timezone, theme, notification_prefs, period_mode, payday_day, budget_rollover from profiles limit 1");
+  const [profile] = await q("select full_name, currency, date_format, timezone, theme, notification_prefs, period_mode, payday_day, budget_rollover, tracking_mode, enabled_modules, dashboard_widgets from profiles limit 1");
   return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exported_at: new Date().toISOString(), profile: profile ?? {}, tables };
 }
 
@@ -172,9 +172,13 @@ export async function restoreBackup(q: Q, b: Backup): Promise<Record<TableName, 
             theme = case when $5::text in ('light','dark','system') then $5 else theme end,
             period_mode = case when $6::text = 'month' or ($6::text = 'payday' and $7::int between 1 and 31) then $6 else period_mode end,
             payday_day = case when $6::text = 'month' then null when $6::text = 'payday' and $7::int between 1 and 31 then $7::int else payday_day end,
-            budget_rollover = coalesce($8::boolean, budget_rollover)`,
+            budget_rollover = coalesce($8::boolean, budget_rollover),
+            tracking_mode = case when $9::text in ('simple','standard','advanced') then $9 else tracking_mode end,
+            enabled_modules = case when jsonb_typeof($10::jsonb) = 'object' then $10::jsonb else enabled_modules end,
+            dashboard_widgets = case when jsonb_typeof($11::jsonb) = 'array' then $11::jsonb else dashboard_widgets end`,
     [str(p.full_name, 100), str(p.currency, 3), str(p.date_format, 20), str(p.timezone, 64), str(p.theme, 10),
-     str(p.period_mode, 10), typeof p.payday_day === "number" ? p.payday_day : null, typeof p.budget_rollover === "boolean" ? p.budget_rollover : null]);
+     str(p.period_mode, 10), typeof p.payday_day === "number" ? p.payday_day : null, typeof p.budget_rollover === "boolean" ? p.budget_rollover : null,
+     str(p.tracking_mode, 10), p.enabled_modules && typeof p.enabled_modules === "object" && !Array.isArray(p.enabled_modules) ? JSON.stringify(p.enabled_modules) : null, Array.isArray(p.dashboard_widgets) ? JSON.stringify(p.dashboard_widgets) : null]);
 
   return summarize(b);
 }

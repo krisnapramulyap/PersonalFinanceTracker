@@ -17,7 +17,7 @@ Status: Planned · In progress · Implemented · Tested · Blocked · Unsupporte
 | Kotak masuk email + Gmail | Tested (mock) | produksi: menunggu pengguna |
 | Offline/sinkron inkremental | In progress | modul non-transaksi belum |
 | Space granular + undangan | In progress | perlu migrasi (persetujuan) |
-| Mode pelacakan, dasbor widget | Planned | |
+| Mode pelacakan (Simple/Standard/Advanced), modul manual, dasbor widget (urut/sembunyi) | Tested (unit, SQL tahap36, e2e tahap64) | `GET/PATCH /api/preferences/tracking`; hanya keterlihatan menu/widget; filter per ruang/akun/Space: Planned |
 | Aturan transaksi | Planned | |
 | Multi-mata uang (kurs) | Planned | |
 | Split bill, WhatsApp/Telegram | Planned | butuh akun/kunci platform |

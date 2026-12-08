@@ -4,7 +4,7 @@ const axeSrc = require("fs").readFileSync(require.resolve("axe-core/axe.min.js")
 const BASE = "http://localhost:3000";
 const H = { origin: BASE };
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
-const PAGES = ["dashboard", "transaksi", "rekening", "investasi", "anggaran", "laporan", "pengaturan", "pengaturan/ai", "pengaturan/perangkat", "asisten", "utang-piutang", "tabungan", "tagihan", "kotak-masuk", "pengaturan/kategori", "langganan", "impor", "notifikasi", "panduan"];
+const PAGES = ["dashboard", "transaksi", "rekening", "investasi", "anggaran", "laporan", "pengaturan", "pengaturan/ai", "pengaturan/perangkat", "pengaturan/pelacakan", "asisten", "utang-piutang", "tabungan", "tagihan", "kotak-masuk", "pengaturan/kategori", "langganan", "impor", "notifikasi", "panduan"];
 
 (async () => {
   const browser = await chromium.launch();

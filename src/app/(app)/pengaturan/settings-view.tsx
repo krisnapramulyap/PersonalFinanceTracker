@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, DatabaseBackup, Sparkles, Lock, LogOut, Users, Moon, Smartphone, Sun, SunMoon, Tags } from "lucide-react";
+import { ChevronRight, DatabaseBackup, LayoutDashboard, Sparkles, Lock, LogOut, Users, Moon, Smartphone, Sun, SunMoon, Tags } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { InstallButton } from "@/components/pwa";
@@ -80,6 +80,7 @@ export function SettingsView({ lockId }: { lockId: string }) {
       </section>
 
       <SettingsGroup title={t("settings.g.data")}>
+        <SettingsLink href="/pengaturan/pelacakan" icon={LayoutDashboard} title={t("settings.tracking")} desc={t("settings.tracking.desc")} testId="settings-tracking-link" />
         <SettingsLink href="/pengaturan/kategori" icon={Tags} title={t("settings.categories")} desc={t("settings.categories.desc")} />
         <SettingsLink href="/pengaturan/cadangan" icon={DatabaseBackup} title={t("settings.backup")} desc={t("settings.backup.desc")} />
         <SettingsLink href="/pengaturan/ruang" icon={Users} title={t("ws.manage")} desc={t("ws.settings.desc")} />
