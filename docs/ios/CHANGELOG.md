@@ -6,7 +6,8 @@ Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 ### 8 Desember 2026 — tambah investasi per jenis
 - "Investasi apa?": emas, reksa dana, saham, deposito, SBN, kripto, lainnya; papan angka berkalkulator dan "Dimiliki sejak".
 - Emas (harga dunia per gram, bukan buyback merek) dan 12 koin kripto memakai harga otomatis Frankfurter.
-  Saham, reksa dana, dan SBN dinilai manual; sambungan Bibit tidak ada.
+  Saham BEI otomatis lewat server (IDX Edge; perlu PR server dan `IDX_API_KEY`). Reksa dana dan SBN dinilai manual;
+  sambungan Bibit tidak ada.
 - Deposito dan SBN: tenor, bunga, dan jatuh tempo disimpan di catatan aset. Belum ada pengingat atau kupon otomatis
   (perlu perubahan database).
 - Rekening "Investasi" dibuat otomatis bila belum ada. Uang hanya berpindah bila sumber dana dipilih (transfer, bukan pengeluaran).

@@ -118,7 +118,7 @@ struct PriceList: Decodable {
 
 /// Asal dan umur nilai pasar: diambil otomatis (aset berkode) atau diisi pengguna.
 enum ValueFreshness: Equatable {
-    /// Harga terakhir diambil server dari Frankfurter.
+    /// Harga terakhir diambil server (Frankfurter, atau IDX Edge untuk saham BEI).
     case automatic(asOf: String, isStale: Bool)
     /// Nilai pasar atau harga yang diisi pengguna.
     case manual(asOf: String, isStale: Bool)
@@ -137,7 +137,7 @@ enum ValueFreshness: Equatable {
             let days = Format.calendar.dateComponents([.day], from: Format.calendar.startOfDay(for: date),
                                                       to: Format.calendar.startOfDay(for: now)).day ?? 0
             let isStale = days > Self.staleAfterDays
-            self = holding.priceSource == "frankfurter" ? .automatic(asOf: asOf, isStale: isStale) : .manual(asOf: asOf, isStale: isStale)
+            self = ["frankfurter", "idx"].contains(holding.priceSource) ? .automatic(asOf: asOf, isStale: isStale) : .manual(asOf: asOf, isStale: isStale)
         } else {
             self = .unavailable
         }

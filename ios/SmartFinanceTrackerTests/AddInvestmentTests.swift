@@ -67,4 +67,15 @@ final class AddInvestmentTests: XCTestCase {
         XCTAssertEqual(ValueFreshness(holding: holding, hasPrices: true, now: try XCTUnwrap(Format.date(isoDay: "2026-12-08"))),
                        .automatic(asOf: "2026-12-08", isStale: false))
     }
+
+    func testIndonesianStockSymbolIsPrefixed() throws {
+        XCTAssertEqual(IdxStock.priceSymbol(" bbca "), "IDXBBCA")
+        XCTAssertEqual(IdxStock.priceSymbol("LINK"), "IDXLINK")
+        XCTAssertNil(IdxStock.priceSymbol("AAP"))
+        XCTAssertNil(IdxStock.priceSymbol("BRK.B"))
+        let json = #"{"id":"h1","account_id":"a4","name":"BBCA","asset_type":"stock","units":500,"cost_basis":1,"market_value":2,"gain":1,"valued_at":"2026-12-08","is_active":true,"external_symbol":"IDXBBCA","price_source":"idx"}"#
+        let holding = try JSONCoding.decoder.decode(Holding.self, from: Data(json.utf8))
+        XCTAssertEqual(ValueFreshness(holding: holding, hasPrices: true, now: try XCTUnwrap(Format.date(isoDay: "2026-12-08"))),
+                       .automatic(asOf: "2026-12-08", isStale: false))
+    }
 }

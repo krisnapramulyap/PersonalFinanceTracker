@@ -85,6 +85,7 @@ struct InvestmentEntryView: View {
     @State private var name = ""
     @State private var quantityText = ""
     @State private var inLots = true
+    @State private var isIdx = true
     @State private var amount: Decimal?
     @State private var currentValue: Decimal?
     @State private var since = Date.now
@@ -111,7 +112,7 @@ struct InvestmentEntryView: View {
 
     private var units: Decimal? {
         guard hasUnits, let quantity, quantity > 0 else { return nil }
-        return kind == .stock && inLots ? quantity * InvestmentMath.lotSize : quantity
+        return kind == .stock && isIdx && inLots ? quantity * InvestmentMath.lotSize : quantity
     }
 
     /// nil selama isian belum cukup.
@@ -131,7 +132,7 @@ struct InvestmentEntryView: View {
         case .stock:
             guard !typed.isEmpty else { return nil }
             return InvestmentDraft(name: typed.uppercased(), assetType: kind.assetType, symbol: String(typed.uppercased().prefix(20)),
-                                   units: units, cost: amount)
+                                   units: units, cost: amount, externalSymbol: isIdx ? IdxStock.priceSymbol(typed) : nil)
         case .mutualFund, .other:
             guard !typed.isEmpty else { return nil }
             return InvestmentDraft(name: typed, assetType: kind.assetType, cost: amount, value: currentValue)
@@ -221,22 +222,34 @@ struct InvestmentEntryView: View {
 
     @ViewBuilder private var stockFields: some View {
         Section {
+            Picker("Bursa", selection: $isIdx) {
+                Text("Indonesia").tag(true)
+                Text("Luar negeri").tag(false)
+            }
+            .pickerStyle(.segmented)
             TextField("Kode saham, mis. BBCA", text: $name)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-            Picker("Satuan", selection: $inLots) {
-                Text("Lot").tag(true)
-                Text("Lembar").tag(false)
+            if isIdx {
+                Picker("Satuan", selection: $inLots) {
+                    Text("Lot").tag(true)
+                    Text("Lembar").tag(false)
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
             NumberRow(title: String(localized: "Jumlah"), text: $quantityText, decimals: 4)
             AmountEntryRow(title: String(localized: "Total modal"), amount: $amount)
             SinceRow(title: String(localized: "Tanggal beli"), date: $since)
         } footer: {
-            if let units, let amount {
-                Text("\(MoneyText.string(units, decimals: 4)) lembar, rata-rata \(Format.money(InvestmentMath.rounded(amount / units))) per lembar. 1 lot = 100 lembar.")
-            } else {
-                Text("1 lot = 100 lembar. Harga saham tidak diambil otomatis; perbarui lewat Perbarui harga.")
+            VStack(alignment: .leading, spacing: 6) {
+                if let units, let amount {
+                    Text("\(MoneyText.string(units, decimals: 4)) lembar, rata-rata \(Format.money(InvestmentMath.rounded(amount / units))) per lembar.")
+                }
+                if isIdx {
+                    Text("1 lot = 100 lembar. Harga diambil otomatis bila layanan harga saham di server sudah aktif; bila belum, perbarui sendiri.")
+                } else {
+                    Text("Isi modal dalam Rupiah. Harga saham luar negeri Anda perbarui sendiri.")
+                }
             }
         }
     }

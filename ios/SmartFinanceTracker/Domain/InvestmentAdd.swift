@@ -27,7 +27,7 @@ enum InvestmentKind: String, CaseIterable, Identifiable {
         switch self {
         case .gold: String(localized: "Dalam gram, mengikuti harga emas dunia")
         case .mutualFund: String(localized: "Nilainya Anda perbarui sendiri")
-        case .stock: String(localized: "Per lot atau lembar, harga Anda perbarui sendiri")
+        case .stock: String(localized: "Bursa Indonesia atau luar negeri")
         case .deposit: String(localized: "Pokok, bunga, dan jatuh tempo")
         case .sbn: String(localized: "ORI, SR, SBR, ST, FR")
         case .crypto: String(localized: "Koin utama, harga otomatis")
@@ -70,6 +70,14 @@ struct PricedAsset: Identifiable, Hashable {
         let query = text.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return coins }
         return coins.filter { $0.code.localizedCaseInsensitiveContains(query) || $0.name.localizedCaseInsensitiveContains(query) }
+    }
+}
+
+/// Saham BEI ditandai `IDX` + kode 4 huruf agar server tidak tertukar dengan kode kripto atau ticker luar negeri.
+enum IdxStock {
+    static func priceSymbol(_ code: String) -> String? {
+        let code = code.trimmingCharacters(in: .whitespaces).uppercased()
+        return code.range(of: "^[A-Z]{4}$", options: .regularExpression) == nil ? nil : "IDX" + code
     }
 }
 

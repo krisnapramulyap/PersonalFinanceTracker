@@ -7301,16 +7301,6 @@
         }
       }
     },
-    "%@ lembar, rata-rata %@ per lembar. 1 lot = 100 lembar." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ shares, %@ per share on average. 1 lot = 100 shares."
-          }
-        }
-      }
-    },
     "%lld bln" : {
       "localizations" : {
         "en" : {
@@ -7327,16 +7317,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld prices updated."
-          }
-        }
-      }
-    },
-    "1 lot = 100 lembar. Harga saham tidak diambil otomatis; perbarui lewat Perbarui harga." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 lot = 100 shares. Stock prices are not fetched automatically; update them with Update price."
           }
         }
       }
@@ -7437,16 +7417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Owned since"
-          }
-        }
-      }
-    },
-    "Emas dan kripto bisa memakai harga otomatis; lainnya berasal dari isian Anda." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gold and crypto can use automatic prices; everything else comes from what you enter."
           }
         }
       }
@@ -7721,16 +7691,6 @@
         }
       }
     },
-    "Per lot atau lembar, harga Anda perbarui sendiri" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By lot or share, you update the price"
-          }
-        }
-      }
-    },
     "Perbarui harga otomatis" : {
       "localizations" : {
         "en" : {
@@ -7911,16 +7871,6 @@
         }
       }
     },
-    "Sumber: Frankfurter, diperbarui harian." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source: Frankfurter, updated daily."
-          }
-        }
-      }
-    },
     "Tambah investasi" : {
       "localizations" : {
         "en" : {
@@ -8067,6 +8017,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Interest % a year"
+          }
+        }
+      }
+    },
+    "Bursa Indonesia atau luar negeri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesian or foreign exchange"
+          }
+        }
+      }
+    },
+    "Bursa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange"
+          }
+        }
+      }
+    },
+    "Indonesia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesia"
+          }
+        }
+      }
+    },
+    "Luar negeri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foreign"
+          }
+        }
+      }
+    },
+    "%@ lembar, rata-rata %@ per lembar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ shares, %@ per share on average."
+          }
+        }
+      }
+    },
+    "1 lot = 100 lembar. Harga diambil otomatis bila layanan harga saham di server sudah aktif; bila belum, perbarui sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 lot = 100 shares. The price is fetched automatically once the server's stock price service is on; until then, update it yourself."
+          }
+        }
+      }
+    },
+    "Isi modal dalam Rupiah. Harga saham luar negeri Anda perbarui sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your cost in Rupiah. You update foreign stock prices yourself."
+          }
+        }
+      }
+    },
+    "Emas, kripto, dan saham BEI bisa memakai harga otomatis; lainnya berasal dari isian Anda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold, crypto and IDX stocks can use automatic prices; everything else comes from what you enter."
+          }
+        }
+      }
+    },
+    "Sumber: Frankfurter; saham BEI dari IDX Edge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: Frankfurter; IDX stocks from IDX Edge."
           }
         }
       }

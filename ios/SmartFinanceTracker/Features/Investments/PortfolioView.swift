@@ -45,14 +45,14 @@ struct PortfolioView: View {
                 GainRow(title: String(localized: "Terealisasi"), value: portfolio.summary.realized ?? 0)
                 LabeledContent("Dividen", value: Format.money(portfolio.summary.dividends ?? 0))
             } footer: {
-                Text("Emas dan kripto bisa memakai harga otomatis; lainnya berasal dari isian Anda.")
+                Text("Emas, kripto, dan saham BEI bisa memakai harga otomatis; lainnya berasal dari isian Anda.")
             }
             if portfolio.holdings.contains(where: { $0.isActive && $0.externalSymbol != nil }) {
                 Section {
                     Button("Perbarui harga otomatis") { Task { await refreshPrices() } }
                         .disabled(isRefreshing)
                 } footer: {
-                    Text(refreshNote ?? String(localized: "Sumber: Frankfurter, diperbarui harian."))
+                    Text(refreshNote ?? String(localized: "Sumber: Frankfurter; saham BEI dari IDX Edge."))
                 }
             }
             let slices = Portfolio.allocation(portfolio.holdings)
