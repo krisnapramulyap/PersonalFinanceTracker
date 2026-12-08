@@ -20,6 +20,7 @@ struct RootView: View {
     @Environment(AppLock.self) private var lock
     @Environment(\.scenePhase) private var scenePhase
     @State private var shield = ShieldWindow()
+    @AppStorage(Appearance.key) private var appearance = Appearance.system
 
     private var isShielded: Bool { session.isSignedIn && lock.showsShield }
 
@@ -32,6 +33,7 @@ struct RootView: View {
                 LoginView()
             }
         }
+        .preferredColorScheme(appearance.colorScheme)
         .opacity(isShielded ? 0 : 1)
         .onChange(of: isShielded, initial: true) { shield.update(visible: isShielded, lock: lock) }
         .onChange(of: scenePhase, initial: true) {
@@ -53,6 +55,7 @@ struct RootView: View {
 }
 
 struct MainTabView: View {
+    @Environment(Session.self) private var session
     @State private var router = AppRouter.shared
     @State private var tab = 0
     @State private var action: AppAction?
@@ -75,6 +78,7 @@ struct MainTabView: View {
                 .tag(4)
                 .tabItem { Label("Lainnya", systemImage: "ellipsis") }
         }
+        .sensoryFeedback(.success, trigger: session.dataVersion)
         .onChange(of: router.pending, initial: true) {
             guard let next = router.pending else { return }
             router.pending = nil

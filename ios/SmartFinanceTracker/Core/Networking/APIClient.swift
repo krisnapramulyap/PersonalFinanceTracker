@@ -117,7 +117,21 @@ struct APIClient {
         return try await perform(request)
     }
 
-    private func perform(_ request: URLRequest) async throws -> Data {
+    static func isTransient(_ code: URLError.Code) -> Bool {
+        code == .timedOut || code == .networkConnectionLost
+    }
+
+    static func message(for error: URLError) -> String {
+        switch error.code {
+        case .notConnectedToInternet, .dataNotAllowed: "Tidak ada koneksi internet."
+        case .timedOut: "Server terlalu lama menjawab. Coba lagi."
+        case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed: "Server tidak bisa dihubungi."
+        case .networkConnectionLost: "Koneksi terputus."
+        default: error.localizedDescription
+        }
+    }
+
+    private func perform(_ request: URLRequest, retries: Int = 1) async throws -> Data {
         let data: Data
         let response: URLResponse
         do {
@@ -125,11 +139,16 @@ struct APIClient {
         } catch let error as URLError where error.code == .cancelled {
             throw CancellationError()
         } catch let error as URLError {
-            throw APIError.network(error.localizedDescription)
+            // Hanya GET yang diulang: mengulang penulisan bisa mencatat uang dua kali.
+            guard retries > 0, request.httpMethod == "GET", Self.isTransient(error.code) else {
+                throw APIError.network(Self.message(for: error))
+            }
+            return try await perform(request, retries: retries - 1)
         }
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw APIError.invalidResponse }
         guard (200..<300).contains(status) else {
-            let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.error ?? "Galat server (\(status))."
+            let fallback = status == 429 ? "Terlalu banyak permintaan. Tunggu sebentar." : "Galat server (\(status))."
+            let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.error ?? fallback
             if status == 401 { throw APIError.unauthorized(message) }
             throw APIError.server(status: status, message: message)
         }

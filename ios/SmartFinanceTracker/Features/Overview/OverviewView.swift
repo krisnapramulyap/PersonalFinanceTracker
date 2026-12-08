@@ -50,6 +50,7 @@ struct OverviewView: View {
                                 BarMark(x: .value("Jumlah", NSDecimalNumber(decimal: item.total).doubleValue),
                                         y: .value("Kategori", item.name))
                             }
+                            .chartXAxis(Privacy.shared.hidesAmounts ? .hidden : .automatic)
                             .frame(height: CGFloat(dashboard.byCategory.count) * 36 + 24)
                             ForEach(dashboard.byCategory, id: \.name) { item in
                                 LabeledContent(item.name, value: Format.money(item.total))
@@ -70,6 +71,12 @@ struct OverviewView: View {
             .screenStyle()
             .quickAdd()
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { Privacy.shared.hidesAmounts.toggle() } label: {
+                        Image(systemName: Privacy.shared.hidesAmounts ? "eye.slash" : "eye")
+                    }
+                    .accessibilityLabel(Privacy.shared.hidesAmounts ? "Tampilkan saldo" : "Sembunyikan saldo")
+                }
                 ToolbarItem(placement: .topBarTrailing) { WorkspaceMenu(state: workspaces) }
             }
             .refreshable {

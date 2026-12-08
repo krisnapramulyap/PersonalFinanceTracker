@@ -11,6 +11,9 @@ Basis: `https://<server>/api/v1`. JSON snake_case. Galat: `{"error": "...", "cod
 | `GET/DELETE /auth/sessions[/{id}]` | daftar & cabut perangkat |
 | `POST /auth/logout`, `GET /auth/me` | |
 
+Login web (PKCE): `GET /.well-known/oauth-authorization-server` → `/oauth/authorize` → `POST /oauth/token`,
+client `smart-finance-ios`, redirect `smartfinancetracker://oauth/callback`.
+
 Header: `Authorization: Bearer <access>`. Klien native tidak mengirim `Origin`. Batas percobaan masuk: 8 per 15 menit.
 
 ## Aturan tulis

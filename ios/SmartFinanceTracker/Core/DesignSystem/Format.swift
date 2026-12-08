@@ -10,8 +10,13 @@ enum Format {
         return calendar
     }
 
+    /// Nominal untuk ditampilkan; disamarkan bila pengguna memilih sembunyikan saldo.
     static func money(_ value: Decimal) -> String {
-        value.formatted(.currency(code: "IDR").locale(locale).precision(.fractionLength(0...2)))
+        money(value, hidden: Privacy.shared.hidesAmounts)
+    }
+
+    static func money(_ value: Decimal, hidden: Bool) -> String {
+        hidden ? "Rp ••••" : value.formatted(.currency(code: "IDR").locale(locale).precision(.fractionLength(0...2)))
     }
 
     /// "YYYY-MM-DD" menurut zona waktu server (WIB).

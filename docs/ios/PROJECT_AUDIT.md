@@ -3,7 +3,7 @@
 Dasar audit: `origin/main` @ `2bd08b5`. Kode iOS ada di `feat/ios-app`, bercabang dari `4666634`,
 **20 PR di belakang `main`**. Audit ini membaca kode; tes web/database tidak dijalankan di Mac ini.
 
-Dokumen lain: [ARCHITECTURE](ARCHITECTURE.md) · [API_CONTRACT](API_CONTRACT.md) · [DATABASE_SCHEMA](DATABASE_SCHEMA.md) ·
+Dokumen lain: [IOS_ARCHITECTURE](IOS_ARCHITECTURE.md) · [API_INTEGRATION](API_INTEGRATION.md) · [DATABASE_SCHEMA](DATABASE_SCHEMA.md) ·
 [FINANCIAL_RULES](FINANCIAL_RULES.md) · [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md) · [PROGRESS](PROGRESS.md)
 
 ## 1. Proyek yang ada
@@ -35,7 +35,7 @@ Mesin ini: Xcode 26.5, Simulator iOS 26.5, RAM 8 GB, sisa disk ±2,5 GB, tanpa P
 | T3 | Data Anda disebut ada di "Ruang Bersama", aplikasi hanya menampilkan "Pribadi" | Belum terjelaskan; web dan API memakai fungsi yang sama | Perlu tangkapan layar daftar ruang di web beserta alamatnya |
 | T4 | Server masih memakai `GEMINI_API_KEY` developer bila pengguna tak punya kunci | Bertentangan dengan aturan BYOK | Keputusan K2 |
 | T5 | `total_balance` dasbor menjumlah **semua** tipe rekening (termasuk kartu kredit & modal investasi) | Berbeda dari "saldo likuid" di prompt | Keputusan K3 |
-| T6 | `docs/IOS_INTEGRATION_GUIDE.md` dan ROADMAP di `main` saling bertentangan (token 30 hari vs 60 menit; "BYOK/investasi belum ada") | Menyesatkan | Pakai `API_CONTRACT.md` + kode sebagai acuan |
+| T6 | `docs/IOS_INTEGRATION_GUIDE.md` dan ROADMAP di `main` saling bertentangan (token 30 hari vs 60 menit; "BYOK/investasi belum ada") | Menyesatkan | Pakai `API_INTEGRATION.md` + kode sebagai acuan |
 | T7 | CI untuk commit refresh token tercatat gagal; run refund & offline sesudahnya lulus; run terbaru (a11y) masih berjalan saat audit | Run terbaru belum pasti hijau | Cek sebelum menggabungkan |
 | T8 | Kata sandi akun produksi pernah ditempel di chat | Risiko akun | **Ganti kata sandi** |
 | T9 | Sisa disk sangat kecil | Build/Simulator bisa gagal | Kosongkan ≥10 GB |

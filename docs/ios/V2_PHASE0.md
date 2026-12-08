@@ -69,18 +69,25 @@ Akun Apple Developer berbayar diperlukan untuk TestFlight dan App Store, dan ham
 Universal Links.
 
 ## Keamanan
-Lihat [SECURITY_PRIVACY](SECURITY_PRIVACY.md). Tambahan yang diperlukan V2.0: cache SwiftData terisolasi per akun
+Lihat [SECURITY](SECURITY.md). Tambahan yang diperlukan V2.0: cache SwiftData terisolasi per akun
 **dan per ruang**; Share Extension hanya menaruh berkas di App Group (tanpa token); widget memakai ringkasan yang
 bisa disembunyikan; tautan dalam divalidasi dan tetap butuh sesi.
+
+## Selisih dengan spesifikasi
+- §4: server mengirim uang sebagai angka JSON, bukan string desimal atau satuan terkecil; iOS membacanya ke `Decimal`.
+- Warna spesifikasi sedikit berbeda dari `docs/design-tokens.json`; token web yang dipakai.
+- Request ID: tersedia setelah [PR #86](https://github.com/krisnapramulyap/PersonalFinanceTracker/pull/86) (sisi web,
+  juga menambah `docs/openapi.yaml`) digabung; iOS belum menyimpannya.
+- Belum ada: `APIEndpoint`, `NetworkMonitor`, konfigurasi per lingkungan.
 
 ## Roadmap V2.0
 Urutan mengikuti §54, hanya sisa pekerjaan. **S** = bisa di Simulator tanpa perubahan server.
 
 | Tahap | Isi | Syarat |
 |-------|-----|--------|
-| A | Login web (PKCE/Google), daftar & lupa kata sandi | S |
+| A | Login web (PKCE/Google), lupa kata sandi — **selesai**; daftar menunggu hapus akun | S |
 | B | Kelola Space: buat, undang, anggota, peran | S |
-| C | Sembunyikan saldo, haptik, duplikat transaksi, subkategori, riwayat penyesuaian | S |
+| C | ~~Sembunyikan saldo, haptik~~ (selesai), duplikat transaksi, subkategori, riwayat penyesuaian | S |
 | D | Repository + SwiftData + sinkronisasi `GET /sync`, status & konflik | S |
 | E | Share Extension, Widget, tautan dalam, iPad | S (uji penuh butuh perangkat) |
 | F | Impor/ekspor berkas (xlsx, JSON), jadwal Pocket, wawasan | S |

@@ -51,6 +51,11 @@ final class StubProtocol: URLProtocol {
             Self.log.append(seen)
             return Self.handler!(seen)
         }
+        // -1 = koneksi putus di tengah jalan (boleh diulang untuk GET).
+        if status == -1 {
+            client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+            return
+        }
         if status == 0 {
             client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
             return

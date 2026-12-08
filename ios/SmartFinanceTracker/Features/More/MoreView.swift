@@ -9,6 +9,7 @@ struct MoreView: View {
     @AppStorage(DueReminders.enabledKey) private var reminds = false
     @AppStorage(DueReminders.detailsKey) private var showsDetails = false
     @State private var reminderMessage: String?
+    @AppStorage(Appearance.key) private var appearance = Appearance.system
 
     var body: some View {
         NavigationStack {
@@ -41,6 +42,14 @@ struct MoreView: View {
                 Section("AI") {
                     NavigationLink("Asisten keuangan") { AssistantView() }
                     NavigationLink("AI (Gemini)") { AISettingsView() }
+                }
+                Section("Tampilan") {
+                    Picker("Mode", selection: $appearance) {
+                        ForEach(Appearance.allCases) { Text($0.title).tag($0) }
+                    }
+                    Toggle("Sembunyikan saldo", isOn: Binding(
+                        get: { Privacy.shared.hidesAmounts },
+                        set: { Privacy.shared.hidesAmounts = $0 }))
                 }
                 Section("Keamanan") {
                     Toggle("Kunci dengan Face ID / kode sandi", isOn: Binding(
