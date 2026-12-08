@@ -9,14 +9,17 @@ struct DataView: View {
     @State private var isPreparing = false
     @State private var cancelling: ImportRecord?
     @State private var message: String?
+    @State private var tracking = TrackingState()
 
     var body: some View {
         Form {
             if let message {
                 Text(message).foregroundStyle(Theme.negative)
             }
-            Section {
-                Button("Impor mutasi rekening", systemImage: "square.and.arrow.down") { isImporting = true }
+            if tracking.shows("import") {
+                Section {
+                    Button("Impor mutasi rekening", systemImage: "square.and.arrow.down") { isImporting = true }
+                }
             }
             Section {
                 if let backup {
@@ -55,7 +58,10 @@ struct DataView: View {
         } message: { record in
             Text("Semua transaksi dari \(record.fileName) dihapus.")
         }
-        .task(id: session.dataVersion) { await load() }
+        .task(id: session.dataVersion) {
+            tracking = await TrackingState.load(session)
+            await load()
+        }
         .onDisappear {
             // Cadangan berisi data keuangan: jangan ditinggal di perangkat.
             if let backup { try? FileManager.default.removeItem(at: backup) }

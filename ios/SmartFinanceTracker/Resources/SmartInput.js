@@ -1,5 +1,5 @@
 // DIBUAT OTOMATIS oleh scripts/build-ios-parser.mjs. Jangan diubah langsung.
-// sources-sha256: 3f47e1d45e8427dc70d40dd382bc84933f2182fa75ab4c47c07b26d0a64dbb2c
+// sources-sha256: f2e37dc578eecdf63db0df83b547893d8978c739b981bc2aea638a4e1f18a1fc
 const SFT = {};
 // src/lib/nlp/amount.ts
 (() => {
@@ -1619,4 +1619,183 @@ function applyTemplate(grid            , id            )                        
 }
 
 Object.assign(SFT, { TEMPLATES, CANON_HEADER, detectTemplate, applyTemplate });
+})();
+// src/lib/financial-period.ts
+(() => {
+
+/**
+ * Periode keuangan (WEB_MASTER_PROMPT §5 Planning). Murni & bebas zona waktu: bekerja pada TANGGAL kalender
+ * "YYYY-MM-DD" (hari menurut zona waktu pengguna, ditentukan pemanggil). Satu definisi untuk server, Web, dan iOS.
+ *
+ * Aturan:
+ *  - month   : tanggal 1 s.d. akhir bulan.
+ *  - payday  : mulai di tanggal `paydayDay` (1–31); pada bulan yang lebih pendek, dipakai hari terakhir bulan itu
+ *              (gajian 31 → 28/29 Feb, 30 Apr). Periode berakhir sehari sebelum awal periode berikutnya.
+ *              Contoh gajian 25: 25 Nov – 24 Des.
+ *  - week    : Senin – Minggu.
+ *  - custom  : mulai `customStart`, panjang `customDays` hari, berulang.
+ *  - Semua batas inklusif di `start` & `end`; `nextStart` = hari sesudah `end`.
+ *  - Sisa hari memakai hari ini SEBAGAI HARI YANG MASIH BISA DIBELANJAKAN (inklusif): hari terakhir periode → 1.
+ */
+                                                                
+                                                                                                                 
+                                                                                                
+
+                                    
+const parse = (s        )      => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) throw new RangeError(`Tanggal tidak valid: ${s}`);
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) throw new RangeError(`Tanggal tidak valid: ${s}`);
+  return [y, mo, d];
+};
+const pad = (n        ) => String(n).padStart(2, "0");
+const fmt = ([y, m, d]     ) => `${y}-${pad(m)}-${pad(d)}`;
+const daysInMonth = (y        , m        ) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const toDay = (s        ) => { const [y, m, d] = parse(s); return Math.floor(Date.UTC(y, m - 1, d) / 86400000); };
+const fromDay = (n        ) => { const t = new Date(n * 86400000); return fmt([t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]); };
+const addDays = (s        , n        ) => fromDay(toDay(s) + n);
+const diffDays = (a        , b        ) => toDay(b) - toDay(a);
+
+function paydayStart(y        , m        , day        )         {
+  return fmt([y, m, Math.min(day, daysInMonth(y, m))]);
+}
+
+/** Periode yang memuat `today`. */
+function periodFor(today        , cfg              )                  {
+  const [y, m] = parse(today);
+  let start        , nextStart        ;
+  switch (cfg.mode) {
+    case "month":
+      start = fmt([y, m, 1]);
+      nextStart = m === 12 ? fmt([y + 1, 1, 1]) : fmt([y, m + 1, 1]);
+      break;
+    case "payday": {
+      const day = cfg.paydayDay ?? 1;
+      if (!Number.isInteger(day) || day < 1 || day > 31) throw new RangeError("Tanggal gajian harus 1–31.");
+      const thisStart = paydayStart(y, m, day);
+      const [py, pm] = m === 1 ? [y - 1, 12] : [y, m - 1];
+      const [ny, nm] = m === 12 ? [y + 1, 1] : [y, m + 1];
+      if (today >= thisStart) { start = thisStart; nextStart = paydayStart(ny, nm, day); }
+      else { start = paydayStart(py, pm, day); nextStart = thisStart; }
+      break;
+    }
+    case "week": {
+      const dow = (((toDay(today) + 3) % 7) + 7) % 7; // 1970-01-01 = Kamis → Senin = 0
+      start = addDays(today, -dow);
+      nextStart = addDays(start, 7);
+      break;
+    }
+    case "custom": {
+      const len = cfg.customDays ?? 0;
+      if (!cfg.customStart || !Number.isInteger(len) || len < 1) throw new RangeError("Periode kustom butuh tanggal mulai dan panjang ≥ 1 hari.");
+      const k = Math.floor(diffDays(cfg.customStart, today) / len);
+      start = addDays(cfg.customStart, k * len);
+      nextStart = addDays(start, len);
+      break;
+    }
+  }
+  return { start, end: addDays(nextStart, -1), nextStart, days: diffDays(start, nextStart) };
+}
+
+/** Sisa hari yang masih bisa dibelanjakan, termasuk hari ini (hari terakhir = 1). 0 bila `today` di luar periode. */
+function remainingDays(today        , p                 )         {
+  if (today < p.start || today > p.end) return 0;
+  return diffDays(today, p.end) + 1;
+}
+
+/**
+ * Jatah harian = sisa anggaran yang layak ÷ sisa hari (dibulatkan ke bawah ke sen agar tidak melebihi sisa).
+ * Sisa ≤ 0 atau tanpa sisa hari → 0 (tidak pernah negatif). Transfer, perpindahan Pocket, dan pembayaran kartu
+ * bukan pengeluaran sehingga tidak ikut di `spent` (tanggung jawab pemanggil: pakai sumber pl_entries).
+ */
+function dailyAllowance(budget        , spent        , today        , p                 )                                                      {
+  const remaining = Math.max(0, Math.round((budget - spent) * 100) / 100);
+  const days = remainingDays(today, p);
+  if (days === 0 || remaining === 0) return { perDay: 0, remaining, days };
+  return { perDay: Math.floor((remaining * 100) / days) / 100, remaining, days };
+}
+
+/** Rollover: sisa anggaran periode lalu (hanya yang positif; kelebihan belanja tidak dibawa) ditambahkan bila diaktifkan. */
+function rolloverCarry(prevBudget        , prevSpent        , enabled         )         {
+  return enabled ? Math.max(0, Math.round((prevBudget - prevSpent) * 100) / 100) : 0;
+}
+
+/** Periode anggaran untuk label bulan `YYYY-MM` (hanya mode month/payday): payday → mulai tgl H bulan itu. */
+function periodForLabel(label        , cfg              )                  {
+  const m = /^(\d{4})-(\d{2})$/.exec(label);
+  if (!m) throw new RangeError("Bulan tidak valid");
+  const y = Number(m[1]), mo = Number(m[2]);
+  if (mo < 1 || mo > 12) throw new RangeError("Bulan tidak valid");
+  if (cfg.mode === "payday") return periodFor(paydayStart(y, mo, cfg.paydayDay ?? 1), cfg);
+  return periodFor(`${label}-01`, { mode: "month" });
+}
+const prevLabel = (label        ) => { const [y, m] = label.split("-").map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`; };
+
+Object.assign(SFT, { daysInMonth, addDays, diffDays, periodFor, remainingDays, dailyAllowance, rolloverCarry, periodForLabel, prevLabel });
+})();
+// src/lib/tracking.ts
+(() => {
+
+/**
+ * Mode pelacakan & dasbor kustom (WEB_MASTER_PROMPT §5). Murni dan dipakai bersama server, Web, dan iOS.
+ * ATURAN: mode HANYA mengubah keterlihatan menu/widget. Data tidak pernah dihapus, dan rute/API tetap dapat diakses.
+ */
+                                                              
+const TRACKING_MODES                 = ["simple", "standard", "advanced"];
+
+/** Modul opsional → menu yang dikendalikan. Menu lain (dashboard, transaksi, rekening, panduan, notifikasi, pengaturan) selalu tampil. */
+const MODULE_HREFS = {
+  budgets: "/anggaran", debts: "/utang-piutang", bills: "/tagihan", subscriptions: "/langganan", savings: "/tabungan",
+  investments: "/investasi", reports: "/laporan", cards: "/kartu-kredit", inbox: "/kotak-masuk", import: "/impor", assistant: "/asisten",
+}         ;
+                                                  
+const MODULE_KEYS = Object.keys(MODULE_HREFS)               ;
+
+/** Simple: pengeluaran + kategori + dasbor dasar. Standard: + anggaran, arus kas (laporan), impor. Advanced: semua. */
+const MODE_MODULES                                    = {
+  simple: [],
+  standard: ["budgets", "reports", "import"],
+  advanced: MODULE_KEYS,
+};
+
+                                                                  
+
+function visibleModules(mode              , overrides                  = {})                 {
+  const s = new Set           (MODE_MODULES[mode] ?? MODE_MODULES.advanced);
+  for (const k of MODULE_KEYS) { const o = overrides[k]; if (o === true) s.add(k); else if (o === false) s.delete(k); }
+  return s;
+}
+
+const HREF_TO_MODULE = new Map                   (MODULE_KEYS.map((k) => [MODULE_HREFS[k], k]));
+function isHrefVisible(href        , mods                )          {
+  const m = HREF_TO_MODULE.get(href);
+  return !m || mods.has(m);
+}
+
+const DASH_WIDGETS = ["networth", "position", "cashflow", "by_category", "monthly", "recent"]         ;
+                                                     
+                                                              
+
+/** Widget yang disembunyikan secara bawaan per mode (hanya bila pengguna belum menyesuaikan). */
+const MODE_HIDDEN                                   = { simple: ["position", "monthly"], standard: [], advanced: [] };
+
+/** Gabungkan tata letak tersimpan dengan daftar widget saat ini: buang id tak dikenal/ganda, tambahkan widget baru di akhir. */
+function resolveWidgets(mode              , stored         )               {
+  const known = new Set        (DASH_WIDGETS);
+  const out               = [];
+  if (Array.isArray(stored)) {
+    for (const w of stored) {
+      const id = (w                    )?.id;
+      if (typeof id === "string" && known.has(id) && !out.some((x) => x.id === id)) out.push({ id: id            , visible: (w                         ).visible !== false });
+    }
+    for (const id of DASH_WIDGETS) if (!out.some((x) => x.id === id)) out.push({ id, visible: true });
+    return out;
+  }
+  return DASH_WIDGETS.map((id) => ({ id, visible: !MODE_HIDDEN[mode].includes(id) }));
+}
+
+                                                                                                                                        
+
+Object.assign(SFT, { TRACKING_MODES, MODULE_HREFS, MODULE_KEYS, visibleModules, isHrefVisible, DASH_WIDGETS, resolveWidgets });
 })();

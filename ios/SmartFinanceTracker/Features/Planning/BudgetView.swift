@@ -3,6 +3,10 @@ import SwiftUI
 struct BudgetView: View {
     @Environment(Session.self) private var session
     @State private var month = Date.now
+    /// Selisih bulan dari periode yang sedang berjalan.
+    @State private var offset = 0
+    @State private var prefs = PeriodPrefs()
+    @State private var showsSettings = false
     @State private var progress: BudgetProgress?
     @State private var categories: [Category] = []
     @State private var message: String?
@@ -10,7 +14,7 @@ struct BudgetView: View {
     @State private var amountText = ""
 
     private struct Key: Equatable {
-        let month: String
+        let offset: Int
         let version: Int
     }
 
@@ -26,7 +30,13 @@ struct BudgetView: View {
                 HStack {
                     Button("Bulan sebelumnya", systemImage: "chevron.left") { shift(-1) }
                     Spacer()
-                    Text(title).bold()
+                    VStack {
+                        Text(title).bold()
+                        if let period = progress?.period, period.mode == "payday" {
+                            Text("\(Format.day(isoDay: period.start)) – \(Format.day(isoDay: period.end))")
+                                .font(.caption).foregroundStyle(Theme.textSecondary)
+                        }
+                    }
                     Spacer()
                     Button("Bulan berikutnya", systemImage: "chevron.right") { shift(1) }
                 }
@@ -40,6 +50,13 @@ struct BudgetView: View {
                 Section {
                     Text("\(Format.money(progress.totalSpent)) dari \(Format.money(progress.totalBudget))")
                         .monospacedDigit()
+                    if let daily = progress.daily, !progress.budgets.isEmpty {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Jatah harian \(Format.money(daily.perDay)) untuk \(daily.days) hari lagi")
+                            Text("Sisa anggaran dibagi sisa hari, termasuk hari ini.")
+                                .font(.caption).foregroundStyle(Theme.textSecondary)
+                        }
+                    }
                 }
                 Section("Per kategori") {
                     if progress.budgets.isEmpty {
@@ -63,7 +80,9 @@ struct BudgetView: View {
         }
         .navigationTitle("Anggaran")
         .screenStyle()
+        .sheet(isPresented: $showsSettings) { PeriodSettingsView(prefs: prefs) }
         .toolbar {
+            Button("Atur periode", systemImage: "calendar.badge.clock") { showsSettings = true }
             Menu("Tambah", systemImage: "plus") {
                 ForEach(categories.filter { $0.kind == "expense" }.arranged) { category in
                     Button(categories.label(category)) {
@@ -82,18 +101,18 @@ struct BudgetView: View {
             Button("Batal", role: .cancel) {}
         }
         .refreshable { await load() }
-        .task(id: Key(month: Format.month(month), version: session.dataVersion)) { await load() }
+        .task(id: Key(offset: offset, version: session.dataVersion)) { await load() }
     }
 
     private func shift(_ value: Int) {
-        month = Format.calendar.date(byAdding: .month, value: value, to: month) ?? month
+        offset += value
         progress = nil
     }
 
     private func row(_ item: BudgetProgress.Item) -> some View {
         let spent = NSDecimalNumber(decimal: item.spent).doubleValue
-        let limit = NSDecimalNumber(decimal: item.amount).doubleValue
-        let isOver = item.spent > item.amount
+        let limit = NSDecimalNumber(decimal: item.ceiling).doubleValue
+        let isOver = item.spent > item.ceiling
         return VStack(alignment: .leading, spacing: 6) {
             Text(item.name)
             ProgressView(value: min(max(spent, 0), limit), total: limit)
@@ -102,21 +121,30 @@ struct BudgetView: View {
             HStack(spacing: 4) {
                 Image(systemName: isOver ? "exclamationmark.triangle" : "checkmark.circle")
                     .accessibilityHidden(true)
-                Text("\(Format.money(item.spent)) dari \(Format.money(item.amount))" + (isOver ? " · lewat batas" : ""))
+                Text("\(Format.money(item.spent)) dari \(Format.money(item.ceiling))" + (isOver ? " · lewat batas" : ""))
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            if let carry = item.carry, carry > 0 {
+                Text("Termasuk sisa periode lalu \(Format.money(carry))")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
         .contentShape(Rectangle())
     }
 
     private func load() async {
+        let loadedPrefs = await PeriodPrefs.load(session)
+        let shown = Format.calendar.date(byAdding: .month, value: offset,
+                                         to: loadedPrefs.currentMonth(now: .now)) ?? .now
         do {
             let loaded: BudgetProgress = try await session.call("GET", "budgets", query: [
-                "month": Format.month(month), "tz": Format.timeZone.identifier,
+                "month": Format.month(shown), "tz": Format.timeZone.identifier,
             ])
             let reference: ReferenceData = try await session.call("GET", "ref")
             try Task.checkCancellation()
+            prefs = loadedPrefs
+            month = shown
             progress = loaded
             categories = reference.categories
             message = nil
