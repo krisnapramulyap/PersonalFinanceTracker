@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 
 const root = new URL("../", import.meta.url);
-const SOURCES = ["amount", "parse", "receipt", "ai-map"].map((n) => `src/lib/nlp/${n}.ts`).concat("src/lib/category-keys.ts");
+const SOURCES = ["amount", "parse", "receipt", "ai-map"].map((n) => `src/lib/nlp/${n}.ts`).concat("src/lib/category-keys.ts", "src/lib/investment-import.ts");
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 const hash = createHash("sha256").update(SOURCES.map(read).join("\0")).digest("hex");
 

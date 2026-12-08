@@ -152,7 +152,7 @@ struct CardFormView: View {
                 }
             }
             .onAppear {
-                limitText = card.creditLimit.map(MoneyText.string) ?? ""
+                limitText = card.creditLimit.map { MoneyText.string($0) } ?? ""
                 statementDay = card.statementDay ?? 0
                 dueDay = card.dueDay ?? 0
             }

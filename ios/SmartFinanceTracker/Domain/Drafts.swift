@@ -90,7 +90,7 @@ struct TransactionDraft: Identifiable, Equatable {
     static func from(_ receipt: ParsedReceipt, reference: ReferenceData, now: Date = .now) -> TransactionDraft {
         TransactionDraft(
             id: UUID().uuidString.lowercased(), kind: .expense,
-            amountText: receipt.total.map(MoneyText.string) ?? "",
+            amountText: receipt.total.map { MoneyText.string($0) } ?? "",
             note: receipt.merchant.map { "Belanja di \($0)" } ?? (receipt.isTransferProof == true ? "Bukti transfer" : ""),
             categoryId: SmartParser.shared.categoryID(named: receipt.categoryName, kind: "expense", in: reference.categories),
             accountId: reference.accounts.first(where: \.active)?.id, person: "",

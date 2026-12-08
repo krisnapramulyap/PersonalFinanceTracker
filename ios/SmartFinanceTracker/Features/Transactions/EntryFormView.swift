@@ -43,7 +43,7 @@ struct EntryFormView: View {
     init(preset: EntryPreset = EntryPreset()) {
         _kind = State(initialValue: preset.kind)
         _toAccountId = State(initialValue: preset.toAccountId)
-        _amountText = State(initialValue: preset.amount.map(MoneyText.string) ?? "")
+        _amountText = State(initialValue: preset.amount.map { MoneyText.string($0) } ?? "")
     }
 
     private var account: Account? { reference?.accounts.first { $0.id == accountId } }

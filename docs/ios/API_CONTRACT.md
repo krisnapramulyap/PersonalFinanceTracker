@@ -39,4 +39,4 @@ Lihat [EMAIL_INTEGRATION](../EMAIL_INTEGRATION.md).
 | Hapus akun (wajib App Store bila aplikasi bisa mendaftar) | 1/10 |
 | Mematikan fallback kunci Gemini server untuk klien native | 5 |
 | Token APNs (push yang ada adalah Web Push) | 9 |
-| Kotak tinjau email, harga pasar | 7, 8 |
+| Harga pasar otomatis (butuh penyedia berlisensi) | 8 |

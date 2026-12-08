@@ -1,5 +1,5 @@
 // DIBUAT OTOMATIS oleh scripts/build-ios-parser.mjs. Jangan diubah langsung.
-// sources-sha256: 45871ac6ebaf6659e0a47a9d3b092a17bd0289b647cf275134d11b82e4a15a99
+// sources-sha256: 658fd9a5277b7c74644aa8809de11affd092739c05009b34b476b373ec50ab57
 const SFT = {};
 // src/lib/nlp/amount.ts
 (() => {
@@ -1099,4 +1099,100 @@ function categoryLabel(c                                             , all      
 }
 
 Object.assign(SFT, { CANON_KEY, findCategoryId, sortWithChildren, categoryLabel });
+})();
+// src/lib/investment-import.ts
+(() => {
+
+/** Parser CSV transaksi investasi (tanpa dependensi). Kolom dikenali dari judul (Indonesia/Inggris): tanggal, jenis, nama, unit, harga, biaya, kode. */
+                                                                                                                                                                           
+                                                                                                
+
+const HEAD                           = {
+  date: ["date", "tanggal", "tgl"],
+  type: ["type", "jenis", "tipe", "transaksi", "action", "side"],
+  name: ["name", "nama", "asset", "aset", "produk", "product", "fund", "instrument"],
+  symbol: ["symbol", "kode", "ticker"],
+  units: ["units", "unit", "quantity", "qty", "jumlah unit", "lot"],
+  price: ["price", "harga", "nav"],
+  amount: ["amount", "total", "nominal", "value", "nilai"],
+  fee: ["fee", "biaya", "komisi", "commission"],
+};
+
+/** Angka format Indonesia (1.234,56) maupun Inggris (1,234.56); pemisah terakhir dianggap desimal bila diikuti 1–2 digit (atau selalu bila hanya ada satu jenis dan bukan ribuan). */
+function parseNumber(raw        )                {
+  let s = raw.replace(/[^\d.,-]/g, "");
+  if (!s || s === "-") return null;
+  const lastDot = s.lastIndexOf("."), lastComma = s.lastIndexOf(",");
+  if (lastDot >= 0 && lastComma >= 0) {
+    const dec = lastDot > lastComma ? "." : ",";
+    s = s.replace(dec === "." ? /,/g : /\./g, "").replace(dec, ".");
+  } else if (lastDot >= 0 || lastComma >= 0) {
+    const sep = lastDot >= 0 ? "." : ",";
+    const parts = s.split(sep);
+    const thousands = parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && parts[0].length <= 3 && parts[0] !== "0");
+    s = thousands ? parts.join("") : parts.join(".");
+  }
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseDate(raw        )                {
+  const s = raw.trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  let y        , mo        , d        ;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+  else return null;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  return new Date(iso + "T00:00:00Z").toISOString().slice(0, 10) === iso ? iso : null;
+}
+
+function parseType(raw        )                           {
+  const s = raw.trim().toLowerCase();
+  if (/^(buy|beli|pembelian|subscription|subscribe|b)$/.test(s)) return "buy";
+  if (/^(sell|jual|penjualan|redemption|redeem|s)$/.test(s)) return "sell";
+  if (/^(dividend|dividen|bunga|interest|div)$/.test(s)) return "dividend";
+  return null;
+}
+
+function splitLine(line        , delim        )           {
+  const out           = []; let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { out.push(cur); cur = ""; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map((x) => x.trim());
+}
+
+function parseInvestmentCsv(text        )               {
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
+  const res               = { rows: [], errors: [] };
+  if (lines.length < 2) { res.errors.push({ line: 1, message: "Berkas kosong atau tanpa baris data." }); return res; }
+  const delim = [";", "\t", ","].map((d) => [d, lines[0].split(d).length]         ).sort((a, b) => b[1] - a[1])[0][0];
+  const head = splitLine(lines[0], delim).map((h) => h.toLowerCase());
+  const col = (k        ) => head.findIndex((h) => HEAD[k].includes(h));
+  const idx = Object.fromEntries(Object.keys(HEAD).map((k) => [k, col(k)]))                          ;
+  for (const k of ["date", "type", "name"]) if (idx[k] < 0) { res.errors.push({ line: 1, message: `Kolom "${HEAD[k][0]}" tidak ditemukan di baris judul.` }); return res; }
+  for (let i = 1; i < lines.length; i++) {
+    const c = splitLine(lines[i], delim);
+    const get = (k        ) => (idx[k] >= 0 ? c[idx[k]] ?? "" : "");
+    const date = parseDate(get("date")), type = parseType(get("type")), name = get("name");
+    if (!date) { res.errors.push({ line: i + 1, message: "Tanggal tidak valid." }); continue; }
+    if (!type) { res.errors.push({ line: i + 1, message: "Jenis harus beli/jual/dividen." }); continue; }
+    if (!name) { res.errors.push({ line: i + 1, message: "Nama aset kosong." }); continue; }
+    const units = parseNumber(get("units")) ?? undefined, price = parseNumber(get("price")) ?? undefined, amount = parseNumber(get("amount")) ?? undefined;
+    if (type !== "dividend" && (!units || units <= 0)) { res.errors.push({ line: i + 1, message: "Jumlah unit wajib untuk beli/jual." }); continue; }
+    if (type !== "dividend" && amount == null && price == null) { res.errors.push({ line: i + 1, message: "Isi harga atau total." }); continue; }
+    if (type === "dividend" && (amount == null || amount <= 0)) { res.errors.push({ line: i + 1, message: "Nominal dividen wajib." }); continue; }
+    res.rows.push({ date, type, name, symbol: get("symbol") || undefined, units, price, amount, fee: parseNumber(get("fee")) ?? 0 });
+  }
+  return res;
+}
+
+Object.assign(SFT, { parseNumber, parseDate, parseType, parseInvestmentCsv });
 })();

@@ -53,6 +53,7 @@ final class SmartParser {
           aiItems: (i) => SFT.fromAiItems(JSON.parse(i.raw).items ?? [], accountsOf(i.accounts), new Date(i.now)),
           aiReceipt: (i) => SFT.fromAiReceipt(JSON.parse(i.raw), new Date(i.now)),
           category: (i) => SFT.findCategoryId(i.categories, i.name, i.kind),
+          investmentCsv: (i) => SFT.parseInvestmentCsv(i.text),
         };
         """)
         return context
@@ -73,6 +74,10 @@ final class SmartParser {
 
     func receipt(fromAI data: Data, now: Date = .now) -> ParsedReceipt? {
         run("aiReceipt", ["raw": String(decoding: data, as: UTF8.self)], now: now)
+    }
+
+    func investmentCSV(_ text: String) -> ImportPreview? {
+        run("investmentCsv", ["text": text], now: .now)
     }
 
     func categoryID(named name: String?, kind: String, in categories: [Category]) -> String? {
