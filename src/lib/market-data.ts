@@ -47,3 +47,39 @@ export function parseIdxPrices(json: unknown, today: string): Map<string, { pric
   }
   return out;
 }
+
+/**
+ * Emas per merek ditandai `GLD…`; unit dalam gram dan dinilai dengan harga buyback pecahan 1 gram (pembagi 1).
+ * Nilai tiap kode = merek dan sumber di Emas API ID, dibandingkan tanpa spasi/huruf besar; sumber pertama diutamakan.
+ */
+export const GOLD_BRANDS: Record<string, { brand: string; resources: string[] }> = {
+  GLDANTAM: { brand: "antam", resources: ["antam"] },
+  GLDGALERI: { brand: "galeri24", resources: ["galeri24"] },
+  GLDUBS: { brand: "ubs", resources: ["galeri24", "pegadaian"] },
+  GLDEMASKU: { brand: "emasku", resources: ["hartadinata"] },
+  GLDWARIS: { brand: "warissampoerna", resources: ["warissampoerna"] },
+  GLDKHALIM: { brand: "kinghalim", resources: ["kinghalim"] },
+  GLDLOTUS: { brand: "lotusarchi", resources: ["lotusarchi"] },
+  GLDSEMAR: { brand: "semar", resources: ["semar"] },
+};
+
+/** Jawaban `/api/prices`: {data: [{brand, resource, weight, sell_price, buyback_price, updated_at}]} → harga buyback 1 gram terbaru per kode. */
+export function parseGoldPrices(json: unknown, today: string): Map<string, { price: number; date: string }> {
+  const data = (json as { data?: unknown } | null)?.data;
+  const norm = (v: unknown) => String(v ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const best = new Map<string, { price: number; date: string; at: string; rank: number }>();
+  for (const row of Array.isArray(data) ? data : []) {
+    const { brand, resource, weight, buyback_price: price, updated_at: updated } = (row ?? {}) as Record<string, unknown>;
+    if (Number(weight) !== 1 || typeof price !== "number" || !Number.isFinite(price) || price <= 0) continue;
+    for (const [code, want] of Object.entries(GOLD_BRANDS)) {
+      const rank = want.resources.indexOf(norm(resource));
+      if (norm(brand) !== want.brand || rank < 0) continue;
+      const at = typeof updated === "string" ? updated : "";
+      const day = /^\d{4}-\d{2}-\d{2}/.exec(at)?.[0];
+      const old = best.get(code);
+      if (old && (old.rank < rank || (old.rank === rank && old.at >= at))) continue;
+      best.set(code, { price, date: day && day <= today ? day : today, at, rank });
+    }
+  }
+  return new Map([...best].map(([code, { price, date }]) => [code, { price, date }]));
+}

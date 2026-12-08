@@ -1,4 +1,4 @@
--- Tes Tahap 39: sumber harga saham BEI (idx) pada riwayat harga.
+-- Tes Tahap 39: sumber harga saham BEI (idx) dan emas per merek (emas) pada riwayat harga.
 \set ON_ERROR_STOP on
 begin;
 create or replace function pg_temp.ok(cond boolean, label text) returns void language plpgsql as $$
@@ -24,6 +24,8 @@ insert into investment_holdings (account_id, name, asset_type, symbol, units, co
 insert into investment_prices (holding_id, price, as_of, source) select id, 6225, current_date, 'idx' from investment_holdings;
 select pg_temp.ok((select source = 'idx' from investment_prices), 'sumber harga idx diterima');
 select pg_temp.ok((select market_value = 3112500 from investment_holdings), 'nilai pasar = 500 lembar x 6.225');
+update investment_prices set source = 'emas';
+select pg_temp.ok((select source = 'emas' from investment_prices), 'sumber harga emas diterima');
 select pg_temp.ok(pg_temp.raises($q$update investment_prices set source = 'lain'$q$, '%check%'), 'sumber tak dikenal tetap ditolak');
 rollback;
 \echo TES TAHAP 39 LULUS
