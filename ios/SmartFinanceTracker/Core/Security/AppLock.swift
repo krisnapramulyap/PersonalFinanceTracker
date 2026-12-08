@@ -34,8 +34,8 @@ final class AppLock {
     /// Mengaktifkan maupun mematikan kunci butuh autentikasi. Mengembalikan pesan bila gagal.
     func setEnabled(_ enabled: Bool) async -> String? {
         guard enabled != isEnabled else { return nil }
-        guard canAuthenticate() else { return "Atur kode sandi atau Face ID di Pengaturan perangkat dulu." }
-        guard await authenticate(enabled ? "Aktifkan kunci aplikasi" : "Matikan kunci aplikasi") else { return nil }
+        guard canAuthenticate() else { return String(localized: "Atur kode sandi atau Face ID di Pengaturan perangkat dulu.") }
+        guard await authenticate(enabled ? String(localized: "Aktifkan kunci aplikasi") : String(localized: "Matikan kunci aplikasi")) else { return nil }
         store(enabled)
         return nil
     }
@@ -63,7 +63,7 @@ final class AppLock {
     func unlock() async {
         // Kode sandi perangkat sudah dihapus: tidak ada yang bisa diperiksa.
         guard canAuthenticate() else { return store(false) }
-        if await authenticate("Buka Smart Finance") { isLocked = false }
+        if await authenticate(String(localized: "Buka Smart Finance")) { isLocked = false }
     }
 
     /// Dipanggil saat keluar akun.

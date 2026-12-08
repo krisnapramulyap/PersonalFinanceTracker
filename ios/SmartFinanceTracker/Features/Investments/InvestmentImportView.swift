@@ -18,7 +18,7 @@ struct InvestmentImportView: View {
     }
 
     var body: some View {
-        PlanForm(title: "Impor CSV", canSave: canSave, isRetrySafe: true) {
+        PlanForm(title: String(localized: "Impor CSV"), canSave: canSave, isRetrySafe: true) {
             guard let preview else { return }
             let _: ImportOutcome = try await session.call("POST", "investments/import",
                                                           body: ImportRequest(accountId: accountId, rows: preview.rows))
@@ -28,7 +28,7 @@ struct InvestmentImportView: View {
                     Text("Pilih").tag("")
                     ForEach(accounts) { Text($0.name).tag($0.id) }
                 }
-                Button(fileName.isEmpty ? "Pilih berkas CSV" : fileName, systemImage: "doc") { isPicking = true }
+                Button(fileName.isEmpty ? String(localized: "Pilih berkas CSV") : fileName, systemImage: "doc") { isPicking = true }
             } footer: {
                 Text("Baris judul: tanggal, jenis (beli/jual/dividen), nama, lalu unit, harga atau total, biaya, kode. Tidak ada uang yang dipindahkan; baris yang sudah pernah diimpor dilewati.")
             }
@@ -80,7 +80,7 @@ struct InvestmentImportView: View {
         guard let data = try? Data(contentsOf: url), data.count <= 1_000_000,
               let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1),
               let parsed = SmartParser.shared.investmentCSV(text) else {
-            problem = "Berkas tidak bisa dibaca (maksimal 1 MB)."
+            problem = String(localized: "Berkas tidak bisa dibaca (maksimal 1 MB).")
             return
         }
         preview = parsed

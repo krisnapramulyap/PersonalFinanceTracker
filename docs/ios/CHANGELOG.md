@@ -3,6 +3,12 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — bahasa Inggris
+- Aplikasi bisa dipakai dalam bahasa Inggris: Lainnya → Bahasa, berlaku setelah aplikasi dibuka ulang.
+  Bawaannya tetap Indonesia, apa pun bahasa iPhone. Nominal tetap berformat rupiah.
+- Pesan galat dari server diminta dalam bahasa yang dipilih.
+- Masih Indonesia saja: widget, menu Bagikan, frasa Siri, dan pesan dari pembaca kalimat bawaan web.
+
 ### 8 Desember 2026 — ubah/hapus saat offline
 - Pemasukan dan pengeluaran bisa diubah atau dihapus tanpa koneksi; dikirim saat tersambung lagi.
 - Bila data sudah berubah di web atau perangkat lain, perubahan ditahan dan pengguna yang memutuskan.

@@ -22,11 +22,11 @@ final class SpeechRecognizer {
         transcript = ""
         let allowed = await Self.requestSpeech()
         guard allowed, await AVAudioApplication.requestRecordPermission() else {
-            message = "Izinkan Mikrofon dan Pengenalan Ucapan di Pengaturan iOS, atau ketik saja."
+            message = String(localized: "Izinkan Mikrofon dan Pengenalan Ucapan di Pengaturan iOS, atau ketik saja.")
             return
         }
         guard let recognizer, recognizer.isAvailable else {
-            message = "Pengenalan suara tidak tersedia sekarang. Ketik saja."
+            message = String(localized: "Pengenalan suara tidak tersedia sekarang. Ketik saja.")
             return
         }
         do {
@@ -40,7 +40,7 @@ final class SpeechRecognizer {
             let format = input.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else {
                 stop()
-                message = "Mikrofon tidak ditemukan. Ketik saja."
+                message = String(localized: "Mikrofon tidak ditemukan. Ketik saja.")
                 return
             }
             Self.tap(input, format: format, into: request)
@@ -54,14 +54,14 @@ final class SpeechRecognizer {
                     guard let self, self.request === request else { return }
                     if let text { self.transcript = text }
                     if done {
-                        if self.transcript.isEmpty { self.message = "Tidak ada ucapan yang terbaca." }
+                        if self.transcript.isEmpty { self.message = String(localized: "Tidak ada ucapan yang terbaca.") }
                         self.stop()
                     }
                 }
             }
         } catch {
             stop()
-            message = "Mikrofon tidak bisa dipakai. Ketik saja."
+            message = String(localized: "Mikrofon tidak bisa dipakai. Ketik saja.")
         }
     }
 

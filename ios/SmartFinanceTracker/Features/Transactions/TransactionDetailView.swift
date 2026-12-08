@@ -23,7 +23,7 @@ struct TransactionDetailView: View {
         List {
             Section {
                 LabeledContent("Jumlah", value: (transaction.kind.isInflow ? "+" : "−") + Format.money(transaction.amount))
-                LabeledContent("Jenis", value: transaction.isRefund ? "Refund" : transaction.kind.title)
+                LabeledContent("Jenis", value: transaction.isRefund ? String(localized: "Refund") : transaction.kind.title)
                 LabeledContent("Tanggal", value: Format.day(transaction.occurredAt))
                 LabeledContent("Rekening", value: transaction.accountName)
                 if let category = transaction.categoryName { LabeledContent("Kategori", value: category) }
@@ -55,7 +55,7 @@ struct TransactionDetailView: View {
             if !files.isEmpty {
                 Section("Lampiran") {
                     ForEach(files) { file in
-                        Button(file.fileName ?? "Lampiran", systemImage: "paperclip") { preview = file }
+                        Button(file.fileName ?? String(localized: "Lampiran"), systemImage: "paperclip") { preview = file }
                             .swipeActions {
                                 Button("Hapus", systemImage: "trash") { Task { await remove(file) } }.tint(.red)
                             }
@@ -81,7 +81,7 @@ struct TransactionDetailView: View {
                         .confirmationDialog("Hapus transaksi ini?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                             Button("Hapus", role: .destructive) { Task { await delete() } }
                         } message: {
-                            Text(transaction.kind.isTransfer ? "Transfer dihapus beserta pasangannya." : Format.money(transaction.amount))
+                            Text(transaction.kind.isTransfer ? String(localized: "Transfer dihapus beserta pasangannya.") : Format.money(transaction.amount))
                         }
                 }
             }
@@ -194,12 +194,12 @@ private struct AttachmentPreview: View {
 
     private func load() async {
         guard attachment.mimeType.hasPrefix("image/") else {
-            message = "Pratinjau hanya untuk gambar. Buka berkas ini di web."
+            message = String(localized: "Pratinjau hanya untuk gambar. Buka berkas ini di web.")
             return
         }
         do {
             image = UIImage(data: try await session.raw("GET", "attachments/\(attachment.id)"))
-            if image == nil { message = "Gambar tidak bisa dibaca." }
+            if image == nil { message = String(localized: "Gambar tidak bisa dibaca.") }
         } catch {
             message = error.localizedDescription
         }

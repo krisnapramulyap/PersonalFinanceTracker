@@ -74,9 +74,9 @@ private struct RecurringDetailView: View {
                 LabeledContent("Pengulangan", value: RecurringKind.periodTitle(shown.repeats))
                 LabeledContent(shown.isActive ? "Berikutnya" : "Terakhir dijadwalkan", value: Format.day(isoDay: shown.nextDate))
                 if let total = shown.totalInstallments {
-                    LabeledContent("Cicilan", value: "\(shown.paidInstallments ?? 0) dari \(total)")
+                    LabeledContent("Cicilan", value: String(localized: "\(shown.paidInstallments ?? 0) dari \(total)"))
                 }
-                if shown.autoRecord == true { LabeledContent("Pencatatan", value: "Otomatis") }
+                if shown.autoRecord == true { LabeledContent("Pencatatan", value: String(localized: "Otomatis")) }
             }
             if let message {
                 Text(message).foregroundStyle(Theme.negative)
@@ -143,12 +143,12 @@ private struct RecurringPayView: View {
     @State private var clientRef = UUID().uuidString.lowercased()
 
     var body: some View {
-        PlanForm(title: "Bayar \(item.name)",
+        PlanForm(title: String(localized: "Bayar \(item.name)"),
                  canSave: (MoneyText.parse(amountText) ?? 0) > 0 && !accountId.isEmpty, isRetrySafe: true) {
             let _: OKResponse = try await session.call("POST", "\(kind.rawValue)/\(item.id)/pay", body: RecurringPay(
                 accountId: accountId, amount: MoneyText.parse(amountText) ?? 0, paidAt: date, clientRef: clientRef))
         } fields: {
-            MoneyField(title: "Jumlah (Rp)", text: $amountText)
+            MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
             Picker("Dari rekening", selection: $accountId) {
                 Text("Pilih").tag("")
                 ForEach(accounts) { Text($0.name).tag($0.id) }
@@ -184,7 +184,7 @@ private struct RecurringFormView: View {
     }
 
     var body: some View {
-        PlanForm(title: item == nil ? "\(kind.title) baru" : "Ubah \(kind.title.lowercased())",
+        PlanForm(title: item == nil ? String(localized: "\(kind.title) baru") : String(localized: "Ubah \(kind.title.lowercased())"),
                  canSave: reference != nil && !name.trimmingCharacters(in: .whitespaces).isEmpty
                      && (MoneyText.parse(amountText) ?? 0) > 0) {
             let day = Format.isoDay(date)
@@ -197,7 +197,7 @@ private struct RecurringFormView: View {
                 item.map { "\(kind.rawValue)/\($0.id)" } ?? kind.rawValue, body: input)
         } fields: {
             TextField("Nama", text: $name)
-            MoneyField(title: "Jumlah (Rp)", text: $amountText)
+            MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
             DatePicker(kind == .bill ? "Jatuh tempo" : "Pembayaran berikutnya", selection: $date, displayedComponents: .date)
                 .environment(\.timeZone, Format.timeZone)
             Picker("Pengulangan", selection: $repeats) {

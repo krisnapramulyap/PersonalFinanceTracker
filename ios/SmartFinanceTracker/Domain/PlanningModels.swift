@@ -101,15 +101,15 @@ enum RecurringKind: String {
     case bill = "bills"
     case subscription = "subscriptions"
 
-    var title: String { self == .bill ? "Tagihan" : "Langganan" }
+    var title: String { self == .bill ? String(localized: "Tagihan") : String(localized: "Langganan") }
     var periods: [String] { self == .bill ? ["once", "weekly", "monthly", "yearly"] : ["weekly", "monthly", "yearly"] }
 
     static func periodTitle(_ value: String) -> String {
         switch value {
-        case "once": "Sekali"
-        case "weekly": "Mingguan"
-        case "yearly": "Tahunan"
-        default: "Bulanan"
+        case "once": String(localized: "Sekali")
+        case "weekly": String(localized: "Mingguan")
+        case "yearly": String(localized: "Tahunan")
+        default: String(localized: "Bulanan")
         }
     }
 }
@@ -241,19 +241,25 @@ struct Report: Decodable {
 }
 
 enum ReportPeriod: String, CaseIterable, Identifiable {
-    case thisMonth = "Bulan ini"
-    case lastMonth = "Bulan lalu"
-    case threeMonths = "3 bulan"
-    case thisYear = "Tahun ini"
+    case thisMonth, lastMonth, threeMonths, thisYear
 
     var id: String { rawValue }
 
-    func title(payday: Bool) -> String {
-        guard payday else { return rawValue }
+    var name: String {
         switch self {
-        case .thisMonth: return "Periode gajian ini"
-        case .lastMonth: return "Periode gajian lalu"
-        case .threeMonths, .thisYear: return rawValue
+        case .thisMonth: String(localized: "Bulan ini")
+        case .lastMonth: String(localized: "Bulan lalu")
+        case .threeMonths: String(localized: "3 bulan")
+        case .thisYear: String(localized: "Tahun ini")
+        }
+    }
+
+    func title(payday: Bool) -> String {
+        guard payday else { return name }
+        switch self {
+        case .thisMonth: return String(localized: "Periode gajian ini")
+        case .lastMonth: return String(localized: "Periode gajian lalu")
+        case .threeMonths, .thisYear: return name
         }
     }
 

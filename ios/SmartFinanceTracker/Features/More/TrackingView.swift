@@ -6,14 +6,14 @@ struct TrackingView: View {
     @State private var message: String?
     @State private var isBusy = false
 
-    private static let modes = [("simple", "Ringkas"), ("standard", "Standar"), ("advanced", "Lengkap")]
+    private static let modes = [("simple", String(localized: "Ringkas")), ("standard", String(localized: "Standar")), ("advanced", String(localized: "Lengkap"))]
     private static let modules = [
-        ("budgets", "Anggaran"), ("savings", "Target tabungan"), ("debts", "Utang & piutang"), ("bills", "Tagihan"),
-        ("subscriptions", "Langganan"), ("investments", "Investasi"), ("reports", "Laporan"),
-        ("inbox", "Kotak masuk bank"), ("import", "Impor mutasi"), ("assistant", "Asisten keuangan"),
+        ("budgets", String(localized: "Anggaran")), ("savings", String(localized: "Target tabungan")), ("debts", String(localized: "Utang & piutang")), ("bills", String(localized: "Tagihan")),
+        ("subscriptions", String(localized: "Langganan")), ("investments", String(localized: "Investasi")), ("reports", String(localized: "Laporan")),
+        ("inbox", String(localized: "Kotak masuk bank")), ("import", String(localized: "Impor mutasi")), ("assistant", String(localized: "Asisten keuangan")),
     ]
     private static let widgetNames = [
-        "networth": "Kekayaan & arus periode", "by_category": "Pengeluaran per kategori", "recent": "Transaksi terbaru",
+        "networth": String(localized: "Kekayaan & arus periode"), "by_category": String(localized: "Pengeluaran per kategori"), "recent": String(localized: "Transaksi terbaru"),
     ]
 
     var body: some View {

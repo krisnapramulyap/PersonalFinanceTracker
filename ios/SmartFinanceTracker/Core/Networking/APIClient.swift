@@ -11,7 +11,7 @@ enum APIError: LocalizedError {
         case .unauthorized(let message): message
         case .server(_, let message): message
         case .network(let message): message
-        case .invalidResponse: "Respons server tidak dikenali. Periksa alamat server."
+        case .invalidResponse: String(localized: "Respons server tidak dikenali. Periksa alamat server.")
         }
     }
 
@@ -88,6 +88,9 @@ struct APIClient {
         }
         var request = URLRequest(url: components.url!)
         request.httpMethod = method
+        // Server memilih bahasa pesan galat dari cookie ini; sesi memakai token, bukan cookie.
+        request.httpShouldHandleCookies = false
+        request.setValue("sft_lang=\(AppLanguage.current.rawValue)", forHTTPHeaderField: "Cookie")
         for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let body {
@@ -123,10 +126,10 @@ struct APIClient {
 
     static func message(for error: URLError) -> String {
         switch error.code {
-        case .notConnectedToInternet, .dataNotAllowed: "Tidak ada koneksi internet."
-        case .timedOut: "Server terlalu lama menjawab. Coba lagi."
-        case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed: "Server tidak bisa dihubungi."
-        case .networkConnectionLost: "Koneksi terputus."
+        case .notConnectedToInternet, .dataNotAllowed: String(localized: "Tidak ada koneksi internet.")
+        case .timedOut: String(localized: "Server terlalu lama menjawab. Coba lagi.")
+        case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed: String(localized: "Server tidak bisa dihubungi.")
+        case .networkConnectionLost: String(localized: "Koneksi terputus.")
         default: error.localizedDescription
         }
     }
@@ -147,7 +150,7 @@ struct APIClient {
         }
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw APIError.invalidResponse }
         guard (200..<300).contains(status) else {
-            let fallback = status == 429 ? "Terlalu banyak permintaan. Tunggu sebentar." : "Galat server (\(status))."
+            let fallback = status == 429 ? String(localized: "Terlalu banyak permintaan. Tunggu sebentar.") : String(localized: "Galat server (\(status)).")
             let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.error ?? fallback
             if status == 401 { throw APIError.unauthorized(message) }
             throw APIError.server(status: status, message: message)

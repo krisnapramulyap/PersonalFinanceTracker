@@ -103,7 +103,7 @@ private struct NewSpaceView: View {
     @State private var kind = "shared"
 
     var body: some View {
-        PlanForm(title: "Ruang baru", canSave: !trimmed.isEmpty) {
+        PlanForm(title: String(localized: "Ruang baru"), canSave: !trimmed.isEmpty) {
             let _: OKResponse = try await session.call("POST", "workspaces", body: ["name": trimmed, "kind": kind])
         } fields: {
             TextField("Nama ruang", text: $name)
@@ -201,8 +201,8 @@ private struct SpaceDetailView: View {
 
     private func row(_ member: Member) -> some View {
         VStack(alignment: .leading) {
-            Text(member.isMe ? "\(member.name) (Anda)" : member.name)
-            Text([member.role == "owner" ? "Pemilik" : member.status == "pending" ? "Menunggu persetujuan" : "Anggota",
+            Text(member.isMe ? String(localized: "\(member.name) (Anda)") : member.name)
+            Text([member.role == "owner" ? String(localized: "Pemilik") : member.status == "pending" ? String(localized: "Menunggu persetujuan") : String(localized: "Anggota"),
                   member.email].compactMap { $0 }.joined(separator: " · "))
                 .font(.footnote).foregroundStyle(.secondary)
         }
@@ -248,7 +248,7 @@ private struct InviteView: View {
     @State private var permissions: [String: String] = [:]
 
     var body: some View {
-        PlanForm(title: "Undang anggota", canSave: email.contains("@")) {
+        PlanForm(title: String(localized: "Undang anggota"), canSave: email.contains("@")) {
             let _: OKResponse = try await session.call("POST", "workspaces/\(workspaceId)/members",
                                                        body: Invite(email: email.trimmingCharacters(in: .whitespaces), permissions: permissions))
         } fields: {

@@ -18,8 +18,8 @@ struct StatementImportView: View {
     @State private var problem: String?
     @State private var isPicking = false
 
-    private static let templates = [("", "Deteksi otomatis"), ("bca", "BCA"), ("bni", "BNI"), ("mandiri", "Mandiri"),
-                                    ("ewallet", "Dompet digital"), ("generic", "Format umum")]
+    private static let templates = [("", String(localized: "Deteksi otomatis")), ("bca", "BCA"), ("bni", "BNI"), ("mandiri", String(localized: "Mandiri")),
+                                    ("ewallet", String(localized: "Dompet digital")), ("generic", String(localized: "Format umum"))]
 
     private var chosen: [ImportEntry] {
         (statement?.rows ?? []).enumerated().filter { !excluded.contains($0.offset) }.map { index, row in
@@ -29,7 +29,7 @@ struct StatementImportView: View {
     }
 
     var body: some View {
-        PlanForm(title: "Impor mutasi",
+        PlanForm(title: String(localized: "Impor mutasi"),
                  canSave: !accountId.isEmpty && !chosen.isEmpty && chosen.count <= Statement.maxRows,
                  isRetrySafe: true) {
             struct Outcome: Decodable { let imported: Int }
@@ -41,7 +41,7 @@ struct StatementImportView: View {
                     Text("Pilih").tag("")
                     ForEach(reference?.accounts.filter(\.active) ?? []) { Text($0.name).tag($0.id) }
                 }
-                Button(fileName.isEmpty ? "Pilih berkas CSV atau Excel" : fileName, systemImage: "doc") { isPicking = true }
+                Button(fileName.isEmpty ? String(localized: "Pilih berkas CSV atau Excel") : fileName, systemImage: "doc") { isPicking = true }
                     .disabled(reference == nil)
                 if source != nil {
                     Picker("Format bank", selection: $template) {
@@ -57,12 +57,12 @@ struct StatementImportView: View {
             if let statement {
                 Section {
                     DisclosureGroup("Pemetaan kolom") {
-                        column("Tanggal", \.date, statement)
-                        column("Keterangan", \.description, statement)
-                        column("Debit", \.debit, statement)
-                        column("Kredit", \.credit, statement)
-                        column("Nominal", \.amount, statement)
-                        column("Jenis", \.type, statement)
+                        column(String(localized: "Tanggal"), \.date, statement)
+                        column(String(localized: "Keterangan"), \.description, statement)
+                        column(String(localized: "Debit"), \.debit, statement)
+                        column(String(localized: "Kredit"), \.credit, statement)
+                        column(String(localized: "Nominal"), \.amount, statement)
+                        column(String(localized: "Jenis"), \.type, statement)
                     }
                 }
                 if chosen.count > Statement.maxRows {
@@ -97,7 +97,7 @@ struct StatementImportView: View {
                 get: { !excluded.contains(index) },
                 set: { if $0 { excluded.remove(index) } else { excluded.insert(index) } })) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.description.isEmpty ? "Tanpa keterangan" : row.description).lineLimit(2)
+                    Text(row.description.isEmpty ? String(localized: "Tanpa keterangan") : row.description).lineLimit(2)
                     Text("\(Format.day(isoDay: row.date)) · \(row.kind == "income" ? "+" : "−")\(Format.money(row.amount))")
                         .font(.caption).foregroundStyle(Theme.textSecondary)
                     if duplicates.contains(index) {
@@ -127,7 +127,7 @@ struct StatementImportView: View {
             })) {
             Text("Tidak ada").tag(-1)
             ForEach(Array(statement.columns.enumerated()), id: \.offset) { index, name in
-                Text(name.isEmpty ? "Kolom \(index + 1)" : name).tag(index)
+                Text(name.isEmpty ? String(localized: "Kolom \(index + 1)") : name).tag(index)
             }
         }
     }
@@ -142,7 +142,7 @@ struct StatementImportView: View {
         defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
         fileName = url.lastPathComponent
         guard let data = try? Data(contentsOf: url), data.count <= 4_000_000 else {
-            problem = "Berkas tidak bisa dibuka atau lebih dari 4 MB."
+            problem = String(localized: "Berkas tidak bisa dibuka atau lebih dari 4 MB.")
             return
         }
         if url.pathExtension.lowercased() == "xlsx" {
@@ -151,7 +151,7 @@ struct StatementImportView: View {
                 let answer = try await session.raw("POST", "import/parse", upload: (data, "application/octet-stream"))
                 let table = try JSONCoding.decoder.decode(Table.self, from: answer)
                 source = .table(table.rows)
-                if table.truncated { problem = "Hanya 5.000 baris pertama yang dibaca." }
+                if table.truncated { problem = String(localized: "Hanya 5.000 baris pertama yang dibaca.") }
             } catch {
                 problem = error.localizedDescription
                 return
@@ -170,7 +170,7 @@ struct StatementImportView: View {
             .map { ($0.offset, $0.element.categoryId ?? "") })
         excluded = []
         duplicates = []
-        if statement?.rows.isEmpty != false { problem = "Tidak ada baris yang terbaca. Periksa format atau pemetaan kolom." }
+        if statement?.rows.isEmpty != false { problem = String(localized: "Tidak ada baris yang terbaca. Periksa format atau pemetaan kolom.") }
         else { Task { await checkDuplicates() } }
     }
 
@@ -186,7 +186,7 @@ struct StatementImportView: View {
             problem = nil
         } catch {
             duplicates = []
-            problem = "Duplikat belum bisa diperiksa; server tetap melewati baris yang sama."
+            problem = String(localized: "Duplikat belum bisa diperiksa; server tetap melewati baris yang sama.")
         }
     }
 }

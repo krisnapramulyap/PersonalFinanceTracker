@@ -20,7 +20,7 @@ struct WorkspaceMenu: View {
             // Teks langsung: Label di toolbar hanya menampilkan ikon.
             HStack(spacing: 4) {
                 Image(systemName: state?.active.icon ?? "person")
-                Text(state?.active.title ?? "Ruang")
+                Text(state?.active.title ?? String(localized: "Ruang"))
             }
         }
         .disabled(state == nil)

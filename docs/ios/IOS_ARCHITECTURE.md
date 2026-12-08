@@ -38,7 +38,8 @@ dan pratinjau (mis. sisa alokasi Pocket); server tetap penentu.
   muted `#D9E4DA`, garis `#E5E7E2`, positif `#287A50`, negatif `#C44B4B`, peringatan `#B88632`; varian gelap setara.
 - SF Pro, digit monospace, SF Symbols, Dynamic Type, VoiceOver; warna tidak menjadi satu-satunya penanda.
 - 5 tab: Ringkasan, Transaksi, Rekening, Rencana, Lainnya + tombol tambah cepat.
-- Teks UI Indonesia (Inggris menyusul lewat String Catalog).
+- Teks UI bersumber Indonesia dengan terjemahan Inggris di String Catalog (`Localizable.xcstrings`); teks baru wajib
+  lewat `String(localized:)` atau literal SwiftUI, dan diberi terjemahan.
 
 ## Keamanan & Gemini BYOK
 - Token: akses dan refresh disimpan sebagai satu item Keychain (`ThisDeviceOnly`); refresh dilakukan satu per satu

@@ -26,7 +26,7 @@ struct HoldingFormView: View {
     }
 
     var body: some View {
-        PlanForm(title: holding == nil ? "Aset baru" : "Ubah aset", canSave: canSave, isRetrySafe: holding != nil) {
+        PlanForm(title: holding == nil ? String(localized: "Aset baru") : String(localized: "Ubah aset"), canSave: canSave, isRetrySafe: holding != nil) {
             try await save()
         } fields: {
             TextField("Nama", text: $name)
@@ -47,9 +47,9 @@ struct HoldingFormView: View {
                     .font(.footnote).foregroundStyle(Theme.textSecondary)
             } else {
                 Section {
-                    MoneyField(title: "Unit (opsional)", text: $unitsText, decimals: 8)
-                    MoneyField(title: "Modal (Rp)", text: $costText)
-                    MoneyField(title: "Nilai pasar sekarang (Rp)", text: $valueText)
+                    MoneyField(title: String(localized: "Unit (opsional)"), text: $unitsText, decimals: 8)
+                    MoneyField(title: String(localized: "Modal (Rp)"), text: $costText)
+                    MoneyField(title: String(localized: "Nilai pasar sekarang (Rp)"), text: $valueText)
                 } footer: {
                     Text("Mengisi di sini tidak memindahkan uang.")
                 }
@@ -129,13 +129,13 @@ struct TradeFormView: View {
             }
             .pickerStyle(.segmented)
             if type == "dividend" {
-                MoneyField(title: "Jumlah dividen (Rp)", text: $totalText)
+                MoneyField(title: String(localized: "Jumlah dividen (Rp)"), text: $totalText)
             } else {
                 Section {
-                    MoneyField(title: "Unit", text: $unitsText, decimals: 8)
-                    MoneyField(title: "Harga per unit (Rp)", text: $priceText, decimals: 4)
-                    MoneyField(title: "Total (opsional)", text: $totalText)
-                    MoneyField(title: "Biaya (opsional)", text: $feeText)
+                    MoneyField(title: String(localized: "Unit"), text: $unitsText, decimals: 8)
+                    MoneyField(title: String(localized: "Harga per unit (Rp)"), text: $priceText, decimals: 4)
+                    MoneyField(title: String(localized: "Total (opsional)"), text: $totalText)
+                    MoneyField(title: String(localized: "Biaya (opsional)"), text: $feeText)
                 } footer: {
                     Text("Total kosong berarti unit × harga.")
                 }
@@ -171,12 +171,12 @@ struct PriceFormView: View {
     @State private var date = Date.now
 
     var body: some View {
-        PlanForm(title: "Harga \(holding.name)", canSave: (MoneyText.parse(priceText) ?? 0) > 0, isRetrySafe: true) {
+        PlanForm(title: String(localized: "Harga \(holding.name)"), canSave: (MoneyText.parse(priceText) ?? 0) > 0, isRetrySafe: true) {
             let _: IDResponse = try await session.call("POST", "investments/\(holding.id)/prices", body: NewPrice(
                 price: MoneyText.parse(priceText) ?? 0, asOf: Format.isoDay(date)))
         } fields: {
             Section {
-                MoneyField(title: "Harga per unit (Rp)", text: $priceText, decimals: 4)
+                MoneyField(title: String(localized: "Harga per unit (Rp)"), text: $priceText, decimals: 4)
                 DatePicker("Per tanggal", selection: $date, in: ...Date.now, displayedComponents: .date)
                     .environment(\.timeZone, Format.timeZone)
             } footer: {

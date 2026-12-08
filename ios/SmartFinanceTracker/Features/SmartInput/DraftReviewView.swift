@@ -63,7 +63,7 @@ struct DraftReviewView: View {
                     draft.wrappedValue.categoryId = nil
                 }
             }
-            MoneyField(title: "Jumlah (Rp)", text: draft.amountText)
+            MoneyField(title: String(localized: "Jumlah (Rp)"), text: draft.amountText)
             TextField("Keterangan", text: draft.note)
             Picker(value.kind == .transfer ? "Dari rekening" : "Rekening", selection: draft.accountId) {
                 Text("Pilih").tag(String?.none)
@@ -115,7 +115,7 @@ struct DraftReviewView: View {
     }
 
     private static func names(_ fields: Set<String>) -> String {
-        let titles = ["kind": "jenis", "accountId": "rekening", "toAccountId": "rekening tujuan"]
+        let titles = ["kind": String(localized: "jenis"), "accountId": String(localized: "rekening"), "toAccountId": String(localized: "rekening tujuan")]
         return fields.sorted().map { titles[$0] ?? $0 }.joined(separator: ", ")
     }
 
@@ -135,7 +135,7 @@ struct DraftReviewView: View {
                 guard let index = drafts.firstIndex(where: { $0.id == id }) else { continue }
                 drafts[index].isLocked = error.outcomeUnknown
                 drafts[index].error = error.outcomeUnknown
-                    ? "Belum pasti tersimpan. Tekan Simpan lagi; tidak akan tercatat ganda."
+                    ? String(localized: "Belum pasti tersimpan. Tekan Simpan lagi; tidak akan tercatat ganda.")
                     : error.localizedDescription
             } catch {
                 break

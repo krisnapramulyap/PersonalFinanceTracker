@@ -49,8 +49,8 @@ struct HoldingDetailView: View {
         Section {
             LabeledContent("Nilai pasar", value: Format.money(shown.marketValue))
             LabeledContent("Modal", value: Format.money(shown.costBasis))
-            GainRow(title: "Belum terealisasi", value: shown.gain, percent: shown.gainPct)
-            GainRow(title: "Terealisasi", value: shown.realized ?? 0)
+            GainRow(title: String(localized: "Belum terealisasi"), value: shown.gain, percent: shown.gainPct)
+            GainRow(title: String(localized: "Terealisasi"), value: shown.realized ?? 0)
             LabeledContent("Dividen", value: Format.money(shown.dividends ?? 0))
             if let units = shown.units {
                 LabeledContent("Unit", value: MoneyText.string(units, decimals: 8))
@@ -110,7 +110,7 @@ struct HoldingDetailView: View {
                         Text([Format.day(trade.occurredAt),
                               trade.units.map { "\(MoneyText.string($0, decimals: 8)) unit" },
                               trade.fee > 0 ? "biaya \(Format.money(trade.fee))" : nil,
-                              trade.movedCash ? "kas ikut bergerak" : nil]
+                              trade.movedCash ? String(localized: "kas ikut bergerak") : nil]
                             .compactMap { $0 }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(Theme.textSecondary)
                     }

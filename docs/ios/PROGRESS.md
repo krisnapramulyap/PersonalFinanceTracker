@@ -121,3 +121,10 @@ dengan server tiruan. Belum diuji dengan backend asli maupun iPhone fisik.
 ## Tes kontrak backend lokal (8 Desember 2026)
 Model dan antrean iOS dijalankan terhadap backend `main` (skema 0031) di database kosong: 2 tes lolos, tidak ada
 ketidakcocokan pada alur yang dicakup.
+
+## Bahasa Inggris (8 Desember 2026)
+- String Catalog + pilihan bahasa di aplikasi. 130 tes (2 tes backend lokal dilewati), 0 gagal.
+- Dicek di Simulator (data uji): buka pertama tetap Indonesia; dalam bahasa Inggris, Ringkasan, bilah tab, tanggal,
+  dan Lainnya tampil Inggris.
+- Belum dicek: layar lain dalam bahasa Inggris, mengganti bahasa lewat sentuhan, terjemahan galat dari server asli,
+  iPhone fisik.

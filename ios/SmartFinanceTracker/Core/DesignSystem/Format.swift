@@ -2,7 +2,10 @@ import SwiftUI
 
 enum Format {
     static let timeZone = TimeZone(identifier: "Asia/Jakarta")!
+    /// Angka dan Rupiah selalu ditulis gaya Indonesia.
     static let locale = Locale(identifier: "id_ID")
+    /// Nama bulan dan hari mengikuti bahasa aplikasi.
+    static var dateLocale: Locale { AppLanguage.current == .english ? Locale(identifier: "en_ID") : locale }
 
     static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
@@ -37,7 +40,7 @@ enum Format {
     }
 
     static func day(_ date: Date) -> String {
-        var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+        var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(dateLocale)
         style.timeZone = timeZone
         return date.formatted(style)
     }

@@ -25,7 +25,7 @@ struct EditTransactionView: View {
     var body: some View {
         NavigationStack {
             Form {
-                MoneyField(title: "Jumlah (Rp)", text: $amountText)
+                MoneyField(title: String(localized: "Jumlah (Rp)"), text: $amountText)
                 Picker("Rekening", selection: $accountId) {
                     ForEach(reference?.accounts ?? []) { Text($0.name).tag($0.id) }
                 }

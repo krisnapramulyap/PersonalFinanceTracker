@@ -14,7 +14,7 @@ struct PeriodSettingsView: View {
     }
 
     var body: some View {
-        PlanForm(title: "Periode anggaran", canSave: true, isRetrySafe: true, save: save) {
+        PlanForm(title: String(localized: "Periode anggaran"), canSave: true, isRetrySafe: true, save: save) {
             Section {
                 Picker("Periode", selection: $isPayday) {
                     Text("Bulan kalender").tag(false)

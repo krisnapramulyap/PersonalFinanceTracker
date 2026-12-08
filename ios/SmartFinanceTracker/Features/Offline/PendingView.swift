@@ -12,7 +12,7 @@ struct PendingView: View {
             }
             ForEach(session.pending) { item in
                 VStack(alignment: .leading, spacing: 2) {
-                    LabeledContent(item.request.description ?? DraftKind(rawValue: item.request.kind)?.title ?? "Transaksi",
+                    LabeledContent(item.request.description ?? DraftKind(rawValue: item.request.kind)?.title ?? String(localized: "Transaksi"),
                                    value: Format.money(item.request.amount))
                     Text("\(DraftKind(rawValue: item.request.kind)?.title ?? item.request.kind) · \(Format.day(item.request.occurredAt))")
                         .font(.caption).foregroundStyle(Theme.textSecondary)
