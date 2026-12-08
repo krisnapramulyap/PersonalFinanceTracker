@@ -1,7 +1,7 @@
 # Progres
 
 **V2.0:** spesifikasi baru diterima 8 Desember 2026; Phase 0 (audit) selesai — [V2_PHASE0](V2_PHASE0.md). Tahap A selesai kecuali pendaftaran akun; sebagian C
-(tampilan, sembunyikan saldo, haptik) selesai. Tahap B (kelola ruang) selesai. Berikutnya sisa tahap C.
+(tampilan, sembunyikan saldo, haptik) selesai. Tahap B (kelola ruang) selesai. Tahap C selesai. Berikutnya tahap D (SwiftData + `GET /sync`).
 Catatan di bawah masih memakai penomoran spesifikasi sebelumnya.
 
 **Phase saat ini:** 9 sebagian (8 Desember 2026): tanpa widget dan tata letak iPad. Phase 7 sebagian (Gmail belum diuji asli). Phase 6 (NFC) ditunda.
@@ -25,7 +25,9 @@ Catatan di bawah masih memakai penomoran spesifikasi sebelumnya.
 Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 
 ## Hasil tes
-- `xcodebuild test` (Simulator iPhone 17): 85/85 lulus.
+- `xcodebuild test` (Simulator iPhone 17): 89/89 lulus.
+- Tahap C di Simulator (server tiruan): form "Catat lagi", riwayat penyesuaian, daftar & menu subkategori. Belum
+  ditekan: menyimpan salinan, membuat atau memindahkan subkategori.
 - Kelola ruang di Simulator (server tiruan): daftar, undangan, anggota, simpan izin, dialog hapus. Belum ditekan:
   buat ruang, undang, terima/tolak, ganti nama, hapus, keluarkan, keluar ruang.
 - Login web dari tombol sampai Ringkasan, sembunyikan saldo, dan pengaturan tampilan dicek di Simulator (server
@@ -59,8 +61,6 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
 T3–T9 di [PROJECT_AUDIT](PROJECT_AUDIT.md) (T1 dan T2 sudah ditangani).
 - Keluar akun saat offline hanya menghapus token di perangkat; sesi di server tetap ada sampai kedaluwarsa atau dicabut.
 - Bila jaringan putus tepat saat token dirotasi, server dapat menganggap pemakaian ulang dan meminta masuk lagi.
-
-- iOS belum menampilkan subkategori dan riwayat penyesuaian saldo yang baru ada di `main`.
 
 ## Penghalang
 Disk hampir penuh; NFC butuh iPhone fisik & (kemungkinan) akun developer berbayar.

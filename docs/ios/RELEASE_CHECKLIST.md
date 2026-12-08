@@ -26,5 +26,5 @@ Aplikasi **belum siap dirilis**. Urutan yang disarankan:
       Periksa ketentuan Apple 5.1.1(v) sebelum mengirim; bila diwajibkan, butuh endpoint server baru.
 
 ## Masih terbuka di produk
-Widget, tata letak iPad, subkategori dan riwayat penyesuaian saldo di iOS. Lihat
+Widget, tata letak iPad, sinkronisasi inkremental. Lihat
 [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).

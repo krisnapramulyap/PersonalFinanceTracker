@@ -13,6 +13,7 @@ struct TransactionDetailView: View {
     @State private var message: String?
     @State private var isEditing = false
     @State private var isRefunding = false
+    @State private var isDuplicating = false
     @State private var isConfirmingDelete = false
     @State private var pendingRefund: Refund?
 
@@ -65,6 +66,7 @@ struct TransactionDetailView: View {
                 Section {
                     if transaction.isEditable {
                         Button("Ubah") { isEditing = true }.disabled(version == nil)
+                        Button("Catat lagi") { isDuplicating = true }
                     }
                     Button("Hapus", role: .destructive) { isConfirmingDelete = true }
                         .disabled(!transaction.kind.isTransfer && version == nil)
@@ -85,6 +87,9 @@ struct TransactionDetailView: View {
         }
         .sheet(isPresented: $isRefunding) {
             RefundFormView(original: transaction, remaining: refunds?.remaining ?? 0)
+        }
+        .sheet(isPresented: $isDuplicating) {
+            if let preset = EntryPreset(duplicating: transaction) { EntryFormView(preset: preset) }
         }
         .sheet(item: $preview) { AttachmentPreview(attachment: $0) }
         .confirmationDialog("Hapus refund ini?",
