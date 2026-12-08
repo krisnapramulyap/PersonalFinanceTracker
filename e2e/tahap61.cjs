@@ -49,6 +49,9 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.waitForSelector('[data-testid="bg-summary"], [data-testid="bg-list"]', { timeout: 15000 });
   ok(await p.locator('[data-testid="bg-range"]').count() === 1, "UI menampilkan rentang periode gajian");
   ok(await p.locator('[data-testid="bg-daily"]').count() === 1, "jatah harian tampil untuk periode yang sedang berjalan");
+  const range = p.locator('[data-testid="bg-range"]');
+  ok((await range.innerText()).includes(`${running}-25`), "rentang yang dibuka dimulai pada gajian terakhir");
+  ok(await p.getByText("Perkiraan akhir bulan").count() === 0, "mode gajian tidak menyebut proyeksi 'akhir bulan'");
 
   // UI: ubah kembali lewat dialog
   await p.click('button[aria-label="Periode & rollover"]');
@@ -57,6 +60,16 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.waitForSelector("#bg-pmode", { state: "detached" });
   const back = await get(`/api/budgets?month=${month}`);
   ok(back.period.mode === "month", "dialog mengembalikan ke bulan kalender");
+
+  // UI: setelah preferensi disimpan, halaman kembali ke periode berjalan walau sedang melihat periode lain
+  await range.waitFor({ state: "detached" });
+  await p.click('button[aria-label="Bulan sebelumnya"]');
+  await p.click('button[aria-label="Periode & rollover"]');
+  await p.selectOption("#bg-pmode", "payday");
+  await p.fill("#bg-payday", "25");
+  await p.click('[role=dialog] button:has-text("Simpan")');
+  const jumped = await p.waitForFunction((s) => document.querySelector('[data-testid="bg-range"]')?.textContent.includes(s), `${running}-25`, { timeout: 15000 }).then(() => true, () => false);
+  ok(jumped, "simpan preferensi membuka periode yang sedang berjalan");
 
   // cadangan memuat & memulihkan preferensi
   await send("PUT", "/api/budgets/period", { period_mode: "payday", payday_day: 10, budget_rollover: true });

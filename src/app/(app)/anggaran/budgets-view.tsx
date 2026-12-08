@@ -132,7 +132,7 @@ export function BudgetsView() {
                   </span></p>
               </div>
               <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(totalPct))} className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className={cn("h-full rounded-full", tone(totalPct).bar)} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
-              {projected !== null && <p className="mt-2 text-xs text-slate-500">{t("bg.projected", { amt: formatRupiah(Math.round(projected)) })}{projected > data.total_budget ? t("bg.projectedOver") : ""}</p>}
+              {projected !== null && <p className="mt-2 text-xs text-slate-500">{t(data.period?.mode === "payday" ? "bg.projectedPeriod" : "bg.projected", { amt: formatRupiah(Math.round(projected)) })}{projected > data.total_budget ? t("bg.projectedOver") : ""}</p>}
               {data.daily && <p data-testid="bg-daily" className="mt-2 text-sm font-medium">{t("bg.daily", { amt: formatRupiah(data.daily.perDay), days: data.daily.days })} <span className="block text-xs font-normal text-slate-500">{t("bg.dailyHint")}</span></p>}
               <p className="mt-1 text-xs text-slate-500">{t("bg.onlyExpense")}</p>
             </section>
