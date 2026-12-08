@@ -39,10 +39,12 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.getByRole("button", { name: "Tinjau & simpan" }).click();
   await p.getByRole("dialog").waitFor();
   const dlg = p.getByRole("dialog");
-  const catSel = dlg.locator("select").filter({ has: p.locator("option", { hasText: "Makan" }) }).first();
-  if (await catSel.count()) { const v = await catSel.locator("option").nth(1).getAttribute("value"); await catSel.selectOption(v); }
+  const catSel = dlg.locator("select").filter({ has: p.locator("option", { hasText: "Pilih kategori" }) }).first();
+  await catSel.waitFor();
+  const v = await catSel.locator("option:not([value=''])").first().getAttribute("value");
+  await catSel.selectOption(v);
   await dlg.getByRole("button", { name: /Simpan/ }).last().click();
-  await p.waitForTimeout(1500);
+  for (let i = 0; i < 30 && (await bal()) !== base - 75000; i++) await p.waitForTimeout(500);
   ok(await bal() === base - 75000, "setelah konfirmasi saldo turun 75.000");
   const tx = (await get("/api/transactions?limit=5")).rows.find((t) => Number(t.amount) === 75000);
   ok(tx && tx.source === "email", "transaksi bersumber 'email'");
