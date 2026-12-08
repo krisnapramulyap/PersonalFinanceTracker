@@ -3,6 +3,10 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — menu Bagikan
+- Gambar atau teks bisa dibagikan ke Smart Finance; dibuka sebagai draf yang harus diperiksa.
+- Ekstensi hanya menitipkan berkas di App Group: tanpa jaringan, tanpa kredensial. Dihapus setelah ditutup atau saat keluar.
+
 ### 8 Desember 2026 — widget dan tautan
 - Widget "Tambah cepat" (kecil dan sedang). Tidak menampilkan atau menyimpan data keuangan.
 - Tautan `smartfinancetracker://open/{expense,income,sentence,receipt,dashboard}` hanya membuka layar.

@@ -3,7 +3,7 @@ import SwiftUI
 
 @main
 struct SmartFinanceTrackerApp: App {
-    @State private var session = Session(mirror: SyncStore.standard())
+    @State private var session = Session(mirror: SyncStore.standard(), inbox: SharedInbox.shared)
     @State private var lock = AppLock()
 
     var body: some Scene {
@@ -76,6 +76,9 @@ struct MainTabView: View {
     @State private var router = AppRouter.shared
     @State private var tab = 0
     @State private var action: AppAction?
+    @State private var shared: SharedInbox.Item?
+    @State private var openedShare: SharedInbox.Item?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $tab) {
@@ -101,6 +104,22 @@ struct MainTabView: View {
             guard let next = router.pending else { return }
             router.pending = nil
             if next == .dashboard { tab = 0 } else { action = next }
+        }
+        // Kiriman dari menu Bagikan: dibuka sebagai draf, dibuang setelah layarnya ditutup.
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active, action == nil, shared == nil { shared = session.inbox?.next }
+        }
+        .sheet(item: $shared, onDismiss: {
+            if let openedShare { session.inbox?.remove(openedShare) }
+            openedShare = nil
+        }) { item in
+            Group {
+                switch item {
+                case .image(let url): ReceiptScanView(initialImage: UIImage(contentsOfFile: url.path))
+                case .text(let url): SmartInputView(initialText: (try? String(contentsOf: url, encoding: .utf8)) ?? "")
+                }
+            }
+            .onAppear { openedShare = item }
         }
         .sheet(item: $action) { action in
             switch action {

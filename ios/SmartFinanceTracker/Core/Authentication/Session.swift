@@ -31,6 +31,8 @@ final class Session {
     private(set) var isFlushing = false
     @ObservationIgnored private let offline: OfflineStore
     @ObservationIgnored private let mirror: SyncStore?
+    /// Kiriman dari Share Extension yang belum diperiksa.
+    let inbox: SharedInbox?
     private(set) var isSyncing = false
     private(set) var lastSyncedAt: Date?
     /// Ruang aktif milik sesi perangkat ini; nil bila belum diketahui.
@@ -48,7 +50,9 @@ final class Session {
          server: URL = Session.defaultServer,
          ai: AISettings? = nil,
          offline: OfflineStore = .standard,
-         mirror: SyncStore? = nil) {
+         mirror: SyncStore? = nil,
+         inbox: SharedInbox? = nil) {
+        self.inbox = inbox
         self.offline = offline
         self.mirror = mirror
         self.ai = ai ?? AISettings()
@@ -338,6 +342,7 @@ final class Session {
         // Antrean disimpan per akun dan hanya bisa dikirim pemiliknya; data baca dan pengingat dibuang.
         offline.clearCache()
         mirror?.clear()
+        inbox?.clear()
         lastSyncedAt = nil
         activeWorkspaceId = nil
         DueReminders.cancelAll()

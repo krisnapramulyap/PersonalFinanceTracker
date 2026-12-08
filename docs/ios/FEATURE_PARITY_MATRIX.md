@@ -39,6 +39,7 @@ pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
 | Antrean offline | ✅ | ◐ | U S | hanya catatan baru |
 | Sinkronisasi inkremental & konflik | ✅ | ◐ | U S | ubah/hapus offline; belum diuji dengan backend asli |
 | Notifikasi | ◐ | ◐ | U | anggaran, tabungan, push |
+| Menu Bagikan (gambar/teks) | — | ◐ | U S | menu sistem belum dicoba; PDF belum |
 | Widget, tautan dalam, iPad | — | ◐ | U S | widget tanpa angka; iPad belum dilihat; Universal Links belum |
 | Pintasan/Siri | — | ◐ | U | belum dicoba lewat Siri |
 | Tampilan terang/gelap, sembunyikan saldo, haptik | — | ✅ | U S | haptik belum dirasakan di perangkat |
