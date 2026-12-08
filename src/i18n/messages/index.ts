@@ -21,11 +21,12 @@ import shell from "./shell";
 import pockets from "./pockets";
 import guide from "./guide";
 import workspaces from "./workspaces";
+import rules from "./rules";
 import inbox from "./inbox";
 import oauth from "./oauth";
 
 // Tambahkan berkas pesan baru di sini; kunci id & en dipastikan sama oleh defineMessages + tes paritas.
-const files = [common, auth, shell, settings, labels, accounts, tx, entry, smart, dashboard, money, recurring, savings, investments, card, reports, tools, offline, insights, exportsMsgs, pockets, guide, workspaces, inbox, oauth] as const;
+const files = [common, auth, shell, settings, labels, accounts, tx, entry, smart, dashboard, money, recurring, savings, investments, card, reports, tools, offline, insights, exportsMsgs, pockets, guide, workspaces, inbox, oauth, rules] as const;
 
 type Union<T> = (T extends unknown ? (x: T) => void : never) extends (x: infer I) => void ? I : never;
 type IdAll = Union<(typeof files)[number]["id"]>;
