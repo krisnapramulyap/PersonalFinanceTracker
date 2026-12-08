@@ -1,5 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 import { ZodError, type ZodType } from "zod";
 import { getLocale } from "@/i18n/server";
 import { translateServerMessage } from "@/i18n/server-errors";
@@ -24,25 +25,31 @@ export function assertSameOrigin(req: Request) {
   if (!ok) throw new HttpError(403, "Permintaan ditolak.");
 }
 
+/** Badan galat standar: pesan lama tetap di `error` (kompatibel), ditambah `requestId` untuk korelasi. */
+async function fail(body: { error: string; code?: string }, status: number) {
+  const requestId = await headers().then((h) => h.get("x-request-id")).catch(() => null);
+  return NextResponse.json(requestId ? { ...body, requestId } : body, { status });
+}
+
 export async function errorResponse(e: unknown) {
   const loc = await getLocale().catch(() => "id" as const);
   const tr = (m: string) => translateServerMessage(loc, m);
-  if (e instanceof HttpError) return NextResponse.json({ error: tr(e.message), ...(e.code ? { code: e.code } : {}) }, { status: e.status });
+  if (e instanceof HttpError) return fail({ error: tr(e.message), ...(e.code ? { code: e.code } : {}) }, e.status);
   if (e instanceof ZodError) {
     const i = e.issues[0];
-    return NextResponse.json({ error: tr(`${i?.path?.join(".") || "Data"}: ${i?.message ?? "tidak valid"}`) }, { status: 400 });
+    return fail({ error: tr(`${i?.path?.join(".") || "Data"}: ${i?.message ?? "tidak valid"}`) }, 400);
   }
   const pg = e as { code?: string; message?: string };
   switch (pg?.code) {
-    case "P0001": return NextResponse.json({ error: tr(pg.message ?? "") }, { status: 400 }); // raise exception dari fungsi SQL
-    case "23505": return NextResponse.json({ error: tr("Data yang sama sudah tersimpan.") }, { status: 409 });
-    case "23503": return NextResponse.json({ error: tr("Data masih dipakai oleh data lain, atau referensinya tidak valid.") }, { status: 409 });
-    case "23514": return NextResponse.json({ error: tr(pg.message?.includes("Kategori") ? pg.message : "Data tidak memenuhi aturan validasi.") }, { status: 400 });
-    case "22P02": case "22007": case "22003": return NextResponse.json({ error: tr("Format data tidak valid.") }, { status: 400 });
-    case "42501": return NextResponse.json({ error: tr("Tidak diizinkan.") }, { status: 403 });
+    case "P0001": return fail({ error: tr(pg.message ?? "") }, 400); // raise exception dari fungsi SQL
+    case "23505": return fail({ error: tr("Data yang sama sudah tersimpan.") }, 409);
+    case "23503": return fail({ error: tr("Data masih dipakai oleh data lain, atau referensinya tidak valid.") }, 409);
+    case "23514": return fail({ error: tr(pg.message?.includes("Kategori") ? pg.message : "Data tidak memenuhi aturan validasi.") }, 400);
+    case "22P02": case "22007": case "22003": return fail({ error: tr("Format data tidak valid.") }, 400);
+    case "42501": return fail({ error: tr("Tidak diizinkan.") }, 403);
   }
   console.error("[api]", e);
-  return NextResponse.json({ error: tr("Terjadi kesalahan di server.") }, { status: 500 });
+  return fail({ error: tr("Terjadi kesalahan di server.") }, 500);
 }
 
 /** Pasangan di akun gabungan hanya boleh mengubah bagian yang diizinkan pemilik data; pemulihan cadangan & preferensi bersama khusus pemilik. */

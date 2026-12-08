@@ -8,7 +8,15 @@ const PUBLIC = ["/login", "/register", "/forgot-password", "/reset-password", "/
  */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/api/")) return NextResponse.next();
+  if (pathname.startsWith("/api/")) {
+    // ID permintaan untuk korelasi log & laporan galat klien (web/iOS); diteruskan ke handler dan dikembalikan di header respons
+    const requestId = crypto.randomUUID();
+    const headers = new Headers(request.headers);
+    headers.set("x-request-id", requestId);
+    const res = NextResponse.next({ request: { headers } });
+    res.headers.set("x-request-id", requestId);
+    return res;
+  }
   const hasSession = !!request.cookies.get("sft_session")?.value;
   const isPublic = PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/"));
 

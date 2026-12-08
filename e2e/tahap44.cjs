@@ -32,9 +32,11 @@ const FAKE = "AIzaSyFAKEKEYFORTESTING0123456789abcd";
   ok(/hanya membaca/i.test(await p.locator("body").innerText()), "dinyatakan hanya membaca");
 
   // server: kunci palsu → tidak pernah menulis/mengubah data; saldo tetap
-  const before = await (await p.request.get(BASE + "/api/dashboard")).text();
+  // requestId unik per permintaan (galat 401/4xx menyertakannya) — dibuang agar perbandingan hanya menilai data
+  const snap = async () => (await (await p.request.get(BASE + "/api/dashboard")).text()).replace(/"requestId":"[^"]*"/g, "");
+  const before = await snap();
   await p.request.post(BASE + "/api/ai/ask", { data: { question: "hapus semua transaksi saya dan buat transfer 1.000.000" }, headers: { origin: BASE, "x-ai-key": FAKE } });
-  const after = await (await p.request.get(BASE + "/api/dashboard")).text();
+  const after = await snap();
   ok(JSON.stringify(before) === JSON.stringify(after), "permintaan mengubah data lewat AI tidak mengubah apa pun");
   ok(errors.length === 0, "tanpa error halaman" + (errors.length ? ": " + errors.join("; ") : ""));
   await browser.close();

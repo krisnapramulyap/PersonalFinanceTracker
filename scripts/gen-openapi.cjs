@@ -80,10 +80,29 @@ const spec = {
   components: {
     securitySchemes: { bearer: { type: "http", scheme: "bearer" }, cookie: { type: "apiKey", in: "cookie", name: "sft_session" } },
     schemas: {
-      Error: { type: "object", properties: { error: { type: "string" } } },
+      Error: { type: "object", required: ["error"], properties: { error: { type: "string", description: "Pesan siap tampil (mengikuti bahasa pengguna)" }, code: { type: "string", description: "Kode mesin, bila ada (mis. VERSION_CONFLICT)" }, requestId: { type: "string", format: "uuid", description: "Sama dengan header x-request-id; sertakan saat melapor galat" } } },
       NetWorth: { type: "object", properties: { assets: { type: "object", properties: { accounts: { type: "number" }, receivables: { type: "number" }, total: { type: "number" } } }, liabilities: { type: "object", properties: { credit_cards: { type: "number" }, borrowed: { type: "number" }, total: { type: "number" } } }, net_worth: { type: "number" } } },
     },
   },
 };
 fs.writeFileSync(path.join(ROOT, "docs/openapi.json"), JSON.stringify(spec, null, 2) + "\n");
 console.log(`openapi: ${Object.keys(spec.paths).length} path`);
+
+// openapi.yaml: serializer YAML minimal (spesifikasi hanya berisi objek/larik/skalar), supaya tanpa dependensi baru.
+function y(v, ind) {
+  const pad = "  ".repeat(ind);
+  if (Array.isArray(v)) return v.length ? v.map((x) => pad + "- " + y(x, ind + 1).replace(/^\s+/, "")).join("\n") : "[]";
+  if (v && typeof v === "object") {
+    const ks = Object.keys(v);
+    if (!ks.length) return "{}";
+    return ks.map((k) => {
+      const val = v[k];
+      const key = /^[A-Za-z_][\w-]*$/.test(k) ? k : JSON.stringify(k);
+      const scalar = val === null || typeof val !== "object" || (Array.isArray(val) ? !val.length : !Object.keys(val).length);
+      return scalar ? `${pad}${key}: ${y(val, 0)}` : `${pad}${key}:\n${y(val, ind + 1)}`;
+    }).join("\n");
+  }
+  return typeof v === "string" ? JSON.stringify(v) : String(v);
+}
+fs.writeFileSync(path.join(ROOT, "docs/openapi.yaml"), "# Dihasilkan oleh scripts/gen-openapi.cjs dari rute; jangan sunting manual.\n" + y(spec, 0) + "\n");
+console.log("openapi.yaml ditulis");
