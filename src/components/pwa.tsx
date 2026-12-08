@@ -4,6 +4,11 @@ import { Download, Share, SquarePlus } from "lucide-react";
 import { rich } from "@/i18n/rich";
 import { useT } from "@/i18n/provider";
 import { Button, Modal } from "@/components/ui";
+import { toast } from "sonner";
+import { makeT } from "@/i18n/translate";
+import { getFormatLocale } from "@/lib/format";
+
+const getT = () => makeT(getFormatLocale());
 
 interface BIPEvent extends Event {
   prompt: () => Promise<void>;
@@ -12,6 +17,24 @@ interface BIPEvent extends Event {
 
 export type InstallState = "installed" | "available" | "ios" | "unsupported";
 
+/** Daftarkan SW; bila versi baru menunggu, tawarkan "Muat ulang" (tidak memuat ulang sendiri agar isian pengguna aman). */
+function watchForUpdate() {
+  let wanted = false; // muat ulang hanya setelah pengguna menekan "Muat ulang" (bukan saat SW pertama kali mengambil alih)
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (wanted) window.location.reload(); });
+  const offer = (reg: ServiceWorkerRegistration) => {
+    if (!reg.waiting || !navigator.serviceWorker.controller) return;
+    toast(getT()("pwa.updateReady"), { id: "sw-update", duration: Infinity, action: { label: getT()("pwa.reload"), onClick: () => { wanted = true; reg.waiting?.postMessage("SKIP_WAITING"); } } });
+  };
+  navigator.serviceWorker.register("/sw.js").then((reg) => {
+    offer(reg);
+    reg.addEventListener("updatefound", () => {
+      const w = reg.installing;
+      w?.addEventListener("statechange", () => { if (w.state === "installed") offer(reg); });
+    });
+    setInterval(() => reg.update().catch(() => {}), 30 * 60_000);
+  }).catch(() => {});
+}
+
 /** Registrasi service worker + status instalasi PWA. */
 export function usePwa() {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
@@ -19,7 +42,7 @@ export function usePwa() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      watchForUpdate();
     }
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
