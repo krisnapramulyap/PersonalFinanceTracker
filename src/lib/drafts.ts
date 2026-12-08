@@ -24,7 +24,7 @@ export interface Draft {
   merchant?: string;
   items?: ReceiptItem[];
   paymentMethod?: string;
-  source: "voice" | "ocr";
+  source: "voice" | "ocr" | "email";
   error?: string;
   /** hal yang tak bisa dipastikan dari ketikan: harus dipilih pengguna sebelum disimpan */
   ambiguities?: Ambiguity[];
@@ -108,7 +108,7 @@ export function draftToQueued(d: Draft): QueuedTx {
     description: d.description.trim() || null,
     note: null,
     payment_method: d.paymentMethod ?? null,
-    source: d.source === "ocr" ? "ocr" : "voice",
+    source: d.source === "ocr" ? "ocr" : d.source === "email" ? "email" : "voice",
     merchant: d.merchant ?? null,
     items: d.items ?? null,
     person_name: isDebt ? d.person.trim() : null,
