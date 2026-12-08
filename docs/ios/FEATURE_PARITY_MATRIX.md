@@ -34,8 +34,8 @@ pernah dicoba pada akun asli. Kolom web berarti rutenya ada di repo.
 | Investasi | ✅ | ✅ | U S | harga otomatis |
 | Multi mata uang | ✗ | ✗ | — | |
 | Split bill, WhatsApp, Telegram | ✗ | ✗ | — | |
-| Laporan & ekspor | ✅ | ◐ | U S | hanya CSV |
-| Impor transaksi (csv/xlsx), cadangan | ✅ | ✗ | — | hanya CSV investasi |
+| Laporan & ekspor | ✅ | ◐ | U S | CSV dan Excel; belum diuji dengan backend asli |
+| Impor transaksi (csv/xlsx), cadangan | ✅ | ◐ | U S | pemilih berkas belum dicoba; pemulihan hanya di web |
 | Antrean offline | ✅ | ◐ | U S | hanya catatan baru |
 | Sinkronisasi inkremental & konflik | ✅ | ◐ | U S | ubah/hapus offline; belum diuji dengan backend asli |
 | Notifikasi | ◐ | ◐ | U | anggaran, tabungan, push |

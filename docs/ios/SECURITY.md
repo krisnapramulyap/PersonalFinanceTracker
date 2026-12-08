@@ -13,7 +13,8 @@ Tinjauan kode pada 8 Desember 2026. Ini bukan uji penetrasi, dan sisi server tid
 | Angka widget (dua teks nominal, nama ruang) | UserDefaults App Group, hanya bila diaktifkan | bawaan iOS; `privacySensitive` | keluar, ganti ruang, sembunyikan saldo, dimatikan |
 | Kiriman menu Bagikan | folder App Group `inbox` | perlindungan berkas penuh | layar draf ditutup, keluar |
 | Antrean transaksi offline | sama, per akun | sama | terkirim atau dibuang; **tetap ada setelah keluar** |
-| Ekspor CSV | folder sementara | `completeFileProtection` | saat layar laporan membuangnya |
+| Ekspor CSV/Excel | folder sementara | `completeFileProtection` | saat layar laporan ditutup |
+| Cadangan JSON (seluruh data ruang) | folder sementara | `completeFileProtection` | saat layar Impor & cadangan ditutup |
 | Pengaturan (AI, kunci aplikasi, pengingat, rekening per bank) | UserDefaults | bukan rahasia | — |
 
 ## Yang keluar dari perangkat
