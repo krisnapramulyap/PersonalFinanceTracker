@@ -4,3 +4,4 @@
 - Docs: `openapi.yaml` (dihasilkan dari rute), PROJECT_AUDIT, FEATURE_PARITY_MATRIX, SECURITY, TEST_PLAN, WEB_MASTER_PROMPT.
 - Pustaka `financial-period` (periode gajian/minggu/kustom, jatah harian, rollover) + 8 tes; FINANCIAL_RULES.md; pemetaan fixture di TEST_PLAN.md.
 - Migrasi 0030: periode anggaran gajian + rollover (`/api/budgets/period`, `budget_progress_window`), UI di Anggaran, ikut cadangan. Tes: tahap35 (SQL), tahap61 (e2e).
+- Periode gajian kini dipakai Dashboard, Transaksi, Laporan, dan cuplikan offline (`usePeriodCfg`, `financialRange`); tes: periods.test.ts, e2e tahap62.

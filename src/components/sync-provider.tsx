@@ -5,6 +5,7 @@ import { useT } from "@/i18n/provider";
 import { emitDataChanged } from "@/lib/events";
 import { enqueueTx, idbSupported, LAST_USER_KEY, listQueue, removeQueued, snapSet, type QueuedTx } from "@/lib/offline";
 import { classifyEditError, editDue, isEdit, mergeEdit, type QueuedEdit } from "@/lib/queue-ops";
+import { loadPeriodCfg } from "@/lib/period-prefs";
 import { deviceTimeZone, getRange } from "@/lib/periods";
 import { useDataChanged } from "@/lib/events";
 import { api } from "@/lib/api";
@@ -107,7 +108,7 @@ export function SyncProvider({ userId, children }: { userId: string; children: R
     lastSnap.current = Date.now();
     try { localStorage.setItem(LAST_USER_KEY, userId); } catch { /* mode privat */ }
     try {
-      const r = getRange("month");
+      const r = getRange("month", undefined, new Date(), await loadPeriodCfg());
       const [d, nw] = await Promise.all([
         api("/api/dashboard", { query: { start: r.start.toISOString(), end: r.end.toISOString(), tz: deviceTimeZone() } }),
         api("/api/net-worth").catch(() => null),
