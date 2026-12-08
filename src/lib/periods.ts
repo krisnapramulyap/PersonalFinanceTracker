@@ -1,5 +1,5 @@
 import type { MsgKey } from "@/i18n/messages";
-import { periodFor, type PeriodConfig } from "./financial-period";
+import { diffDays, periodFor, type PeriodConfig } from "./financial-period";
 
 export type PeriodKey = "today" | "week" | "month" | "year" | "custom";
 
@@ -28,6 +28,16 @@ export function financialRange(cfg: PeriodConfig, now = new Date(), back = 0): D
   return { start: localDate(p.start), end: localDate(p.nextStart) };
 }
 function prevDay(ymd: string) { const d = localDate(ymd); d.setDate(d.getDate() - 1); return toDateInput(d); }
+
+/** Label `YYYY-MM` anggaran yang sedang berjalan: bulan tempat periode yang memuat `now` dimulai. */
+export const currentBudgetMonth = (cfg: PeriodConfig, now = new Date()) => periodFor(toDateInput(now), cfg).start.slice(0, 7);
+
+/** Perkiraan belanja sampai akhir periode; null bila di luar periode atau baru berjalan kurang dari 3 hari. */
+export function projectSpend(spent: number, today: string, p: { start: string; end: string; days: number }): number | null {
+  if (today < p.start || today > p.end) return null;
+  const elapsed = diffDays(p.start, today) + 1;
+  return elapsed >= 3 ? (spent / elapsed) * p.days : null;
+}
 
 /** Kunci label "bulan ini" menurut mode periode (gajian → "Periode gajian"). */
 export const periodLabelKey = (key: PeriodKey, cfg?: PeriodConfig | null): MsgKey => (key === "month" && cfg?.mode === "payday" ? "period.payday" : PERIOD_LABELS[key]);

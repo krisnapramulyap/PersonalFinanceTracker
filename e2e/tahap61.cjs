@@ -38,13 +38,17 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok(pd.budgets.length === 1 && Number(pd.budgets[0].limit) === 1000000 && Number(pd.budgets[0].carry) === 0, "tanpa riwayat: carry 0, limit = anggaran");
   ok(typeof pd.total_budget === "number" || !isNaN(Number(pd.total_budget)), "ringkasan memuat total anggaran");
 
-  // UI: label rentang periode + jatah harian (bila hari ini dalam periode label bulan ini)
+  // UI: halaman membuka periode yang SEDANG berjalan (sebelum tgl 25 = periode yang dimulai bulan lalu)
+  const running = await p.evaluate(() => {
+    const n = new Date();
+    const s = new Date(n.getFullYear(), n.getMonth() - (n.getDate() >= 25 ? 0 : 1), 1);
+    return `${s.getFullYear()}-${String(s.getMonth() + 1).padStart(2, "0")}`;
+  });
+  if (running !== month) await send("POST", "/api/budgets", { category_id: cat.id, month: running, amount: 1000000 });
   await p.goto(BASE + "/anggaran");
   await p.waitForSelector('[data-testid="bg-summary"], [data-testid="bg-list"]', { timeout: 15000 });
   ok(await p.locator('[data-testid="bg-range"]').count() === 1, "UI menampilkan rentang periode gajian");
-  const hasDaily = await p.locator('[data-testid="bg-daily"]').count();
-  const today = new Date().getDate();
-  ok(today >= 25 ? hasDaily === 1 : hasDaily === 0, "jatah harian tampil hanya bila hari ini berada di periode yang dilihat");
+  ok(await p.locator('[data-testid="bg-daily"]').count() === 1, "jatah harian tampil untuk periode yang sedang berjalan");
 
   // UI: ubah kembali lewat dialog
   await p.click('button[aria-label="Periode & rollover"]');
