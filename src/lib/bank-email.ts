@@ -105,10 +105,6 @@ export function parseBankEmail(input: BankEmailInput): BankEmailDraft | null {
   return { kind: income ? "income" : "expense", amount, merchant, description, occurredAt, bank, reference: ref, uncertain };
 }
 
-/** Penanda duplikat kotak masuk: notifikasi yang sama (pengirim, nominal, menit, referensi/merchant, arah). */
-export const dedupeKey = (sender: string | null | undefined, d: BankEmailDraft) =>
-  [sender ?? "", d.amount, d.occurredAt.toISOString().slice(0, 16), d.reference ?? d.merchant ?? "", d.kind].join("|");
-
 /** Samarkan deretan angka panjang (no. rekening/kartu) sebelum cuplikan disimpan. */
 export const redactSnippet = (s: string, max = 600) =>
   s.replace(/\b(\d{4})[\d -]{6,}(\d{4})\b/g, "$1••••$2").replace(/\s+/g, " ").trim().slice(0, max);

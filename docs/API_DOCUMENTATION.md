@@ -58,6 +58,7 @@
 - `PATCH /api/v1/refunds/{id}` `{amount, account_id, occurred_at, note?}`; `DELETE /api/v1/refunds/{id}`.
 - `GET /api/v1/inbox` → `{items[], pending}` draf dari email/notifikasi bank (status `pending|accepted`). Item `accepted` diturunkan dari transaksi ber-`client_ref` = id item.
 - `POST /api/v1/inbox` `{text, subject?, sender?}` → `{id, duplicate, status}`. Mengurai teks menjadi **draf** (bukan transaksi); 422 bila tak ada nominal. Isi yang disimpan hanya cuplikan dengan nomor panjang disamarkan.
+- `GET /api/v1/inbox/connect` → `{gmail: {available, connected, email, status, last_sync_at}}` (tanpa token). `GET /inbox/connect/gmail` memulai OAuth (baca-saja); `DELETE /inbox/connect/gmail` memutuskan & mencabut izin; `POST /inbox/sync` membaca email bank 14 hari terakhir → draf (`created`, `scanned`).
 - `PATCH /api/v1/inbox/{id}` `{status: "dismissed"|"pending"}`. Konfirmasi dilakukan klien lewat `POST /entries` dengan `source: "email"` dan `client_ref` = id item (idempoten).
 - Pengeluaran yang punya refund tidak bisa dihapus (hapus refund dulu). `transaction_details.is_refund` menandai baris refund; PATCH `/transactions/{id}` ditolak untuk baris refund.
 ## Perubahan offline (kontrol versi)

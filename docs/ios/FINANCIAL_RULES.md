@@ -53,7 +53,7 @@ Dipetakan dari 17 skenario wajib (dibaca dari judul/komentar tes; `db/tests` dij
 | 8 | Bayar kartu lintas bank | `tahap10.sql` | Sebagian |
 | 9 | Transfer internal | `financial_rules.sql` | Ada |
 | 10 | Beli investasi | `tahap24.sql` | Ada |
-| 11 | Notifikasi email ganda | — | Belum (Phase 7) |
+| 11 | Notifikasi email ganda | `inbox_items.dedupe_hash`; `client_ref` = id item | Ya (`tahap33.sql`, `tahap60.cjs`) |
 | 12 | Sinkron offline berulang | `financial_rules.sql` (client_ref) | Sebagian (antrean offline iOS di Phase 9) |
 | 13 | Ubah/hapus transaksi terkait Pocket/kartu | `tahap10.sql` | Sebagian |
 | 14 | Isolasi pengguna | `financial_rules.sql` dan tes RLS tiap tahap | Ada |

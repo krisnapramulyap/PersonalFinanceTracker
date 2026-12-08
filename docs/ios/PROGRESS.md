@@ -31,13 +31,11 @@ Lihat [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).
   (dibaca di perangkat), uji & simpan kunci palsu, pertanyaan ke asisten, penolakan izin suara.
 - Belum diuji: suara sungguhan, kamera pemindai, mode kunci tersinkron, baca kalimat/struk lewat AI di layar,
   **panggilan Gemini asli**, menyimpan draf struk.
-- `node --experimental-strip-types --test src/server/ai-vault.test.ts src/lib/nlp/ios-bundle.test.ts`: 6/6 lulus.
-- Setelah `main` digabung: tes server terkait 24/24 lulus; typecheck, tes database, dan e2e (`tahap33.sql`,
-  `tahap60.cjs`) **belum dijalankan** pada gabungan ini.
+- Sambungan Gmail memakai server dari `main` (#79); iOS hanya menampilkan status dan memeriksa email baru.
 - Layar kotak masuk yang baru **belum dicoba** di Simulator.
 - Belum diuji: izin Google (layar sambung) dan email bank asli.
 - **Belum diuji terhadap backend asli**: semua fitur Phase 2–7, refresh token, daftar/cabut sesi.
-- Tes web/database tidak dijalankan di Mac ini.
+- Tes web/database tidak dijalankan di Mac ini; dijalankan CI.
 
 ## Masalah diketahui
 - Tambah/pindah alokasi Pocket dan penyisihan tidak punya kunci idempotensi di server; bila jaringan putus,

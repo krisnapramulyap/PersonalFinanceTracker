@@ -1,101 +1,117 @@
-// E2E Tahap 60: Gmail → kotak masuk — sambung (Google tiruan), sinkron, deteksi duplikat, konfirmasi sekali, putuskan.
+// E2E Tahap 60: sambungan Gmail baca-saja (Phase 9) dengan Google/Gmail TIRUAN di :4011.
+// Butuh server dengan: GMAIL_CLIENT_ID=cid GMAIL_CLIENT_SECRET=sec GMAIL_AUTH_URL=http://localhost:4011/auth GMAIL_TOKEN_URL=http://localhost:4011/token
+//   GMAIL_REVOKE_URL=http://localhost:4011/revoke GMAIL_API_BASE=http://localhost:4011 APP_URL=http://localhost:3000 AI_KEY_VAULT_SECRET=(>=32 karakter)
 const { chromium } = require("playwright");
-const http = require("http");
+const http = require("node:http");
+const crypto = require("node:crypto");
 const BASE = "http://localhost:3000";
 const H = { origin: BASE };
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
+const b64 = (s) => Buffer.from(s, "utf8").toString("base64url");
 
-const b64 = (s) => Buffer.from(s).toString("base64url");
-const mail = (id, from, subject, text) => [id, { id, internalDate: String(Date.now() - 60_000), payload: { mimeType: "text/plain", body: { data: b64(text) }, headers: [{ name: "From", value: from }, { name: "Subject", value: subject }] } }];
-const pay = "Pembayaran berhasil.\nDari rekening ****1234\nMerchant: Kopi Uji\nTotal Bayar: Rp45.000\nNo. Referensi: UJI123456";
-// urutan seperti Gmail: terbaru dulu
-const MAILS = new Map([
-  mail("m4", "Penipu <a@bca.co.id.contoh.test>", "Pembayaran", pay),
-  mail("m3", "info@klikbca.com", "Kode OTP", "Pembayaran Rp1.000, kode 123456"),
-  mail("m2", "info@klikbca.com", "Salinan notifikasi", pay),
-  mail("m1", "info@klikbca.com", "Notifikasi transaksi", pay),
-]);
-let revoked = 0, challenge = "";
-
-const google = http.createServer((req, res) => {
-  let body = "";
-  req.on("data", (c) => (body += c));
-  req.on("end", () => {
-    const send = (s, o) => { res.writeHead(s, { "content-type": "application/json" }); res.end(JSON.stringify(o)); };
-    const url = new URL(req.url, "http://x");
-    if (url.pathname === "/token") {
-      const f = new URLSearchParams(body);
-      if (f.get("grant_type") === "authorization_code") {
-        const good = f.get("code") === "kode-uji" && require("crypto").createHash("sha256").update(f.get("code_verifier")).digest("base64url") === challenge;
-        return good ? send(200, { access_token: "akses", refresh_token: "segar-uji" }) : send(400, { error: "invalid_grant" });
+const codes = new Map(); const state = { revoked: false, revokeCalls: 0, listCalls: 0, scopes: [] };
+const msg = (id, from, subject, body) => ({ id, internalDate: String(Date.now() - 3600_000), payload: { mimeType: "text/plain", headers: [{ name: "From", value: from }, { name: "Subject", value: subject }], body: { data: b64(body) } } });
+const MSGS = {
+  m1: msg("m1", "BCA <noreply@bca.co.id>", "Transaksi berhasil", "Pembayaran sebesar Rp 75.000 di Kopi Kenangan menggunakan kartu debit BCA. Ref 111222333"),
+  m2: msg("m2", "Promo <promo@toko.id>", "Diskon besar", "Dapatkan diskon spesial akhir pekan ini, tanpa angka transaksi."),
+  m3: msg("m3", "Jago <info@jago.com>", "Dana masuk", "Dana masuk sebesar Rp 200.000 dari Budi ke rekening Anda. Ref 444555666"),
+};
+const mock = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://localhost:4011");
+  const json = (code, o) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(o));
+  if (u.pathname === "/auth") {
+    state.scopes.push(u.searchParams.get("scope"));
+    if (u.searchParams.get("client_id") !== "cid") return res.writeHead(400).end();
+    const code = "gc" + crypto.randomBytes(6).toString("hex");
+    codes.set(code, u.searchParams.get("code_challenge"));
+    const back = new URL(u.searchParams.get("redirect_uri"));
+    back.searchParams.set("code", code); back.searchParams.set("state", u.searchParams.get("state"));
+    return res.writeHead(302, { location: back.toString() }).end();
+  }
+  if (u.pathname === "/token" && req.method === "POST") {
+    let b = ""; req.on("data", (d) => (b += d)); req.on("end", () => {
+      const p = new URLSearchParams(b);
+      if (p.get("client_secret") !== "sec" || p.get("client_id") !== "cid") return json(401, { error: "invalid_client" });
+      if (p.get("grant_type") === "authorization_code") {
+        const ch = codes.get(p.get("code"));
+        const good = ch && crypto.createHash("sha256").update(p.get("code_verifier") || "").digest("base64url") === ch;
+        if (!good) return json(400, { error: "invalid_grant" });
+        codes.delete(p.get("code"));
+        return json(200, { access_token: "at1", refresh_token: "rt1", expires_in: 3600 });
       }
-      return f.get("refresh_token") === "segar-uji" && !revoked ? send(200, { access_token: "akses" }) : send(400, { error: "invalid_grant" });
-    }
-    if (url.pathname === "/revoke") { revoked++; return send(200, {}); }
-    if (req.headers.authorization !== "Bearer akses") return send(401, {});
-    if (url.pathname === "/gmail/v1/users/me/profile") return send(200, { emailAddress: "uji@contoh.test" });
-    if (url.pathname === "/gmail/v1/users/me/messages") return send(200, { messages: [...MAILS.keys()].map((id) => ({ id })) });
-    const m = MAILS.get(url.pathname.split("/").pop());
-    return m ? send(200, m) : send(404, {});
-  });
+      if (p.get("grant_type") === "refresh_token") return p.get("refresh_token") === "rt1" && !state.revoked ? json(200, { access_token: "at1", expires_in: 3600 }) : json(400, { error: "invalid_grant" });
+      json(400, { error: "unsupported_grant_type" });
+    });
+    return;
+  }
+  if (u.pathname === "/revoke") { state.revokeCalls++; return json(200, {}); }
+  if (req.headers.authorization !== "Bearer at1") return json(401, { error: "unauthorized" });
+  if (u.pathname === "/gmail/v1/users/me/profile") return json(200, { emailAddress: "tester@gmail.com" });
+  if (u.pathname === "/gmail/v1/users/me/messages") { state.listCalls++; return json(200, { messages: [{ id: "m1" }, { id: "m2" }, { id: "m3" }] }); }
+  const m = u.pathname.match(/\/gmail\/v1\/users\/me\/messages\/(\w+)$/);
+  if (m && MSGS[m[1]]) return json(200, MSGS[m[1]]);
+  res.writeHead(404).end();
 });
 
-async function register(browser, tag) {
-  const ctx = await browser.newContext();
+(async () => {
+  await new Promise((r) => mock.listen(4011, r));
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });
   const p = await ctx.newPage();
   await p.goto(BASE + "/register");
-  await p.fill("#name", tag); await p.fill("#email", `${tag}${Date.now()}@example.com`); await p.fill("#password", "rahasia123");
-  await p.click("button[type=submit]"); await p.waitForURL("**/dashboard");
-  const api = async (method, path, data) => {
-    const r = await ctx.request.fetch(BASE + "/api/" + path, { method, data, headers: H, maxRedirects: 0 });
-    return { status: r.status(), headers: r.headers(), body: await r.json().catch(() => null) };
-  };
-  return { ctx, api };
-}
+  await p.fill("#name", "gm"); await p.fill("#email", `gm${Date.now()}@example.com`); await p.fill("#password", "rahasia123");
+  await p.click("button[type=submit]");
+  await p.waitForURL("**/dashboard");
+  await p.waitForSelector('[data-testid="tour"]', { timeout: 15000 });
+  await p.keyboard.press("Escape");
+  await p.waitForSelector('[data-testid="tour"]', { state: "detached" });
+  const get = async (url) => (await p.request.get(BASE + url)).json();
 
-(async () => {
-  await new Promise((r) => google.listen(4020, r));
-  const browser = await chromium.launch();
-  const a = await register(browser, "mailA"), b = await register(browser, "mailB");
-  const acc = (await a.api("POST", "accounts", { name: "BCA", type: "bank", initial_balance: 1000000 })).body;
+  await p.goto(BASE + "/kotak-masuk");
+  await p.waitForSelector('[data-testid="gm-connect"]');
+  ok(true, "tombol Hubungkan Gmail tampil (server dikonfigurasi)");
+  await p.click('[data-testid="gm-connect"] button');
+  await p.waitForSelector('[data-testid="gm-connected"]', { timeout: 20000 });
+  ok(state.scopes[0] === "https://www.googleapis.com/auth/gmail.readonly", "scope hanya gmail.readonly");
+  ok((await p.locator('[data-testid="gm-connected"]').innerText()).includes("tester@gmail.com"), "tersambung sebagai tester@gmail.com");
 
-  // akun baru sudah punya rekening bawaan: cari rekening uji lewat id
-  const balance = async () => (await a.api("GET", "ref")).body.accounts.find((x) => x.id === acc.id).balance;
+  await p.waitForSelector('[data-testid="inbox-item"]');
+  const l = await get("/api/inbox");
+  ok(l.items.length === 2 && l.items.every((i) => i.source === "gmail"), "sinkron pertama: 2 draf dari 3 email (promo diabaikan)");
+  ok(l.items.some((i) => i.draft.amount === 75000 && i.draft.kind === "expense") && l.items.some((i) => i.draft.amount === 200000 && i.draft.kind === "income"), "nominal & arah benar");
+  ok((await get("/api/transactions?limit=10")).rows.length === 0, "draf TIDAK menjadi transaksi sebelum dikonfirmasi");
+  const status = await get("/api/inbox/connect");
+  ok(JSON.stringify(status).indexOf("rt1") < 0 && status.gmail.connected, "status tidak membocorkan token");
 
-  const start = new URL((await a.api("POST", "email-integrations/gmail/start")).body.url);
-  challenge = start.searchParams.get("code_challenge");
-  const state = start.searchParams.get("state");
-  ok(start.searchParams.get("scope") === "https://www.googleapis.com/auth/gmail.readonly", "hanya meminta izin baca Gmail");
-  const cb = await a.api("GET", `email-integrations/gmail/callback?code=kode-uji&state=${state}`);
-  ok(cb.status === 302 && cb.headers.location.startsWith("sftracker://gmail?code=kode-uji"), "callback hanya meneruskan ke aplikasi");
-  ok((await b.api("POST", "email-integrations/gmail/connect", { code: "kode-uji", state })).status === 400, "state milik akun lain ditolak");
-  const connected = (await a.api("POST", "email-integrations/gmail/connect", { code: "kode-uji", state })).body;
-  ok(connected.connected && connected.email === "uji@contoh.test" && !JSON.stringify(connected).includes("segar-uji"), "tersambung tanpa membocorkan token");
+  const s2 = await (await p.request.post(BASE + "/api/inbox/sync", { data: {}, headers: H })).json();
+  ok(s2.created === 0 && (await get("/api/inbox")).items.length === 2, "sinkron ulang idempoten (tanpa draf ganda)");
 
-  const first = (await a.api("POST", "email-integrations/gmail/sync")).body;
-  ok(first.added === 1, "notifikasi ganda jadi satu draf; OTP dan pengirim palsu diabaikan");
-  ok((await a.api("POST", "email-integrations/gmail/sync")).body.added === 0, "sinkron ulang tidak menggandakan");
-  const inbox = async (who) => (await who.api("GET", "inbox")).body.items;
-  const [item] = await inbox(a);
-  ok(item.status === "pending" && item.draft.amount === 45000 && item.draft.kind === "expense" && item.draft.bank === "BCA", "isi terbaca di kotak masuk");
-  ok(!item.snippet, "isi email tidak disimpan");
-  ok((await inbox(b)).length === 0, "akun lain tidak melihat draf");
-  ok((await balance()) === 1000000, "saldo tidak berubah sebelum dikonfirmasi");
+  // pengguna lain tidak punya sambungan
+  const b = await browser.newContext(); const bp = await b.newPage();
+  await bp.goto(BASE + "/register");
+  await bp.fill("#name", "gm2"); await bp.fill("#email", `gmb${Date.now()}@example.com`); await bp.fill("#password", "rahasia123");
+  await bp.click("button[type=submit]"); await bp.waitForURL("**/dashboard");
+  ok((await (await bp.request.get(BASE + "/api/inbox/connect")).json()).gmail.connected === false, "pengguna lain tidak melihat sambungan");
+  ok((await bp.request.post(BASE + "/api/inbox/sync", { data: {}, headers: H })).status() === 409, "pengguna lain: sinkron ditolak (belum tersambung)");
 
-  const category = (await a.api("GET", "ref")).body.categories.find((c) => c.kind === "expense").id;
-  const entry = { client_ref: item.id, kind: "expense", amount: 45000, account_id: acc.id, category_id: category, occurred_at: item.draft.occurredAt, source: "email" };
-  await a.api("POST", "entries", entry);
-  await a.api("POST", "entries", entry);
-  ok((await balance()) === 955000, "konfirmasi ganda tetap satu transaksi");
-  ok((await inbox(a))[0].status === "accepted", "draf ditandai tercatat");
+  // izin dicabut di Google → perlu hubungkan ulang
+  state.revoked = true;
+  const s3 = await p.request.post(BASE + "/api/inbox/sync", { data: {}, headers: H });
+  ok(s3.status() === 409 && (await s3.json()).code === "needs_reauth", "izin dicabut → needs_reauth");
+  ok((await get("/api/inbox/connect")).gmail.status === "needs_reauth", "status needs_reauth tersimpan");
+  state.revoked = false;
 
-  const off = (await a.api("DELETE", "email-integrations/gmail?data=1")).body;
-  ok(off.revoked === true && revoked === 1, "izin dicabut di Google");
-  ok((await a.api("GET", "email-integrations")).body.connected === false, "koneksi terhapus");
-  ok((await inbox(a)).length === 0, "draf dari Gmail terhapus");
-  ok((await balance()) === 955000, "transaksi yang sudah dicatat tetap ada");
-  ok((await a.api("POST", "email-integrations/gmail/sync")).status === 400, "tidak bisa sinkron setelah diputus");
-
-  await browser.close();
-  google.close();
+  // hubungkan ulang, lalu putuskan
+  await p.goto(BASE + "/api/inbox/connect/gmail");
+  await p.waitForURL("**/kotak-masuk**");
+  ok((await get("/api/inbox/connect")).gmail.status === "active", "hubungkan ulang → aktif");
+  p.on("dialog", (d) => d.accept());
+  await p.goto(BASE + "/kotak-masuk");
+  await p.click('[data-testid="gm-disconnect"]');
+  await p.getByRole("button", { name: "Putuskan" }).last().click();
+  for (let i = 0; i < 20 && (await get("/api/inbox/connect")).gmail.connected; i++) await p.waitForTimeout(300);
+  ok((await get("/api/inbox/connect")).gmail.connected === false, "diputuskan: token dihapus");
+  ok(state.revokeCalls === 1, "izin dicabut di Google saat memutuskan");
+  ok((await get("/api/inbox")).items.length === 2, "draf yang ada tetap tersimpan");
+  mock.close(); await browser.close();
 })();

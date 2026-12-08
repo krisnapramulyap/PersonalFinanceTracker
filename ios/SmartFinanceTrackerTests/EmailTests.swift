@@ -34,12 +34,9 @@ final class EmailTests: XCTestCase {
         XCTAssertEqual(memory.suggestion(for: "BCA", in: [accounts[0]]), "1")  // rekening lama sudah tidak ada
     }
 
-    func testCallbackAcceptsOnlyOurGmailRedirect() {
-        let values = EmailCallback.values(from: URL(string: "sftracker://gmail?code=abc&state=x.y")!)
-        XCTAssertEqual(values?.code, "abc")
-        XCTAssertEqual(values?.state, "x.y")
-        XCTAssertNil(EmailCallback.values(from: URL(string: "sftracker://lain?code=abc&state=x")!))
-        XCTAssertNil(EmailCallback.values(from: URL(string: "https://gmail?code=abc&state=x")!))
-        XCTAssertNil(EmailCallback.values(from: URL(string: "sftracker://gmail?error=access_denied")!))
+    func testGmailStatusAsksToReconnectWhenAccessExpired() throws {
+        let status = try JSONCoding.decoder.decode(EmailStatus.self, from: Data(##"{"available":true,"connected":true,"email":"uji@contoh.test","status":"needs_reauth","last_sync_at":"2026-12-08T05:00:00.000Z","last_error":"Izin dicabut atau kedaluwarsa."}"##.utf8))
+        XCTAssertTrue(status.needsReconnect)
+        XCTAssertNotNil(status.lastSyncAt)
     }
 }

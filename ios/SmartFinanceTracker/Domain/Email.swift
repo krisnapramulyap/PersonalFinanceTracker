@@ -1,11 +1,16 @@
 import Foundation
 
+/// `GET /inbox/connect` → `gmail`.
 struct EmailStatus: Decodable {
+    /// Server sudah disetel untuk Gmail.
     let available: Bool
     let connected: Bool
     let email: String?
+    /// "active" atau "needs_reauth".
+    let status: String?
     let lastSyncAt: Date?
-    let needsReconnect: Bool
+
+    var needsReconnect: Bool { status == "needs_reauth" }
 }
 
 /// Satu draf di kotak masuk (dari teks yang ditempel atau dari Gmail). Belum menjadi transaksi.
@@ -64,16 +69,4 @@ struct BankAccountMemory {
     }
 
     private func key(_ bank: String) -> String { "inbox.account.\(bank)" }
-}
-
-enum EmailCallback {
-    static let scheme = "sftracker"
-
-    static func values(from url: URL) -> (code: String, state: String)? {
-        guard url.scheme == scheme, url.host() == "gmail",
-              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
-              let code = items.first(where: { $0.name == "code" })?.value,
-              let state = items.first(where: { $0.name == "state" })?.value else { return nil }
-        return (code, state)
-    }
 }

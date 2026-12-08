@@ -1,20 +1,17 @@
-import AuthenticationServices
 import SwiftUI
 
 /// Kotak masuk bank: sama dengan "Kotak masuk" di web. Diisi lewat tempel teks atau Gmail.
 struct EmailView: View {
     @Environment(Session.self) private var session
-    @Environment(\.webAuthenticationSession) private var webAuthentication
 
     @State private var items: [InboxItem]?
-    /// nil bila server belum punya integrasi Gmail.
+    /// nil bila status Gmail belum bisa dibaca.
     @State private var gmail: EmailStatus?
     @State private var reference: ReferenceData?
     @State private var reviewing: InboxItem?
     @State private var pasted = ""
     @State private var message: String?
     @State private var isBusy = false
-    @State private var isConfirmingDisconnect = false
 
     private let memory = BankAccountMemory()
 
@@ -101,29 +98,26 @@ struct EmailView: View {
     }
 
     private func connection(_ status: EmailStatus) -> some View {
-        Section {
-            if !status.connected {
-                Button("Sambungkan Gmail", systemImage: "envelope") { Task { await connect() } }
-            } else {
+        let webPage = session.server.appending(path: "kotak-masuk")
+        return Section {
+            if status.connected {
                 LabeledContent("Akun", value: status.email ?? "-")
                 if let last = status.lastSyncAt {
                     LabeledContent("Terakhir diperiksa", value: last.formatted(.relative(presentation: .named).locale(Format.locale)))
                 }
                 if status.needsReconnect {
-                    Button("Sambungkan ulang") { Task { await connect() } }
+                    Link("Sambungkan ulang di web", destination: webPage)
                 } else {
                     Button(isBusy ? "Memeriksa…" : "Periksa email baru", systemImage: "arrow.clockwise") { Task { await sync() } }
+                    Link("Kelola sambungan di web", destination: webPage)
                 }
-                Button("Putuskan Gmail", role: .destructive) { isConfirmingDisconnect = true }
-                    .confirmationDialog("Putuskan Gmail?", isPresented: $isConfirmingDisconnect, titleVisibility: .visible) {
-                        Button("Putuskan", role: .destructive) { Task { await disconnect(deletingData: false) } }
-                        Button("Putuskan & hapus draf dari Gmail", role: .destructive) { Task { await disconnect(deletingData: true) } }
-                    }
+            } else {
+                Link("Sambungkan Gmail di web", destination: webPage)
             }
         } header: {
             Text("Gmail")
         } footer: {
-            Text("Hanya izin baca, untuk email dari pengirim bank 30 hari terakhir; isinya tidak disimpan. Hasilnya masuk ke ruang keuangan yang sedang aktif. Tidak ada pemeriksaan otomatis.")
+            Text("Hanya izin baca, untuk email transaksi 14 hari terakhir. Menyambungkan dan memutuskan dilakukan di web; pastikan ruang keuangan di web sama dengan di sini.")
         }
         .disabled(isBusy)
     }
@@ -133,7 +127,8 @@ struct EmailView: View {
             let list: InboxList = try await session.call("GET", "inbox")
             reference = try await session.call("GET", "ref")
             items = list.items
-            gmail = try? await session.call("GET", "email-integrations")
+            let connectionStatus: ConnectionStatus? = try? await session.call("GET", "inbox/connect")
+            gmail = connectionStatus?.gmail
         } catch is CancellationError {
         } catch {
             message = error.localizedDescription
@@ -148,7 +143,6 @@ struct EmailView: View {
             let result = try await work()
             await load()
             message = result
-        } catch ASWebAuthenticationSessionError.canceledLogin {
         } catch {
             await load()
             message = error.localizedDescription
@@ -170,41 +164,16 @@ struct EmailView: View {
         }
     }
 
-    private func connect() async {
-        await perform {
-            let start: AuthorizationURL = try await session.call("POST", "email-integrations/gmail/start")
-            let callback = try await webAuthentication.authenticate(using: start.url, callbackURLScheme: EmailCallback.scheme)
-            guard let values = EmailCallback.values(from: callback) else { return "Gmail tidak jadi disambungkan." }
-            let _: EmailStatus = try await session.call("POST", "email-integrations/gmail/connect",
-                                                        body: ConnectRequest(code: values.code, state: values.state))
-            return "Gmail tersambung. Tekan Periksa email baru."
-        }
-    }
-
     private func sync() async {
         await perform {
-            let result: SyncResult = try await session.call("POST", "email-integrations/gmail/sync")
-            var text = result.added == 0 ? "Tidak ada transaksi baru." : "\(result.added) transaksi baru untuk diperiksa."
-            if result.unread > 0 { text += " \(result.unread) email tidak terbaca nominalnya; tempel manual bila perlu." }
-            if result.more { text += " Masih ada email lain; periksa sekali lagi." }
-            return text
-        }
-    }
-
-    private func disconnect(deletingData: Bool) async {
-        await perform {
-            let result: DisconnectResult = try await session.call("DELETE", "email-integrations/gmail",
-                                                                  query: deletingData ? ["data": "1"] : [:])
-            return result.revoked ? "Gmail diputus."
-                : "Diputus di aplikasi. Cabut juga izinnya di myaccount.google.com → Keamanan."
+            let result: SyncResult = try await session.call("POST", "inbox/sync")
+            return result.created == 0 ? "Tidak ada transaksi baru." : "\(result.created) transaksi baru untuk diperiksa."
         }
     }
 
     private struct AddRequest: Encodable { let text: String }
     private struct AddResult: Decodable { let duplicate: Bool }
     private struct DismissRequest: Encodable { let status: String }
-    private struct AuthorizationURL: Decodable { let url: URL }
-    private struct ConnectRequest: Encodable { let code: String; let state: String }
-    private struct SyncResult: Decodable { let added: Int; let unread: Int; let more: Bool }
-    private struct DisconnectResult: Decodable { let revoked: Bool }
+    private struct ConnectionStatus: Decodable { let gmail: EmailStatus }
+    private struct SyncResult: Decodable { let created: Int }
 }

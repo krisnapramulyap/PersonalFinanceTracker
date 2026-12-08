@@ -4,7 +4,8 @@ import { Inbox } from "lucide-react";
 import { toast } from "sonner";
 import { ReviewModal } from "@/components/review-modal";
 import { useRef2 } from "@/components/forms";
-import { Button, Card, CardTitle, EmptyState, Field, Skeleton, Textarea } from "@/components/ui";
+import { Button, Card, CardTitle, ConfirmDialog, EmptyState, Field, Skeleton, Textarea } from "@/components/ui";
+import { formatDateTime } from "@/lib/format";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { useDataChanged } from "@/lib/events";
@@ -18,6 +19,7 @@ interface DraftJson {
   kind: "expense" | "income"; amount: number; merchant: string | null; description: string; occurredAt: string;
   bank: string | null; reference: string | null; uncertain: boolean;
 }
+interface MailStatus { available: boolean; connected: boolean; email: string | null; status: string | null; last_sync_at: string | null; last_error: string | null }
 interface Item {
   id: string; sender: string | null; subject: string | null; snippet: string | null; received_at: string;
   draft: DraftJson; status: "pending" | "accepted" | "dismissed";
@@ -37,6 +39,37 @@ export function InboxView() {
   }, []);
   useEffect(() => { load(); }, [load]);
   useDataChanged(load);
+
+  const [mail, setMail] = useState<MailStatus | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [disc, setDisc] = useState(false);
+  const loadMail = useCallback(() => { api<{ gmail: MailStatus }>("/api/inbox/connect").then((r) => setMail(r.gmail)).catch(() => {}); }, []);
+  useEffect(() => { loadMail(); }, [loadMail]);
+  useEffect(() => {
+    const f = new URLSearchParams(window.location.search).get("gmail");
+    if (!f) return;
+    const m: Record<string, "gm.ok" | "gm.denied" | "gm.failed" | "gm.off"> = { ok: "gm.ok", denied: "gm.denied", failed: "gm.failed", off: "gm.off" };
+    if (m[f]) (f === "ok" ? toast.success : toast.error)(t(m[f]));
+    window.history.replaceState(null, "", "/kotak-masuk");
+  }, [t]);
+
+  async function syncMail(quiet = false) {
+    setSyncing(true);
+    try {
+      const r = await api<{ scanned: number; created: number }>("/api/inbox/sync", { method: "POST", body: {} });
+      if (!quiet || r.created > 0) toast.success(t("gm.synced", { n: r.created, m: r.scanned }));
+      load(); loadMail();
+    } catch (e) { if (!quiet) toast.error(friendlyError(e)); loadMail(); } finally { setSyncing(false); }
+  }
+  // sinkron otomatis saat halaman dibuka bila sudah lama (>15 menit)
+  useEffect(() => {
+    if (mail?.connected && mail.status === "active" && (!mail.last_sync_at || Date.now() - new Date(mail.last_sync_at).getTime() > 15 * 60_000)) void syncMail(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mail?.connected, mail?.status]);
+  async function disconnect() {
+    setDisc(false);
+    try { await api("/api/inbox/connect/gmail", { method: "DELETE" }); toast.success(t("gm.disconnected")); loadMail(); } catch (e) { toast.error(friendlyError(e)); }
+  }
 
   const pending = useMemo(() => (items ?? []).filter((i) => i.status === "pending").length, [items]);
 
@@ -76,10 +109,29 @@ export function InboxView() {
           <Textarea id="inbox-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} />
         </Field>
         <div className="mt-3 flex items-center justify-between gap-3">
-          <p className="text-xs text-muted">{t("inbox.connect")}</p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">{t("inbox.connect")}</p>
           <Button onClick={add} loading={busy} disabled={text.trim().length < 10}>{t("inbox.add")}</Button>
         </div>
       </Card>
+      <Card>
+        <CardTitle>{t("gm.title")}</CardTitle>
+        <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{t("gm.desc")}</p>
+        {mail && !mail.available && !mail.connected && <p className="text-sm text-slate-600 dark:text-slate-400" data-testid="gm-unavailable">{t("gm.unavailable")}</p>}
+        {mail?.available && !mail.connected && <a href="/api/inbox/connect/gmail" data-testid="gm-connect"><Button type="button">{t("gm.connect")}</Button></a>}
+        {mail?.connected && (
+          <div className="space-y-3" data-testid="gm-connected">
+            <p className="text-sm font-medium">{t("gm.connected", { email: mail.email ?? "Gmail" })}</p>
+            {mail.last_sync_at && <p className="text-xs text-slate-600 dark:text-slate-400">{t("gm.last", { when: formatDateTime(mail.last_sync_at) })}</p>}
+            {mail.status === "needs_reauth" && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{t("gm.reauth")}</p>}
+            <div className="flex flex-wrap gap-2">
+              {mail.status === "needs_reauth" ? <a href="/api/inbox/connect/gmail"><Button type="button">{t("gm.reconnect")}</Button></a>
+                : <Button onClick={() => syncMail()} loading={syncing} data-testid="gm-sync">{t("gm.sync")}</Button>}
+              <Button variant="secondary" onClick={() => setDisc(true)} data-testid="gm-disconnect">{t("gm.disconnect")}</Button>
+            </div>
+          </div>
+        )}
+      </Card>
+      <ConfirmDialog open={disc} danger title={t("gm.disconnect")} message={t("gm.confirmDisc")} confirmLabel={t("gm.disconnect")} onConfirm={disconnect} onCancel={() => setDisc(false)} />
       <Card>
         <CardTitle>{pending > 0 ? t("inbox.pendingN", { n: pending }) : t("inbox.heading")}</CardTitle>
         {items === null ? <Skeleton className="h-16" /> : items.length === 0 ? (

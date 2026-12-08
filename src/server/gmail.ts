@@ -1,175 +1,133 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { NextResponse } from "next/server";
-import { pkceChallenge } from "@/lib/oauth";
-import { dedupeKey, parseBankEmail } from "@/lib/bank-email";
-import { BANK_DOMAINS, bankSender, isTransactionMail, messageText, type MailPart } from "@/lib/email/gmail-message";
-import { makeState, readState } from "@/lib/email/state";
-import { rateLimited } from "@/lib/ai/gemini";
-import { decryptKey, encryptKey } from "./ai-vault";
+import { cookies } from "next/headers";
+import { pkceChallenge, randomToken } from "@/lib/oauth";
+import { parseBankEmail, redactSnippet } from "@/lib/bank-email";
+import { parseGmailMessage, type GmailMessage } from "@/lib/gmail-message";
 import { appUrl } from "./app-url";
-import { getSessionUser, type SessionUser } from "./auth";
+import { decryptKey, encryptKey, vaultAvailable } from "./ai-vault";
 import { withUser } from "./db";
-import { assertSameOrigin, errorResponse, HttpError } from "./http";
 
-// Klien OAuth TERPISAH dari login Google web: scope gmail.readonly tergolong "restricted" dan tidak boleh mengganggu login.
-// Endpoint dapat diganti lewat env hanya untuk pengujian dengan server Google tiruan.
+/**
+ * Sambungan Gmail BACA-SAJA (scope gmail.readonly). Token penyegar disimpan terenkripsi (brankas yang sama dengan kunci Gemini).
+ * Email hanya dibaca untuk dijadikan DRAF di kotak masuk; tidak ada transaksi tersimpan tanpa konfirmasi pengguna.
+ * Endpoint dapat diganti lewat env hanya untuk pengujian dengan server Google tiruan.
+ */
 const AUTH_URL = () => process.env.GMAIL_AUTH_URL || "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = () => process.env.GMAIL_TOKEN_URL || "https://oauth2.googleapis.com/token";
 const REVOKE_URL = () => process.env.GMAIL_REVOKE_URL || "https://oauth2.googleapis.com/revoke";
-const API_URL = () => process.env.GMAIL_API_URL || "https://gmail.googleapis.com/gmail/v1";
+const API = () => process.env.GMAIL_API_BASE || "https://gmail.googleapis.com";
 const SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
-const secret = () => process.env.EMAIL_TOKEN_SECRET ?? "";
-const MAX_PER_SYNC = 25;
+export const GMAIL_COOKIE = "sft_gmail";
+const clientId = () => process.env.GMAIL_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || "";
+const clientSecret = () => process.env.GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || "";
+const QUERY = "newer_than:14d (transaksi OR pembayaran OR transfer OR payment OR debit OR kredit OR top-up OR \"top up\")";
+const MAX_MESSAGES = 25;
 
-export const gmailAvailable = () =>
-  !!process.env.GMAIL_CLIENT_ID && !!process.env.GMAIL_CLIENT_SECRET && secret().length >= 32 && process.env.VERCEL_ENV !== "preview";
-export const redirectUri = () => `${appUrl()}/api/email-integrations/gmail/callback`;
+export const gmailEnabled = () => !!clientId() && !!clientSecret() && vaultAvailable() && process.env.VERCEL_ENV !== "preview";
+export const gmailRedirectUri = () => `${appUrl()}/api/inbox/connect/gmail/callback`;
 
-/** Rute milik AKUN yang login (bukan ruang aktif): kotak surat bersifat pribadi. */
-export function personal<P = Record<string, string>>(fn: (c: { req: Request; user: SessionUser; params: P }) => Promise<unknown>) {
-  return async (req: Request, ctx: { params: Promise<P> }) => {
-    try {
-      assertSameOrigin(req);
-      const user = await getSessionUser();
-      if (!user) throw new HttpError(401, "Silakan masuk terlebih dahulu.");
-      const out = await fn({ req, user, params: await (ctx?.params ?? Promise.resolve({} as P)) });
-      return NextResponse.json(out ?? { ok: true }, { headers: { "cache-control": "no-store" } });
-    } catch (e) { return await errorResponse(e); }
-  };
-}
-
-function assertAvailable() {
-  if (!gmailAvailable()) throw new HttpError(501, "Integrasi Gmail belum diaktifkan di server.");
-}
-
-export function authorizationUrl(userId: string): string {
-  assertAvailable();
-  const { state, verifier } = makeState(secret(), userId);
+export async function startGmail(): Promise<string> {
+  const state = randomToken(), verifier = randomToken(48);
+  (await cookies()).set(GMAIL_COOKIE, JSON.stringify({ state, verifier }), {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/api/inbox/connect/gmail", maxAge: 600,
+  });
   const u = new URL(AUTH_URL());
   u.search = new URLSearchParams({
-    client_id: process.env.GMAIL_CLIENT_ID!, redirect_uri: redirectUri(), response_type: "code", scope: SCOPE, state,
+    client_id: clientId(), redirect_uri: gmailRedirectUri(), response_type: "code", scope: SCOPE, state,
     code_challenge: pkceChallenge(verifier), code_challenge_method: "S256", access_type: "offline", prompt: "consent",
   }).toString();
   return u.toString();
 }
 
-async function token(params: Record<string, string>) {
+async function tokenCall(params: Record<string, string>): Promise<{ access_token?: string; refresh_token?: string; error?: string }> {
   const res = await fetch(TOKEN_URL(), {
     method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: process.env.GMAIL_CLIENT_ID!, client_secret: process.env.GMAIL_CLIENT_SECRET!, ...params }),
+    body: new URLSearchParams({ client_id: clientId(), client_secret: clientSecret(), ...params }),
   });
   const json = (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; error?: string };
-  return { ...json, ok: res.ok };
+  return res.ok ? json : { error: json.error || "token_failed" };
 }
 
-async function api<T>(accessToken: string, path: string): Promise<T> {
-  const res = await fetch(API_URL() + path, { headers: { authorization: `Bearer ${accessToken}` } });
-  if (!res.ok) throw new HttpError(502, "Gmail tidak dapat dihubungi. Coba lagi nanti.");
-  return (await res.json()) as T;
-}
-
-export async function connect(userId: string, code: string, state: string) {
-  assertAvailable();
-  const verifier = readState(secret(), state, userId);
-  if (!verifier) throw new HttpError(400, "Permintaan sambung Gmail tidak valid atau sudah kedaluwarsa. Coba lagi.");
-  const t = await token({ code, redirect_uri: redirectUri(), grant_type: "authorization_code", code_verifier: verifier });
-  if (!t.ok || !t.access_token || !t.refresh_token) throw new HttpError(400, "Google menolak permintaan sambung Gmail.");
-  const profile = await api<{ emailAddress: string }>(t.access_token, "/users/me/profile");
+/** Menukar kode dengan token, lalu menyimpan token penyegar terenkripsi. Melempar Error berpesan aman bila gagal. */
+export async function finishGmail(userId: string, code: string, state: string): Promise<{ email: string | null }> {
+  const jar = await cookies();
+  const raw = jar.get(GMAIL_COOKIE)?.value;
+  jar.set(GMAIL_COOKIE, "", { path: "/api/inbox/connect/gmail", maxAge: 0 });
+  let saved: { state: string; verifier: string };
+  try { saved = JSON.parse(raw ?? ""); } catch { throw new Error("Sesi sambungan tidak ditemukan."); }
+  if (!saved.state || saved.state !== state) throw new Error("State tidak valid.");
+  const t = await tokenCall({ code, redirect_uri: gmailRedirectUri(), grant_type: "authorization_code", code_verifier: saved.verifier });
+  if (!t.access_token) throw new Error("Google menolak permintaan.");
+  if (!t.refresh_token) throw new Error("Google tidak memberi izin akses berkelanjutan. Cabut izin lama di akun Google lalu coba lagi.");
+  const pr = await fetch(`${API()}/gmail/v1/users/me/profile`, { headers: { authorization: `Bearer ${t.access_token}` } });
+  const email = pr.ok ? ((await pr.json().catch(() => ({}))) as { emailAddress?: string }).emailAddress ?? null : null;
   await withUser(userId, (q) => q(
-    `insert into email_connections (email, token_enc) values ($1, $2)
-     on conflict (user_id) do update set email = excluded.email, token_enc = excluded.token_enc, needs_reconnect = false`,
-    [profile.emailAddress, encryptKey(t.refresh_token!, userId, secret())]));
+    `insert into mail_connections (provider, email, refresh_ciphertext, status, last_error) values ('gmail', $1, $2, 'active', null)
+     on conflict (user_id, provider) do update set email = excluded.email, refresh_ciphertext = excluded.refresh_ciphertext, status = 'active', last_error = null`,
+    [email, encryptKey(t.refresh_token!, userId)]));
+  return { email };
 }
 
-async function refreshToken(userId: string): Promise<string | null> {
-  const rows = await withUser(userId, (q) => q<{ token_enc: string }>("select token_enc from email_connections"));
-  if (!rows[0]) return null;
-  try { return decryptKey(rows[0].token_enc, userId, secret()); } catch { return ""; }
+export interface MailStatus { available: boolean; connected: boolean; email: string | null; status: string | null; last_sync_at: string | null; last_error: string | null }
+
+export async function mailStatus(userId: string): Promise<MailStatus> {
+  const [c] = await withUser(userId, (q) => q<{ email: string | null; status: string; last_sync_at: string | null; last_error: string | null }>(
+    "select email, status, last_sync_at, last_error from mail_connections where provider = 'gmail'"));
+  return { available: gmailEnabled(), connected: !!c, email: c?.email ?? null, status: c?.status ?? null, last_sync_at: c?.last_sync_at ?? null, last_error: c?.last_error ?? null };
 }
 
-/** Mencabut izin di Google (bila bisa) lalu menghapus token. */
-export async function disconnect(userId: string): Promise<{ revoked: boolean }> {
-  const refresh = secret().length >= 32 ? await refreshToken(userId) : "";
-  let revoked = false;
-  if (refresh) {
-    revoked = await fetch(REVOKE_URL(), { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: refresh }) })
-      .then((r) => r.ok, () => false);
+export async function disconnectGmail(userId: string): Promise<void> {
+  const [c] = await withUser(userId, (q) => q<{ refresh_ciphertext: string }>("select refresh_ciphertext from mail_connections where provider = 'gmail'"));
+  if (c) {
+    try { await fetch(REVOKE_URL(), { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: decryptKey(c.refresh_ciphertext, userId) }) }); } catch { /* upaya terbaik */ }
   }
-  await withUser(userId, (q) => q("delete from email_connections"));
-  return { revoked };
+  await withUser(userId, (q) => q("delete from mail_connections where provider = 'gmail'"));
 }
 
-/** Menghapus draf kotak masuk yang berasal dari Gmail akun ini. ID pesan tetap disimpan agar tidak diimpor lagi. */
-export async function deleteImportData(userId: string) {
-  const rows = await withUser(userId, (q) => q<{ space_id: string; item_id: string }>(
-    "select space_id, item_id from gmail_messages where item_id is not null"));
-  for (const space of new Set(rows.map((r) => r.space_id))) {
-    await withUser(space, (q) => q("delete from inbox_items where id = any($1::uuid[]) and source = 'gmail'",
-      [rows.filter((r) => r.space_id === space).map((r) => r.item_id)]), userId);
+export type SyncResult = { ok: true; scanned: number; created: number } | { ok: false; reason: "not_connected" | "needs_reauth" | "failed" };
+
+/** Membaca email bank terbaru → draf kotak masuk (idempoten per id pesan). */
+export async function syncGmail(userId: string): Promise<SyncResult> {
+  const [c] = await withUser(userId, (q) => q<{ refresh_ciphertext: string }>("select refresh_ciphertext from mail_connections where provider = 'gmail' and status = 'active'"));
+  if (!c) {
+    const [any] = await withUser(userId, (q) => q("select 1 from mail_connections where provider = 'gmail'"));
+    return { ok: false, reason: any ? "needs_reauth" : "not_connected" };
   }
-  await withUser(userId, (q) => q("update gmail_messages set space_id = null, item_id = null"));
-}
-
-interface Message { id: string; internalDate: string; payload: MailPart & { headers?: { name: string; value: string }[] } }
-
-/**
- * Sinkronisasi manual: email terbaru dari pengirim bank menjadi draf di kotak masuk ruang yang sedang aktif
- * (sama seperti tempel manual). Tidak ada sinkronisasi latar belakang, dan isi email tidak disimpan.
- */
-export async function sync(user: SessionUser): Promise<{ added: number; unread: number; more: boolean }> {
-  assertAvailable();
-  if (user.household?.role === "member" && user.household.permissions.transactions === "view") {
-    throw new HttpError(403, "Anda hanya dapat melihat bagian ini. Minta pemilik data mengubah izin di Pengaturan > Akun gabungan.");
+  let refresh: string;
+  try { refresh = decryptKey(c.refresh_ciphertext, userId); } catch { return { ok: false, reason: "needs_reauth" }; }
+  const t = await tokenCall({ grant_type: "refresh_token", refresh_token: refresh });
+  if (!t.access_token) {
+    const revoked = t.error === "invalid_grant";
+    await withUser(userId, (q) => q("update mail_connections set status = $1, last_error = $2 where provider = 'gmail'", [revoked ? "needs_reauth" : "active", revoked ? "Izin dicabut atau kedaluwarsa." : "Gagal menyegarkan akses."]));
+    return { ok: false, reason: revoked ? "needs_reauth" : "failed" };
   }
-  if (rateLimited(`mail:${user.id}`, 6)) throw new HttpError(429, "Terlalu banyak permintaan. Coba lagi sebentar.");
-  const refresh = await refreshToken(user.id);
-  if (refresh === null) throw new HttpError(400, "Gmail belum disambungkan.");
-  const t = refresh ? await token({ refresh_token: refresh, grant_type: "refresh_token" }) : { ok: false, error: "invalid_grant", access_token: undefined };
-  if (!t.ok || !t.access_token) {
-    if (t.error !== "invalid_grant") throw new HttpError(502, "Gmail tidak dapat dihubungi. Coba lagi nanti.");
-    await withUser(user.id, (q) => q("update email_connections set needs_reconnect = true"));
-    throw new HttpError(409, "Izin Gmail sudah berakhir. Sambungkan ulang.", "reconnect");
-  }
-
-  const search = `from:(${BANK_DOMAINS.join(" OR ")}) newer_than:30d`;
-  const list = await api<{ messages?: { id: string }[] }>(t.access_token, `/users/me/messages?maxResults=200&q=${encodeURIComponent(search)}`);
-  const ids = (list.messages ?? []).map((m) => m.id);
-  const known = new Set((await withUser(user.id, (q) => q<{ message_id: string }>(
-    "select message_id from gmail_messages where message_id = any($1)", [ids]))).map((r) => r.message_id));
-  const fresh = ids.filter((id) => !known.has(id));
-
-  let added = 0, unread = 0;
-  for (const id of fresh.slice(0, MAX_PER_SYNC)) {
-    const m = await api<Message>(t.access_token, `/users/me/messages/${encodeURIComponent(id)}?format=full`);
-    const header = (name: string) => m.payload.headers?.find((h) => h.name.toLowerCase() === name)?.value ?? "";
-    const sender = bankSender(header("from"));
-    const subject = header("subject").slice(0, 300);
-    const text = messageText(m.payload);
-    const received = new Date(Number(m.internalDate));
-    let itemId: string | null = null;
-    if (sender && isTransactionMail(subject, text)) {
-      const draft = parseBankEmail({ subject, body: text, sender, receivedAt: received });
-      if (!draft) unread++;
-      else {
-        const hash = createHash("sha256").update(dedupeKey(sender, draft)).digest("hex");
-        const [row] = await withUser(user.dataId, (q) => q<{ id: string }>(
-          `insert into inbox_items (source, sender, subject, received_at, draft, dedupe_hash)
-           values ('gmail', $1, $2, $3, $4::jsonb, $5) on conflict (user_id, dedupe_hash) do nothing returning id`,
-          [sender.slice(0, 200), subject, received.toISOString(), JSON.stringify({ ...draft, occurredAt: draft.occurredAt.toISOString() }), hash]), user.id);
-        itemId = row?.id ?? null;
-        if (itemId) added++;
-      }
+  const auth = { authorization: `Bearer ${t.access_token}` };
+  try {
+    const list = await fetch(`${API()}/gmail/v1/users/me/messages?${new URLSearchParams({ q: QUERY, maxResults: String(MAX_MESSAGES) })}`, { headers: auth });
+    if (!list.ok) throw new Error(`list ${list.status}`);
+    const ids = (((await list.json()) as { messages?: { id: string }[] }).messages ?? []).map((m) => m.id);
+    const hashOf = (id: string) => createHash("sha256").update(`gmail|${id}`).digest("hex");
+    const seen = ids.length ? await withUser(userId, (q) => q<{ dedupe_hash: string }>("select dedupe_hash from inbox_items where dedupe_hash = any($1::text[])", [ids.map(hashOf)])) : [];
+    const known = new Set(seen.map((r) => r.dedupe_hash));
+    let created = 0;
+    for (const id of ids.filter((i) => !known.has(hashOf(i)))) {
+      const mr = await fetch(`${API()}/gmail/v1/users/me/messages/${encodeURIComponent(id)}?format=full`, { headers: auth });
+      if (!mr.ok) continue;
+      const mail = parseGmailMessage((await mr.json()) as GmailMessage);
+      const draft = parseBankEmail({ subject: mail.subject, body: mail.text, sender: mail.from, receivedAt: mail.receivedAt });
+      if (!draft) continue;
+      const rows = await withUser(userId, (q) => q(
+        `insert into inbox_items (source, sender, subject, snippet, received_at, draft, dedupe_hash)
+         values ('gmail', $1, $2, $3, $4, $5::jsonb, $6) on conflict (user_id, dedupe_hash) do nothing returning id`,
+        [mail.from?.slice(0, 200) ?? null, mail.subject?.slice(0, 300) ?? null, redactSnippet(mail.text), mail.receivedAt ?? new Date(), JSON.stringify({ ...draft, occurredAt: draft.occurredAt.toISOString() }), hashOf(id)]));
+      created += rows.length;
     }
-    await withUser(user.id, (q) => q("insert into gmail_messages (message_id, space_id, item_id) values ($1, $2, $3) on conflict do nothing",
-      [id, itemId ? user.dataId : null, itemId]));
+    await withUser(userId, (q) => q("update mail_connections set last_sync_at = now(), last_error = null where provider = 'gmail'"));
+    return { ok: true, scanned: ids.length, created };
+  } catch (e) {
+    console.error("[gmail]", (e as Error).message);
+    await withUser(userId, (q) => q("update mail_connections set last_error = 'Gagal membaca email.' where provider = 'gmail'"));
+    return { ok: false, reason: "failed" };
   }
-  await withUser(user.id, (q) => q("update email_connections set last_sync_at = now(), needs_reconnect = false"));
-  return { added, unread, more: fresh.length > MAX_PER_SYNC };
-}
-
-export async function status(userId: string) {
-  const rows = await withUser(userId, (q) => q<{ email: string; last_sync_at: Date | null; needs_reconnect: boolean }>(
-    "select email, last_sync_at, needs_reconnect from email_connections"));
-  return { available: gmailAvailable(), connected: rows.length > 0, email: rows[0]?.email ?? null, last_sync_at: rows[0]?.last_sync_at ?? null, needs_reconnect: rows[0]?.needs_reconnect ?? false };
 }

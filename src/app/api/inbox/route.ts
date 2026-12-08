@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { body, HttpError, route } from "@/server/http";
-import { dedupeKey, parseBankEmail, redactSnippet } from "@/lib/bank-email";
+import { parseBankEmail, redactSnippet } from "@/lib/bank-email";
 
 export const runtime = "nodejs";
 
@@ -28,7 +28,8 @@ export const POST = route(async ({ req, q }) => {
   const d = await body(req, Paste);
   const draft = parseBankEmail({ subject: d.subject, body: d.text, sender: d.sender });
   if (!draft) throw new HttpError(422, "Tidak menemukan nominal transaksi pada teks ini.");
-  const hash = createHash("sha256").update(dedupeKey(d.sender, draft)).digest("hex");
+  const key = [d.sender ?? "", draft.amount, draft.occurredAt.toISOString().slice(0, 16), draft.reference ?? draft.merchant ?? "", draft.kind].join("|");
+  const hash = createHash("sha256").update(key).digest("hex");
   const [row] = await q<{ id: string; status: string; fresh: boolean }>(
     `insert into inbox_items (source, sender, subject, snippet, received_at, draft, dedupe_hash)
      values ('paste', $1, $2, $3, now(), $4::jsonb, $5)

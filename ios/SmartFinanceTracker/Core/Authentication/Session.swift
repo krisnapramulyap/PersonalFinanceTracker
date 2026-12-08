@@ -19,7 +19,7 @@ final class Session {
     /// Pengaturan dan kunci Gemini milik pengguna yang sedang masuk.
     @ObservationIgnored let ai: AISettings
     @ObservationIgnored private let urlSession: URLSession
-    @ObservationIgnored private let server: URL
+    @ObservationIgnored let server: URL
     /// Hanya satu pembaruan token yang boleh berjalan: memakai refresh token lama mencabut sesi.
     @ObservationIgnored private var refreshTask: Task<Credentials, Error>?
 

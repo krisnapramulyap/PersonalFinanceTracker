@@ -61,7 +61,7 @@ mendukung pengenalan suara Indonesia secara lokal, suara diproses di server Appl
 - [ ] Uji coba baca kartu di iPhone fisik → lanjut atau tetap manual (**ditunda**: belum ada perangkat fisik)
 
 ## Phase 7 — Email bank
-- [x] Kotak masuk (tempel manual), OAuth Gmail, token terenkripsi, deteksi duplikat, cabut izin (Google tiruan)
+- [x] Kotak masuk di iOS (tempel manual, periksa Gmail); sambung/putus Gmail di web (server dari `main`)
 - [ ] Pengurai per bank (menunggu contoh email yang disamarkan), pemetaan lewat 4 digit akhir
 - [ ] Uji dengan akun Gmail asli
 - [ ] Aturan impor otomatis (opsional; setelah parser tervalidasi)

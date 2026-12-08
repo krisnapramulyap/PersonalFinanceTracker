@@ -83,6 +83,13 @@ jobs:
           APP_URL: http://localhost:3000
           GOOGLE_AUTH_URL: http://localhost:4010/auth
           GOOGLE_TOKEN_URL: http://localhost:4010/token
+          # Gmail tiruan untuk e2e tahap 60 (server tiruan dijalankan oleh tesnya sendiri di :4011)
+          GMAIL_CLIENT_ID: cid
+          GMAIL_CLIENT_SECRET: sec
+          GMAIL_AUTH_URL: http://localhost:4011/auth
+          GMAIL_TOKEN_URL: http://localhost:4011/token
+          GMAIL_REVOKE_URL: http://localhost:4011/revoke
+          GMAIL_API_BASE: http://localhost:4011
           MAIL_OUTBOX_FILE: ${{ github.workspace }}/outbox.jsonl
           PUSH_OUTBOX_FILE: ${{ github.workspace }}/push-outbox.jsonl
           # nilai tiruan: pengiriman diganti PUSH_OUTBOX_FILE sehingga kunci tidak dipakai
@@ -90,13 +97,6 @@ jobs:
           VAPID_PRIVATE_KEY: ci-test-private-key
           # rahasia uji untuk brankas kunci Gemini (e2e tahap 49); produksi memakai rahasia sendiri
           AI_KEY_VAULT_SECRET: ci-test-vault-secret-0123456789abcdef
-          # impor email (e2e tahap 60): seluruh endpoint Google diganti server tiruan di dalam tes
-          GMAIL_CLIENT_ID: gmail-cid
-          GMAIL_CLIENT_SECRET: gmail-sec
-          EMAIL_TOKEN_SECRET: ci-test-email-secret-0123456789abcdef
-          GMAIL_TOKEN_URL: http://localhost:4020/token
-          GMAIL_REVOKE_URL: http://localhost:4020/revoke
-          GMAIL_API_URL: http://localhost:4020/gmail/v1
         run: |
           nohup npx next start -p 3000 > next.log 2>&1 &
           npx --yes wait-on@8 http-get://localhost:3000/login --timeout 60000
