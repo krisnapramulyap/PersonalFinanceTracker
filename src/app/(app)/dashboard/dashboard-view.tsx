@@ -114,6 +114,8 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
   const monthly = useMemo(() => data.monthly.map((m) => ({ ...m, label: formatMonthLabel(m.month, false) })), [data]);
   const catTotal = data.by_category.reduce((s, c) => s + Number(c.total), 0);
 
+  if (tracking === undefined) return <DashboardSkeleton />; // tunggu tata letak agar tidak berkedip dari urutan bawaan
+
   const blocks: Record<WidgetId, React.ReactNode> = {
     networth: (
       <section className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900" data-testid="net-worth">
