@@ -13,6 +13,11 @@ export default defineMessages({
     "sp.stuck": "Mikrofon menyala tetapi tidak merekam (sering terjadi di browser dalam-aplikasi). Pakai tombol Rekam di bawah, atau ketik kalimatnya.", "sp.noSpeech": "Suara tidak terdengar. Coba lagi dan bicara lebih dekat ke mikrofon.", "sp.audioCapture": "Mikrofon tidak ditemukan.", "sp.network": "Pengenalan suara membutuhkan koneksi internet. Ketik kalimatnya atau coba lagi saat online.",
     "sp.failed": "Pengenalan suara gagal ({e}).", "sp.cantStart": "Tidak dapat memulai mikrofon.",
     "img.unsupported": "Format gambar tidak didukung. Gunakan JPG, PNG, atau WebP.", "img.noCanvas": "Browser tidak dapat memproses gambar.", "img.fail": "Gagal memproses gambar.",
+    "qe.queuedEdit": "Perubahan disimpan di perangkat dan akan disinkronkan saat online.", "qe.queuedDelete": "Penghapusan disimpan di perangkat dan akan disinkronkan saat online.",
+    "qe.title": "Perubahan yang bentrok", "qe.intro": "Transaksi ini diubah di perangkat lain saat Anda offline. Pilih versi yang dipakai.",
+    "qe.mine": "Pakai perubahan saya", "qe.server": "Pakai versi server", "qe.yours": "Perubahan Anda", "qe.serverNow": "Versi server sekarang",
+    "qe.deleteMine": "Hapus (perubahan saya)", "qe.deleted": "Transaksi sudah dihapus di perangkat lain.", "qe.update": "Ubah", "qe.delete": "Hapus",
+    "qe.resolvedMine": "Perubahan Anda diterapkan.", "qe.gone": "Transaksi sudah tidak ada di server; perubahan dibuang.", "qe.review": "Tinjau {n} perubahan bentrok",
     "app.shortcutAdd": "Catat transaksi", "app.shortcutVoice": "Catat dengan kalimat / suara", "app.shortcutScan": "Scan struk",
   },
   en: {
@@ -27,6 +32,11 @@ export default defineMessages({
     "sp.stuck": "The microphone is on but nothing is being recorded (common in in-app browsers). Use the Record button below, or type your sentence.", "sp.noSpeech": "No speech was heard. Try again and speak closer to the microphone.", "sp.audioCapture": "No microphone found.", "sp.network": "Voice recognition needs an internet connection. Type your sentence or try again when online.",
     "sp.failed": "Voice recognition failed ({e}).", "sp.cantStart": "Couldn't start the microphone.",
     "img.unsupported": "Unsupported image format. Use JPG, PNG, or WebP.", "img.noCanvas": "This browser can't process images.", "img.fail": "Failed to process the image.",
+    "qe.queuedEdit": "Change saved on this device and will sync when you're online.", "qe.queuedDelete": "Deletion saved on this device and will sync when you're online.",
+    "qe.title": "Conflicting changes", "qe.intro": "This transaction was changed on another device while you were offline. Choose which version to keep.",
+    "qe.mine": "Use my change", "qe.server": "Use server version", "qe.yours": "Your change", "qe.serverNow": "Server version now",
+    "qe.deleteMine": "Delete (my change)", "qe.deleted": "The transaction was already deleted on another device.", "qe.update": "Edit", "qe.delete": "Delete",
+    "qe.resolvedMine": "Your change was applied.", "qe.gone": "The transaction no longer exists on the server; your change was discarded.", "qe.review": "Review {n} conflicting changes",
     "app.shortcutAdd": "Record transaction", "app.shortcutVoice": "Record by sentence / voice", "app.shortcutScan": "Scan receipt",
   },
 });

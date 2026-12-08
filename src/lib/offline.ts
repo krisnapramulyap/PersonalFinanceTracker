@@ -10,6 +10,7 @@
  *  - Saat logout seluruh database akun dihapus (clearLocalData).
  */
 import type { AccountBalance, AllocMethod, Category, Pocket } from "@/lib/types";
+import type { QueuedEdit } from "@/lib/queue-ops";
 
 export interface QueuedTx {
   client_ref: string; // juga menjadi key
@@ -67,9 +68,10 @@ async function tx<T>(userId: string, store: "queue" | "cache", mode: IDBTransact
 
 export const idbSupported = () => typeof indexedDB !== "undefined";
 
-export const enqueueTx = (userId: string, item: QueuedTx) => tx(userId, "queue", "readwrite", (s) => s.put(item));
+export type QueueItem = QueuedTx | QueuedEdit;
+export const enqueueTx = (userId: string, item: QueueItem) => tx(userId, "queue", "readwrite", (s) => s.put(item));
 export const removeQueued = (userId: string, ref: string) => tx(userId, "queue", "readwrite", (s) => s.delete(ref));
-export const listQueue = (userId: string) => tx<QueuedTx[]>(userId, "queue", "readonly", (s) => s.getAll());
+export const listQueue = (userId: string) => tx<QueueItem[]>(userId, "queue", "readonly", (s) => s.getAll());
 
 export async function cacheSet(userId: string, key: "accounts" | "categories" | "pockets", value: unknown) {
   try { await tx(userId, "cache", "readwrite", (s) => s.put(value, key)); } catch { /* cache bersifat opsional */ }
