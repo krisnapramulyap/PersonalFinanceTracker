@@ -95,7 +95,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await page.waitForSelector("li:has-text('Anggaran Makanan')");
   t = await main();
   ok(t.includes("AnggaranMakanan&Minumanterlampaui"), "analisis: anggaran Makanan & Minuman terlampaui");
-  ok(t.includes("Tanya-jawabbebasbelumaktif"), "tanya-jawab AI dinonaktifkan jelas bila GEMINI_API_KEY kosong");
+  ok(t.includes("Tanya-jawabbebasbelumaktif"), "tanya-jawab AI dinonaktifkan jelas bila pengguna belum punya kunci Gemini (BYOK)");
   const r = await page.request.post(BASE + "/api/ai/ask", { data: { question: "halo" } });
   ok(r.status() === 501, "API tanya AI mengembalikan 501 tanpa kunci (bukan jawaban palsu)");
   await page.screenshot({ path: `${SHOTS}/t4-asisten.png`, fullPage: true });
