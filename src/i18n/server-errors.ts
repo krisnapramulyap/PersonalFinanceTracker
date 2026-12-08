@@ -142,6 +142,11 @@ export const EXACT_EN: Record<string, string> = {
   "Jika email terdaftar, tautan untuk mengatur ulang kata sandi telah dikirim.": "If the email is registered, a link to reset the password has been sent.",
   // AI
   "Asisten AI belum aktif. Masukkan kunci Gemini Anda di Pengaturan → AI. Analisis otomatis tetap tersedia.": "The AI assistant isn't active. Add your Gemini key in Settings → AI. The automatic analysis is still available.",
+  "Kategori tidak boleh menjadi induk dirinya sendiri.": "A category can't be its own parent.",
+  "Kategori induk tidak ditemukan.": "Parent category not found.",
+  "Subkategori hanya satu tingkat: induk tidak boleh berupa subkategori.": "Subcategories are one level only: the parent can't be a subcategory.",
+  "Induk harus berjenis sama (pemasukan/pengeluaran).": "The parent must be the same type (income/expense).",
+  "Kategori yang punya subkategori tidak bisa dijadikan subkategori.": "A category that has subcategories can't become a subcategory.",
   "redirect_uri tidak diizinkan.": "redirect_uri is not allowed.",
   "code_challenge tidak valid.": "Invalid code_challenge.",
   "Refresh token tidak valid.": "Invalid refresh token.",

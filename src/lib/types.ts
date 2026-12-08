@@ -74,6 +74,8 @@ export interface Category {
   color: string;
   sort_order: number;
   default_key?: string | null;
+  /** subkategori satu tingkat: id kategori induk (null/kosong = tingkat atas) */
+  parent_id?: string | null;
 }
 
 export interface RecentTx {

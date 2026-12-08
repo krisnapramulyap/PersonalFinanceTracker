@@ -13,6 +13,7 @@ import { useT } from "@/i18n/provider";
 import { api, uploadAttachment } from "@/lib/api";
 import { draftImpact, findDuplicates, type RecentTx } from "@/lib/draft-impact";
 import type { AccountBalance, Category } from "@/lib/types";
+import { categoryLabel, sortWithChildren } from "@/lib/category-keys";
 import { cn, friendlyError } from "@/lib/utils";
 
 const isNetwork = (e: unknown) => /fetch|network|load failed/i.test((e as Error)?.message ?? "");
@@ -156,7 +157,7 @@ export function ReviewModal({ open, initial, accounts, categories, photo, headin
               <Field label={t("common.category")}>
                 <Select value={d.categoryId} onChange={(e) => patch(d.key, { categoryId: e.target.value })}>
                   <option value="">{t("rv.pickCategory")}</option>
-                  {cats(d.kind).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {sortWithChildren(cats(d.kind)).map((c) => <option key={c.id} value={c.id}>{categoryLabel(c, categories)}</option>)}
                 </Select>
               </Field>
             )}
