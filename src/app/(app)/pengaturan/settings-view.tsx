@@ -79,38 +79,17 @@ export function SettingsView({ lockId }: { lockId: string }) {
         <p className="mt-2 text-xs text-slate-500">{t("settings.language.hint")}</p>
       </section>
 
-      <section className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
-        <Link href="/pengaturan/kategori" className="flex items-center gap-3 py-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Tags className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.categories")}</span><span className="block text-xs text-slate-500">{t("settings.categories.desc")}</span></span>
-          <ChevronRight className="h-5 w-5 text-slate-400" />
-        </Link>
-        <Link href="/pengaturan/ruang" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Users className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">{t("ws.manage")}</span><span className="block text-xs text-slate-500">{t("ws.settings.desc")}</span></span>
-          <ChevronRight className="h-5 w-5 text-slate-400" />
-        </Link>
-        <Link href="/pengaturan/gabung" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Users className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.hh")}</span><span className="block text-xs text-slate-500">{t("settings.hh.desc")}</span></span>
-          <ChevronRight className="h-5 w-5 text-slate-400" />
-        </Link>
-        <Link href="/pengaturan/ai" data-testid="settings-ai-link" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Sparkles className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">{t("aiset.title")}</span><span className="block text-xs text-slate-500">{t("aiset.desc")}</span></span>
-          <ChevronRight className="h-5 w-5 text-slate-400" />
-        </Link>
-        <Link href="/pengaturan/perangkat" data-testid="settings-devices-link" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><Smartphone className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">{t("dev.title")}</span><span className="block text-xs text-slate-500">{t("dev.menuDesc")}</span></span>
-          <ChevronRight className="h-5 w-5 text-slate-400" />
-        </Link>
-        <Link href="/pengaturan/cadangan" className="flex items-center gap-3 border-t border-slate-100 py-4 dark:border-slate-800">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50"><DatabaseBackup className="h-5 w-5" /></span>
-          <span className="flex-1"><span className="block text-sm font-semibold">{t("settings.backup")}</span><span className="block text-xs text-slate-500">{t("settings.backup.desc")}</span></span>
-          <ChevronRight className="h-5 w-5 text-slate-400" />
-        </Link>
-      </section>
+      <SettingsGroup title={t("settings.g.data")}>
+        <SettingsLink href="/pengaturan/kategori" icon={Tags} title={t("settings.categories")} desc={t("settings.categories.desc")} />
+        <SettingsLink href="/pengaturan/cadangan" icon={DatabaseBackup} title={t("settings.backup")} desc={t("settings.backup.desc")} />
+        <SettingsLink href="/pengaturan/ruang" icon={Users} title={t("ws.manage")} desc={t("ws.settings.desc")} />
+        <SettingsLink href="/pengaturan/gabung" icon={Users} title={t("settings.hh")} desc={t("settings.hh.desc")} />
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.g.account")}>
+        <SettingsLink href="/pengaturan/ai" icon={Sparkles} title={t("aiset.title")} desc={t("aiset.desc")} testId="settings-ai-link" />
+        <SettingsLink href="/pengaturan/perangkat" icon={Smartphone} title={t("dev.title")} desc={t("dev.menuDesc")} testId="settings-devices-link" />
+      </SettingsGroup>
 
       <AppLockSettings userId={lockId} />
       <NotificationPrefs />
@@ -126,6 +105,27 @@ export function SettingsView({ lockId }: { lockId: string }) {
         <LogOut className="h-4 w-4" /> {t("auth.logout")}
       </button>
     </div>
+  );
+}
+
+function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-b border-slate-200/70 pb-3 dark:border-slate-800">
+      <h2 className="pb-1 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">{title}</h2>
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">{children}</ul>
+    </section>
+  );
+}
+
+function SettingsLink({ href, icon: Icon, title, desc, testId }: { href: string; icon: typeof Sun; title: string; desc: string; testId?: string }) {
+  return (
+    <li>
+      <Link href={href} data-testid={testId} className="flex items-center gap-3 py-3.5">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300"><Icon className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{title}</span><span className="block text-xs text-slate-600 dark:text-slate-400">{desc}</span></span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />
+      </Link>
+    </li>
   );
 }
 

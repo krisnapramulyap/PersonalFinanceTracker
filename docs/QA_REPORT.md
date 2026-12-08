@@ -16,6 +16,9 @@ Diperbarui bersama setiap PR. Bagian ini mencatat **apa yang sudah diuji otomati
 - Deploy produksi (tidak dilakukan tanpa persetujuan), performa dengan data besar di Postgres produksi.
 - Audit keamanan pihak ketiga / pentest.
 
+## Performa (otomatis)
+- Tes SQL `tahap32`: dengan 50.000 transaksi, `dashboard_summary` (bulan & setahun), daftar transaksi terbaru, saldo rekening, kekayaan bersih, dan kemajuan anggaran tetap di bawah ambang 0,5–3 detik (terukur lokal ≈ jauh di bawah ambang).
+
 ## Catatan performa
 - Laporan/dashboard dihitung di SQL (fungsi `dashboard_summary`, `pl_entries`); indeks per `(user_id, ...)` pada tabel besar.
 - Daftar transaksi dipaginasi; sinkronisasi inkremental memakai `sync_seq`.
