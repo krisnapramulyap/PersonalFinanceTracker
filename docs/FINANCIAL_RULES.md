@@ -37,4 +37,5 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - Aset diberi `external_symbol` (opsional) dan `price_divisor` (mis. 31,1034768 untuk emas per gram). Harga per unit = kurs ÷ pembagi, dibulatkan 4 desimal; disimpan di `investment_prices` dengan `source = 'frankfurter'` (harga manual bertanda `manual`). Satu harga per tanggal.
 - Nilai pasar tetap diturunkan: unit × harga terbaru (trigger yang sama dengan harga manual). Untung/rugi belum terealisasi bukan pemasukan/pengeluaran; porsi portofolio dan porsi dari kekayaan bersih hanya tampilan, tidak menambah aset.
 - Pembaruan hanya atas aksi pengguna (`POST /api/investments/refresh`). Bila sumber gagal, nilai terakhir bertahan dan galat dilaporkan; harga lebih dari 4 hari ditandai "basi".
-- Saham/reksa dana/obligasi IDX **belum** punya sumber terbuka yang terverifikasi: tetap manual atau impor CSV.
+- **Saham BEI**: `external_symbol` = `IDX` + kode 4 huruf (mis. `IDXBBCA`), unit dalam lembar, `source = 'idx'`. Sumber: IDX Edge (`stock.arjum.com`, layanan pihak ketiga, bukan data resmi bursa), butuh `IDX_API_KEY` di server; kuota 1 per kode saham. Tanpa kunci atau saat gagal, nilai tetap manual.
+- Reksa dana/obligasi belum punya sumber: tetap manual atau impor CSV.

@@ -83,3 +83,8 @@ Tombol Google otomatis tampil setelah kedua variabel terisi; di deploy Preview s
 *Opsi B — Resend (butuh domain sendiri):*
 1. Buat API key → Vercel (Production): `RESEND_API_KEY` (Sensitive).
 2. Verifikasi domain Anda di Resend → *Domains*, lalu set `EMAIL_FROM="Smart Finance <noreply@domain-anda.com>"`. Tanpa domain, Resend hanya mengizinkan pengirim `onboarding@resend.dev` dan hanya ke email pemilik akun Resend, sehingga pengguna lain tidak menerima email.
+
+## Harga saham BEI (opsional)
+1. Daftar di https://stock.arjum.com dan buat API key (gratis 1.000 permintaan per hari; satu kode saham = 1).
+2. Vercel → Project → Settings → Environment Variables → tambahkan `IDX_API_KEY` untuk Production, lalu deploy ulang.
+3. Jangan menaruh kunci di repo atau chat. Kunci ini dipakai bersama oleh semua pengguna instalasi Anda.
