@@ -1,5 +1,5 @@
 // DIBUAT OTOMATIS oleh scripts/build-ios-parser.mjs. Jangan diubah langsung.
-// sources-sha256: 1f036195c9b2c23f8afe783b057ec240a1c1050e81ab440fd9762531c63cbd6c
+// sources-sha256: f2e37dc578eecdf63db0df83b547893d8978c739b981bc2aea638a4e1f18a1fc
 const SFT = {};
 // src/lib/nlp/amount.ts
 (() => {
@@ -1733,4 +1733,69 @@ function periodForLabel(label        , cfg              )                  {
 const prevLabel = (label        ) => { const [y, m] = label.split("-").map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`; };
 
 Object.assign(SFT, { daysInMonth, addDays, diffDays, periodFor, remainingDays, dailyAllowance, rolloverCarry, periodForLabel, prevLabel });
+})();
+// src/lib/tracking.ts
+(() => {
+
+/**
+ * Mode pelacakan & dasbor kustom (WEB_MASTER_PROMPT §5). Murni dan dipakai bersama server, Web, dan iOS.
+ * ATURAN: mode HANYA mengubah keterlihatan menu/widget. Data tidak pernah dihapus, dan rute/API tetap dapat diakses.
+ */
+                                                              
+const TRACKING_MODES                 = ["simple", "standard", "advanced"];
+
+/** Modul opsional → menu yang dikendalikan. Menu lain (dashboard, transaksi, rekening, panduan, notifikasi, pengaturan) selalu tampil. */
+const MODULE_HREFS = {
+  budgets: "/anggaran", debts: "/utang-piutang", bills: "/tagihan", subscriptions: "/langganan", savings: "/tabungan",
+  investments: "/investasi", reports: "/laporan", cards: "/kartu-kredit", inbox: "/kotak-masuk", import: "/impor", assistant: "/asisten",
+}         ;
+                                                  
+const MODULE_KEYS = Object.keys(MODULE_HREFS)               ;
+
+/** Simple: pengeluaran + kategori + dasbor dasar. Standard: + anggaran, arus kas (laporan), impor. Advanced: semua. */
+const MODE_MODULES                                    = {
+  simple: [],
+  standard: ["budgets", "reports", "import"],
+  advanced: MODULE_KEYS,
+};
+
+                                                                  
+
+function visibleModules(mode              , overrides                  = {})                 {
+  const s = new Set           (MODE_MODULES[mode] ?? MODE_MODULES.advanced);
+  for (const k of MODULE_KEYS) { const o = overrides[k]; if (o === true) s.add(k); else if (o === false) s.delete(k); }
+  return s;
+}
+
+const HREF_TO_MODULE = new Map                   (MODULE_KEYS.map((k) => [MODULE_HREFS[k], k]));
+function isHrefVisible(href        , mods                )          {
+  const m = HREF_TO_MODULE.get(href);
+  return !m || mods.has(m);
+}
+
+const DASH_WIDGETS = ["networth", "position", "cashflow", "by_category", "monthly", "recent"]         ;
+                                                     
+                                                              
+
+/** Widget yang disembunyikan secara bawaan per mode (hanya bila pengguna belum menyesuaikan). */
+const MODE_HIDDEN                                   = { simple: ["position", "monthly"], standard: [], advanced: [] };
+
+/** Gabungkan tata letak tersimpan dengan daftar widget saat ini: buang id tak dikenal/ganda, tambahkan widget baru di akhir. */
+function resolveWidgets(mode              , stored         )               {
+  const known = new Set        (DASH_WIDGETS);
+  const out               = [];
+  if (Array.isArray(stored)) {
+    for (const w of stored) {
+      const id = (w                    )?.id;
+      if (typeof id === "string" && known.has(id) && !out.some((x) => x.id === id)) out.push({ id: id            , visible: (w                         ).visible !== false });
+    }
+    for (const id of DASH_WIDGETS) if (!out.some((x) => x.id === id)) out.push({ id, visible: true });
+    return out;
+  }
+  return DASH_WIDGETS.map((id) => ({ id, visible: !MODE_HIDDEN[mode].includes(id) }));
+}
+
+                                                                                                                                        
+
+Object.assign(SFT, { TRACKING_MODES, MODULE_HREFS, MODULE_KEYS, visibleModules, isHrefVisible, DASH_WIDGETS, resolveWidgets });
 })();
