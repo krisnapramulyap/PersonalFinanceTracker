@@ -59,6 +59,9 @@ async function register(browser, tag) {
   const a = await register(browser, "mailA"), b = await register(browser, "mailB");
   const acc = (await a.api("POST", "accounts", { name: "BCA", type: "bank", initial_balance: 1000000 })).body;
 
+  // akun baru sudah punya rekening bawaan: cari rekening uji lewat id
+  const balance = async () => (await a.api("GET", "ref")).body.accounts.find((x) => x.id === acc.id).balance;
+
   const start = new URL((await a.api("POST", "email-integrations/gmail/start")).body.url);
   challenge = start.searchParams.get("code_challenge");
   const state = start.searchParams.get("state");
@@ -75,7 +78,7 @@ async function register(browser, tag) {
   let items = (await a.api("GET", "email-integrations/imports")).body.items;
   ok(items.length === 2 && items.filter((i) => i.status === "possible_duplicate").length === 1, "notifikasi ganda ditandai");
   ok((await b.api("GET", "email-integrations/imports")).body.items.length === 0, "akun lain tidak melihat impor");
-  ok((await a.api("GET", "ref")).body.accounts[0].balance === 1000000, "saldo tidak berubah sebelum dikonfirmasi");
+  ok((await balance()) === 1000000, "saldo tidak berubah sebelum dikonfirmasi");
 
   const item = items.find((i) => i.status === "needs_review");
   ok(item.amount === 45000 && item.kind === "expense" && item.last4 === "1234" && item.account_id === null, "isi terbaca");
@@ -83,7 +86,7 @@ async function register(browser, tag) {
   const entry = { client_ref: item.id, kind: "expense", amount: 45000, account_id: acc.id, category_id: category, occurred_at: item.occurred_at, source: "import" };
   await a.api("POST", "entries", entry);
   await a.api("POST", "entries", entry);
-  ok((await a.api("GET", "ref")).body.accounts[0].balance === 955000, "konfirmasi ganda tetap satu transaksi");
+  ok((await balance()) === 955000, "konfirmasi ganda tetap satu transaksi");
   ok((await b.api("PATCH", `email-integrations/imports/${item.id}`, { status: "ignored" })).status === 404, "akun lain tidak bisa mengubah impor");
   await a.api("PATCH", `email-integrations/imports/${item.id}`, { status: "confirmed", account_id: acc.id });
   items = (await a.api("GET", "email-integrations/imports")).body.items;
