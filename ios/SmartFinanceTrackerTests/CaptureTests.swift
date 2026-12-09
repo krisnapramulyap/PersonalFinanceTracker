@@ -21,6 +21,18 @@ final class CaptureTests: XCTestCase {
         XCTAssertEqual(Set(links).count, 2)
     }
 
+    func testUncategorizedReminderFiresAtSevenAndNeverWithoutAny() throws {
+        let morning = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-09T01:00:00Z")) // 08.00 WIB
+        XCTAssertNil(DueReminders.uncategorizedPlan(count: 0, now: morning))
+        let today = try XCTUnwrap(DueReminders.uncategorizedPlan(count: 3, now: morning))
+        XCTAssertEqual(today.fire.day, 9)
+        XCTAssertEqual(today.fire.hour, 19)
+        XCTAssertFalse(today.body.contains("Rp"))
+        let night = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-09T14:00:00Z")) // 21.00 WIB
+        XCTAssertEqual(try XCTUnwrap(DueReminders.uncategorizedPlan(count: 3, now: night)).fire.day, 10)
+        XCTAssertFalse(DueReminders.uncategorizedId.hasPrefix("due."))
+    }
+
     func testDailyReminderRepeatsAtEightAndCarriesNoAmount() throws {
         let request = DueReminders.dailyRequest()
         let trigger = try XCTUnwrap(request.trigger as? UNCalendarNotificationTrigger)

@@ -81,6 +81,7 @@ struct RootView: View {
         await session.flush()
         await session.sync()
         await DueReminders.reschedule(session)
+        await DueReminders.rescheduleUncategorized(session)
     }
 }
 

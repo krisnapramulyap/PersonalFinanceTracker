@@ -10,6 +10,7 @@ struct MoreView: View {
     @AppStorage(DueReminders.detailsKey) private var showsDetails = false
     @State private var reminderMessage: String?
     @AppStorage(DueReminders.dailyKey) private var remindsDaily = false
+    @AppStorage(DueReminders.uncategorizedKey) private var remindsUncategorized = false
     @State private var tracking = TrackingState()
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @State private var language = AppLanguage.selected()
@@ -47,13 +48,16 @@ struct MoreView: View {
                     Toggle("Ingatkan mencatat tiap malam", isOn: Binding(
                         get: { remindsDaily },
                         set: { value in Task { await setDaily(value) } }))
+                    Toggle("Ingatkan transaksi tanpa kategori", isOn: Binding(
+                        get: { remindsUncategorized },
+                        set: { value in Task { await setUncategorized(value) } }))
                     if let reminderMessage {
                         Text(reminderMessage).font(.footnote).foregroundStyle(Theme.negative)
                     }
                 } header: {
                     Text("Pengingat")
                 } footer: {
-                    Text("Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka. Pengingat mencatat pukul 20.00.")
+                    Text("Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka. Pengingat mencatat pukul 20.00. Pengingat kategori pukul 19.00 hanya bila ada transaksi tanpa kategori.")
                 }
                 Section("AI") {
                     if tracking.shows("assistant") { NavigationLink("Asisten keuangan") { AssistantView() } }
@@ -128,6 +132,21 @@ struct MoreView: View {
         }
         try? await center.add(DueReminders.dailyRequest())
         remindsDaily = true
+    }
+
+    private func setUncategorized(_ value: Bool) async {
+        reminderMessage = nil
+        guard value else {
+            remindsUncategorized = false
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [DueReminders.uncategorizedId])
+            return
+        }
+        guard (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) == true else {
+            reminderMessage = String(localized: "Notifikasi belum diizinkan. Aktifkan di Pengaturan iPhone.")
+            return
+        }
+        remindsUncategorized = true
+        await DueReminders.rescheduleUncategorized(session)
     }
 
     private func setReminders(_ value: Bool) async {
