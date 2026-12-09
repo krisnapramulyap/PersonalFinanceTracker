@@ -45,7 +45,9 @@ export const GET = route(async ({ req, q }) => {
   }
   const whereSql = where.length ? "where " + where.join(" and ") : "";
   const rows = await q(
-    `select * from transaction_details ${whereSql} order by occurred_at desc, id limit $${args.length + 1} offset $${args.length + 2}`,
+    `select d.*, fx.currency as fx_currency, fx.original_amount as fx_amount, fx.fx_rate
+       from (select * from transaction_details ${whereSql} order by occurred_at desc, id limit $${args.length + 1} offset $${args.length + 2}) d
+       left join transaction_fx fx on fx.transaction_id = d.id order by d.occurred_at desc, d.id`,
     [...args, f.limit, f.offset]);
   // total hanya dihitung bila perlu (halaman penuh atau bukan halaman pertama)
   const total = f.offset === 0 && rows.length < f.limit

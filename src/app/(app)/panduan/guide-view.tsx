@@ -46,7 +46,7 @@ export function GuideView() {
       <section className="pt-5">
         <CardTitle>{t("guide.faq")}</CardTitle>
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
-          {[1, 2, 3, 4, 5].map((n) => (
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
             <details key={n} className="group py-2.5">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
                 {t(`guide.q${n}` as MsgKey)}<ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />

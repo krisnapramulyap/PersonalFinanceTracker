@@ -11,6 +11,8 @@ import { emitDataChanged } from "@/lib/events";
 import type { QueuedTx } from "@/lib/offline";
 import { ZeroKeys } from "@/components/forms";
 import { formatAmountInput, formatRupiah, parseAmount } from "@/lib/format";
+import { formatForeign, impliedRate, isForeign, parseRate, toBase } from "@/lib/currency";
+import { parseDecimal } from "@/lib/investment-add";
 import { toDateInput, toTimeInput } from "@/lib/periods";
 import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
@@ -54,6 +56,10 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   const [accountId, setAccountId] = useState("");
   const [toAccountId, setToAccountId] = useState("");
   const [fee, setFee] = useState(0);
+  // multi-mata uang: nominal asing (teks desimal), kurs ke Rp, dan nominal diterima rekening tujuan asing
+  const [fxAmountStr, setFxAmountStr] = useState("");
+  const [fxRateStr, setFxRateStr] = useState("");
+  const [toAmountStr, setToAmountStr] = useState("");
   const [date, setDate] = useState(toDateInput(new Date()));
   const [time, setTime] = useState(toTimeInput(new Date()));
   const [description, setDescription] = useState("");
@@ -128,6 +134,12 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
   const visibleCategories = useMemo(() => sortWithChildren(categories.filter((c) => c.kind === tab)), [categories, tab]);
   const selectedAccount = accounts?.find((a) => a.id === accountId);
   const isCredit = selectedAccount?.type === "credit";
+  const fxCur = !editTx && isForeign(selectedAccount?.currency) ? selectedAccount!.currency! : null;
+  const toFxCur = !editTx && tab === "transfer" ? (isForeign(accounts?.find((a) => a.id === toAccountId)?.currency) ? accounts!.find((a) => a.id === toAccountId)!.currency! : null) : null;
+  const fxNative = fxCur ? parseDecimal(fxAmountStr) ?? 0 : 0;
+  const fxRate = fxCur ? parseRate(fxRateStr) ?? 0 : 0;
+  const fxBase = fxCur && fxNative > 0 && fxRate > 0 ? toBase(fxNative, fxRate) : 0;
+  const toNative = toFxCur ? parseDecimal(toAmountStr) ?? 0 : 0;
   const accountPockets = pockets.filter((p) => p.account_id === accountId);
   const showAlloc = tab === "expense" && !editTx && !!selectedAccount && !isCredit && accountPockets.length > 0;
   const showReserve = tab === "expense" && !editTx && isCredit;
@@ -139,13 +151,18 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId, selectedAccount?.default_alloc_method]);
 
+  // rekening asing: nilai dasar (Rp) menjadi `amount` lokal agar pemeriksaan Pocket/alokasi memakai nilai yang sama dengan server
+  useEffect(() => { if (fxCur) setAmount(fxBase); }, [fxCur, fxBase]);
+
   function switchTab(next: TxTab) {
     setTab(next);
     setCategoryId("");
   }
 
   async function save() {
-    if (amount <= 0) return toast.error(t("te.amountFirst"));
+    if (fxCur && (fxNative <= 0 || fxRate <= 0)) return toast.error(t("fx.fill"));
+    if (!fxCur && amount <= 0) return toast.error(t("te.amountFirst"));
+    if (toFxCur && toNative <= 0 && !(fxCur && fxCur === toFxCur)) return toast.error(t("fx.toAmountFirst"));
     if (!accountId) return toast.error(t("te.pickAccount"));
     const occurredAt = new Date(`${date}T${time || "00:00"}`);
     if (Number.isNaN(occurredAt.getTime())) return toast.error(t("te.badDate"));
@@ -153,7 +170,9 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
     const item: QueuedTx = {
       client_ref: clientRef,
       kind: tab,
-      amount,
+      amount: fxCur ? fxNative : amount,
+      fx_rate: fxCur ? fxRate : null,
+      to_amount: toFxCur ? (toNative > 0 ? toNative : fxNative) : null,
       account_id: accountId,
       to_account_id: tab === "transfer" ? toAccountId : null,
       category_id: tab === "transfer" ? null : categoryId || null,
@@ -254,7 +273,18 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
           ))}
         </div>
 
-        <div className="text-center">
+        {fxCur && (
+          <div className="space-y-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700" data-testid="fx-block">
+            <Field label={t("fx.amountIn", { cur: fxCur })} htmlFor="fx-amount">
+              <Input id="fx-amount" inputMode="decimal" autoComplete="off" autoFocus className="tabular text-lg font-semibold" placeholder="0" value={fxAmountStr} onChange={(e) => setFxAmountStr(e.target.value)} />
+            </Field>
+            <Field label={t("fx.rateLabel", { cur: fxCur })} htmlFor="fx-rate" hint={t("fx.rateHint")}>
+              <Input id="fx-rate" inputMode="decimal" autoComplete="off" className="tabular" placeholder="16.000" value={fxRateStr} onChange={(e) => setFxRateStr(e.target.value)} />
+            </Field>
+            <p className="tabular text-sm text-slate-600 dark:text-slate-300" data-testid="fx-preview">{fxBase > 0 ? t("fx.preview", { base: formatRupiah(fxBase) }) : t("fx.previewEmpty")}</p>
+          </div>
+        )}
+        <div className={cn("text-center", fxCur && "hidden")}>
           <label htmlFor="amount" className="text-xs font-medium text-slate-500">{t("te.amount")}</label>
           <div className={cn("mt-1 flex items-baseline justify-center gap-1", accent)}>
             <span className="text-xl font-semibold">Rp</span>
@@ -271,6 +301,11 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
           </div>
           <ZeroKeys value={amount} onChange={setAmount} max={999_999_999_999} className="mx-auto mt-3 max-w-[16rem]" />
         </div>
+        {toFxCur && (
+          <Field label={t("fx.receivedIn", { cur: toFxCur })} htmlFor="fx-to-amount" hint={fxCur === toFxCur ? t("fx.sameCurHint") : t("fx.toHint")}>
+            <Input id="fx-to-amount" inputMode="decimal" autoComplete="off" className="tabular" placeholder="0" value={toAmountStr} onChange={(e) => setToAmountStr(e.target.value)} />
+          </Field>
+        )}
 
         {accounts === null ? (
           <div className="space-y-3"><Skeleton className="h-11" /><Skeleton className="h-24" /></div>

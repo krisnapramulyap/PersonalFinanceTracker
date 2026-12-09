@@ -19,13 +19,13 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
     return page;
   }
 
-  // 1. akun baru: tur muncul otomatis, 9 langkah
+  // 1. akun baru: tur muncul otomatis, 12 langkah
   const p = await register("tur", "Pixel 7");
   await p.waitForSelector('[data-testid="tour"]', { timeout: 15000 });
   ok(true, "akun baru: tur pengenalan muncul otomatis");
-  ok((await p.locator('[role="dialog"]').getAttribute("aria-label")) === "Langkah 1 dari 9", "judul dialog: Langkah 1 dari 9");
-  for (let i = 0; i < 8; i++) await p.click('button:has-text("Lanjut")');
-  ok(await p.locator('[role="dialog"]').getAttribute("aria-label") === "Langkah 9 dari 9", "melewati 9 langkah dengan tombol Lanjut");
+  ok((await p.locator('[role="dialog"]').getAttribute("aria-label")) === "Langkah 1 dari 12", "judul dialog: Langkah 1 dari 12");
+  for (let i = 0; i < 11; i++) await p.click('button:has-text("Lanjut")');
+  ok(await p.locator('[role="dialog"]').getAttribute("aria-label") === "Langkah 12 dari 12", "melewati 12 langkah dengan tombol Lanjut");
   await p.click('button:has-text("Mulai memakai")');
   await p.waitForSelector('[data-testid="tour"]', { state: "detached" });
   await p.reload();

@@ -35,6 +35,9 @@ export interface QueuedTx {
   reserve?: { source_account_id: string; source_pocket_id: string | null; amount: number }[] | null;
   dest_pocket_id?: string | null;
   use_reservation_ids?: string[] | null;
+  // multi-mata uang: kurs (asing → IDR) bila rekening asing; nominal yang diterima rekening tujuan asing
+  fx_rate?: number | null;
+  to_amount?: number | null;
   created_at: string;
   attempts: number;
   last_error?: string | null;

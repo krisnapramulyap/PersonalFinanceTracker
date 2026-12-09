@@ -2,6 +2,7 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, HandCoins } from "lucide-r
 import { IconBadge } from "@/components/category-icon";
 import { useT } from "@/i18n/provider";
 import { formatDateTime, formatRupiah } from "@/lib/format";
+import { formatForeign } from "@/lib/currency";
 import { KIND_LABEL, KIND_SIGN, type RecentTx, type TxKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -41,9 +42,16 @@ export function TxRow({ tx }: { tx: RecentTx }) {
           {tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name} · {formatDateTime(tx.occurred_at)}{tx.created_by_name ? ` · ${t("hh.by", { name: tx.created_by_name })}` : ""}
         </p>
       </div>
-      <p className={cn("tabular shrink-0 text-sm font-semibold", AMOUNT_COLOR[tx.kind])}>
-        {sign}{formatRupiah(tx.amount)}
-      </p>
+      <div className="shrink-0 text-right">
+        {tx.fx_currency && tx.fx_amount != null ? (
+          <>
+            <p className={cn("tabular text-sm font-semibold", AMOUNT_COLOR[tx.kind])} data-testid="tx-fx">{sign}{formatForeign(tx.fx_amount, tx.fx_currency)}</p>
+            <p className="tabular text-xs text-slate-500">≈ {formatRupiah(tx.amount)}</p>
+          </>
+        ) : (
+          <p className={cn("tabular text-sm font-semibold", AMOUNT_COLOR[tx.kind])}>{sign}{formatRupiah(tx.amount)}</p>
+        )}
+      </div>
     </li>
   );
 }

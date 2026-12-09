@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { body, HttpError, route } from "@/server/http";
+import { toBase } from "@/lib/currency";
+import { accountFx } from "@/server/fx";
 
 export const runtime = "nodejs";
 
@@ -17,8 +19,11 @@ const Patch = z.object({
 export const GET = route<{ id: string }>(async ({ q, params }) => {
   const [acc] = await q(
     `select ab.id, ab.name, ab.type, ab.icon, ab.color, ab.initial_balance, ab.balance, ab.is_active, ab.tx_count,
+            anb.currency, anb.balance_native, ac.initial_native, ac.initial_rate,
             al.pockets_total, al.pocket_count, al.reserved_total, al.unallocated, al.overallocated, al.allocated_pct, al.default_alloc_method
-       from account_balances ab join account_allocations al on al.account_id = ab.id where ab.id = $1::uuid`, [params.id]);
+       from account_balances ab join account_allocations al on al.account_id = ab.id
+       left join account_native_balances anb on anb.account_id = ab.id left join account_currency ac on ac.account_id = ab.id
+      where ab.id = $1::uuid`, [params.id]);
   if (!acc) throw new HttpError(404, "Rekening tidak ditemukan.");
   const [sum] = await q(
     `select coalesce(sum(amount) filter (where kind = 'income' and not exists (select 1 from transaction_refunds r where r.refund_tx_id = transactions.id)), 0) as income,
@@ -33,6 +38,12 @@ export const PATCH = route<{ id: string }>(async ({ req, q, params }) => {
   const p = await body(req, Patch);
   const keys = Object.keys(p) as (keyof typeof p)[];
   if (!keys.length) throw new HttpError(400, "Tidak ada perubahan.");
+  // Rekening asing: saldo awal diisi dalam mata uang rekening; nilai dasar mengikuti kurs awal yang tersimpan.
+  const fx = p.initial_balance !== undefined ? await accountFx(q, params.id) : null;
+  if (fx && p.initial_balance !== undefined) {
+    await q("update account_currency set initial_native = $2::numeric where account_id = $1::uuid", [params.id, p.initial_balance]);
+    p.initial_balance = toBase(p.initial_balance, fx.initialRate);
+  }
   const sets = keys.map((k, i) => `${k} = $${i + 2}`).join(", ");
   try {
     const rows = await q(`update accounts set ${sets} where id = $1::uuid returning id`, [params.id, ...keys.map((k) => p[k])]);
