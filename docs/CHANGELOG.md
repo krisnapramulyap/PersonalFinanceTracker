@@ -1,5 +1,6 @@
 # Changelog
 ## Belum dirilis
+- Web: daftar rekening tanpa baris "Belum ada Pocket" berulang (baris alokasi hanya bila ada Pocket); tombol unduh Laporan sebaris (Excel, CSV, PDF). Tes: tahap5, tahap10, tahap27 (e2e).
 - Web: halaman Investasi memperbarui harga otomatis sekali saat dibuka bila ada aset berkode yang belum diperbarui hari ini (diam-diam; IDX tetap dibatasi 10 menit oleh server).
 - Web: tampilan lebih bersih (Investasi: header tidak terpotong, panduan dilipat, meta baris maks. 2 baris); tombol bantu nominal 0 / 00 / 000 / hapus di form transaksi, AmountField, dan Kotak masuk; form investasi memakai pemilih "Sumber harga" (emas dunia, emas per merek, kripto, saham BEI, kode lain, isi sendiri) tanpa kode mentah, sama seperti iPhone; mode gelap memakai abu netral (variabel CSS `--slate-*`, skala terang tetap sumber token iOS). Tes: price-source.test.ts, tahap69, tahap73 (e2e).
 - Penghemat kuota IDX: `POST /api/investments/refresh` melewati saham yang disinkronkan <10 menit lalu (`throttled`). Tes: tahap71.

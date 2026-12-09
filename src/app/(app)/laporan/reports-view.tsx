@@ -140,8 +140,8 @@ export function ReportsView() {
 
           <section className="border-t border-slate-200/70 pt-5 dark:border-slate-800">
             <CardTitle>{t("rp.download")}</CardTitle>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <Button variant="secondary" onClick={() => download("xlsx")} loading={busy === "xlsx"}><FileSpreadsheet className="h-4 w-4" /> Excel (.xlsx)</Button>
+            <div className="grid grid-cols-3 gap-2">
+              <Button variant="secondary" onClick={() => download("xlsx")} loading={busy === "xlsx"}><FileSpreadsheet className="h-4 w-4" /> Excel</Button>
               <Button variant="secondary" onClick={() => download("csv")} loading={busy === "csv"}><FileText className="h-4 w-4" /> CSV</Button>
               <Button variant="secondary" onClick={pdf} loading={busy === "pdf"}><FileDown className="h-4 w-4" /> PDF</Button>
             </div>

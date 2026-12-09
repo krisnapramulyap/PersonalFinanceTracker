@@ -140,7 +140,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
 
   // unduhan
   const dl = async (label) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(`button:has-text("${label}")`)]); const f = path.join(tmp, d.suggestedFilename()); await d.saveAs(f); return f; };
-  const xf = await dl("Excel (.xlsx)");
+  const xf = await dl("Excel");
   const rb = new ExcelJS.Workbook(); await rb.xlsx.readFile(xf);
   ok(rb.worksheets.map((w) => w.name).join() === "Ringkasan,Transaksi,Per Kategori,Per Rekening", "Excel: 4 sheet (Ringkasan, Transaksi, Per Kategori, Per Rekening)");
   const wt = rb.getWorksheet("Transaksi");
