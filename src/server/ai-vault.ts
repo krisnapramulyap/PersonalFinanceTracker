@@ -2,6 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 import { withUser } from "@/server/db";
 import { userAiConfig, type AiConfig } from "@/lib/ai/gemini";
+import { KEY_FORMAT } from "@/lib/ai/key-format";
 
 /**
  * Brankas kunci Gemini (opsional). Kunci pengguna dienkripsi AES-256-GCM dengan kunci turunan per pengguna (HKDF dari
@@ -9,7 +10,6 @@ import { userAiConfig, type AiConfig } from "@/lib/ai/gemini";
  * Bila AI_KEY_VAULT_SECRET tidak diset (<32 karakter), fitur "ingat di server" nonaktif dan mode sesi tetap berfungsi.
  */
 const MODEL_RE = /^gemini-[a-z0-9.-]{1,60}$/;
-export const KEY_FORMAT = /^[A-Za-z0-9_-]{20,128}$/;
 
 export const vaultAvailable = () => (process.env.AI_KEY_VAULT_SECRET ?? "").length >= 32;
 

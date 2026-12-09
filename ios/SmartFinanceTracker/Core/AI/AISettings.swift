@@ -73,7 +73,7 @@ final class AISettings {
 
     /// Aturan yang sama dengan server. Kunci berbentuk lain diabaikan server, jadi jangan sampai terkirim.
     nonisolated static func isValidKey(_ key: String) -> Bool {
-        key.range(of: "^[A-Za-z0-9_-]{20,128}$", options: .regularExpression) != nil
+        key.range(of: "^[A-Za-z0-9._-]{20,256}$", options: .regularExpression) != nil
     }
 
     func saveDeviceKey(_ key: String) -> Bool {
@@ -87,11 +87,21 @@ final class AISettings {
         hasDeviceKey = false
     }
 
+    /// Sama dengan web: bila server bisa menyimpan, kunci disimpan terenkripsi di sana, dan kunci yang sudah ada
+    /// (diatur dari web atau perangkat lain) langsung dipakai. Kunci perangkat dan pilihan mematikan AI tidak ditimpa.
+    func adopt(_ server: AIKeyStatus) {
+        guard server.available, !hasDeviceKey else { return }
+        if server.stored || defaults.object(forKey: "ai.mode") == nil { mode = .synced }
+        if server.stored, defaults.object(forKey: "ai.enabled") == nil { isEnabled = true }
+    }
+
     func reset() {
         deleteDeviceKey()
         isEnabled = false
         mode = .device
         model = nil
         sendsPhotos = false
+        // Dianggap belum pernah memilih, agar akun berikutnya mendapat bawaan yang sama.
+        ["ai.enabled", "ai.mode", "ai.model", "ai.photos"].forEach(defaults.removeObject)
     }
 }

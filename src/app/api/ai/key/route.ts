@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/server/auth";
 import { assertSameOrigin, errorResponse, HttpError } from "@/server/http";
-import { deleteKey, keyStatus, KEY_FORMAT, storeKey, vaultAvailable } from "@/server/ai-vault";
+import { deleteKey, keyStatus, storeKey, vaultAvailable } from "@/server/ai-vault";
 import { rateLimited } from "@/lib/ai/gemini";
+import { KEY_FORMAT } from "@/lib/ai/key-format";
 
 export const runtime = "nodejs";
 

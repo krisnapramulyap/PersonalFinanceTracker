@@ -85,6 +85,13 @@ final class SmartInputTests: XCTestCase {
         XCTAssertEqual(TransactionDraft.from(receipt, reference: reference).source, "ocr")
     }
 
+    func testBothGoogleKeyFormatsAreAccepted() {
+        XCTAssertTrue(AISettings.isValidKey("AQ.Ab8RN6ExampleExampleExample-Example_0123456789"))
+        XCTAssertTrue(AISettings.isValidKey("AIzaSyExampleExampleExample_12345"))
+        XCTAssertFalse(AISettings.isValidKey("AQ.Ab8RN6 Example Example Example"))
+        XCTAssertFalse(AISettings.isValidKey("pendek"))
+    }
+
     func testAIDoesNothingWithoutUserKey() async {
         let ai = AISettings.forTests()
         let provider = GeminiProvider(session: session(ai))
@@ -117,6 +124,34 @@ final class SmartInputTests: XCTestCase {
             XCTFail("harus ditolak")
         } catch {}
         XCTAssertTrue(StubProtocol.requests("POST /api/v1/ai/ask").isEmpty)
+    }
+
+    func testKeySetOnTheWebIsUsedWithoutAnySetup() {
+        let ai = AISettings.forTests()
+        ai.adopt(AIKeyStatus(available: true, stored: true))
+        XCTAssertEqual(ai.mode, .synced)
+        XCTAssertTrue(ai.isEnabled)
+    }
+
+    func testServerStorageIsTheDefaultOnlyWhenTheServerCanStore() {
+        let ai = AISettings.forTests()
+        ai.adopt(AIKeyStatus(available: false, stored: false))
+        XCTAssertEqual(ai.mode, .device)
+        ai.adopt(AIKeyStatus(available: true, stored: false))
+        XCTAssertEqual(ai.mode, .synced)
+        XCTAssertFalse(ai.isEnabled)
+    }
+
+    func testAdoptKeepsDeviceKeyAndAITurnedOff() {
+        let ai = AISettings.forTests()
+        XCTAssertTrue(ai.saveDeviceKey(fakeKey))
+        ai.adopt(AIKeyStatus(available: true, stored: true))
+        XCTAssertEqual(ai.mode, .device)
+
+        ai.deleteDeviceKey()
+        ai.isEnabled = false
+        ai.adopt(AIKeyStatus(available: true, stored: true))
+        XCTAssertFalse(ai.isEnabled)
     }
 
     func testSignOutRemovesTheUsersKey() async {

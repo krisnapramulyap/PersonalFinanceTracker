@@ -7,6 +7,14 @@ struct AIKeyStatus: Decodable {
     var model: String? = nil
 }
 
+extension Session {
+    /// Dipanggil saat aplikasi aktif: kunci yang diatur di web langsung berlaku tanpa membuka pengaturan.
+    func adoptServerAIKey() async {
+        guard isSignedIn, !ai.isEnabled, let status: AIKeyStatus = try? await call("GET", "ai/key") else { return }
+        ai.adopt(status)
+    }
+}
+
 struct AITestResult: Decodable {
     let status: String
     var models: [String]? = nil

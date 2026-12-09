@@ -91,7 +91,7 @@ export function AiSettingsView() {
         <h2 className="text-sm font-semibold">{saved ? t("aiset.update") : t("aiset.add")}</h2>
         <Field label={t("aiset.keyLabel")} htmlFor="ai-key" hint={t("aiset.keyHint")}>
           <div className="relative">
-            <Input id="ai-key" data-testid="ai-key-input" type={show ? "text" : "password"} autoComplete="off" spellCheck={false} value={input} onChange={(e) => setInput(e.target.value)} className="pr-11" placeholder="AIza…" />
+            <Input id="ai-key" data-testid="ai-key-input" type={show ? "text" : "password"} autoComplete="off" spellCheck={false} value={input} onChange={(e) => setInput(e.target.value)} className="pr-11" placeholder="AQ.… / AIza…" />
             <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? t("aiset.hide") : t("aiset.show")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500"><span className="sr-only">{show ? t("aiset.hide") : t("aiset.show")}</span>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
           </div>
         </Field>
