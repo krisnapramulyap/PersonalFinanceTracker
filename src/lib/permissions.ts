@@ -17,7 +17,7 @@ export function areaOfApi(pathname: string): Area | "owner-only" | null {
   // /api/v1/* adalah alias /api/* (lihat next.config.ts); izin identik
   const p = pathname.replace(/\/+$/, "").replace(/^\/api\/v1(?=\/)/, "/api");
   if (p === "/api/backup/restore" || p === "/api/preferences" || p === "/api/preferences/tracking") return "owner-only";
-  if (/^\/api\/(entries|transactions|attachments|refunds|inbox)(\/|$)/.test(p) || /^\/api\/import\/(commit|[0-9a-f-]{36})$/.test(p)) return "transactions";
+  if (/^\/api\/(entries|transactions|attachments|refunds|inbox|split-bills)(\/|$)/.test(p) || /^\/api\/import\/(commit|[0-9a-f-]{36})$/.test(p)) return "transactions";
   if (/^\/api\/(accounts|investments|investment-trades|pockets|pocket-schedules|allocations|reservations)(\/|$)/.test(p)) return "accounts";
   if (/^\/api\/budgets(\/|$)/.test(p)) return "budgets";
   if (/^\/api\/(bills|subscriptions)(\/|$)/.test(p)) return "bills";
