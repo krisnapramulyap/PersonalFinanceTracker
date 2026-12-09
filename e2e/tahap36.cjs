@@ -1,4 +1,4 @@
-// E2E Tahap 36: halaman masuk/daftar baru: panel datar; masuk, keluar, dan masuk lagi tetap berfungsi.
+// E2E Tahap 36: halaman masuk/daftar: kepala hijau dan formulir dalam kartu; masuk, keluar, dan masuk lagi tetap berfungsi.
 const { chromium } = require("playwright");
 const BASE = "http://localhost:3000";
 const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) process.exitCode = 1; };
@@ -13,7 +13,8 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
 
   await p.goto(BASE + "/login");
   await p.waitForSelector('[data-testid="auth-panel"]');
-  ok(!/shadow-card/.test((await p.locator('[data-testid="auth-panel"]').getAttribute("class")) || ""), "panel masuk tanpa kartu");
+  ok(await p.locator('[data-testid="auth-hero"]').isVisible(), "kepala merek tampil");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "tanpa geser samping di 390 px");
   ok((await p.locator('a[href="/forgot-password"]').count()) >= 1, "tautan lupa kata sandi ada");
   ok((await p.locator('a[href="/register"]').count()) >= 1, "tautan daftar ada");
 
