@@ -11,6 +11,9 @@
 - Migrasi 0035: harga saham BEI otomatis dari IDX Edge (`external_symbol` = `IDX`+kode, sumber `idx`, butuh `IDX_API_KEY`; tanpa kunci tetap manual). Tes: market-data.test.ts, tahap40 (SQL), tahap71 (e2e dengan server tiruan).
 - Migrasi 0033: aturan transaksi (`/api/rules`, `/api/rules/test`, halaman Pengaturan → Aturan transaksi); saran muncul di draf Kotak masuk; izin mengikuti bagian "categories"; ikut cadangan. Tes: rules.test.ts, tahap38 (SQL), tahap66 (e2e).
 - Migrasi 0032: harga aset otomatis dari Frankfurter (`POST /api/investments/refresh`, `external_symbol`, `price_divisor`, sumber harga, alokasi portofolio, porsi kekayaan bersih); ikut cadangan. Tes: market-data.test.ts, tahap37 (SQL), tahap65 (e2e dengan server FX tiruan).
+- Tampilan baru layar masuk/daftar (kepala hijau, formulir dalam kartu) dan dashboard (kartu kekayaan bersih hijau dengan tombol catat cepat). Angka tidak berubah.
+- Masuk dengan Google dari aplikasi iOS tanpa halaman web: `POST /api/auth/google/native` (aktif bila `GOOGLE_IOS_CLIENT_ID` diisi). Tes: e2e tahap70.
+- `POST /api/auth/register` menerima `no_session` untuk aplikasi.
 - Anggaran (mode gajian) membuka periode yang sedang berjalan; proyeksi mengikuti panjang periode. Tes: periods.test.ts, e2e tahap61.
 - API: header `x-request-id` di semua `/api/*`; badan galat memuat `requestId` (aditif).
 - Docs: `openapi.yaml` (dihasilkan dari rute), PROJECT_AUDIT, FEATURE_PARITY_MATRIX, SECURITY, TEST_PLAN, WEB_MASTER_PROMPT.

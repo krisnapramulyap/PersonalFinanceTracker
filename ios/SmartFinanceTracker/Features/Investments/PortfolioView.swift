@@ -6,6 +6,8 @@ struct PortfolioView: View {
     @State private var message: String?
     @State private var isAdding = false
     @State private var isImporting = false
+    @State private var isRefreshing = false
+    @State private var refreshNote: String?
 
     var body: some View {
         List {
@@ -22,21 +24,19 @@ struct PortfolioView: View {
         .screenStyle()
         .toolbar {
             Menu("Tambah", systemImage: "plus") {
-                Button("Aset baru") { isAdding = true }
+                Button("Tambah investasi") { isAdding = true }
                 Button("Impor CSV") { isImporting = true }
+                    .disabled(portfolio?.accounts.isEmpty != false)
             }
-            .disabled(portfolio?.accounts.isEmpty != false)
+            .disabled(portfolio == nil)
         }
-        .sheet(isPresented: $isAdding) { HoldingFormView(accounts: portfolio?.accounts ?? [], holding: nil) }
+        .sheet(isPresented: $isAdding) { AddInvestmentView(accounts: portfolio?.accounts ?? []) }
         .sheet(isPresented: $isImporting) { InvestmentImportView(accounts: portfolio?.accounts ?? []) }
         .refreshable { await load() }
         .task(id: session.dataVersion) { await load() }
     }
 
     @ViewBuilder private func content(_ portfolio: Portfolio) -> some View {
-        if portfolio.accounts.isEmpty {
-            Text("Buat dulu rekening berjenis Investasi di tab Rekening.").foregroundStyle(Theme.textSecondary)
-        }
         if !portfolio.holdings.isEmpty {
             Section {
                 LabeledContent("Nilai pasar", value: Format.money(portfolio.summary.marketValue))
@@ -45,7 +45,15 @@ struct PortfolioView: View {
                 GainRow(title: String(localized: "Terealisasi"), value: portfolio.summary.realized ?? 0)
                 LabeledContent("Dividen", value: Format.money(portfolio.summary.dividends ?? 0))
             } footer: {
-                Text("Harga tidak diperbarui otomatis: nilai pasar berasal dari isian Anda.")
+                Text("Emas, kripto, dan saham BEI bisa memakai harga otomatis; lainnya berasal dari isian Anda.")
+            }
+            if portfolio.holdings.contains(where: { $0.isActive && $0.externalSymbol != nil }) {
+                Section {
+                    Button("Perbarui harga otomatis") { Task { await refreshPrices() } }
+                        .disabled(isRefreshing)
+                } footer: {
+                    Text(refreshNote ?? String(localized: "Sumber: Frankfurter; saham BEI dari IDX Edge; emas merek dari Emas API ID."))
+                }
             }
             let slices = Portfolio.allocation(portfolio.holdings)
             if !slices.isEmpty {
@@ -72,8 +80,25 @@ struct PortfolioView: View {
                     }
                 }
             }
-        } else if !portfolio.accounts.isEmpty {
-            Text("Belum ada aset. Tekan + untuk menambah atau mengimpor.").foregroundStyle(Theme.textSecondary)
+        } else {
+            Section {
+                Text("Belum ada aset.").foregroundStyle(Theme.textSecondary)
+                Button("Tambah investasi") { isAdding = true }
+            }
+        }
+    }
+
+    private func refreshPrices() async {
+        isRefreshing = true
+        defer { isRefreshing = false }
+        do {
+            let result: PriceRefresh = try await session.call("POST", "investments/refresh")
+            refreshNote = result.failed.isEmpty
+                ? String(localized: "\(result.updated) harga diperbarui.")
+                : String(localized: "Gagal mengambil harga: \(result.failed.joined(separator: ", ")).")
+            session.dataChanged()
+        } catch {
+            refreshNote = error.localizedDescription
         }
     }
 
