@@ -190,6 +190,9 @@ export const EXACT_EN: Record<string, string> = {
   "Format kunci tidak valid.": "Invalid key format.",
   "Penyimpanan kunci di server belum diaktifkan.": "Server-side key storage is not enabled.",
   "Terlalu banyak permintaan. Coba lagi sebentar.": "Too many requests. Try again shortly.",
+  "Kunci Gemini ditolak Google. Periksa kuncinya di Pengaturan → AI.": "Google rejected the Gemini key. Check it in Settings → AI.",
+  "Kuota kunci Gemini Anda sedang habis. Coba lagi nanti.": "Your Gemini key's quota is used up for now. Try again later.",
+  "Tidak ada model Gemini yang bisa dipakai dengan kunci ini. Pilih model lain di Pengaturan → AI.": "No Gemini model is available with this key. Pick another model in Settings → AI.",
   "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.": "The AI assistant can't be reached right now. Try again later.",
   // zod
   "Nama tagihan wajib diisi": "Bill name is required",
