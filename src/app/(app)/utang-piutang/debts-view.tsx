@@ -11,6 +11,7 @@ import { toDateInput } from "@/lib/periods";
 import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
 import { dueInfo } from "@/lib/recurring";
+import { SplitBillModal } from "@/components/split-bill-modal";
 import { cn, friendlyError, newClientRef } from "@/lib/utils";
 
 type Dir = "payable" | "receivable";
@@ -31,6 +32,7 @@ export function DebtsView() {
   const [showPaid, setShowPaid] = useState(false);
   const [rows, setRows] = useState<Debt[] | null>(null);
   const [adding, setAdding] = useState(false);
+  const [splitting, setSplitting] = useState(false);
   const [open, setOpen] = useState<Debt | null>(null);
 
   const load = useCallback(async () => {
@@ -50,6 +52,7 @@ export function DebtsView() {
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center gap-2">
         <h1 className="flex-1 text-xl font-bold">{t("dt.title")}</h1>
+        <Button variant="secondary" onClick={() => setSplitting(true)} data-testid="sb-open">{t("sb.btn")}</Button>
         <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> {t("common.add")}</Button>
       </div>
       <Segmented items={[{ key: "payable", label: t(COPY.payable.tab) }, { key: "receivable", label: t(COPY.receivable.tab) }]} value={dir} onChange={setDir} />
@@ -76,6 +79,7 @@ export function DebtsView() {
       )}
 
       <DebtForm open={adding} defaultDir={dir} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} />
+      <SplitBillModal open={splitting} onClose={() => setSplitting(false)} onSaved={() => { setSplitting(false); load(); }} />
       <DebtDetail debt={open} onClose={() => setOpen(null)} onChanged={() => { load(); }} />
     </div>
   );

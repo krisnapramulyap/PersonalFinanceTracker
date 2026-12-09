@@ -12,7 +12,7 @@ test("normalizePermissions: kunci hilang/asing = edit, hanya 'view' yang membata
 
 test("areaOfApi memetakan rute ke bagian yang benar", () => {
   const cases: [string, string | null][] = [
-    ["/api/entries", "transactions"], ["/api/transactions/abc", "transactions"], ["/api/attachments", "transactions"], ["/api/import/commit", "transactions"],
+    ["/api/entries", "transactions"], ["/api/split-bills", "transactions"], ["/api/transactions/abc", "transactions"], ["/api/attachments", "transactions"], ["/api/import/commit", "transactions"],
     ["/api/import/123e4567-e89b-12d3-a456-426614174000", "transactions"], ["/api/import/parse", null],
     ["/api/accounts", "accounts"], ["/api/pockets/move", "accounts"], ["/api/pocket-schedules/run", "accounts"], ["/api/reservations/x", "accounts"],
     ["/api/budgets/copy", "budgets"], ["/api/bills/1/pay", "bills"], ["/api/subscriptions/process", "bills"],
