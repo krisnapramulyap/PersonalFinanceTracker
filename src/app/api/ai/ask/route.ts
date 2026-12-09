@@ -2,6 +2,7 @@ import { getLocale } from "@/i18n/server";
 import { z } from "zod";
 import { aiConfigFor } from "@/server/ai-vault";
 import { aiEnabled, geminiJson, geminiText, rateLimited } from "@/lib/ai/gemini";
+import { aiErrorMessage, GeminiError } from "@/lib/ai/models";
 import { normalizePlan, PLAN_SCHEMA } from "@/lib/ai-tools";
 import { runAiTool } from "@/server/ai-tools";
 import { collectInsightInput } from "@/server/insights-data";
@@ -57,7 +58,7 @@ Pertanyaan: """${question}"""`;
 
   try {
     return { answer: await geminiText(prompt, cfg), tools: tools.map((t) => t.alat) };
-  } catch {
-    throw new HttpError(502, "Asisten AI sedang tidak bisa dihubungi. Coba lagi nanti.");
+  } catch (e) {
+    throw new HttpError(502, aiErrorMessage(e instanceof GeminiError ? e.status : 0));
   }
 });
