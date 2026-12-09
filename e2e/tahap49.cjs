@@ -51,10 +51,16 @@ async function signup(browser, name) {
   await a.waitForSelector('[data-testid="ai-remember"]');
   await a.waitForSelector('[data-testid="ai-server-stored"]');
   ok(true, "UI: opsi 'ingat di server' dan status tersimpan tampil");
+  ok(await a.isChecked('[data-testid="ai-remember"]'), "UI: 'ingat di server' tercentang bawaan agar kunci tidak hilang");
+  await a.goto(BASE + "/asisten");
+  await a.waitForSelector('[data-testid="ai-tools-used"], textarea, input', { timeout: 10000 }).catch(() => {});
 
   ok((await a.request.delete(BASE + "/api/ai/key", { headers: H })).ok(), "hapus kunci");
   st = await (await a.request.get(BASE + "/api/ai/key")).json();
   ok(st.stored === false, "setelah hapus: tidak tersimpan");
   ok((await a.request.post(BASE + "/api/ai/parse", { data: { text: "makan 20rb" }, headers: H })).status() === 501, "setelah hapus: AI nonaktif lagi");
+  await a.goto(BASE + "/asisten");
+  await a.waitForSelector('[data-testid="ai-off-link"]', { timeout: 10000 });
+  ok((await a.getAttribute('[data-testid="ai-off-link"]', "href")) === "/pengaturan/ai", "Asisten tanpa kunci: tautan ke Pengaturan → AI (bukan 'isi GEMINI_API_KEY')");
   await browser.close();
 })();

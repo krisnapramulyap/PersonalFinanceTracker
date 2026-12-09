@@ -1,5 +1,6 @@
 # Changelog
 ## Belum dirilis
+- Web: Asisten tanpa kunci menautkan ke Pengaturan → AI (bukan lagi menyuruh mengisi GEMINI_API_KEY server); "Ingat di server" tercentang bawaan bila tersedia, plus tombol "Simpan di server" untuk kunci yang baru ada di tab. Tes: tahap49 (e2e).
 - Web: daftar rekening tanpa baris "Belum ada Pocket" berulang (baris alokasi hanya bila ada Pocket); tombol unduh Laporan sebaris (Excel, CSV, PDF). Tes: tahap5, tahap10, tahap27 (e2e).
 - Web: halaman Investasi memperbarui harga otomatis sekali saat dibuka bila ada aset berkode yang belum diperbarui hari ini (diam-diam; IDX tetap dibatasi 10 menit oleh server).
 - Web: tampilan lebih bersih (Investasi: header tidak terpotong, panduan dilipat, meta baris maks. 2 baris); tombol bantu nominal 0 / 00 / 000 / hapus di form transaksi, AmountField, dan Kotak masuk; form investasi memakai pemilih "Sumber harga" (emas dunia, emas per merek, kripto, saham BEI, kode lain, isi sendiri) tanpa kode mentah, sama seperti iPhone; mode gelap memakai abu netral (variabel CSS `--slate-*`, skala terang tetap sumber token iOS). Tes: price-source.test.ts, tahap69, tahap73 (e2e).
