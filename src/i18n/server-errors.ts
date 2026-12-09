@@ -28,6 +28,7 @@ export const EXACT_EN: Record<string, string> = {
   "Akun dengan email itu tidak ditemukan. Pasangan perlu mendaftar dulu.": "No account with that email was found. Your partner needs to register first.",
   "Akun itu sudah tergabung atau punya undangan lain.": "That account is already joined or has another invitation.",
   "Tidak ada undangan untuk Anda.": "There is no invitation for you.",
+  "Tidak ada undangan untuk Anda, atau undangan sudah kedaluwarsa.": "There is no invitation for you, or it has expired.",
   "Tidak ada akun gabungan.": "There is no joint account.",
   "Tanggal tidak valid": "Invalid date",
   "Jadwal tidak ditemukan.": "Schedule not found.",
