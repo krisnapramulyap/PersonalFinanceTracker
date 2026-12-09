@@ -13,6 +13,7 @@ export const EXACT_EN: Record<string, string> = {
   "Maksimal 10 ruang yang Anda miliki.": "You can own at most 10 spaces.",
   "Hanya pemilik ruang yang dapat melakukan ini.": "Only the space owner can do this.",
   "Hanya pemilik atau admin ruang yang dapat melakukan ini.": "Only the space owner or an admin can do this.",
+  "Mata uang tidak didukung.": "Currency not supported.",
   "Isi kurs untuk rekening bermata uang asing.": "Enter the exchange rate for a foreign-currency account.",
   "Isi nominal yang diterima rekening tujuan.": "Enter the amount received by the destination account.",
   "Kurs dan nominal harus lebih dari 0.": "The rate and amount must be greater than 0.",

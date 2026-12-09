@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { toBase, impliedRate, parseRate, isForeign, formatForeign, FOREIGN_CURRENCIES } from "./currency";
+import { toBase, impliedRate, parseRate, isForeign, formatForeign, formatRate, FOREIGN_CURRENCIES } from "./currency";
 
 test("toBase membulatkan 2 desimal", () => {
   assert.equal(toBase(12.5, 16500), 206250);
@@ -29,4 +29,7 @@ test("isForeign hanya mata uang tahap 1 (IDR bukan asing)", () => {
 });
 test("formatForeign memuat kode mata uang", () => {
   assert.match(formatForeign(12.5, "USD", "en-US"), /USD/);
+});
+test("formatRate dapat dibaca kembali oleh parseRate", () => {
+  for (const r of [16250, 16250.5, 107.5, 17432.1234, 0.0123, 1.1]) assert.equal(parseRate(formatRate(r)), r);
 });

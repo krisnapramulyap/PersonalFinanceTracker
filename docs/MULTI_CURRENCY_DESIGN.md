@@ -33,6 +33,7 @@ Batasan tahap 1: Pocket dan reservasi kartu kredit tetap dalam nilai dasar; sink
 - Tes SQL: pembulatan, kurs nol/negatif ditolak, rekening asing tidak bocor lintas pengguna, nilai dasar identik dengan perilaku lama saat `fx_rate = 1`.
 
 ## Tahap
+0. (selesai) Saran kurs otomatis di form (Frankfurter); kurs tetap dibekukan dari yang diisi pengguna.
 1. Rekening berbahasa mata uang + kurs manual per transaksi + nilai dasar di semua laporan.
 2. Kurs otomatis (sumber publik, disimpan di `fx_rates`) dan laporan selisih kurs.
 3. Investasi dan anggaran per mata uang.
