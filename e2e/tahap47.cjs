@@ -30,6 +30,8 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
 
   // UI: beli 100 unit @ 1.000 + biaya 500, kas dari BCA
   await p.goto(BASE + "/investasi");
+  await p.waitForSelector("[data-holding]");
+  await p.click("[data-holding]");
   await p.waitForSelector('[data-testid="inv-trades"]');
   await p.click('[data-testid="inv-trades"]');
   await p.fill("#tr-units", "100"); await p.fill("#tr-price", "1000"); await p.fill("#tr-fee", "500");

@@ -20,10 +20,10 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   const post = async (url, data) => (await p.request.post(BASE + url, { data, headers: H }));
   const nw = async () => (await (await p.request.get(BASE + "/api/net-worth")).json());
 
-  // tanpa rekening Investasi: halaman menjelaskan cara memulai
+  // tanpa aset: keadaan kosong dengan tombol tambah (rekening Investasi dibuat otomatis saat menambah)
   await p.goto(BASE + "/investasi");
-  await p.waitForSelector("text=Belum ada rekening Investasi");
-  ok(true, "tanpa rekening Investasi: ada petunjuk membuatnya");
+  await p.waitForSelector("text=Belum ada aset.");
+  ok(true, "tanpa aset: keadaan kosong dengan ajakan menambah");
 
   const bank = await (await post("/api/accounts", { name: "BCA", type: "bank", initial_balance: 5000000 })).json();
   const invAcc = await (await post("/api/accounts", { name: "Bibit", type: "investment", initial_balance: 0 })).json();
@@ -45,10 +45,11 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.goto(BASE + "/investasi");
   await p.waitForSelector('[data-testid="inv-add"]');
   await p.click('[data-testid="inv-add"]');
-  await p.fill("#inv-name", "Reksa Dana Pasar Uang");
-  await p.fill("#inv-cost", "1000000");
-  await p.fill("#inv-mv", "1100000");
-  await p.click('[data-testid="inv-save"]');
+  await p.click('[data-kind="mutual_fund"]');
+  await p.fill("#ia-name", "Reksa Dana Pasar Uang");
+  await p.fill("#ia-amount", "1000000");
+  await p.fill("#ia-value", "1100000");
+  await p.click('[data-testid="ia-save"]');
   await p.waitForSelector('[data-testid="inv-list"]');
   const list = await p.locator('[data-testid="inv-list"]').innerText();
   ok(/Reksa Dana Pasar Uang/.test(list) && /1\.100\.000/.test(list), "posisi tampil dengan nilai pasar");
@@ -64,9 +65,10 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok(sync.changes.some((c) => c.table === "investment_holdings"), "sinkronisasi memuat posisi investasi");
 
   // hapus posisi: saldo rekening investasi tidak berubah
-  await p.click("text=Hapus >> nth=0");
+  await p.click("[data-holding]");
+  await p.click('[data-testid="inv-detail"] button:has-text("Hapus")');
   await p.click('[role=dialog] button:has-text("Hapus")');
-  await p.waitForSelector("text=Belum ada posisi investasi");
+  await p.waitForSelector("text=Belum ada aset.");
   const dash = await p.request.get(BASE + "/api/dashboard?start=" + encodeURIComponent(new Date(Date.now() - 864e5 * 30).toISOString()) + "&end=" + encodeURIComponent(new Date(Date.now() + 864e5).toISOString()));
   ok(dash.ok(), "dashboard tetap berfungsi setelah posisi dihapus");
   ok(Number((await nw()).net_worth) === Number(before), "setelah posisi dihapus kembali dihitung pada modal");

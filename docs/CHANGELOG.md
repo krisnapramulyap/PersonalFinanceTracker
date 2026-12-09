@@ -1,5 +1,6 @@
 # Changelog
 ## Belum dirilis
+- Web Investasi dibuat seperti iPhone: ringkasan baris, tombol "Perbarui harga otomatis" dengan catatan sumber, alokasi per jenis, daftar aset yang membuka layar detail (posisi, harga rata-rata, tindakan), dan alur tambah "Investasi apa?" per jenis (emas dunia/merek, reksa dana, saham BEI/luar negeri dengan lot, deposito, SBN, kripto dari daftar koin, lainnya). Beli pertama dari rekening kas = transfer (bukan pengeluaran); rekening "Investasi" dibuat otomatis; harga otomatis diambil setelah disimpan. Perbaikan: angka desimal "6.5"/"0.5" kini terbaca benar. Tanpa migrasi. Tes: investment-add.test.ts, tahap45/47/73 (e2e).
 - Web: kartu "Langkah awal" di Beranda hanya menampilkan langkah yang belum selesai, sehingga Kekayaan bersih dan tombol cepat langsung terlihat. Tes: tahap15 (e2e).
 - Web: Asisten tanpa kunci menautkan ke Pengaturan → AI (bukan lagi menyuruh mengisi GEMINI_API_KEY server); "Ingat di server" tercentang bawaan bila tersedia, plus tombol "Simpan di server" untuk kunci yang baru ada di tab. Tes: tahap49 (e2e).
 - Web: daftar rekening tanpa baris "Belum ada Pocket" berulang (baris alokasi hanya bila ada Pocket); tombol unduh Laporan sebaris (Excel, CSV, PDF). Tes: tahap5, tahap10, tahap27 (e2e).
