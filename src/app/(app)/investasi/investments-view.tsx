@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { defaultSourceKind, buildSource, detectSource, CRYPTO_COINS, GOLD_BRAND_LABELS, type PriceSource, type PriceSourceKind } from "@/lib/price-source";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Plus, TrendingUp } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronRight, Plus, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { AmountField } from "@/components/forms";
 import { Button, Card, ConfirmDialog, EmptyState, Field, Input, Modal, Select, Skeleton } from "@/components/ui";
@@ -15,6 +15,7 @@ import { formatDate, formatRupiah } from "@/lib/format";
 import { toDateInput } from "@/lib/periods";
 import { isStale } from "@/lib/market-data";
 import { cn, friendlyError } from "@/lib/utils";
+import { AddInvestmentModal } from "./add-investment";
 import { ImportModal, TradesModal } from "./investment-trades";
 
 const TYPES = ["stock", "mutual_fund", "bond", "gold", "crypto", "deposit", "other"] as const;
@@ -39,6 +40,9 @@ export function InvestmentsView() {
   const [deleting, setDeleting] = useState<Holding | null>(null);
   const [trading, setTrading] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [refreshNote, setRefreshNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try { setData(await api<Resp>("/api/investments")); } catch (e) { toast.error(friendlyError(e)); }
@@ -62,15 +66,23 @@ export function InvestmentsView() {
     setRefreshing(true);
     try {
       const r = await api<{ updated: number; throttled?: number; failed: string[] }>("/api/investments/refresh", { method: "POST" });
-      if (r.failed.length) toast.error(t("inv.refreshFail", { s: r.failed.join(", ") }));
-      else if (r.updated === 0 && (r.throttled ?? 0) > 0) toast.info(t("inv.refreshRecent"));
-      else if (r.updated === 0) toast.info(t("inv.refreshNone"));
-      else toast.success(t("inv.refreshed", { n: r.updated }));
+      if (r.failed.length) { setRefreshNote(t("inv.refreshFail", { s: r.failed.join(", ") })); toast.error(t("inv.refreshFail", { s: r.failed.join(", ") })); }
+      else if (r.updated === 0 && (r.throttled ?? 0) > 0) { setRefreshNote(t("inv.refreshRecent")); toast.info(t("inv.refreshRecent")); }
+      else if (r.updated === 0) { setRefreshNote(t("inv.refreshNone")); toast.info(t("inv.refreshNone")); }
+      else { setRefreshNote(t("inv.refreshed", { n: r.updated })); toast.success(t("inv.refreshed", { n: r.updated })); }
       emitDataChanged(); load();
     } catch (e) { toast.error(friendlyError(e)); }
     setRefreshing(false);
   }
   const today = toDateInput(new Date());
+  const openHolding = data?.holdings.find((h) => h.id === openId) ?? null;
+  const allocation = useMemo(() => {
+    const act = (data?.holdings ?? []).filter((h) => h.is_active && Number(h.market_value) > 0);
+    const total = act.reduce((x, h) => x + Number(h.market_value), 0);
+    const by = new Map<string, number>();
+    for (const h of act) by.set(h.asset_type, (by.get(h.asset_type) ?? 0) + Number(h.market_value));
+    return [...by.entries()].map(([type, v]) => ({ type: type as AssetType, pct: total > 0 ? (v / total) * 100 : 0 })).sort((a, b) => b.pct - a.pct);
+  }, [data]);
   // Buka halaman → perbarui diam-diam sekali bila ada harga otomatis yang belum diperbarui hari ini (IDX dibatasi server per 10 menit).
   const autoTried = useRef(false);
   useEffect(() => {
@@ -81,72 +93,75 @@ export function InvestmentsView() {
   }, [data, today, load]);
   const s = data?.summary;
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="min-w-0 flex-1 text-xl font-bold">{t("inv.title")}</h1>
-        {data && data.accounts.length > 0 && <Button onClick={() => setEditing({ asset_type: "other", account_id: data.accounts[0].id })} data-testid="inv-add"><Plus className="h-4 w-4" /> {t("common.add")}</Button>}
+        {data && <Button onClick={() => setAdding(true)} data-testid="inv-add"><Plus className="h-4 w-4" /> {t("common.add")}</Button>}
+        {data && data.accounts.length > 0 && <Button variant="secondary" onClick={() => setImporting(true)} data-testid="inv-import">{t("inv.import")}</Button>}
       </div>
-      {data && data.accounts.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {data.holdings.some((h) => h.external_symbol) && <Button variant="secondary" onClick={refresh} loading={refreshing} data-testid="inv-refresh">{t("inv.refresh")}</Button>}
-          <Button variant="secondary" onClick={() => setImporting(true)} data-testid="inv-import">{t("inv.import")}</Button>
-        </div>
-      )}
 
-      {data === null ? <Skeleton className="h-40" /> : data.accounts.length === 0 ? (
-        <Card><EmptyState icon={<TrendingUp className="h-6 w-6" />} title={t("inv.noAccount")} description={t("inv.noAccountDesc")}
-          action={<Link href="/rekening" className="inline-flex h-10 items-center rounded-lg bg-brand-700 px-4 text-sm font-medium text-white">{t("inv.goAccounts")}</Link>} /></Card>
+      {data === null ? <Skeleton className="h-40" /> : data.holdings.length === 0 ? (
+        <Card><EmptyState icon={<TrendingUp className="h-6 w-6" />} title={t("ia.empty")} description={t("inv.emptyDesc")}
+          action={<Button onClick={() => setAdding(true)} data-testid="inv-add-empty">{t("ia.addMenu")}</Button>} /></Card>
       ) : (
         <>
-          <section data-testid="inv-summary" className="border-b border-slate-200/70 pb-5 dark:border-slate-800">
-            <p className="text-sm text-slate-500">{t("inv.marketValue")}</p>
-            <p className="tabular mt-1 text-2xl font-bold" data-testid="inv-mv">{formatRupiah(s?.market_value ?? 0)}</p>
-            <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-              <div><dt className="text-xs text-slate-500">{t("inv.cost")}</dt><dd className="tabular font-semibold" data-testid="inv-cost">{formatRupiah(s?.cost ?? 0)}</dd></div>
-              <div><dt className="text-xs text-slate-500">{t("inv.realized")}</dt><dd className={cn("tabular font-semibold", gainColor(s?.realized ?? 0))} data-testid="inv-realized">{signed(s?.realized ?? 0)}</dd></div>
-              <div><dt className="text-xs text-slate-500">{t("inv.dividends")}</dt><dd className="tabular font-semibold">{formatRupiah(s?.dividends ?? 0)}</dd></div>
-              <div><dt className="text-xs text-slate-500">{t("inv.unrealized")}</dt><dd className={cn("tabular font-semibold", gainColor(s?.unrealized ?? 0))} data-testid="inv-unrealized">{signed(s?.unrealized ?? 0)}</dd></div>
+          <section data-testid="inv-summary">
+            <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-200/70 bg-white px-4 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+              <Row label={t("inv.marketValue")} value={formatRupiah(s?.market_value ?? 0)} id="inv-mv" strong />
+              <Row label={t("inv.cost")} value={formatRupiah(s?.cost ?? 0)} id="inv-cost" />
+              <Row label={t("inv.unrealized")} value={signed(s?.unrealized ?? 0)} id="inv-unrealized" tone={gainColor(s?.unrealized ?? 0)} />
+              <Row label={t("inv.realized")} value={signed(s?.realized ?? 0)} id="inv-realized" tone={gainColor(s?.realized ?? 0)} />
+              <Row label={t("inv.dividends")} value={formatRupiah(s?.dividends ?? 0)} />
             </dl>
-            {s?.share_of_net_worth != null && <p className="mt-2 text-xs text-slate-500" data-testid="inv-share">{t("inv.share", { pct: s.share_of_net_worth })}</p>}
+            <p className="mt-2 px-1 text-xs text-slate-500">{t("ia.summaryNote")}</p>
+            {s?.share_of_net_worth != null && <p className="mt-1 px-1 text-xs text-slate-500" data-testid="inv-share">{t("inv.share", { pct: s.share_of_net_worth })}</p>}
           </section>
 
-          <details className="group rounded-xl border border-slate-200/70 px-4 py-3 text-xs text-slate-500 dark:border-slate-800" data-testid="inv-how">
-            <summary className="cursor-pointer select-none text-sm font-medium text-slate-700 marker:text-slate-400 dark:text-slate-200">{t("inv.guideTitle")}</summary>
-            <p className="mt-2">{t("inv.note")}</p>
-            <p className="mt-2">{t("inv.how")}</p>
-          </details>
+          {data.holdings.some((h) => h.is_active && h.external_symbol) && (
+            <section className="rounded-2xl border border-slate-200/70 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+              <Button variant="secondary" className="w-full" onClick={refresh} loading={refreshing} data-testid="inv-refresh">{t("ia.updatePrices")}</Button>
+              <p className="mt-2 text-xs text-slate-500" data-testid="inv-refresh-note">{refreshNote ?? t("ia.priceSources")}</p>
+            </section>
+          )}
 
-          {data.holdings.length === 0 ? (
-            <Card><EmptyState icon={<TrendingUp className="h-6 w-6" />} title={t("inv.empty")} description={t("inv.emptyDesc")}
-              action={<Button onClick={() => setEditing({ asset_type: "other", account_id: data.accounts[0].id })}>{t("inv.add")}</Button>} /></Card>
-          ) : (
-            <ul data-testid="inv-list" className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
+          {allocation.length > 0 && (
+            <section data-testid="inv-alloc">
+              <h2 className="mb-2 px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("ia.alloc")}</h2>
+              <ul className="space-y-3 rounded-2xl border border-slate-200/70 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                {allocation.map((a) => (
+                  <li key={a.type}>
+                    <div className="flex justify-between text-sm"><span>{t(`inv.type.${a.type}` as MsgKey)}</span><span className="tabular font-semibold">{a.pct.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%</span></div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden><div className="h-full rounded-full bg-brand-600" style={{ width: `${a.pct}%` }} /></div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section>
+            <h2 className="mb-2 px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("ia.assets")}</h2>
+            <ul data-testid="inv-list" className="divide-y divide-slate-100 rounded-2xl border border-slate-200/70 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
               {data.holdings.map((h) => (
-                <li key={h.id} className={cn("py-3", !h.is_active && "opacity-60")}>
-                  <div className="flex items-start gap-3">
+                <li key={h.id}>
+                  <button type="button" onClick={() => setOpenId(h.id)} data-holding={h.id} className={cn("flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50", !h.is_active && "opacity-60")}>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{h.name}{h.symbol ? <span className="ml-1.5 text-xs font-normal text-slate-500">{h.symbol}</span> : null}</p>
-                      <p className="line-clamp-2 text-xs text-slate-500">{t(`inv.type.${h.asset_type}` as MsgKey)} · {h.account_name} · {t("inv.valuedOn", { date: formatDate(h.valued_at) })}{h.price_source ? ` · ${t(`inv.src.${h.price_source}` as MsgKey)}` : ""}{h.external_symbol && isStale(h.valued_at, today) ? ` · ${t("inv.stale")}` : ""}{h.allocation_pct != null ? ` · ${t("inv.alloc", { pct: h.allocation_pct })}` : ""}{!h.is_active ? ` · ${t("inv.inactive")}` : ""}</p>
+                      <p className="truncate text-sm font-semibold">{h.name}{h.symbol && h.symbol !== h.name ? <span className="ml-1.5 text-xs font-normal text-slate-500">{h.symbol}</span> : null}</p>
+                      <p className="truncate text-xs text-slate-500">{h.is_active ? `${t(`inv.type.${h.asset_type}` as MsgKey)} · ${h.account_name}` : t("ia.detail.archived")}</p>
                     </div>
                     <div className="text-right">
                       <p className="tabular text-sm font-semibold">{formatRupiah(h.market_value)}</p>
                       <p className={cn("tabular text-xs", gainColor(Number(h.gain)))}>{signed(Number(h.gain))}{h.gain_pct !== null ? ` (${Number(h.gain_pct) > 0 ? "+" : ""}${Number(h.gain_pct)}%)` : ""}</p>
                     </div>
-                  </div>
-                  <div className="mt-2 flex gap-2 text-xs">
-                    <button onClick={() => setTrading(h.id)} data-testid="inv-trades" className="rounded-md px-2 py-1 font-medium text-brand-700 hover:bg-slate-50 dark:text-brand-300 dark:hover:bg-slate-800">{t("inv.t.open")}{h.trade_count > 0 ? ` (${h.trade_count})` : ""}</button>
-                    <button onClick={() => setEditing(h)} className="rounded-md px-2 py-1 text-brand-700 hover:bg-slate-50 dark:text-brand-300 dark:hover:bg-slate-800">{t("common.edit")}</button>
-                    <button onClick={() => toggle(h)} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">{h.is_active ? t("inv.deactivate") : t("inv.activate")}</button>
-                    <button onClick={() => setDeleting(h)} className="rounded-md px-2 py-1 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">{t("inv.delete")}</button>
-                  </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+                  </button>
                 </li>
               ))}
             </ul>
-          )}
+          </section>
 
           <section className="space-y-1">
             <h2 className="px-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{t("inv.accounts")}</h2>
-            <ul className="divide-y divide-slate-100 border-y border-slate-200/70 dark:divide-slate-800 dark:border-slate-800">
+            <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200/70 bg-white px-4 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
               {data.accounts.map((a) => (
                 <li key={a.id}><Link href={`/rekening/${a.id}`} className="flex items-center justify-between gap-3 py-3 text-sm">
                   <span className="truncate font-medium">{a.name}</span>
@@ -158,6 +173,12 @@ export function InvestmentsView() {
         </>
       )}
 
+      <HoldingDetail holding={openHolding} onClose={() => setOpenId(null)}
+        onTrade={() => { if (openHolding) { setTrading(openHolding.id); setOpenId(null); } }}
+        onEdit={() => { if (openHolding) { setEditing(openHolding); setOpenId(null); } }}
+        onToggle={() => { if (openHolding) { void toggle(openHolding); setOpenId(null); } }}
+        onDelete={() => { if (openHolding) { setDeleting(openHolding); setOpenId(null); } }} />
+      <AddInvestmentModal open={adding} accounts={data?.accounts ?? []} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} />
       <TradesModal holding={data?.holdings.find((h) => h.id === trading) ?? null} onClose={() => setTrading(null)} onChanged={load} />
       <ImportModal open={importing} accountId={data?.accounts[0]?.id ?? ""} accounts={data?.accounts ?? []} onClose={() => setImporting(false)} onDone={load} />
       <HoldingForm value={editing} accounts={data?.accounts ?? []} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />
@@ -247,6 +268,53 @@ function HoldingForm({ value, accounts, onClose, onSaved }: { value: Partial<Hol
         <Field label={t("inv.date")} htmlFor="inv-date"><Input id="inv-date" type="date" max={toDateInput(new Date())} value={f.valued_at ?? ""} onChange={(e) => setF({ ...f, valued_at: e.target.value })} /></Field>
         <Button className="w-full" onClick={save} loading={saving} data-testid="inv-save">{t("common.save")}</Button>
       </div>
+    </Modal>
+  );
+}
+
+function Row({ label, value, id, strong, tone }: { label: string; value: string; id?: string; strong?: boolean; tone?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-3">
+      <dt className="text-sm text-slate-500">{label}</dt>
+      <dd className={cn("tabular text-right", strong ? "text-lg font-bold" : "text-sm font-semibold", tone)} data-testid={id}>{value}</dd>
+    </div>
+  );
+}
+
+/** Detail aset (seperti layar detail di iPhone): posisi, lalu tindakan. */
+function HoldingDetail({ holding: h, onClose, onTrade, onEdit, onToggle, onDelete }: { holding: Holding | null; onClose: () => void; onTrade: () => void; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
+  const t = useT();
+  const today = toDateInput(new Date());
+  const avg = h && h.units && h.units > 0 ? Math.round(Number(h.cost_basis) / Number(h.units)) : null;
+  const act = "flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800/50";
+  return (
+    <Modal open={!!h} onClose={onClose} title={h?.name ?? ""}>
+      {h && (
+        <div className="space-y-4" data-testid="inv-detail">
+          <p className="-mt-1 text-xs text-slate-500">{t(`inv.type.${h.asset_type}` as MsgKey)}</p>
+          <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200 px-4 dark:divide-slate-800 dark:border-slate-800">
+            <Row label={t("inv.marketValue")} value={formatRupiah(h.market_value)} strong />
+            <Row label={t("inv.cost")} value={formatRupiah(h.cost_basis)} />
+            <Row label={t("inv.unrealized")} value={`${signed(Number(h.gain))}${h.gain_pct !== null ? ` (${Number(h.gain_pct) > 0 ? "+" : ""}${Number(h.gain_pct)}%)` : ""}`} tone={gainColor(Number(h.gain))} />
+            <Row label={t("inv.realized")} value={signed(Number(h.realized))} tone={gainColor(Number(h.realized))} />
+            <Row label={t("inv.dividends")} value={formatRupiah(h.dividends)} />
+            {h.units != null && <Row label={t("ia.detail.units")} value={Number(h.units).toLocaleString("id-ID", { maximumFractionDigits: 8 })} />}
+            {avg != null && <Row label={t("ia.detail.avg")} value={formatRupiah(avg)} />}
+            <Row label={t("ia.detail.account")} value={h.account_name} />
+            {h.symbol && <Row label={t("ia.detail.code")} value={h.symbol} />}
+          </dl>
+          {h.note && <p className="text-sm text-slate-600 dark:text-slate-300">{h.note}</p>}
+          <p className="text-xs text-slate-500" data-testid="inv-fresh">
+            {t("inv.valuedOn", { date: formatDate(h.valued_at) })}{h.price_source ? ` · ${t(`inv.src.${h.price_source}` as MsgKey)}` : ""}{h.external_symbol && isStale(h.valued_at, today) ? ` · ${t("inv.stale")}` : ""}
+          </p>
+          <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+            <button type="button" className={cn(act, "text-brand-700 dark:text-brand-300")} onClick={onTrade} data-testid="inv-trades">{t("ia.detail.trade")}<ChevronRight className="h-4 w-4" aria-hidden /></button>
+            <button type="button" className={act} onClick={onEdit} data-testid="inv-edit">{t("common.edit")}</button>
+            <button type="button" className={act} onClick={onToggle}>{h.is_active ? t("inv.deactivate") : t("inv.activate")}</button>
+            <button type="button" className={cn(act, "text-red-600 dark:text-red-400")} onClick={onDelete}>{t("inv.delete")}</button>
+          </div>
+        </div>
+      )}
     </Modal>
   );
 }

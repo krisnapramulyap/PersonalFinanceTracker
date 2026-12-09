@@ -40,3 +40,8 @@ export function detectSource(externalSymbol: string | null | undefined, divisor 
   if ((CRYPTO_COINS as readonly string[]).includes(sym) && divisor === 1) return { kind: "crypto", arg: sym, divisor };
   return { kind: "custom", arg: sym, divisor };
 }
+
+export const CRYPTO_NAMES: Record<string, string> = {
+  BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", ADA: "Cardano", USDT: "Tether", USDC: "USD Coin",
+  LTC: "Litecoin", BCH: "Bitcoin Cash", LINK: "Chainlink", AVAX: "Avalanche", XLM: "Stellar",
+};
