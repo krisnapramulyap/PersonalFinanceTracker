@@ -7,14 +7,15 @@ import { Button, Card, CardTitle, Input } from "@/components/ui";
 import { ActivityLog } from "@/components/activity-log";
 import { PermissionEditor } from "@/components/permission-editor";
 import type { WorkspaceInfoClient } from "@/components/workspace-switcher";
+import type { MsgKey } from "@/i18n/messages";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { ALL_EDIT, type Permissions } from "@/lib/permissions";
+import { ALL_EDIT, roleOf, type Permissions } from "@/lib/permissions";
 import { friendlyError } from "@/lib/utils";
 
 interface Invitation { workspaceId: string; workspaceName: string; kind: "shared" | "business" | "personal"; ownerName: string; permissions: Permissions }
 interface State { active: WorkspaceInfoClient; list: WorkspaceInfoClient[]; invitations: Invitation[] }
-interface Member { memberId: string; name: string; email: string | null; role: "owner" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean }
+interface Member { memberId: string; name: string; email: string | null; role: "owner" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean; expired?: boolean }
 
 const ICON = { personal: User, shared: Users, business: Briefcase } as const;
 
@@ -113,9 +114,12 @@ function WorkspaceCard({ w, myId, active, busy, run }: { w: WorkspaceInfoClient;
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{m.name}{m.isMe ? ` (${t("ws.you")})` : ""}</p>
-                <p className="truncate text-xs text-slate-500">{m.role === "owner" ? t("ws.owner") : m.status === "pending" ? `${t("ws.pending")}${m.email ? ` · ${m.email}` : ""}` : (m.email ?? t("ws.memberTag"))}</p>
+                <p className="truncate text-xs text-slate-500">{m.role === "owner" ? t("ws.owner") : m.status === "pending" ? `${m.expired ? t("ws.expired") : t("ws.pending")}${m.email ? ` · ${m.email}` : ""}` : `${t(`ws.role.${roleOf(m.permissions)}` as MsgKey)}${m.email ? ` · ${m.email}` : ""}`}</p>
               </div>
-              {m.role === "member" && (isOwner || m.isMe) && (
+              {m.role === "member" && isOwner && m.expired && m.email && (
+                <Button variant="secondary" disabled={busy} data-testid="ws-reinvite" onClick={() => void withMembers(() => api(`${base}/members`, { method: "POST", body: { email: m.email, permissions: m.permissions } }), t("ws.reinvited"))}>{t("ws.reinvite")}</Button>
+              )}
+              {m.role === "member" && (isOwner || m.isMe) && !m.expired && (
                 <button type="button" className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" onClick={() => setOpen(open === m.memberId ? null : m.memberId)}>{t("ws.access")}</button>
               )}
               {m.role === "member" && isOwner && (
