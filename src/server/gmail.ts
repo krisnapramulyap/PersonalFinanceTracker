@@ -6,7 +6,8 @@ import { parseBankEmail, redactSnippet } from "@/lib/bank-email";
 import { parseGmailMessage, type GmailMessage } from "@/lib/gmail-message";
 import { appUrl } from "./app-url";
 import { decryptKey, encryptKey, vaultAvailable } from "./ai-vault";
-import { withUser } from "./db";
+import { withOwner, withUser } from "./db";
+import { runBatch } from "@/lib/batch";
 
 /**
  * Sambungan Gmail BACA-SAJA (scope gmail.readonly). Token penyegar disimpan terenkripsi (brankas yang sama dengan kunci Gemini).
@@ -130,4 +131,21 @@ export async function syncGmail(userId: string): Promise<SyncResult> {
     await withUser(userId, (q) => q("update mail_connections set last_error = 'Gagal membaca email.' where provider = 'gmail'"));
     return { ok: false, reason: "failed" };
   }
+}
+
+/**
+ * Dipanggil cron harian: membaca email bank terbaru untuk semua sambungan Gmail yang aktif → draf kotak masuk
+ * (tetap tidak menyimpan transaksi). Yang paling lama belum dibaca didahulukan; dibatasi jumlah dan waktu.
+ */
+export async function syncAllGmail(): Promise<{ users: number; created: number; failed: number; skipped: number } | null> {
+  if (!gmailEnabled()) return null;
+  const rows = await withOwner((q) => q<{ user_id: string }>(
+    "select user_id from mail_connections where provider = 'gmail' and status = 'active' order by coalesce(last_sync_at, 'epoch'::timestamptz) limit 50"));
+  let created = 0;
+  const r = await runBatch(rows.map((x) => x.user_id), async (id) => {
+    const s = await syncGmail(id);
+    if (s.ok) created += s.created;
+    return s.ok;
+  }, { max: 50, budgetMs: 40_000 });
+  return { users: rows.length, created, failed: r.failed, skipped: r.skipped };
 }
