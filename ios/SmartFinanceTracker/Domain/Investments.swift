@@ -29,6 +29,9 @@ struct Holding: Decodable, Identifiable, Equatable {
     var realized: Decimal? = nil
     var dividends: Decimal? = nil
     var tradeCount: Int? = nil
+    /// Terisi bila harganya diambil server dari sumber terbuka.
+    var externalSymbol: String? = nil
+    var priceSource: String? = nil
 
     /// Dengan riwayat transaksi, unit dan modal dihitung server dan tidak boleh diisi manual.
     var hasTrades: Bool { (tradeCount ?? 0) > 0 }
@@ -113,8 +116,10 @@ struct PriceList: Decodable {
     let rows: [PriceEntry]
 }
 
-/// Asal dan umur nilai pasar. Tidak ada harga otomatis: semuanya berasal dari isian pengguna.
+/// Asal dan umur nilai pasar: diambil otomatis (aset berkode) atau diisi pengguna.
 enum ValueFreshness: Equatable {
+    /// Harga terakhir diambil server (Frankfurter, atau IDX Edge untuk saham BEI).
+    case automatic(asOf: String, isStale: Bool)
     /// Nilai pasar atau harga yang diisi pengguna.
     case manual(asOf: String, isStale: Bool)
     /// Belum pernah ada harga: memakai harga transaksi terakhir.
@@ -131,7 +136,8 @@ enum ValueFreshness: Equatable {
         } else if let asOf = holding.valuedAt, let date = Format.date(isoDay: asOf) {
             let days = Format.calendar.dateComponents([.day], from: Format.calendar.startOfDay(for: date),
                                                       to: Format.calendar.startOfDay(for: now)).day ?? 0
-            self = .manual(asOf: asOf, isStale: days > Self.staleAfterDays)
+            let isStale = days > Self.staleAfterDays
+            self = ["frankfurter", "idx", "emas"].contains(holding.priceSource) ? .automatic(asOf: asOf, isStale: isStale) : .manual(asOf: asOf, isStale: isStale)
         } else {
             self = .unavailable
         }
@@ -139,6 +145,8 @@ enum ValueFreshness: Equatable {
 
     var text: String {
         switch self {
+        case .automatic(let asOf, let isStale):
+            String(localized: "Harga otomatis · per \(Format.day(isoDay: asOf))") + (isStale ? String(localized: " · sudah lama") : "")
         case .manual(let asOf, let isStale):
             String(localized: "Diisi manual · per \(Format.day(isoDay: asOf))") + (isStale ? String(localized: " · sudah lama") : "")
         case .estimated: String(localized: "Perkiraan dari harga transaksi terakhir")
@@ -158,6 +166,13 @@ struct NewHolding: Encodable {
     let costBasis: Decimal
     let marketValue: Decimal
     let note: String?
+    var externalSymbol: String? = nil
+    var priceDivisor: Decimal? = nil
+}
+
+struct PriceRefresh: Decodable {
+    let updated: Int
+    var failed: [String] = []
 }
 
 /// PATCH: kolom posisi yang nil tidak dikirim; `symbol` dan `note` selalu dikirim agar bisa dikosongkan.

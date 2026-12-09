@@ -7300,6 +7300,846 @@
           }
         }
       }
+    },
+    "%lld bln" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mo"
+          }
+        }
+      }
+    },
+    "%lld harga diperbarui." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld prices updated."
+          }
+        }
+      }
+    },
+    "1 tahun lalu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 year ago"
+          }
+        }
+      }
+    },
+    "3 bulan lalu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 months ago"
+          }
+        }
+      }
+    },
+    "6 bulan lalu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 months ago"
+          }
+        }
+      }
+    },
+    "Aset lain, isi sendiri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any other asset, entered by you"
+          }
+        }
+      }
+    },
+    "Aset tersimpan, tetapi riwayat belinya belum. Tekan Simpan untuk mencoba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The asset was saved, but its purchase record was not. Tap Save to try again."
+          }
+        }
+      }
+    },
+    "Belum ada aset." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assets yet."
+          }
+        }
+      }
+    },
+    "Berat emas (gram)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold weight (grams)"
+          }
+        }
+      }
+    },
+    "Bunga dicatat sebagai pemasukan saat benar-benar diterima." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record interest as income when you actually receive it."
+          }
+        }
+      }
+    },
+    "Dimiliki sejak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owned since"
+          }
+        }
+      }
+    },
+    "Gagal mengambil harga: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not get prices for: %@."
+          }
+        }
+      }
+    },
+    "Hapus angka terakhir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete last digit"
+          }
+        }
+      }
+    },
+    "Harga dalam Rupiah dari Frankfurter, diperbarui harian. Koin di luar daftar ini bisa dicatat lewat Lainnya." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rupiah prices from Frankfurter, updated daily. Coins not listed here can be recorded under Other."
+          }
+        }
+      }
+    },
+    "Harga diambil otomatis setelah disimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The price is fetched automatically after saving."
+          }
+        }
+      }
+    },
+    "Harga otomatis · per %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic price · as of %@"
+          }
+        }
+      }
+    },
+    "Hari ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "Investasi apa?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which investment?"
+          }
+        }
+      }
+    },
+    "Isi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter"
+          }
+        }
+      }
+    },
+    "Jumlah %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ amount"
+          }
+        }
+      }
+    },
+    "Kode atau nama koin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin code or name"
+          }
+        }
+      }
+    },
+    "Kode saham, mis. BBCA" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stock code, e.g. BBCA"
+          }
+        }
+      }
+    },
+    "Koin kripto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crypto coin"
+          }
+        }
+      }
+    },
+    "Koin utama, harga otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Major coins, automatic price"
+          }
+        }
+      }
+    },
+    "Kosongkan nilai sekarang bila sama dengan modal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave current value empty if it equals your cost."
+          }
+        }
+      }
+    },
+    "Kupon % per tahun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupon % per year"
+          }
+        }
+      }
+    },
+    "Kupon dicatat sebagai pemasukan saat benar-benar diterima." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record coupons as income when you actually receive them."
+          }
+        }
+      }
+    },
+    "Lembar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shares"
+          }
+        }
+      }
+    },
+    "Lot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lots"
+          }
+        }
+      }
+    },
+    "Mulai %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts %@"
+          }
+        }
+      }
+    },
+    "Nama (mis. Deposito BRI)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (e.g. BRI deposit)"
+          }
+        }
+      }
+    },
+    "Nama (mis. Emas Antam)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (e.g. Antam gold)"
+          }
+        }
+      }
+    },
+    "Nama aset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asset name"
+          }
+        }
+      }
+    },
+    "Nama reksa dana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mutual fund name"
+          }
+        }
+      }
+    },
+    "Nilai sekarang (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current value (optional)"
+          }
+        }
+      }
+    },
+    "Nilainya Anda perbarui sendiri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You update the value yourself"
+          }
+        }
+      }
+    },
+    "Nilainya mengikuti harga emas dunia per gram, bukan harga jual atau buyback merek tertentu, jadi bisa berbeda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The value follows the world gold price per gram, not any brand's sell or buyback price, so they can differ."
+          }
+        }
+      }
+    },
+    "ORI, SR, SBR, ST, FR" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ORI, SR, SBR, ST, FR"
+          }
+        }
+      }
+    },
+    "Perbarui harga otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update automatic prices"
+          }
+        }
+      }
+    },
+    "Perkiraan bunga bersih saat cair %@. Catat sebagai pemasukan saat benar-benar diterima." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated net interest at maturity %@. Record it as income when you actually receive it."
+          }
+        }
+      }
+    },
+    "Perkiraan kupon bersih per bulan %@. Catat sebagai pemasukan saat benar-benar diterima." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated net coupon per month %@. Record it as income when you actually receive it."
+          }
+        }
+      }
+    },
+    "Perpanjang otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roll over automatically"
+          }
+        }
+      }
+    },
+    "Pilih rekening investasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an investment account."
+          }
+        }
+      }
+    },
+    "Pokok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Principal"
+          }
+        }
+      }
+    },
+    "Pokok, bunga, dan jatuh tempo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Principal, interest and maturity"
+          }
+        }
+      }
+    },
+    "Rp %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rp %@"
+          }
+        }
+      }
+    },
+    "Saldo rekening lain tidak berubah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other account balances do not change."
+          }
+        }
+      }
+    },
+    "Saldo rekening lain tidak berubah. Rekening \"Investasi\" dibuat otomatis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other account balances do not change. An \"Investments\" account is created automatically."
+          }
+        }
+      }
+    },
+    "Sambungan otomatis ke aplikasi lain seperti Bibit belum tersedia. Riwayatnya bisa dibawa lewat Impor CSV." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic connection to other apps such as Bibit is not available yet. You can bring the history in with CSV import."
+          }
+        }
+      }
+    },
+    "Satuan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit"
+          }
+        }
+      }
+    },
+    "Selesai" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "Seri, mis. SR021" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series, e.g. SR021"
+          }
+        }
+      }
+    },
+    "Setelmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settlement"
+          }
+        }
+      }
+    },
+    "Setelmen %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settled %@"
+          }
+        }
+      }
+    },
+    "Sudah ada sebelumnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already owned"
+          }
+        }
+      }
+    },
+    "Sumber dana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source of funds"
+          }
+        }
+      }
+    },
+    "Tambah investasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add investment"
+          }
+        }
+      }
+    },
+    "Tanggal beli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase date"
+          }
+        }
+      }
+    },
+    "Tanggal kupon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupon date"
+          }
+        }
+      }
+    },
+    "Tenor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Term"
+          }
+        }
+      }
+    },
+    "Tiap tanggal %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %lld each month"
+          }
+        }
+      }
+    },
+    "Total modal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total cost"
+          }
+        }
+      }
+    },
+    "Uang dipindahkan dari rekening ini ke rekening investasi, bukan dicatat sebagai pengeluaran." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money moves from this account to the investment account; it is not recorded as an expense."
+          }
+        }
+      }
+    },
+    "bunga %@%% (pajak %@%%)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interest %@%% (tax %@%%)"
+          }
+        }
+      }
+    },
+    "jatuh tempo %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "matures %@"
+          }
+        }
+      }
+    },
+    "kupon %@%% (pajak %@%%)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coupon %@%% (tax %@%%)"
+          }
+        }
+      }
+    },
+    "kupon tiap tanggal %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coupon on day %lld"
+          }
+        }
+      }
+    },
+    "perpanjang otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rolls over"
+          }
+        }
+      }
+    },
+    "tenor %lld bulan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-month term"
+          }
+        }
+      }
+    },
+    "Pajak bunga %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interest tax %"
+          }
+        }
+      }
+    },
+    "Bunga % setahun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interest % a year"
+          }
+        }
+      }
+    },
+    "Bursa Indonesia atau luar negeri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesian or foreign exchange"
+          }
+        }
+      }
+    },
+    "Bursa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange"
+          }
+        }
+      }
+    },
+    "Indonesia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indonesia"
+          }
+        }
+      }
+    },
+    "Luar negeri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foreign"
+          }
+        }
+      }
+    },
+    "%@ lembar, rata-rata %@ per lembar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ shares, %@ per share on average."
+          }
+        }
+      }
+    },
+    "1 lot = 100 lembar. Harga diambil otomatis bila layanan harga saham di server sudah aktif; bila belum, perbarui sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 lot = 100 shares. The price is fetched automatically once the server's stock price service is on; until then, update it yourself."
+          }
+        }
+      }
+    },
+    "Isi modal dalam Rupiah. Harga saham luar negeri Anda perbarui sendiri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your cost in Rupiah. You update foreign stock prices yourself."
+          }
+        }
+      }
+    },
+    "Emas, kripto, dan saham BEI bisa memakai harga otomatis; lainnya berasal dari isian Anda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold, crypto and IDX stocks can use automatic prices; everything else comes from what you enter."
+          }
+        }
+      }
+    },
+    "Harga emas dunia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "World gold price"
+          }
+        }
+      }
+    },
+    "Harga mengikuti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price follows"
+          }
+        }
+      }
+    },
+    "Dalam gram, harga dunia atau per merek" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In grams, world or brand price"
+          }
+        }
+      }
+    },
+    "Nilainya mengikuti harga buyback pecahan 1 gram merek ini. Aktif bila server sudah dipasangi kunci harga emas; sebelum itu nilainya tetap isian Anda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follows this brand's 1 gram buyback price. Active once the server has a gold price key; until then the value stays as you entered it."
+          }
+        }
+      }
+    },
+    "Sumber: Frankfurter; saham BEI dari IDX Edge; emas merek dari Emas API ID." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources: Frankfurter; IDX stocks from IDX Edge; brand gold from Emas API ID."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
