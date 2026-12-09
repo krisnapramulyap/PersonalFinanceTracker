@@ -4,14 +4,14 @@ import { withOwner } from "./db";
 import { HttpError } from "./http";
 import { loadWorkspaces, type WorkspaceInfo, type WorkspaceKind } from "./workspace-data";
 import { recordAttempt, tooManyAttempts, type SessionUser } from "./auth";
-import { ALL_EDIT, normalizePermissions, type Permissions } from "@/lib/permissions";
+import { ALL_EDIT, INVITE_TTL_DAYS, normalizePermissions, type Permissions } from "@/lib/permissions";
 import type { Q } from "./db";
 
 export const MAX_OWNED_WORKSPACES = 10;
 
 export interface Invitation { workspaceId: string; workspaceName: string; kind: WorkspaceKind; ownerName: string; permissions: Permissions }
 export interface WorkspaceState { active: WorkspaceInfo; list: WorkspaceInfo[]; invitations: Invitation[] }
-export interface MemberRow { memberId: string; name: string; email: string | null; role: "owner" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean }
+export interface MemberRow { memberId: string; name: string; email: string | null; role: "owner" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean; expired: boolean }
 
 async function loadInvitations(q: Q, me: string): Promise<Invitation[]> {
   const rows = await q<{ workspace_id: string; name: string | null; kind: WorkspaceKind; permissions: unknown; owner_name: string | null }>(
@@ -19,7 +19,7 @@ async function loadInvitations(q: Q, me: string): Promise<Invitation[]> {
             (select coalesce(po.full_name, split_part(uo.email, '@', 1)) from workspace_members o join users uo on uo.id = o.member_id left join profiles po on po.id = o.member_id
               where o.workspace_id = w.workspace_id and o.role = 'owner') as owner_name
        from workspace_members w join profiles p on p.id = w.workspace_id
-      where w.member_id = $1 and w.status = 'pending' order by w.created_at`, [me]);
+      where w.member_id = $1 and w.status = 'pending' and w.created_at > now() - ($2::int * interval '1 day') order by w.created_at`, [me, INVITE_TTL_DAYS]);
   return rows.map((r) => ({ workspaceId: r.workspace_id, workspaceName: r.name ?? "", kind: r.kind, ownerName: r.owner_name ?? "", permissions: normalizePermissions(r.permissions) }));
 }
 
@@ -41,13 +41,14 @@ export async function listMembers(user: SessionUser, wsId: string): Promise<Memb
   return withOwner(async (q) => {
     const [me] = await q<{ role: "owner" | "member"; status: string }>("select role, status from workspace_members where workspace_id = $1 and member_id = $2", [wsId, user.id]);
     if (!me || me.status !== "active") throw new HttpError(404, "Ruang tidak ditemukan.");
-    const rows = await q<{ member_id: string; name: string | null; email: string; role: "owner" | "member"; status: "pending" | "active"; permissions: unknown }>(
-      `select w.member_id, coalesce(p.full_name, split_part(u.email, '@', 1)) as name, u.email, w.role, w.status, w.permissions
+    const rows = await q<{ member_id: string; name: string | null; email: string; role: "owner" | "member"; status: "pending" | "active"; permissions: unknown; expired: boolean }>(
+      `select w.member_id, coalesce(p.full_name, split_part(u.email, '@', 1)) as name, u.email, w.role, w.status, w.permissions,
+              (w.status = 'pending' and w.created_at <= now() - ($2::int * interval '1 day')) as expired
          from workspace_members w join users u on u.id = w.member_id left join profiles p on p.id = w.member_id
-        where w.workspace_id = $1 order by w.role desc, w.created_at`, [wsId]);
+        where w.workspace_id = $1 order by w.role desc, w.created_at`, [wsId, INVITE_TTL_DAYS]);
     return rows
       .filter((r) => me.role === "owner" || r.status === "active")
-      .map((r) => ({ memberId: r.member_id, name: r.name ?? "", email: me.role === "owner" ? r.email : null, role: r.role, status: r.status, permissions: normalizePermissions(r.permissions), isMe: r.member_id === user.id }));
+      .map((r) => ({ memberId: r.member_id, name: r.name ?? "", email: me.role === "owner" ? r.email : null, role: r.role, status: r.status, permissions: normalizePermissions(r.permissions), isMe: r.member_id === user.id, expired: r.expired }));
   });
 }
 
@@ -59,6 +60,8 @@ export async function inviteMember(user: SessionUser, wsId: string, email: strin
     await assertOwner(q, user, wsId);
     const [target] = await q<{ id: string }>("select id from users where lower(email) = $1 and not is_workspace", [email.toLowerCase()]);
     if (!target || target.id === user.id) throw new HttpError(404, "Akun dengan email itu tidak ditemukan. Orangnya perlu mendaftar dulu.");
+    // undangan lama yang kedaluwarsa dihapus supaya orang yang sama bisa diundang ulang
+    await q("delete from workspace_members where workspace_id = $1 and member_id = $2 and status = 'pending' and created_at <= now() - ($3::int * interval '1 day')", [wsId, target.id, INVITE_TTL_DAYS]);
     const [dup] = await q("select 1 from workspace_members where workspace_id = $1 and member_id = $2", [wsId, target.id]);
     if (dup) throw new HttpError(409, "Akun itu sudah menjadi anggota atau sudah diundang ke ruang ini.");
     const [cnt] = await q<{ n: number }>("select count(*)::int as n from workspace_members where workspace_id = $1", [wsId]);
@@ -71,9 +74,9 @@ export async function inviteMember(user: SessionUser, wsId: string, email: strin
 export async function respondInvitation(user: SessionUser, wsId: string, accept: boolean): Promise<void> {
   await withOwner(async (q) => {
     const rows = accept
-      ? await q("update workspace_members set status = 'active', approved_at = now() where workspace_id = $1 and member_id = $2 and status = 'pending' returning 1", [wsId, user.id])
+      ? await q("update workspace_members set status = 'active', approved_at = now() where workspace_id = $1 and member_id = $2 and status = 'pending' and created_at > now() - ($3::int * interval '1 day') returning 1", [wsId, user.id, INVITE_TTL_DAYS])
       : await q("delete from workspace_members where workspace_id = $1 and member_id = $2 and status = 'pending' returning 1", [wsId, user.id]);
-    if (!rows[0]) throw new HttpError(404, "Tidak ada undangan untuk Anda.");
+    if (!rows[0]) throw new HttpError(404, "Tidak ada undangan untuk Anda, atau undangan sudah kedaluwarsa.");
   });
 }
 
