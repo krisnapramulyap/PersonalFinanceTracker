@@ -5,10 +5,12 @@ struct CaptureGuideView: View {
     var body: some View {
         List {
             Section {
-                step(1, "Buka app Pintasan, pilih Otomasi, lalu buat otomasi baru.")
-                step(2, "Pilih pemicu Notifikasi, lalu centang aplikasi bank dan dompet digital Anda saja.")
-                step(3, "Tambahkan tindakan \"Catat dari notifikasi\" dan isi dengan masukan pintasan (isi notifikasi).")
-                step(4, "Pilih Jalankan Segera, dan matikan Beri Tahu Saat Dijalankan.")
+                Link(destination: NotificationCapture.shortcutURL) {
+                    Label("Pasang pintasan", systemImage: "square.and.arrow.down")
+                }
+                step(1, "Ketuk Pasang pintasan, lalu tambahkan di app Pintasan.")
+                step(2, "Pastikan sakelar Automation menyala dan Notify mati.")
+                step(3, "Sesuaikan daftar aplikasi: hanya bank dan dompet digital yang Anda pakai.")
             } header: {
                 Text("Dari notifikasi bank")
             } footer: {

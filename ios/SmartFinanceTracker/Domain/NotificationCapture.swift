@@ -4,6 +4,9 @@ import Foundation
 enum NotificationCapture {
     enum Outcome: Equatable { case added, duplicate, ignored }
 
+    /// Pintasan siap pasang (pemicu notifikasi + tindakan kita). Isinya publik; tidak memuat akun atau data siapa pun.
+    static let shortcutURL = URL(string: "https://www.icloud.com/shortcuts/3997ef29e3574f8bad4de248a90ac6a3")!
+
     /// Saringan di iPhone: yang tidak memuat nominal rupiah atau yang berisi kode OTP tidak pernah dikirim ke server.
     static func shouldSend(_ text: String) -> Bool {
         let lower = text.lowercased()

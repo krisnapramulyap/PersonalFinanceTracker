@@ -8251,46 +8251,6 @@
         }
       }
     },
-    "Buka app Pintasan, pilih Otomasi, lalu buat otomasi baru." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the Shortcuts app, choose Automation, then create a new automation."
-          }
-        }
-      }
-    },
-    "Pilih pemicu Notifikasi, lalu centang aplikasi bank dan dompet digital Anda saja." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the Notification trigger, then select only your bank and e-wallet apps."
-          }
-        }
-      }
-    },
-    "Tambahkan tindakan \"Catat dari notifikasi\" dan isi dengan masukan pintasan (isi notifikasi)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add the \"Record from notification\" action and fill it with the shortcut input (the notification text)."
-          }
-        }
-      }
-    },
-    "Pilih Jalankan Segera, dan matikan Beri Tahu Saat Dijalankan." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose Run Immediately and turn off Notify When Run."
-          }
-        }
-      }
-    },
     "Dari notifikasi bank" : {
       "localizations" : {
         "en" : {
@@ -8507,6 +8467,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bills, subscriptions, debts, and credit cards; 09.00 WIB the day before and on the day. The schedule updates when the app is opened. The recording reminder is at 20.00."
+          }
+        }
+      }
+    },
+    "Pasang pintasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install shortcut"
+          }
+        }
+      }
+    },
+    "Ketuk Pasang pintasan, lalu tambahkan di app Pintasan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Install shortcut, then add it in the Shortcuts app."
+          }
+        }
+      }
+    },
+    "Pastikan sakelar Automation menyala dan Notify mati." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make sure the Automation switch is on and Notify is off."
+          }
+        }
+      }
+    },
+    "Sesuaikan daftar aplikasi: hanya bank dan dompet digital yang Anda pakai." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust the app list: only the banks and e-wallets you use."
           }
         }
       }

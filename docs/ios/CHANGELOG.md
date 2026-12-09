@@ -3,6 +3,9 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 9 Desember 2026 — tombol Pasang pintasan
+- Catat otomatis: satu tombol membuka pintasan siap pasang (pemicu notifikasi + "Catat dari notifikasi") lewat tautan iCloud milik pemasang aplikasi.
+
 ### 9 Desember 2026 — catat otomatis, aturan, pengingat harian
 - Tindakan Pintasan "Catat dari notifikasi": notifikasi bernominal rupiah masuk Kotak masuk sebagai draf; pesan berkode OTP tidak dikirim.
 - Tindakan Pintasan "Catat dari screenshot" (untuk Ketuk Belakang): gambar dibuka sebagai draf struk.
