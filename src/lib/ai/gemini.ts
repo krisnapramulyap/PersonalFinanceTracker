@@ -1,4 +1,5 @@
 import "server-only";
+import { KEY_FORMAT } from "./key-format";
 /** Klien Gemini (opsional). API key hanya dibaca di server. Tanpa kunci milik pengguna, fitur ini nonaktif dan aplikasi memakai pemroses lokal. */
 const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
@@ -8,12 +9,11 @@ const DEFAULT_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
  * Tanpa header dan tanpa kunci tersimpan milik pengguna, AI nonaktif (tidak ada kunci developer bersama).
  */
 export interface AiConfig { key: string; model: string }
-const KEY_RE = /^[A-Za-z0-9_-]{20,128}$/;
 const MODEL_RE = /^gemini-[a-z0-9.-]{1,60}$/;
 
 export function userAiConfig(req: Request): AiConfig | null {
   const key = req.headers.get("x-ai-key")?.trim();
-  if (!key || !KEY_RE.test(key)) return null;
+  if (!key || !KEY_FORMAT.test(key)) return null;
   const m = req.headers.get("x-ai-model")?.trim();
   return { key, model: m && MODEL_RE.test(m) ? m : DEFAULT_MODEL };
 }

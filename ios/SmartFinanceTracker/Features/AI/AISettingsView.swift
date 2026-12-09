@@ -20,8 +20,8 @@ struct AISettingsView: View {
 
             Section {
                 Picker("Simpan kunci", selection: $ai.mode) {
+                    Text("Di server (sama dengan web)").tag(AIKeyMode.synced)
                     Text("Di perangkat ini").tag(AIKeyMode.device)
-                    Text("Sinkron dengan web").tag(AIKeyMode.synced)
                 }
                 LabeledContent("Status", value: status)
                 SecureField("Tempel kunci API Anda", text: $keyText)
@@ -31,6 +31,10 @@ struct AISettingsView: View {
                 Button(isBusy ? "Memeriksa…" : "Uji & simpan") { Task { await save() } }
                     .disabled(isBusy || !AISettings.isValidKey(keyText.trimmingCharacters(in: .whitespacesAndNewlines))
                               || (ai.mode == .synced && server?.available != true))
+                if ai.hasDeviceKey, server?.available == true {
+                    Button("Pindahkan kunci ke server") { Task { await moveToServer() } }
+                        .disabled(isBusy)
+                }
                 if hasKey {
                     Button("Hapus kunci", role: .destructive) { isConfirmingDelete = true }
                         .confirmationDialog("Hapus kunci Gemini?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
@@ -73,7 +77,10 @@ struct AISettingsView: View {
         .screenStyle()
         .navigationTitle("AI (Gemini)")
         .navigationBarTitleDisplayMode(.inline)
-        .task { server = try? await session.call("GET", "ai/key") }
+        .task {
+            server = try? await session.call("GET", "ai/key")
+            if let server { session.ai.adopt(server) }
+        }
         .onChange(of: ai.mode) { message = nil }
     }
 
@@ -116,6 +123,24 @@ struct AISettingsView: View {
             keyText = ""
             session.ai.isEnabled = true
             message = String(localized: "\(result.message) Kunci disimpan.")
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    /// Kunci yang baru ada di perangkat disimpan terenkripsi di server, lalu salinan perangkatnya dibuang.
+    private func moveToServer() async {
+        guard let key = session.ai.deviceKey else { return }
+        isBusy = true
+        defer { isBusy = false }
+        message = nil
+        do {
+            struct Body: Encodable { let key: String }
+            let _: OKResponse = try await session.call("PUT", "ai/key", body: Body(key: key))
+            session.ai.deleteDeviceKey()
+            session.ai.mode = .synced
+            server = try await session.call("GET", "ai/key")
+            message = String(localized: "Kunci dipindahkan ke server.")
         } catch {
             message = error.localizedDescription
         }

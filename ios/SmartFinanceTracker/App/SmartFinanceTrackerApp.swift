@@ -77,6 +77,7 @@ struct RootView: View {
     private func refresh() async {
         guard session.isSignedIn else { return }
         await session.identify()
+        await session.adoptServerAIKey()
         await session.flush()
         await session.sync()
         await DueReminders.reschedule(session)

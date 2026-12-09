@@ -5721,16 +5721,6 @@
         }
       }
     },
-    "Sinkron dengan web" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synced with the web"
-          }
-        }
-      }
-    },
     "Sinkronkan sekarang" : {
       "localizations" : {
         "en" : {
@@ -8497,6 +8487,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adjust the app list: only the banks and e-wallets you use."
+          }
+        }
+      }
+    },
+    "Di server (sama dengan web)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the server (same as web)"
+          }
+        }
+      }
+    },
+    "Pindahkan kunci ke server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move key to the server"
+          }
+        }
+      }
+    },
+    "Kunci dipindahkan ke server." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key moved to the server."
           }
         }
       }
