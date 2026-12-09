@@ -15,7 +15,7 @@ import { friendlyError } from "@/lib/utils";
 
 interface Invitation { workspaceId: string; workspaceName: string; kind: "shared" | "business" | "personal"; ownerName: string; permissions: Permissions }
 interface State { active: WorkspaceInfoClient; list: WorkspaceInfoClient[]; invitations: Invitation[] }
-interface Member { memberId: string; name: string; email: string | null; role: "owner" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean; expired?: boolean }
+interface Member { memberId: string; name: string; email: string | null; role: "owner" | "admin" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean; expired?: boolean }
 
 const ICON = { personal: User, shared: Users, business: Briefcase } as const;
 
@@ -81,6 +81,7 @@ function WorkspaceCard({ w, myId, active, busy, run }: { w: WorkspaceInfoClient;
   const [open, setOpen] = useState<string | null>(null);
   const [newName, setNewName] = useState(w.name);
   const isOwner = w.role === "owner";
+  const isManager = isOwner || !!w.admin;
   const I = ICON[w.kind];
   const base = `/api/workspaces/${w.id}`;
 
@@ -95,7 +96,7 @@ function WorkspaceCard({ w, myId, active, busy, run }: { w: WorkspaceInfoClient;
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-200"><I className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{w.name}</p>
-          <p className="text-xs text-slate-500">{t(w.kind === "business" ? "ws.business" : "ws.shared")} · {isOwner ? t("ws.owner") : t("ws.memberTag")}{active ? ` · ${t("ws.current")}` : ""}</p>
+          <p className="text-xs text-slate-500">{t(w.kind === "business" ? "ws.business" : "ws.shared")} · {isOwner ? t("ws.owner") : w.admin ? t("ws.admin") : t("ws.memberTag")}{active ? ` · ${t("ws.current")}` : ""}</p>
         </div>
         {!active && <Button variant="secondary" loading={busy} onClick={() => void run(() => api("/api/workspaces/switch", { method: "POST", body: { id: w.id } }), undefined, true)}>{t("ws.open")}</Button>}
       </div>
@@ -114,21 +115,24 @@ function WorkspaceCard({ w, myId, active, busy, run }: { w: WorkspaceInfoClient;
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{m.name}{m.isMe ? ` (${t("ws.you")})` : ""}</p>
-                <p className="truncate text-xs text-slate-500">{m.role === "owner" ? t("ws.owner") : m.status === "pending" ? `${m.expired ? t("ws.expired") : t("ws.pending")}${m.email ? ` · ${m.email}` : ""}` : `${t(`ws.role.${roleOf(m.permissions)}` as MsgKey)}${m.email ? ` · ${m.email}` : ""}`}</p>
+                <p className="truncate text-xs text-slate-500">{m.role === "owner" ? t("ws.owner") : m.role === "admin" ? `${t("ws.admin")} · ${m.email ?? m.name}` : m.status === "pending" ? `${m.expired ? t("ws.expired") : t("ws.pending")}${m.email ? ` · ${m.email}` : ""}` : `${t(`ws.role.${roleOf(m.permissions)}` as MsgKey)}${m.email ? ` · ${m.email}` : ""}`}</p>
               </div>
-              {m.role === "member" && isOwner && m.expired && m.email && (
+              {m.role === "member" && isManager && m.expired && m.email && (
                 <Button variant="secondary" disabled={busy} data-testid="ws-reinvite" onClick={() => void withMembers(() => api(`${base}/members`, { method: "POST", body: { email: m.email, permissions: m.permissions } }), t("ws.reinvited"))}>{t("ws.reinvite")}</Button>
               )}
-              {m.role === "member" && (isOwner || m.isMe) && !m.expired && (
+              {m.role !== "owner" && (isManager || m.isMe) && !m.expired && (
                 <button type="button" className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" onClick={() => setOpen(open === m.memberId ? null : m.memberId)}>{t("ws.access")}</button>
               )}
-              {m.role === "member" && isOwner && (
+              {isOwner && m.role !== "owner" && m.status === "active" && (
+                <button type="button" className="rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 dark:text-brand-200 dark:hover:bg-slate-800" data-testid={m.role === "admin" ? "ws-unadmin" : "ws-admin"} disabled={busy} onClick={() => void withMembers(() => api(`${base}/members`, { method: "PUT", body: { memberId: m.memberId, role: m.role === "admin" ? "member" : "admin" } }), t("ws.roleSaved"))}>{m.role === "admin" ? t("ws.removeAdmin") : t("ws.makeAdmin")}</button>
+              )}
+              {(isOwner ? m.role !== "owner" : m.role === "member" && isManager) && (
                 <Button variant="danger" disabled={busy} aria-label={t("ws.remove")} onClick={() => { if (window.confirm(t("ws.removeConfirm", { name: m.name }))) void withMembers(() => api(`${base}/members`, { method: "DELETE", body: { memberId: m.memberId } }), t("ws.removed")); }}><X className="h-4 w-4" /></Button>
               )}
             </div>
             {open === m.memberId && (
               <div className="mt-2">
-                {isOwner
+                {isManager && (isOwner || m.role === "member")
                   ? <PermissionEditor value={m.permissions} busy={busy} onChange={(p) => void withMembers(() => api(`${base}/members`, { method: "PATCH", body: { memberId: m.memberId, permissions: p } }), t("perm.saved"))} />
                   : <PermissionEditor value={m.permissions} />}
               </div>
@@ -137,10 +141,11 @@ function WorkspaceCard({ w, myId, active, busy, run }: { w: WorkspaceInfoClient;
         ))}
       </ul>
 
-      {isOwner && (
+      {isManager && (
         <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
           <p className="text-sm font-semibold">{t("ws.invite")}</p>
           <p className="mb-2 text-xs text-slate-500">{t("perm.invitedNote")}</p>
+          {isOwner && <p className="mb-2 text-xs text-slate-500">{t("ws.adminNote")}</p>}
           <PermissionEditor value={perms} onChange={setPerms} />
           <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); void withMembers(async () => { await api(`${base}/members`, { method: "POST", body: { email: email.trim(), permissions: perms } }); setEmail(""); }, t("ws.sent")); }}>
             <Input type="email" aria-label={t("hh.emailAria")} placeholder="email@contoh.com" value={email} onChange={(e) => setEmail(e.target.value)} data-testid="ws-invite-email" />

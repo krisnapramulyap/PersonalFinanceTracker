@@ -12,6 +12,8 @@ export interface WorkspaceInfo {
   role: "owner" | "member";
   permissions: Permissions;
   ownerName: string;
+  /** admin ruang: tetap "member" untuk akses data, tetapi boleh mengelola anggota biasa */
+  admin?: boolean;
   /** true bila berasal dari akun gabungan lama (household_links) */
   legacy: boolean;
 }
@@ -38,7 +40,7 @@ export async function loadWorkspaces(q: Q, me: string): Promise<WorkspaceList> {
     legacyOwnerPartner = { name: link.member_name, permissions: normalizePermissions(link.permissions) };
   }
 
-  const rows = await q<{ workspace_id: string; role: "owner" | "member"; permissions: unknown; name: string | null; kind: WorkspaceKind; owner_name: string | null }>(
+  const rows = await q<{ workspace_id: string; role: "owner" | "admin" | "member"; permissions: unknown; name: string | null; kind: WorkspaceKind; owner_name: string | null }>(
     `select w.workspace_id, w.role, w.permissions, p.full_name as name, p.workspace_kind as kind,
             (select coalesce(po.full_name, split_part(uo.email, '@', 1)) from workspace_members o join users uo on uo.id = o.member_id left join profiles po on po.id = o.member_id
               where o.workspace_id = w.workspace_id and o.role = 'owner') as owner_name
@@ -46,7 +48,7 @@ export async function loadWorkspaces(q: Q, me: string): Promise<WorkspaceList> {
       where w.member_id = $1 and w.status = 'active'
       order by w.created_at`, [me]);
   for (const r of rows) {
-    list.push({ id: r.workspace_id, name: r.name ?? "", kind: r.kind === "personal" ? "shared" : r.kind, role: r.role, permissions: normalizePermissions(r.permissions), ownerName: r.owner_name ?? "", legacy: false });
+    list.push({ id: r.workspace_id, name: r.name ?? "", kind: r.kind === "personal" ? "shared" : r.kind, role: r.role === "owner" ? "owner" : "member", admin: r.role === "admin", permissions: normalizePermissions(r.permissions), ownerName: r.owner_name ?? "", legacy: false });
   }
   return { list, legacyOwnerPartner };
 }

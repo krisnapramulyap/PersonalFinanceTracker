@@ -3769,6 +3769,34 @@ paths:
                 "$ref": "#/components/schemas/Error"
         "401":
           description: "Belum masuk / token tidak valid"
+    put:
+      tags:
+        - "Ruang"
+      summary: "PUT /api/workspaces/{id}/members"
+      operationId: "put_api_workspaces_id_members"
+      parameters:
+        - name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "OK"
+        "400":
+          description: "Parameter tidak valid"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: "Belum masuk / token tidak valid"
     delete:
       tags:
         - "Ruang"
