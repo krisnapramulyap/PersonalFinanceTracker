@@ -58,6 +58,8 @@ struct DueReminders {
     static let detailsKey = "reminders.details"
 
     static let dailyKey = "reminders.daily"
+    static let uncategorizedKey = "reminders.uncategorized"
+    static let uncategorizedId = "uncat.review"
     static let dailyId = "daily.record"
 
     static func cancelAll() {
@@ -78,6 +80,32 @@ struct DueReminders {
         content.sound = .default
         return UNNotificationRequest(identifier: dailyId, content: content,
                                      trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: 20, minute: 0), repeats: true))
+    }
+
+    /// Pukul 19.00 WIB berikutnya, hanya bila ada transaksi tanpa kategori. Isinya jumlah saja, tanpa nama atau nominal.
+    static func uncategorizedPlan(count: Int, now: Date = .now) -> Planned? {
+        guard count > 0,
+              let today = Format.calendar.date(bySettingHour: 19, minute: 0, second: 0, of: now),
+              let fire = today > now ? today : Format.calendar.date(byAdding: .day, value: 1, to: today) else { return nil }
+        var parts = Format.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        parts.timeZone = Format.timeZone
+        return Planned(id: uncategorizedId, body: String(localized: "Ada \(count) transaksi tanpa kategori. Rapikan agar laporan tepat."), fire: parts)
+    }
+
+    /// Dipanggil saat aplikasi aktif. Bila data tidak bisa dimuat, jadwal lama dibiarkan.
+    @MainActor
+    static func rescheduleUncategorized(_ session: Session, defaults: UserDefaults = .standard) async {
+        guard defaults.bool(forKey: uncategorizedKey), session.isSignedIn,
+              let page: TransactionPage = try? await session.call("GET", "transactions", query: ["uncategorized": "1", "limit": "1"]) else { return }
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [uncategorizedId])
+        guard let item = uncategorizedPlan(count: page.total) else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Rapikan kategori")
+        content.body = item.body
+        content.sound = .default
+        try? await center.add(UNNotificationRequest(identifier: item.id, content: content,
+                                                    trigger: UNCalendarNotificationTrigger(dateMatching: item.fire, repeats: false)))
     }
 
     /// Menjadwalkan ulang dari data server. Bila data tidak bisa dimuat, jadwal lama dibiarkan.

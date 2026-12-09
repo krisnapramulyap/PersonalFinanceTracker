@@ -8441,16 +8441,6 @@
         }
       }
     },
-    "Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka. Pengingat mencatat pukul 20.00." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bills, subscriptions, debts, and credit cards; 09.00 WIB the day before and on the day. The schedule updates when the app is opened. The recording reminder is at 20.00."
-          }
-        }
-      }
-    },
     "Pasang pintasan" : {
       "localizations" : {
         "en" : {
@@ -8517,6 +8507,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Key moved to the server."
+          }
+        }
+      }
+    },
+    "Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka. Pengingat mencatat pukul 20.00. Pengingat kategori pukul 19.00 hanya bila ada transaksi tanpa kategori." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bills, subscriptions, debts, and credit cards; 09.00 WIB the day before and on the day. The schedule updates when the app is opened. The recording reminder is at 20.00. The category reminder at 19:00 only appears when something is uncategorized."
+          }
+        }
+      }
+    },
+    "Ingatkan transaksi tanpa kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me about uncategorized transactions"
+          }
+        }
+      }
+    },
+    "Rapikan kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidy up categories"
+          }
+        }
+      }
+    },
+    "Ada %lld transaksi tanpa kategori. Rapikan agar laporan tepat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld transactions have no category. Tidy them up for accurate reports."
           }
         }
       }

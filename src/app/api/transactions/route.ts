@@ -14,6 +14,8 @@ const Q = z.object({
   subscription: z.uuid().optional(),
   offset: z.coerce.number().int().min(0).default(0),
   limit: z.coerce.number().int().min(1).max(100).default(40),
+  // Pemasukan/pengeluaran biasa tanpa kategori (bukan tagihan, langganan, atau refund); untuk pengingat di iPhone.
+  uncategorized: z.literal("1").optional(),
 });
 
 const KIND_SETS: Record<string, string[]> = {
@@ -31,6 +33,7 @@ export const GET = route(async ({ req, q }) => {
   const add = (sql: string, v: unknown) => { args.push(v); where.push(sql.replace("?", `$${args.length}`)); };
 
   if (f.kind !== "all") add("kind = any(?::text[])", KIND_SETS[f.kind]);
+  if (f.uncategorized) where.push("category_id is null and kind = any(array['income','expense']) and bill_id is null and subscription_id is null and coalesce(description, '') not like 'Refund:%'");
   if (f.account) add("account_id = ?::uuid", f.account);
   if (f.category) add("category_id = ?::uuid", f.category);
   if (f.bill) add("bill_id = ?::uuid", f.bill);
