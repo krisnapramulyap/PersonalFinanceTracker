@@ -12,6 +12,8 @@ export const EXACT_EN: Record<string, string> = {
   "Ruang tidak ditemukan.": "Space not found.",
   "Maksimal 10 ruang yang Anda miliki.": "You can own at most 10 spaces.",
   "Hanya pemilik ruang yang dapat melakukan ini.": "Only the space owner can do this.",
+  "Hanya pemilik atau admin ruang yang dapat melakukan ini.": "Only the space owner or an admin can do this.",
+  "Anggota aktif tidak ditemukan.": "Active member not found.",
   "Akun dengan email itu tidak ditemukan. Orangnya perlu mendaftar dulu.": "No account with that email was found. They need to sign up first.",
   "Akun itu sudah menjadi anggota atau sudah diundang ke ruang ini.": "That account is already a member or has already been invited to this space.",
   "Satu ruang maksimal 10 anggota.": "A space can have at most 10 members.",

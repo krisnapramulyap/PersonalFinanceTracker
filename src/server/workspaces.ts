@@ -11,7 +11,7 @@ export const MAX_OWNED_WORKSPACES = 10;
 
 export interface Invitation { workspaceId: string; workspaceName: string; kind: WorkspaceKind; ownerName: string; permissions: Permissions }
 export interface WorkspaceState { active: WorkspaceInfo; list: WorkspaceInfo[]; invitations: Invitation[] }
-export interface MemberRow { memberId: string; name: string; email: string | null; role: "owner" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean; expired: boolean }
+export interface MemberRow { memberId: string; name: string; email: string | null; role: "owner" | "admin" | "member"; status: "pending" | "active"; permissions: Permissions; isMe: boolean; expired: boolean }
 
 async function loadInvitations(q: Q, me: string): Promise<Invitation[]> {
   const rows = await q<{ workspace_id: string; name: string | null; kind: WorkspaceKind; permissions: unknown; owner_name: string | null }>(
@@ -36,28 +36,35 @@ async function assertOwner(q: Q, user: SessionUser, wsId: string) {
   if (!r) throw new HttpError(403, "Hanya pemilik ruang yang dapat melakukan ini.");
 }
 
+/** Pemilik atau admin aktif ruang (boleh mengelola anggota biasa). Mengembalikan peran pemanggil. */
+async function assertManager(q: Q, user: SessionUser, wsId: string): Promise<"owner" | "admin"> {
+  const [r] = await q<{ role: "owner" | "admin" }>("select role from workspace_members where workspace_id = $1 and member_id = $2 and role in ('owner', 'admin') and status = 'active'", [wsId, user.id]);
+  if (!r) throw new HttpError(403, "Hanya pemilik atau admin ruang yang dapat melakukan ini.");
+  return r.role;
+}
+
 /** Anggota ruang. Pemilik melihat email & undangan yang menunggu; anggota hanya melihat nama anggota aktif. */
 export async function listMembers(user: SessionUser, wsId: string): Promise<MemberRow[]> {
   return withOwner(async (q) => {
-    const [me] = await q<{ role: "owner" | "member"; status: string }>("select role, status from workspace_members where workspace_id = $1 and member_id = $2", [wsId, user.id]);
+    const [me] = await q<{ role: "owner" | "admin" | "member"; status: string }>("select role, status from workspace_members where workspace_id = $1 and member_id = $2", [wsId, user.id]);
     if (!me || me.status !== "active") throw new HttpError(404, "Ruang tidak ditemukan.");
-    const rows = await q<{ member_id: string; name: string | null; email: string; role: "owner" | "member"; status: "pending" | "active"; permissions: unknown; expired: boolean }>(
+    const rows = await q<{ member_id: string; name: string | null; email: string; role: "owner" | "admin" | "member"; status: "pending" | "active"; permissions: unknown; expired: boolean }>(
       `select w.member_id, coalesce(p.full_name, split_part(u.email, '@', 1)) as name, u.email, w.role, w.status, w.permissions,
               (w.status = 'pending' and w.created_at <= now() - ($2::int * interval '1 day')) as expired
          from workspace_members w join users u on u.id = w.member_id left join profiles p on p.id = w.member_id
-        where w.workspace_id = $1 order by w.role desc, w.created_at`, [wsId, INVITE_TTL_DAYS]);
+        where w.workspace_id = $1 order by (w.role = 'owner') desc, (w.role = 'admin') desc, w.created_at`, [wsId, INVITE_TTL_DAYS]);
     return rows
-      .filter((r) => me.role === "owner" || r.status === "active")
-      .map((r) => ({ memberId: r.member_id, name: r.name ?? "", email: me.role === "owner" ? r.email : null, role: r.role, status: r.status, permissions: normalizePermissions(r.permissions), isMe: r.member_id === user.id, expired: r.expired }));
+      .filter((r) => me.role !== "member" || r.status === "active")
+      .map((r) => ({ memberId: r.member_id, name: r.name ?? "", email: me.role !== "member" ? r.email : null, role: r.role, status: r.status, permissions: normalizePermissions(r.permissions), isMe: r.member_id === user.id, expired: r.expired }));
   });
 }
 
-/** Pemilik mengundang akun lain lewat email; baru berlaku setelah yang diundang menyetujui. */
+/** Pemilik atau admin mengundang akun lain lewat email; baru berlaku setelah yang diundang menyetujui. */
 export async function inviteMember(user: SessionUser, wsId: string, email: string, permissions: Permissions = ALL_EDIT): Promise<void> {
   if (await tooManyAttempts(`workspace:${user.id}`, 20, 60)) throw new HttpError(429, "Terlalu sering mencoba. Coba lagi sebentar.");
   await recordAttempt(`workspace:${user.id}`);
   await withOwner(async (q) => {
-    await assertOwner(q, user, wsId);
+    await assertManager(q, user, wsId);
     const [target] = await q<{ id: string }>("select id from users where lower(email) = $1 and not is_workspace", [email.toLowerCase()]);
     if (!target || target.id === user.id) throw new HttpError(404, "Akun dengan email itu tidak ditemukan. Orangnya perlu mendaftar dulu.");
     // undangan lama yang kedaluwarsa dihapus supaya orang yang sama bisa diundang ulang
@@ -82,17 +89,29 @@ export async function respondInvitation(user: SessionUser, wsId: string, accept:
 
 export async function setMemberPermissions(user: SessionUser, wsId: string, memberId: string, permissions: Permissions): Promise<void> {
   await withOwner(async (q) => {
-    await assertOwner(q, user, wsId);
-    const rows = await q("update workspace_members set permissions = $3::jsonb where workspace_id = $1 and member_id = $2 and role = 'member' returning 1", [wsId, memberId, JSON.stringify(permissions)]);
+    const mine = await assertManager(q, user, wsId);
+    // admin hanya boleh mengubah anggota biasa; pemilik boleh mengubah anggota biasa dan admin
+    const rows = await q("update workspace_members set permissions = $3::jsonb where workspace_id = $1 and member_id = $2 and role = any($4::text[]) returning 1", [wsId, memberId, JSON.stringify(permissions), mine === "owner" ? ["member", "admin"] : ["member"]]);
     if (!rows[0]) throw new HttpError(404, "Anggota tidak ditemukan.");
   });
 }
 
-/** Pemilik mengeluarkan anggota / membatalkan undangan; anggota keluar sendiri (memberId = dirinya). Pemilik tidak bisa keluar (hapus ruang saja). */
+/** Pemilik mengangkat anggota biasa menjadi admin, atau menurunkan admin menjadi anggota biasa. */
+export async function setMemberRole(user: SessionUser, wsId: string, memberId: string, role: "admin" | "member"): Promise<void> {
+  await withOwner(async (q) => {
+    await assertOwner(q, user, wsId);
+    const rows = await q("update workspace_members set role = $3 where workspace_id = $1 and member_id = $2 and role in ('admin', 'member') and status = 'active' returning 1", [wsId, memberId, role]);
+    if (!rows[0]) throw new HttpError(404, "Anggota aktif tidak ditemukan.");
+  });
+}
+
+/** Pemilik (atau admin, untuk anggota biasa) mengeluarkan anggota / membatalkan undangan; anggota keluar sendiri (memberId = dirinya). Pemilik tidak bisa keluar (hapus ruang saja). */
 export async function removeMember(user: SessionUser, wsId: string, memberId: string): Promise<void> {
   await withOwner(async (q) => {
-    if (memberId !== user.id) await assertOwner(q, user, wsId);
-    const rows = await q("delete from workspace_members where workspace_id = $1 and member_id = $2 and role = 'member' returning 1", [wsId, memberId]);
+    // keluar sendiri: anggota atau admin; mengeluarkan orang lain: pemilik (anggota & admin) atau admin (anggota biasa saja)
+    const mine = memberId === user.id ? null : await assertManager(q, user, wsId);
+    const roles = memberId === user.id || mine === "owner" ? ["member", "admin"] : ["member"];
+    const rows = await q("delete from workspace_members where workspace_id = $1 and member_id = $2 and role = any($3::text[]) returning 1", [wsId, memberId, roles]);
     if (!rows[0]) throw new HttpError(404, memberId === user.id ? "Anda bukan anggota ruang ini." : "Anggota tidak ditemukan.");
     await q("update sessions set workspace_id = null where user_id = $1 and workspace_id = $2", [memberId, wsId]);
     await q("delete from push_subscriptions where user_id = $1 and actor_id = $2", [wsId, memberId]);

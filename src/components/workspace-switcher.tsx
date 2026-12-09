@@ -11,7 +11,7 @@ import type { Permissions } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
 export interface WorkspaceInfoClient {
-  id: string; name: string; kind: "personal" | "shared" | "business"; role: "owner" | "member"; permissions: Permissions; ownerName: string; legacy: boolean;
+  id: string; name: string; kind: "personal" | "shared" | "business"; role: "owner" | "member"; permissions: Permissions; ownerName: string; admin?: boolean; legacy: boolean;
 }
 
 const ICON = { personal: User, shared: Users, business: Briefcase } as const;
