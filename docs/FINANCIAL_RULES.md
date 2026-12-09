@@ -45,4 +45,4 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 ## Log aktivitas ruang
 - `workspace_activity` mencatat siapa (`app_actor()`) menambah/mengubah/menghapus transaksi dan rekening, hanya pada ruang yang punya anggota aktif selain pemilik (ruang bersama; akun gabungan lama juga dihitung). Ruang pribadi tidak mencatat apa pun. Hanya ringkasan kecil disimpan (jenis, nominal, deskripsi/nama); perubahan yang tidak relevan (mis. catatan, urutan) tidak dicatat.
 - Diisi trigger `security definer`; `app_user` hanya bisa membaca (RLS per pemilik data). Tidak memengaruhi saldo, laporan, atau logika keuangan, dan tidak ikut cadangan (data audit, bukan data keuangan).
-- Belum ada: peran admin/editor/viewer, undangan berkedaluwarsa, log untuk entitas lain (anggaran, tagihan, dst.).
+- Peran ringkas Editor/Viewer dari izin per bagian dan undangan kedaluwarsa 14 hari sudah ada. Belum ada: peran admin, log untuk entitas lain (anggaran, tagihan, dst.).

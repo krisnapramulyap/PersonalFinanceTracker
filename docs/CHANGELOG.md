@@ -1,10 +1,11 @@
 # Changelog
 ## Belum dirilis
-- iPhone: penyimpanan kunci Gemini disamakan dengan web — bawaan tersimpan terenkripsi di server bila tersedia, kunci yang diatur di web langsung terpakai, dan ada tombol "Pindahkan kunci ke server". Tes: SmartInputTests (iOS).
-- AI: kunci Gemini format baru dari Google AI Studio (berawalan `AQ.`) diterima; sebelumnya ditolak server dan aplikasi iPhone sehingga tidak bisa diuji maupun dipakai. Tes: key-format.test.ts, SmartInputTests (iOS).
+- Ruang bersama: undangan yang belum disetujui kedaluwarsa setelah 14 hari (tidak tampil bagi yang diundang, tidak bisa disetujui; pemilik melihat tanda "kedaluwarsa" dan tombol "Undang ulang"); anggota diberi label peran Editor / Viewer / Akses kustom dari izin per bagian. Tanpa migrasi. Tes: tahap74 (e2e).
 - Web: kartu "Langkah awal" di Beranda hanya menampilkan langkah yang belum selesai, sehingga Kekayaan bersih dan tombol cepat langsung terlihat. Tes: tahap15 (e2e).
 - Web: Asisten tanpa kunci menautkan ke Pengaturan → AI (bukan lagi menyuruh mengisi GEMINI_API_KEY server); "Ingat di server" tercentang bawaan bila tersedia, plus tombol "Simpan di server" untuk kunci yang baru ada di tab. Tes: tahap49 (e2e).
 - Web: daftar rekening tanpa baris "Belum ada Pocket" berulang (baris alokasi hanya bila ada Pocket); tombol unduh Laporan sebaris (Excel, CSV, PDF). Tes: tahap5, tahap10, tahap27 (e2e).
+- iPhone: penyimpanan kunci Gemini disamakan dengan web — bawaan tersimpan terenkripsi di server bila tersedia, kunci yang diatur di web langsung terpakai, dan ada tombol "Pindahkan kunci ke server". Tes: SmartInputTests (iOS).
+- AI: kunci Gemini format baru dari Google AI Studio (berawalan `AQ.`) diterima; sebelumnya ditolak server dan aplikasi iPhone sehingga tidak bisa diuji maupun dipakai. Tes: key-format.test.ts, SmartInputTests (iOS).
 - Web: halaman Investasi memperbarui harga otomatis sekali saat dibuka bila ada aset berkode yang belum diperbarui hari ini (diam-diam; IDX tetap dibatasi 10 menit oleh server).
 - Web: tampilan lebih bersih (Investasi: header tidak terpotong, panduan dilipat, meta baris maks. 2 baris); tombol bantu nominal 0 / 00 / 000 / hapus di form transaksi, AmountField, dan Kotak masuk; form investasi memakai pemilih "Sumber harga" (emas dunia, emas per merek, kripto, saham BEI, kode lain, isi sendiri) tanpa kode mentah, sama seperti iPhone; mode gelap memakai abu netral (variabel CSS `--slate-*`, skala terang tetap sumber token iOS). Tes: price-source.test.ts, tahap69, tahap73 (e2e).
 - Penghemat kuota IDX: `POST /api/investments/refresh` melewati saham yang disinkronkan <10 menit lalu (`throttled`). Tes: tahap71.
