@@ -86,10 +86,12 @@ function AccountList({ items, muted }: { items: AccountBalance[]; muted?: boolea
                 <p className="text-xs text-slate-500">{t(ACCOUNT_TYPE_LABEL[a.type])} · {t("acc.txCount", { n: a.tx_count })}</p>
                 {a.type !== "credit" && (
                   <>
-                    <p className="mt-0.5 text-xs text-slate-500" data-testid="acc-alloc-line">
-                      {Number(a.pocket_count) > 0 ? t("pk.row", { n: a.pocket_count, amt: formatRupiah(a.unallocated) }) : t("pk.rowNone")}
-                      {Number(a.pocket_count) > 0 && ` · ${t("pk.pct", { pct: Math.round(Number(a.allocated_pct)) })}`}
-                    </p>
+                    {/* Hanya rekening yang punya Pocket menampilkan baris alokasi; sisanya bersih tanpa "Belum ada Pocket" berulang. */}
+                    {Number(a.pocket_count) > 0 && (
+                      <p className="mt-0.5 text-xs text-slate-500" data-testid="acc-alloc-line">
+                        {t("pk.row", { n: a.pocket_count, amt: formatRupiah(a.unallocated) })} · {t("pk.pct", { pct: Math.round(Number(a.allocated_pct)) })}
+                      </p>
+                    )}
                     {Number(a.overallocated) > 0 && (
                       <p className="mt-0.5 text-xs font-semibold text-orange-700 dark:text-orange-300">{t("pk.overBadge", { amt: formatRupiah(a.overallocated) })}</p>
                     )}
