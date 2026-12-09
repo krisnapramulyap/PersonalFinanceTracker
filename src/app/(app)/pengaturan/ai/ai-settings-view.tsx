@@ -31,7 +31,7 @@ export function AiSettingsView() {
   useEffect(() => {
     setSaved(getAiKey()); setModel(getAiModel() || DEFAULT_MODEL); setOff(aiDisabledByUser());
     api<{ available: boolean; stored: boolean; hint: string | null; model: string | null }>("/api/ai/key").then((v) => {
-      setVault(v); if (v.stored && v.model && !getAiModel()) setModel(v.model);
+      setVault(v); setRemember(v.available); if (v.stored && v.model && !getAiModel()) setModel(v.model);
     }).catch(() => {});
   }, []);
 
@@ -59,6 +59,13 @@ export function AiSettingsView() {
     }
     setSaved(key); setInput(""); setShow(false); setOff(false); setAiDisabled(false);
     toast.success(t("aiset.saved"));
+  }
+  /** Kunci yang hanya ada di tab ini → simpan terenkripsi di server agar tidak hilang saat PWA ditutup. */
+  async function saveToServer() {
+    const key = getAiKey();
+    if (!key) return;
+    try { const v = await api<{ available: boolean; stored: boolean; hint: string | null }>("/api/ai/key", { method: "PUT", body: { key, model } }); setVault(v); toast.success(t("aiset.serverSaved")); }
+    catch { toast.error(t("aiset.serverFailed")); }
   }
   async function retest() { const k = getAiKey(); if (k) await check(k, model); }
   function remove() { if (vault.stored) api("/api/ai/key", { method: "DELETE" }).then(() => setVault((v) => ({ ...v, stored: false, hint: null }))).catch(() => {}); clearAiKey(); setSaved(null); setInput(""); setModels([]); setStatus("none"); setOff(false); toast.success(t("aiset.removed")); }
@@ -102,6 +109,7 @@ export function AiSettingsView() {
         {vault.stored && <p data-testid="ai-server-stored" className="text-xs text-slate-500">{t("aiset.storedOnServer")}: <span className="tabular">••••{vault.hint}</span></p>}
         <div className="flex flex-wrap gap-2">
           <Button onClick={saveAndTest} disabled={!input.trim() || status === "checking"} loading={status === "checking" && !!input.trim()} data-testid="ai-save">{t("aiset.saveTest")}</Button>
+          {saved && vault.available && !vault.stored && <Button variant="secondary" onClick={saveToServer} data-testid="ai-save-server">{t("aiset.saveServer")}</Button>}
           {saved && <Button variant="secondary" onClick={retest} disabled={status === "checking"}>{t("aiset.test")}</Button>}
           {saved && <Button variant="secondary" onClick={toggle}>{off ? t("aiset.enable") : t("aiset.disable")}</Button>}
           {(saved || vault.stored) && <Button variant="secondary" className="text-red-600" onClick={remove} data-testid="ai-remove">{t("aiset.remove")}</Button>}
