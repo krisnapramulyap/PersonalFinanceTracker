@@ -240,7 +240,7 @@ function Content({ data, nw, periodLabel, onAdd }: { data: DashboardSummary; nw:
 
 function Flow({ icon: Icon, label, value, wide }: { icon: typeof Wallet; label: string; value: string; wide?: boolean }) {
   return (
-    <div className={cn("min-w-0 rounded-2xl bg-white/10 px-3 py-2.5", wide && "col-span-2 sm:col-span-1")}>
+    <div className={cn("min-w-0 rounded-2xl bg-black/10 px-3 py-2.5", wide && "col-span-2 sm:col-span-1")}>
       <dt className="flex items-center gap-1.5 text-xs text-brand-100"><Icon className="h-3.5 w-3.5 shrink-0" aria-hidden /> {label}</dt>
       <dd className="tabular mt-0.5 break-words text-base font-semibold">{value}</dd>
     </div>
