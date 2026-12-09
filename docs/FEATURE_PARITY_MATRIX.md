@@ -20,6 +20,7 @@ Status: Planned · In progress · Implemented · Tested · Blocked · Unsupporte
 | Mode pelacakan (Simple/Standard/Advanced), modul manual, dasbor widget (urut/sembunyi) | Tested (unit, SQL tahap36, e2e tahap64) | `GET/PATCH /api/preferences/tracking`; hanya keterlihatan menu/widget; filter per ruang/akun/Space: Planned |
 | Aturan transaksi | Planned | |
 | Multi-mata uang (kurs) | Planned | |
-| Split bill, WhatsApp/Telegram | Planned | butuh akun/kunci platform |
+| Split bill | Done (web) | bagian Anda = pengeluaran, bagian teman = piutang |
+| WhatsApp/Telegram | Planned | butuh akun/kunci platform |
 | NFC e-money | Unsupported di web | hanya riwayat pindai dari iOS (Planned) |
 | `openapi.yaml` | Tested | dihasilkan + tes sinkron |
