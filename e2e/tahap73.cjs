@@ -99,7 +99,7 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.waitForSelector('[data-testid="inv-detail"]');
   ok(/Harga rata-rata/.test(await p.locator('[data-testid="inv-detail"]').innerText()), "detail aset: posisi & harga rata-rata");
   await p.click('[data-testid="inv-edit"]');
-  await p.waitForSelector("#inv-src");
+  await p.waitForSelector("#inv-idx", { timeout: 15000 }); // form mengisi sumber setelah efek berjalan
   ok((await p.inputValue("#inv-src")) === "idx" && (await p.inputValue("#inv-idx")) === "BBCA", "ubah: sumber harga & kode terdeteksi");
   await browser.close();
 })();
