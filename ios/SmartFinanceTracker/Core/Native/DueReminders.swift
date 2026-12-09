@@ -57,8 +57,27 @@ struct DueReminders {
     static let enabledKey = "reminders.enabled"
     static let detailsKey = "reminders.details"
 
+    static let dailyKey = "reminders.daily"
+    static let dailyId = "daily.record"
+
     static func cancelAll() {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+    }
+
+    /// Hanya pengingat jatuh tempo; pengingat catat harian tidak ikut terhapus.
+    static func cancelDue() async {
+        let center = UNUserNotificationCenter.current()
+        let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("due.") }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    /// Setiap hari pukul 20.00 waktu iPhone. Isinya tidak memuat data keuangan.
+    static func dailyRequest() -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.body = String(localized: "Sudah catat transaksi hari ini?")
+        content.sound = .default
+        return UNNotificationRequest(identifier: dailyId, content: content,
+                                     trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: 20, minute: 0), repeats: true))
     }
 
     /// Menjadwalkan ulang dari data server. Bila data tidak bisa dimuat, jadwal lama dibiarkan.
@@ -67,7 +86,7 @@ struct DueReminders {
         guard defaults.bool(forKey: enabledKey), session.isSignedIn else { return }
         guard let dues = try? await load(session) else { return }
         let center = UNUserNotificationCenter.current()
-        center.removeAllPendingNotificationRequests()
+        await cancelDue()
         for item in plan(dues, showsDetails: defaults.bool(forKey: detailsKey)) {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Jatuh tempo")

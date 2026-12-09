@@ -1,0 +1,27 @@
+import Foundation
+
+/// Notifikasi bank yang dikirim Pintasan ke Kotak masuk. Hanya menjadi draf; pengguna tetap mengonfirmasi.
+enum NotificationCapture {
+    enum Outcome: Equatable { case added, duplicate, ignored }
+
+    /// Saringan di iPhone: yang tidak memuat nominal rupiah atau yang berisi kode OTP tidak pernah dikirim ke server.
+    static func shouldSend(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        let code = #"(kode|code)\s+(otp|verifikasi|rahasia)|otp\s*(anda|kamu)?\s*(adalah|:|is\b)|verification code"#
+        guard lower.range(of: code, options: .regularExpression) == nil else { return false }
+        return lower.count >= 10 && lower.range(of: #"\b(rp|idr)\.?\s*\d"#, options: .regularExpression) != nil
+    }
+
+    @MainActor
+    static func send(_ text: String, session: Session) async throws -> Outcome {
+        guard shouldSend(text) else { return .ignored }
+        struct Request: Encodable { let text: String }
+        struct Response: Decodable { let duplicate: Bool }
+        do {
+            let result: Response = try await session.call("POST", "inbox", body: Request(text: String(text.prefix(2_000))))
+            return result.duplicate ? .duplicate : .added
+        } catch APIError.server(let status, _) where status == 422 {
+            return .ignored
+        }
+    }
+}

@@ -11,8 +11,7 @@ enum Launcher {
 }
 
 struct SmartFinanceTrackerApp: App {
-    @State private var session = Session(mirror: SyncStore.standard(), inbox: SharedInbox.shared,
-                                 widget: WidgetStore.shared)
+    @State private var session = Session.live
     @State private var lock = AppLock()
 
     init() {
@@ -116,7 +115,11 @@ struct MainTabView: View {
         .onChange(of: router.pending, initial: true) {
             guard let next = router.pending else { return }
             router.pending = nil
-            if next == .dashboard { tab = 0 } else { action = next }
+            switch next {
+            case .dashboard: tab = 0
+            case .shared: if shared == nil { shared = session.inbox?.next }
+            default: action = next
+            }
         }
         // Kiriman dari menu Bagikan: dibuka sebagai draf, dibuang setelah layarnya ditutup.
         .onChange(of: scenePhase, initial: true) {
@@ -140,7 +143,7 @@ struct MainTabView: View {
             case .income: EntryFormView(preset: EntryPreset(kind: "income"))
             case .sentence: SmartInputView()
             case .receipt: ReceiptScanView()
-            case .dashboard: EmptyView()
+            case .dashboard, .shared: EmptyView()
             }
         }
     }
