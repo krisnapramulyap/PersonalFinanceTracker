@@ -1,5 +1,11 @@
 import type { Config } from "tailwindcss";
 
+/** Skala netral TERANG (sumber token iOS, dicek design-tokens.test). Mode gelap web memakai abu netral lewat variabel CSS di globals.css. */
+export const slateLight = {
+  50: "#F7F7F4", 100: "#EFF0EA", 200: "#E4E5DF", 300: "#CDCFC7", 400: "#9A9F95",
+  500: "#6B7067", 600: "#5A5F57", 700: "#42463F", 800: "#2A2E28", 900: "#1B1E1A", 950: "#111411",
+};
+
 export default {
   darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
@@ -12,8 +18,17 @@ export default {
           500: "#55806A", 600: "#47745D", 700: "#395E4A", 800: "#2E4A3B", 900: "#243B2F", 950: "#131F19",
         },
         slate: {
-          50: "#F7F7F4", 100: "#EFF0EA", 200: "#E4E5DF", 300: "#CDCFC7", 400: "#9A9F95",
-          500: "#6B7067", 600: "#5A5F57", 700: "#42463F", 800: "#2A2E28", 900: "#1B1E1A", 950: "#111411",
+          50: "rgb(var(--slate-50) / <alpha-value>)",
+          100: "rgb(var(--slate-100) / <alpha-value>)",
+          200: "rgb(var(--slate-200) / <alpha-value>)",
+          300: "rgb(var(--slate-300) / <alpha-value>)",
+          400: "rgb(var(--slate-400) / <alpha-value>)",
+          500: "rgb(var(--slate-500) / <alpha-value>)",
+          600: "rgb(var(--slate-600) / <alpha-value>)",
+          700: "rgb(var(--slate-700) / <alpha-value>)",
+          800: "rgb(var(--slate-800) / <alpha-value>)",
+          900: "rgb(var(--slate-900) / <alpha-value>)",
+          950: "rgb(var(--slate-950) / <alpha-value>)",
         },
         red: {
           50: "#FBF1EE", 100: "#F5DED8", 200: "#EBBFB4", 300: "#DB9889", 400: "#C77565",

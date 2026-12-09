@@ -91,6 +91,13 @@ jobs:
           GMAIL_REVOKE_URL: http://localhost:4011/revoke
           GMAIL_API_BASE: http://localhost:4011
           FX_API_BASE: http://localhost:4012
+          # harga saham BEI tiruan untuk e2e tahap 71 (nilai kunci palsu)
+          IDX_API_BASE: http://localhost:4013
+          IDX_API_KEY: ci-idx-key
+          # harga emas per merek tiruan untuk e2e tahap 72 (nilai kunci palsu; tanpa cache agar hasil tes pasti)
+          EMAS_API_BASE: http://localhost:4014
+          EMAS_API_KEY: ci-emas-key
+          EMAS_CACHE_SECONDS: "0"
           MAIL_OUTBOX_FILE: ${{ github.workspace }}/outbox.jsonl
           PUSH_OUTBOX_FILE: ${{ github.workspace }}/push-outbox.jsonl
           # nilai tiruan: pengiriman diganti PUSH_OUTBOX_FILE sehingga kunci tidak dipakai

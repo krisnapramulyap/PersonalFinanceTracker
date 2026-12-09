@@ -2,6 +2,7 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
+    "amt.zero1": "Tambah satu nol (satuan)", "amt.zero2": "Tambah dua nol (ratusan)", "amt.zero3": "Tambah tiga nol (ribuan)", "amt.back": "Hapus angka terakhir",
     "common.save": "Simpan", "common.cancel": "Batal", "common.delete": "Hapus", "common.edit": "Ubah", "common.add": "Tambah",
     "common.close": "Tutup", "common.back": "Kembali", "common.yes": "Ya", "common.no": "Tidak", "common.continue": "Lanjutkan",
     "common.confirmDefault": "Ya, lanjutkan", "common.loading": "Memuat…", "common.search": "Cari", "common.all": "Semua",
@@ -15,6 +16,7 @@ export default defineMessages({
     "meta.description": "Catat dan kelola keuangan pribadi dengan mudah — ketik, bicara, atau foto struk.",
   },
   en: {
+    "amt.zero1": "Add one zero (ones)", "amt.zero2": "Add two zeros (hundreds)", "amt.zero3": "Add three zeros (thousands)", "amt.back": "Delete last digit",
     "common.save": "Save", "common.cancel": "Cancel", "common.delete": "Delete", "common.edit": "Edit", "common.add": "Add",
     "common.close": "Close", "common.back": "Back", "common.yes": "Yes", "common.no": "No", "common.continue": "Continue",
     "common.confirmDefault": "Yes, continue", "common.loading": "Loading…", "common.search": "Search", "common.all": "All",

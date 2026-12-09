@@ -22,6 +22,11 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - **Insight & Asisten AI** juga memakai periode pengguna: `collectInsightInput` (`src/server/insights-data.ts`) menghitung periode berjalan, sebelumnya, dan rata-rata 3 periode lalu; konteks AI memuat `periode_keuangan` dan perencana alat diberi rentang "bulan ini". Logika bersama di `src/server/budget-period.ts`. (Alat AI tetap menerima rentang tanggal eksplisit yang dipilih model; ketaatannya pada rentang itu bergantung pada model dan belum diuji dengan Gemini nyata.)
 - Masih bulan kalender: pengingat, ringkasan harian push, tren "3 bulan" di Laporan, `cashflow_by_month` pada alat AI, dan filter minggu/tahun (memang kalender).
 
+## Tagihan kartu kredit (statement)
+- `GET /api/accounts/{id}/statements` menurunkan riwayat tagihan dari transaksi kartu; tidak ada saldo atau tagihan yang disimpan. Siklus: tanggal cetak = hari terakhir siklus (inklusif); siklus berikutnya mulai sehari sesudahnya. Hari 29–31 dijepit ke hari terakhir bulan pendek. Batas hari memakai zona waktu pengguna.
+- Per siklus: saldo awal/akhir, pembelian (`expense`), pembayaran (`transfer_in`), selisih lain agar selalu rekonsiliasi (`awal + pembayaran + lain − pembelian = akhir`). Tagihan = utang di akhir siklus (`max(0, −saldo akhir)`).
+- Jatuh tempo = tanggal jatuh tempo pertama sesudah tanggal cetak. `settled` = pembayaran sejak sesudah cetak hingga jatuh tempo ≥ tagihan; siklus berjalan belum berstatus.
+- Hanya informasi: reservasi kartu bukan pengeluaran, pembayaran kartu tidak dihitung dua kali (tetap transfer), dan tidak ada pengaruh ke laporan/saldo. Belum ada: pembayaran minimum, bunga/denda, dan cicilan.
 ## Aturan transaksi (rules engine)
 - Aturan (`transaction_rules`) **hanya menyarankan** kategori, rekening, atau catatan pada draf Kotak masuk; hasilnya dihitung saat dibaca, tidak disimpan, dan pengguna tetap mengonfirmasi draf. Aturan tidak pernah mengubah transaksi tersimpan dan tidak menyentuh perhitungan saldo.
 - Syarat (minimal satu): teks (mengandung, tanpa peduli huruf besar/kecil, pada merchant/deskripsi), jenis (expense/income), nominal minimum/maksimum (inklusif). Semua syarat yang diisi harus terpenuhi.
@@ -32,4 +37,12 @@ Bekerja pada tanggal kalender `YYYY-MM-DD` menurut zona waktu pengguna (default 
 - Aset diberi `external_symbol` (opsional) dan `price_divisor` (mis. 31,1034768 untuk emas per gram). Harga per unit = kurs ÷ pembagi, dibulatkan 4 desimal; disimpan di `investment_prices` dengan `source = 'frankfurter'` (harga manual bertanda `manual`). Satu harga per tanggal.
 - Nilai pasar tetap diturunkan: unit × harga terbaru (trigger yang sama dengan harga manual). Untung/rugi belum terealisasi bukan pemasukan/pengeluaran; porsi portofolio dan porsi dari kekayaan bersih hanya tampilan, tidak menambah aset.
 - Pembaruan hanya atas aksi pengguna (`POST /api/investments/refresh`). Bila sumber gagal, nilai terakhir bertahan dan galat dilaporkan; harga lebih dari 4 hari ditandai "basi".
-- Saham/reksa dana/obligasi IDX **belum** punya sumber terbuka yang terverifikasi: tetap manual atau impor CSV.
+- Saham BEI memakai kuota kunci milik pemasang aplikasi: aset berkode `IDX…` yang disinkronkan kurang dari 10 menit lalu dilewati tanpa memanggil sumber (respons `throttled`; ubah dengan `IDX_MIN_INTERVAL_SECONDS`, 0 = mati). Frankfurter dan emas (cache 24 jam) tidak dibatasi.
+- **Saham BEI**: `external_symbol` = `IDX` + kode 4 huruf (mis. `IDXBBCA`), unit dalam lembar, `source = 'idx'`. Sumber: IDX Edge (`stock.arjum.com`, layanan pihak ketiga, bukan data resmi bursa), butuh `IDX_API_KEY` di server; kuota 1 per kode saham. Tanpa kunci atau saat gagal, nilai tetap manual.
+- **Emas per merek**: `external_symbol` = `GLDANTAM`, `GLDGALERI`, `GLDUBS`, `GLDEMASKU`, `GLDWARIS`, `GLDKHALIM`, `GLDLOTUS`, atau `GLDSEMAR`; unit dalam gram, `source = 'emas'`, dinilai dengan harga **buyback** pecahan 1 gram (pecahan lain bisa berbeda). Sumber: Emas API ID (layanan pihak ketiga yang mengambil data situs merek), butuh `EMAS_API_KEY` di server; hasil disimpan 24 jam. `XAU` tetap tersedia sebagai harga emas dunia.
+- Reksa dana/obligasi belum punya sumber: tetap manual atau impor CSV.
+
+## Log aktivitas ruang
+- `workspace_activity` mencatat siapa (`app_actor()`) menambah/mengubah/menghapus transaksi dan rekening, hanya pada ruang yang punya anggota aktif selain pemilik (ruang bersama; akun gabungan lama juga dihitung). Ruang pribadi tidak mencatat apa pun. Hanya ringkasan kecil disimpan (jenis, nominal, deskripsi/nama); perubahan yang tidak relevan (mis. catatan, urutan) tidak dicatat.
+- Diisi trigger `security definer`; `app_user` hanya bisa membaca (RLS per pemilik data). Tidak memengaruhi saldo, laporan, atau logika keuangan, dan tidak ikut cadangan (data audit, bukan data keuangan).
+- Belum ada: peran admin/editor/viewer, undangan berkedaluwarsa, log untuk entitas lain (anggaran, tagihan, dst.).
