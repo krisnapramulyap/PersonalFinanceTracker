@@ -12,9 +12,13 @@ final class CaptureTests: XCTestCase {
         XCTAssertFalse(NotificationCapture.shouldSend("Promo akhir tahun sudah tiba, cek aplikasi Anda"))
     }
 
-    func testInstallButtonPointsAtAnICloudShortcut() {
-        XCTAssertEqual(NotificationCapture.shortcutURL.host(), "www.icloud.com")
-        XCTAssertEqual(NotificationCapture.shortcutURL.pathComponents.dropLast().last, "shortcuts")
+    func testInstallButtonsPointAtTwoDifferentICloudShortcuts() {
+        let links = [NotificationCapture.shortcutURL, NotificationCapture.screenshotShortcutURL]
+        for link in links {
+            XCTAssertEqual(link.host(), "www.icloud.com")
+            XCTAssertEqual(link.pathComponents.dropLast().last, "shortcuts")
+        }
+        XCTAssertEqual(Set(links).count, 2)
     }
 
     func testDailyReminderRepeatsAtEightAndCarriesNoAmount() throws {

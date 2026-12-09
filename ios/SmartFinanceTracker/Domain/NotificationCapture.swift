@@ -6,6 +6,8 @@ enum NotificationCapture {
 
     /// Pintasan siap pasang (pemicu notifikasi + tindakan kita). Isinya publik; tidak memuat akun atau data siapa pun.
     static let shortcutURL = URL(string: "https://www.icloud.com/shortcuts/3997ef29e3574f8bad4de248a90ac6a3")!
+    /// Ambil Tangkapan Layar lalu "Catat dari screenshot"; Ketuk Belakang tetap diatur pengguna.
+    static let screenshotShortcutURL = URL(string: "https://www.icloud.com/shortcuts/d197e069bd604638a59cb25cf10bbe5c")!
 
     /// Saringan di iPhone: yang tidak memuat nominal rupiah atau yang berisi kode OTP tidak pernah dikirim ke server.
     static func shouldSend(_ text: String) -> Bool {
