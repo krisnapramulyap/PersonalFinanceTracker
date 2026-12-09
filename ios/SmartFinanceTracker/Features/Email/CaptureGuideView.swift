@@ -17,7 +17,10 @@ struct CaptureGuideView: View {
                 Text("Notifikasi bernominal rupiah dikirim ke Kotak masuk dan menunggu Anda periksa. Pesan berisi kode OTP tidak dikirim. Perlu internet saat notifikasi masuk.")
             }
             Section {
-                step(1, "Buat pintasan berisi \"Ambil Tangkapan Layar\" lalu \"Catat dari screenshot\".")
+                Link(destination: NotificationCapture.screenshotShortcutURL) {
+                    Label("Pasang pintasan", systemImage: "square.and.arrow.down")
+                }
+                step(1, "Ketuk Pasang pintasan, lalu tambahkan di app Pintasan.")
                 step(2, "Buka Pengaturan, Aksesibilitas, Sentuh, Ketuk Belakang.")
                 step(3, "Pilih Ketuk Dua Kali, lalu pintasan tadi.")
             } header: {

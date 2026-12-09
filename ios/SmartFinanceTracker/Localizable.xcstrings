@@ -8271,16 +8271,6 @@
         }
       }
     },
-    "Buat pintasan berisi \"Ambil Tangkapan Layar\" lalu \"Catat dari screenshot\"." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create a shortcut with \"Take Screenshot\" followed by \"Record from screenshot\"."
-          }
-        }
-      }
-    },
     "Buka Pengaturan, Aksesibilitas, Sentuh, Ketuk Belakang." : {
       "localizations" : {
         "en" : {

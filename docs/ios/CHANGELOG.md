@@ -3,6 +3,9 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 9 Desember 2026 — pintasan screenshot siap pasang
+- Catat otomatis: bagian "Dari bukti di layar" punya tombol Pasang pintasan; Ketuk Belakang tetap diatur pengguna di Pengaturan.
+
 ### 9 Desember 2026 — tombol Pasang pintasan
 - Catat otomatis: satu tombol membuka pintasan siap pasang (pemicu notifikasi + "Catat dari notifikasi") lewat tautan iCloud milik pemasang aplikasi.
 
