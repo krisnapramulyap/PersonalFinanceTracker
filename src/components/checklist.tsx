@@ -38,8 +38,8 @@ export function Checklist({ onAdd }: { onAdd: () => void }) {
         <div className="h-full rounded-full bg-brand-600 transition-all duration-500" style={{ width: `${(done / ITEMS.length) * 100}%` }} />
       </div>
       <ul className="space-y-1">
-        {ITEMS.map((it) => {
-          const ok = state.steps[it.key];
+        {ITEMS.filter((it) => !state.steps[it.key]).map((it) => { // langkah selesai tidak ditampilkan lagi: kartu mengecil seiring progres
+          const ok = false;
           const inner = (
             <>
               {ok ? <Check className="h-5 w-5 rounded-full bg-emerald-100 p-0.5 text-emerald-700 dark:bg-emerald-950" /> : <Circle className="h-5 w-5 text-slate-300 dark:text-slate-600" />}

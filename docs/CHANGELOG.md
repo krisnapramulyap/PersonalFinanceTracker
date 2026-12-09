@@ -2,6 +2,7 @@
 ## Belum dirilis
 - iPhone: penyimpanan kunci Gemini disamakan dengan web — bawaan tersimpan terenkripsi di server bila tersedia, kunci yang diatur di web langsung terpakai, dan ada tombol "Pindahkan kunci ke server". Tes: SmartInputTests (iOS).
 - AI: kunci Gemini format baru dari Google AI Studio (berawalan `AQ.`) diterima; sebelumnya ditolak server dan aplikasi iPhone sehingga tidak bisa diuji maupun dipakai. Tes: key-format.test.ts, SmartInputTests (iOS).
+- Web: kartu "Langkah awal" di Beranda hanya menampilkan langkah yang belum selesai, sehingga Kekayaan bersih dan tombol cepat langsung terlihat. Tes: tahap15 (e2e).
 - Web: Asisten tanpa kunci menautkan ke Pengaturan → AI (bukan lagi menyuruh mengisi GEMINI_API_KEY server); "Ingat di server" tercentang bawaan bila tersedia, plus tombol "Simpan di server" untuk kunci yang baru ada di tab. Tes: tahap49 (e2e).
 - Web: daftar rekening tanpa baris "Belum ada Pocket" berulang (baris alokasi hanya bila ada Pocket); tombol unduh Laporan sebaris (Excel, CSV, PDF). Tes: tahap5, tahap10, tahap27 (e2e).
 - Web: halaman Investasi memperbarui harga otomatis sekali saat dibuka bila ada aset berkode yang belum diperbarui hari ini (diam-diam; IDX tetap dibatasi 10 menit oleh server).
