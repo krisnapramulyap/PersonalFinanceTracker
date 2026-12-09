@@ -32,17 +32,29 @@ struct InboxItem: Decodable, Identifiable, Equatable {
     var snippet: String? = nil
     var receivedAt: Date? = nil
     let draft: Draft
+    /// Hasil aturan otomatis di server, bila ada yang cocok.
+    var suggestion: Suggestion? = nil
+
+    struct Suggestion: Decodable, Equatable {
+        var categoryId: String? = nil
+        var accountId: String? = nil
+        var note: String? = nil
+    }
 
     var title: String { draft.merchant ?? draft.description ?? subject ?? String(localized: "Notifikasi bank") }
     var date: Date? { draft.occurredAt ?? receivedAt }
 
     /// `id` item menjadi client_ref: konfirmasi ulang tidak menggandakan, dan server menandai item sudah tercatat.
-    /// Kategori sengaja dibiarkan kosong untuk dipilih pengguna.
-    func transactionDraft(accountId: String?, now: Date = .now) -> TransactionDraft {
-        TransactionDraft(
-            id: id, kind: draft.kind == "income" ? .income : .expense,
+    /// Kategori kosong kecuali disarankan aturan buatan pengguna dan jenisnya cocok; pengguna tetap mengonfirmasi.
+    func transactionDraft(accountId: String?, reference: ReferenceData? = nil, now: Date = .now) -> TransactionDraft {
+        let kind: DraftKind = draft.kind == "income" ? .income : .expense
+        let category = reference?.categories.first { $0.id == suggestion?.categoryId && $0.kind == kind.rawValue }
+        let account = reference?.accounts.first { $0.id == suggestion?.accountId && $0.active }
+        return TransactionDraft(
+            id: id, kind: kind,
             amountText: MoneyText.string(draft.amount),
-            note: draft.description ?? draft.merchant ?? "", categoryId: nil, accountId: accountId, person: "",
+            note: suggestion?.note ?? draft.description ?? draft.merchant ?? "", categoryId: category?.id,
+            accountId: account?.id ?? accountId, person: "",
             date: min(date ?? now, now), merchant: draft.merchant.map { String($0.prefix(120)) }, source: "email",
             unresolved: draft.uncertain == true ? ["kind"] : [])
     }

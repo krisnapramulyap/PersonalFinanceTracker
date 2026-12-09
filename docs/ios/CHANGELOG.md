@@ -3,6 +3,13 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 9 Desember 2026 — catat otomatis, aturan, pengingat harian
+- Tindakan Pintasan "Catat dari notifikasi": notifikasi bernominal rupiah masuk Kotak masuk sebagai draf; pesan berkode OTP tidak dikirim.
+- Tindakan Pintasan "Catat dari screenshot" (untuk Ketuk Belakang): gambar dibuka sebagai draf struk.
+- Aturan otomatis bisa dikelola di iOS; sarannya mengisi draf Kotak masuk.
+- Pengingat mencatat tiap pukul 20.00. Tanpa perubahan server atau database.
+- Belum diuji di iPhone: pemicu notifikasi Pintasan, Ketuk Belakang, dan tampilan layar baru.
+
 ### 8 Desember 2026 — tambah investasi per jenis
 - Emas: pilihan harga dunia atau buyback per merek (Antam, Galeri 24, UBS, dll.). Harga merek aktif setelah server (PR #112) digabung dan `EMAS_API_KEY` dipasang.
 - "Investasi apa?": emas, reksa dana, saham, deposito, SBN, kripto, lainnya; papan angka berkalkulator dan "Dimiliki sejak".

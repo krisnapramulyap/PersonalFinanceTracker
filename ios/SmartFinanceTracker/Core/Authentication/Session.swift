@@ -496,6 +496,7 @@ final class Session {
         lastSyncedAt = nil
         activeWorkspaceId = nil
         DueReminders.cancelAll()
+        UserDefaults.standard.removeObject(forKey: DueReminders.dailyKey)
         pending = []
         changes = []
         isOffline = false

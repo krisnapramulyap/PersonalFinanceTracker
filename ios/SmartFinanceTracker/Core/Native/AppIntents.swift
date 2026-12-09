@@ -2,7 +2,7 @@ import AppIntents
 import Observation
 
 enum AppAction: String, Identifiable {
-    case expense, income, sentence, receipt, dashboard
+    case expense, income, sentence, receipt, dashboard, shared
     var id: String { rawValue }
 
     /// `smartfinancetracker://open/<aksi>` dari widget. Hanya membuka layar; tidak ada yang tersimpan.

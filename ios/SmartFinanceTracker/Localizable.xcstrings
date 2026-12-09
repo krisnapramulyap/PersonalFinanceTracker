@@ -6001,16 +6001,6 @@
         }
       }
     },
-    "Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bills, subscriptions, debts, and credit cards; at 09:00 WIB the day before and on the day. The schedule is updated when the app is opened."
-          }
-        }
-      }
-    },
     "Tahun ini" : {
       "localizations" : {
         "en" : {
@@ -8137,6 +8127,386 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sources: Frankfurter; IDX stocks from IDX Edge; brand gold from Emas API ID."
+          }
+        }
+      }
+    },
+    "Catat dari notifikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record from notification"
+          }
+        }
+      }
+    },
+    "Catat dari notifikasi ${text}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record from notification ${text}"
+          }
+        }
+      }
+    },
+    "Memasukkan notifikasi bank ke Kotak masuk untuk diperiksa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends a bank notification to the Inbox for review."
+          }
+        }
+      }
+    },
+    "Isi notifikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification text"
+          }
+        }
+      }
+    },
+    "Masuk dulu di aplikasi Smart Finance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to the Smart Finance app first."
+          }
+        }
+      }
+    },
+    "Masuk ke Kotak masuk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to the Inbox."
+          }
+        }
+      }
+    },
+    "Bukan notifikasi transaksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a transaction notification."
+          }
+        }
+      }
+    },
+    "Ada transaksi baru di Kotak masuk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new transaction is waiting in the Inbox."
+          }
+        }
+      }
+    },
+    "Catat dari screenshot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record from screenshot"
+          }
+        }
+      }
+    },
+    "Catat dari screenshot ${image}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record from screenshot ${image}"
+          }
+        }
+      }
+    },
+    "Membaca bukti transfer atau pembayaran dari gambar layar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads a transfer or payment receipt from a screen image."
+          }
+        }
+      }
+    },
+    "Gambar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image"
+          }
+        }
+      }
+    },
+    "Buka app Pintasan, pilih Otomasi, lalu buat otomasi baru." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Shortcuts app, choose Automation, then create a new automation."
+          }
+        }
+      }
+    },
+    "Pilih pemicu Notifikasi, lalu centang aplikasi bank dan dompet digital Anda saja." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the Notification trigger, then select only your bank and e-wallet apps."
+          }
+        }
+      }
+    },
+    "Tambahkan tindakan \"Catat dari notifikasi\" dan isi dengan masukan pintasan (isi notifikasi)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the \"Record from notification\" action and fill it with the shortcut input (the notification text)."
+          }
+        }
+      }
+    },
+    "Pilih Jalankan Segera, dan matikan Beri Tahu Saat Dijalankan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Run Immediately and turn off Notify When Run."
+          }
+        }
+      }
+    },
+    "Dari notifikasi bank" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From bank notifications"
+          }
+        }
+      }
+    },
+    "Notifikasi bernominal rupiah dikirim ke Kotak masuk dan menunggu Anda periksa. Pesan berisi kode OTP tidak dikirim. Perlu internet saat notifikasi masuk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications with a rupiah amount go to the Inbox and wait for your review. Messages with OTP codes are not sent. Needs internet when the notification arrives."
+          }
+        }
+      }
+    },
+    "Buat pintasan berisi \"Ambil Tangkapan Layar\" lalu \"Catat dari screenshot\"." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a shortcut with \"Take Screenshot\" followed by \"Record from screenshot\"."
+          }
+        }
+      }
+    },
+    "Buka Pengaturan, Aksesibilitas, Sentuh, Ketuk Belakang." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings, Accessibility, Touch, Back Tap."
+          }
+        }
+      }
+    },
+    "Pilih Ketuk Dua Kali, lalu pintasan tadi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Double Tap, then that shortcut."
+          }
+        }
+      }
+    },
+    "Dari bukti di layar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a receipt on screen"
+          }
+        }
+      }
+    },
+    "Gambar dibaca di iPhone dan dibuka sebagai draf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image is read on your iPhone and opened as a draft."
+          }
+        }
+      }
+    },
+    "Buka Pintasan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Shortcuts"
+          }
+        }
+      }
+    },
+    "Catat otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic capture"
+          }
+        }
+      }
+    },
+    "Catat otomatis dari notifikasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capture from notifications"
+          }
+        }
+      }
+    },
+    "Aturan otomatis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic rules"
+          }
+        }
+      }
+    },
+    "Aturan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule"
+          }
+        }
+      }
+    },
+    "Tambah aturan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add rule"
+          }
+        }
+      }
+    },
+    "Mengisi kategori atau rekening pada draf di Kotak masuk, misalnya teks \"gofood\" menjadi Makan. Anda tetap memeriksa sebelum menyimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fills the category or account on Inbox drafts, for example the text \"gofood\" becomes Food. You still review before saving."
+          }
+        }
+      }
+    },
+    "Jika" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If"
+          }
+        }
+      }
+    },
+    "Teks mengandung, mis. gofood" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text contains, e.g. gofood"
+          }
+        }
+      }
+    },
+    "Maka isi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then fill"
+          }
+        }
+      }
+    },
+    "Tidak diubah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unchanged"
+          }
+        }
+      }
+    },
+    "Nama aturan (opsional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule name (optional)"
+          }
+        }
+      }
+    },
+    "Ingatkan mencatat tiap malam" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me to record each evening"
+          }
+        }
+      }
+    },
+    "Sudah catat transaksi hari ini?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have you recorded today's transactions?"
+          }
+        }
+      }
+    },
+    "Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka. Pengingat mencatat pukul 20.00." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bills, subscriptions, debts, and credit cards; 09.00 WIB the day before and on the day. The schedule updates when the app is opened. The recording reminder is at 20.00."
           }
         }
       }

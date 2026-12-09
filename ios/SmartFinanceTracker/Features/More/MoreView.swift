@@ -9,6 +9,7 @@ struct MoreView: View {
     @AppStorage(DueReminders.enabledKey) private var reminds = false
     @AppStorage(DueReminders.detailsKey) private var showsDetails = false
     @State private var reminderMessage: String?
+    @AppStorage(DueReminders.dailyKey) private var remindsDaily = false
     @State private var tracking = TrackingState()
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @State private var language = AppLanguage.selected()
@@ -20,9 +21,11 @@ struct MoreView: View {
                 Section {
                     NavigationLink("Ruang keuangan") { SpacesView() }
                     NavigationLink("Kategori") { CategoriesView() }
+                    NavigationLink("Aturan otomatis") { RulesView() }
                     NavigationLink("Wawasan") { InsightsView() }
                     NavigationLink("Impor & cadangan") { DataView() }
                     if tracking.shows("inbox") { NavigationLink("Kotak masuk bank") { EmailView() } }
+                    NavigationLink("Catat otomatis") { CaptureGuideView() }
                     NavigationLink {
                         PendingView()
                     } label: {
@@ -41,13 +44,16 @@ struct MoreView: View {
                         Toggle("Tampilkan nama di layar kunci", isOn: $showsDetails)
                             .onChange(of: showsDetails) { Task { await DueReminders.reschedule(session) } }
                     }
+                    Toggle("Ingatkan mencatat tiap malam", isOn: Binding(
+                        get: { remindsDaily },
+                        set: { value in Task { await setDaily(value) } }))
                     if let reminderMessage {
                         Text(reminderMessage).font(.footnote).foregroundStyle(Theme.negative)
                     }
                 } header: {
                     Text("Pengingat")
                 } footer: {
-                    Text("Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka.")
+                    Text("Tagihan, langganan, utang, dan kartu kredit; pukul 09.00 WIB sehari sebelum dan pada harinya. Jadwal diperbarui saat aplikasi dibuka. Pengingat mencatat pukul 20.00.")
                 }
                 Section("AI") {
                     if tracking.shows("assistant") { NavigationLink("Asisten keuangan") { AssistantView() } }
@@ -108,6 +114,22 @@ struct MoreView: View {
         return date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(Format.dateLocale))
     }
 
+    private func setDaily(_ value: Bool) async {
+        reminderMessage = nil
+        let center = UNUserNotificationCenter.current()
+        guard value else {
+            remindsDaily = false
+            center.removePendingNotificationRequests(withIdentifiers: [DueReminders.dailyId])
+            return
+        }
+        guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else {
+            reminderMessage = String(localized: "Notifikasi belum diizinkan. Aktifkan di Pengaturan iPhone.")
+            return
+        }
+        try? await center.add(DueReminders.dailyRequest())
+        remindsDaily = true
+    }
+
     private func setReminders(_ value: Bool) async {
         reminderMessage = nil
         if value {
@@ -120,7 +142,7 @@ struct MoreView: View {
             await DueReminders.reschedule(session)
         } else {
             reminds = false
-            DueReminders.cancelAll()
+            await DueReminders.cancelDue()
         }
     }
 }

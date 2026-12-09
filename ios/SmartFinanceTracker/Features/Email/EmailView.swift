@@ -21,6 +21,10 @@ struct EmailView: View {
                 Text(message).font(.footnote)
             }
             paste
+            Section {
+                NavigationLink("Catat otomatis dari notifikasi") { CaptureGuideView() }
+                NavigationLink("Aturan otomatis") { RulesView() }
+            }
             if let items {
                 inbox(items)
             } else if message == nil {
@@ -40,7 +44,8 @@ struct EmailView: View {
             if let reference {
                 NavigationStack {
                     DraftReviewView(
-                        drafts: [item.transactionDraft(accountId: memory.suggestion(for: item.draft.bank, in: reference.accounts.filter(\.active)))],
+                        drafts: [item.transactionDraft(accountId: memory.suggestion(for: item.draft.bank, in: reference.accounts.filter(\.active)),
+                                                      reference: reference)],
                         reference: reference,
                         note: String(localized: "Dari notifikasi \(item.draft.bank ?? "bank"). Cocokkan dengan mutasi bila ragu."),
                         onSaved: { memory.remember($0.accountId, for: item.draft.bank) },
