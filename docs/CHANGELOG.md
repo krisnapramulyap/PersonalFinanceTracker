@@ -1,6 +1,7 @@
 # Changelog
 ## Belum dirilis
 - Bagi tagihan (Utang & Piutang → "Bagi tagihan"; `POST /api/split-bills`): Anda membayar penuh, bagian Anda = pengeluaran, bagian tiap teman = piutang (kas keluar = total tagihan, tidak dihitung dua kali); idempoten via client_ref; tanpa migrasi. Tes: split-bill.test.ts, tahap75 (e2e).
+- Ruang bersama: undangan yang belum disetujui kedaluwarsa setelah 14 hari (tidak tampil bagi yang diundang, tidak bisa disetujui; pemilik melihat tanda "kedaluwarsa" dan tombol "Undang ulang"); anggota diberi label peran Editor / Viewer / Akses kustom dari izin per bagian. Tanpa migrasi. Tes: tahap74 (e2e).
 - Web: kartu "Langkah awal" di Beranda hanya menampilkan langkah yang belum selesai, sehingga Kekayaan bersih dan tombol cepat langsung terlihat. Tes: tahap15 (e2e).
 - Web: Asisten tanpa kunci menautkan ke Pengaturan → AI (bukan lagi menyuruh mengisi GEMINI_API_KEY server); "Ingat di server" tercentang bawaan bila tersedia, plus tombol "Simpan di server" untuk kunci yang baru ada di tab. Tes: tahap49 (e2e).
 - Web: daftar rekening tanpa baris "Belum ada Pocket" berulang (baris alokasi hanya bila ada Pocket); tombol unduh Laporan sebaris (Excel, CSV, PDF). Tes: tahap5, tahap10, tahap27 (e2e).

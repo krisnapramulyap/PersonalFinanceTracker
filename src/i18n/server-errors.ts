@@ -32,6 +32,7 @@ export const EXACT_EN: Record<string, string> = {
   "Nama teman tidak boleh kembar.": "Friend names must be unique.",
   "Jumlah bagian harus sama dengan total tagihan.": "The shares must add up to the bill total.",
   "Tidak ada undangan untuk Anda.": "There is no invitation for you.",
+  "Tidak ada undangan untuk Anda, atau undangan sudah kedaluwarsa.": "There is no invitation for you, or it has expired.",
   "Tidak ada akun gabungan.": "There is no joint account.",
   "Tanggal tidak valid": "Invalid date",
   "Jadwal tidak ditemukan.": "Schedule not found.",

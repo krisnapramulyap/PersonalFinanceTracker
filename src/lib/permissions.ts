@@ -6,6 +6,18 @@ export type Permissions = Record<Area, Mode>;
 
 export const ALL_EDIT: Permissions = Object.fromEntries(AREAS.map((a) => [a, "edit"])) as Permissions;
 
+export const VIEW_ALL: Permissions = Object.fromEntries(AREAS.map((a) => [a, "view"])) as Permissions;
+
+/** Undangan ruang yang belum disetujui kedaluwarsa setelah sekian hari (pemilik bisa mengundang ulang). */
+export const INVITE_TTL_DAYS = 14;
+
+export type RoleName = "editor" | "viewer" | "custom";
+/** Peran ringkas dari izin per bagian: semua "edit" = Editor, semua "view" = Viewer, selain itu Kustom. */
+export function roleOf(p: Permissions): RoleName {
+  const modes = AREAS.map((a) => p[a]);
+  return modes.every((m) => m === "edit") ? "editor" : modes.every((m) => m === "view") ? "viewer" : "custom";
+}
+
 /** Menormalkan nilai dari database/klien: kunci yang hilang = "edit"; nilai asing diabaikan. */
 export function normalizePermissions(raw: unknown): Permissions {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
