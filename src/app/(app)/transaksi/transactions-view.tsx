@@ -10,6 +10,7 @@ import { AMOUNT_COLOR, TxLeadIcon } from "@/components/tx-row";
 import { Button, Card, EmptyState, Input, Select, Skeleton } from "@/components/ui";
 import { useDataChanged } from "@/lib/events";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
+import { formatForeign } from "@/lib/currency";
 import { usePeriodCfg } from "@/lib/period-prefs";
 import { getRange, periodLabelKey, toDateInput, type PeriodKey } from "@/lib/periods";
 import { useT } from "@/i18n/provider";
@@ -172,9 +173,12 @@ export function TransactionsView() {
                           <p className="truncate text-sm font-medium">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
                           <p className="truncate text-xs text-slate-500">{tx.category_name ?? t(KIND_LABEL[tx.kind])} · {tx.account_name}{tx.created_by_name ? ` · ${t("hh.by", { name: tx.created_by_name })}` : ""}</p>
                         </div>
-                        <p className={cn("tabular shrink-0 text-sm font-semibold", amountColor(tx.kind))}>
-                          {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{formatRupiah(tx.amount)}
-                        </p>
+                        <div className="shrink-0 text-right">
+                          <p className={cn("tabular text-sm font-semibold", amountColor(tx.kind))} data-testid={tx.fx_currency ? "tx-fx" : undefined}>
+                            {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{tx.fx_currency && tx.fx_amount != null ? formatForeign(tx.fx_amount, tx.fx_currency) : formatRupiah(tx.amount)}
+                          </p>
+                          {tx.fx_currency && tx.fx_amount != null && <p className="tabular text-xs text-slate-500">≈ {formatRupiah(tx.amount)}</p>}
+                        </div>
                       </button>
                     </li>
                   ))}
@@ -209,8 +213,9 @@ export function TransactionsView() {
                       ) : <span className="text-slate-500">{t(KIND_LABEL[tx.kind])}</span>}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-300">{tx.account_name}{tx.created_by_name && <span className="block text-xs text-slate-500">{t("hh.by", { name: tx.created_by_name })}</span>}</td>
-                    <td className={cn("tabular whitespace-nowrap px-4 py-3 text-right font-semibold", amountColor(tx.kind))}>
-                      {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{formatRupiah(tx.amount)}
+                    <td className={cn("tabular whitespace-nowrap px-4 py-3 text-right font-semibold", amountColor(tx.kind))} data-testid={tx.fx_currency ? "tx-fx-cell" : undefined}>
+                      {KIND_SIGN[tx.kind] > 0 ? "+" : "−"}{tx.fx_currency && tx.fx_amount != null ? formatForeign(tx.fx_amount, tx.fx_currency) : formatRupiah(tx.amount)}
+                      {tx.fx_currency && tx.fx_amount != null && <span className="block text-xs font-normal text-slate-500">≈ {formatRupiah(tx.amount)}</span>}
                     </td>
                   </tr>
                 ))}

@@ -9,6 +9,7 @@ import { TransferModal } from "@/components/transfer-modal";
 import { Button, Card, EmptyState, Skeleton } from "@/components/ui";
 import { useT } from "@/i18n/provider";
 import { formatRupiah } from "@/lib/format";
+import { formatForeign } from "@/lib/currency";
 import type { AccountBalance } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -98,7 +99,16 @@ function AccountList({ items, muted }: { items: AccountBalance[]; muted?: boolea
                   </>
                 )}
               </div>
-              <p className={cn("tabular shrink-0 text-sm font-semibold", Number(a.balance) < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(a.balance)}</p>
+              <div className="shrink-0 text-right">
+                {a.currency && a.balance_native != null ? (
+                  <>
+                    <p className={cn("tabular text-sm font-semibold", Number(a.balance_native) < 0 && "text-expense dark:text-expense-dark")} data-testid="acc-native">{formatForeign(a.balance_native, a.currency)}</p>
+                    <p className="tabular text-xs text-slate-500">≈ {formatRupiah(a.balance)}</p>
+                  </>
+                ) : (
+                  <p className={cn("tabular text-sm font-semibold", Number(a.balance) < 0 && "text-expense dark:text-expense-dark")}>{formatRupiah(a.balance)}</p>
+                )}
+              </div>
               <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
             </Link>
           </li>

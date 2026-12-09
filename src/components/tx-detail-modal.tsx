@@ -6,6 +6,7 @@ import { TxLeadIcon } from "@/components/tx-row";
 import { Button, ConfirmDialog, Modal } from "@/components/ui";
 import { emitDataChanged } from "@/lib/events";
 import { formatDateTime, formatRupiah } from "@/lib/format";
+import { formatForeign } from "@/lib/currency";
 import { useSync } from "@/components/sync-provider";
 import { useT } from "@/i18n/provider";
 import { api } from "@/lib/api";
@@ -104,7 +105,10 @@ export function TxDetailModal({ tx, onClose, onEdit }: { tx: TxDetail | null; on
           <div className="flex flex-col items-center gap-2 text-center">
             <TxLeadIcon tx={tx} />
             <p className="text-sm text-slate-500">{tx.description || tx.category_name || t(KIND_LABEL[tx.kind])}</p>
-            <p className="tabular text-3xl font-bold">{sign}{formatRupiah(tx.amount)}</p>
+            <p className="tabular text-3xl font-bold">{sign}{tx.fx_currency && tx.fx_amount != null ? formatForeign(tx.fx_amount, tx.fx_currency) : formatRupiah(tx.amount)}</p>
+            {tx.fx_currency && tx.fx_amount != null && (
+              <p className="tabular text-sm text-slate-500">≈ {formatRupiah(tx.amount)} · {t("fx.rateAt", { amt: `1 ${tx.fx_currency}`, rate: formatRupiah(tx.fx_rate ?? 0) })}</p>
+            )}
           </div>
           <dl className="divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm dark:divide-slate-800 dark:border-slate-800">
             {rows.filter(([, v]) => v).map(([k, v]) => (

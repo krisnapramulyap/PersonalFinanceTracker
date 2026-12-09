@@ -2,6 +2,12 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
+    "fx.fill": "Isi nominal dan kurs untuk rekening bermata uang asing.", "fx.toAmountFirst": "Isi nominal yang diterima rekening tujuan.",
+    "fx.amountIn": "Nominal ({cur})", "fx.rateLabel": "Kurs 1 {cur} = Rp", "fx.rateHint": "Kurs dibekukan pada transaksi ini; mengubahnya nanti tidak mengubah transaksi lama.",
+    "fx.preview": "Senilai {base} (mata uang dasar)", "fx.previewEmpty": "Isi nominal dan kurs untuk melihat nilai dalam Rupiah.",
+    "fx.receivedIn": "Diterima rekening tujuan ({cur})", "fx.toHint": "Kurs transfer dihitung dari nominal ini.", "fx.sameCurHint": "Kosongkan bila sama dengan nominal yang dikirim.",
+    "fx.currency": "Mata uang", "fx.baseCur": "Rupiah (IDR)", "fx.initialRate": "Kurs saldo awal (1 {cur} = Rp)", "fx.accountNote": "Mata uang rekening tidak bisa diubah setelah dibuat. Saldo dalam Rupiah dihitung dari kurs tiap transaksi.",
+    "fx.nativeBalance": "Saldo {cur}", "fx.rateAt": "{amt} @ {rate}",
     "acc.title": "Rekening", "acc.allocated": "Dialokasikan ke Pocket", "acc.unallocated": "Belum dialokasikan", "acc.pocketNote": "Pocket adalah pembagian dari saldo yang sama, bukan uang tambahan.", "acc.splitAria": "Dialokasikan {alloc}, belum dialokasikan {free}", "acc.detailTitle": "Detail rekening", "acc.total": "Total saldo ({n} rekening aktif)", "acc.empty": "Belum ada rekening",
     "acc.emptyDesc": "Tambahkan rekening bank, e-wallet, atau uang tunai.", "acc.inactive": "Nonaktif", "acc.txCount": "{n} transaksi",
     "acc.formEdit": "Ubah rekening", "acc.formNew": "Rekening baru", "acc.name": "Nama rekening / e-wallet", "acc.namePh": "mis. BCA, GoPay, Dompet",
@@ -22,6 +28,12 @@ export default defineMessages({
     "common.color": "Warna", "common.colorAria": "Warna {c}",
   },
   en: {
+    "fx.fill": "Enter the amount and exchange rate for a foreign-currency account.", "fx.toAmountFirst": "Enter the amount received by the destination account.",
+    "fx.amountIn": "Amount ({cur})", "fx.rateLabel": "Rate: 1 {cur} = Rp", "fx.rateHint": "The rate is frozen on this transaction; changing it later does not change past transactions.",
+    "fx.preview": "Worth {base} (base currency)", "fx.previewEmpty": "Enter the amount and rate to see the Rupiah value.",
+    "fx.receivedIn": "Received by destination account ({cur})", "fx.toHint": "The transfer rate is derived from this amount.", "fx.sameCurHint": "Leave empty if equal to the amount sent.",
+    "fx.currency": "Currency", "fx.baseCur": "Rupiah (IDR)", "fx.initialRate": "Opening-balance rate (1 {cur} = Rp)", "fx.accountNote": "An account's currency cannot be changed after it is created. Rupiah balances use each transaction's own rate.",
+    "fx.nativeBalance": "{cur} balance", "fx.rateAt": "{amt} @ {rate}",
     "acc.title": "Accounts", "acc.allocated": "Allocated to Pockets", "acc.unallocated": "Unallocated", "acc.pocketNote": "Pockets divide the same balance; they are not extra money.", "acc.splitAria": "Allocated {alloc}, unallocated {free}", "acc.detailTitle": "Account details", "acc.total": "Total balance ({n} active accounts)", "acc.empty": "No accounts yet",
     "acc.emptyDesc": "Add a bank account, e-wallet, or cash.", "acc.inactive": "Inactive", "acc.txCount": "{n} transaction(s)",
     "acc.formEdit": "Edit account", "acc.formNew": "New account", "acc.name": "Account / e-wallet name", "acc.namePh": "e.g. Bank, GoPay, Wallet",

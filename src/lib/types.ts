@@ -26,6 +26,11 @@ export interface AccountBalance {
   is_active: boolean;
   sort_order: number;
   tx_count: number;
+  // multi-mata uang (rekening asing saja): saldo dalam mata uang rekening
+  currency?: string | null;
+  balance_native?: number | string | null;
+  initial_native?: number | string | null;
+  initial_rate?: number | string | null;
   // alokasi Pocket (dihitung server)
   pockets_total: number;
   pocket_count: number;
@@ -80,6 +85,9 @@ export interface Category {
 
 export interface RecentTx {
   id: string;
+  fx_currency?: string | null;
+  fx_amount?: number | string | null;
+  fx_rate?: number | string | null;
   kind: TxKind;
   amount: number;
   occurred_at: string;
@@ -126,6 +134,10 @@ export const KIND_LABEL: Record<TxKind, MsgKey> = {
 
 export interface TxDetail {
   id: string;
+  /** multi-mata uang: nominal asli + kurs beku bila transaksi di rekening asing */
+  fx_currency?: string | null;
+  fx_amount?: number | string | null;
+  fx_rate?: number | string | null;
   account_id: string;
   category_id: string | null;
   kind: TxKind;
