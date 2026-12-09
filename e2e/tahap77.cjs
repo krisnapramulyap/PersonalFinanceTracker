@@ -66,6 +66,11 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   await p.goto(BASE + "/transaksi");
   await p.waitForSelector('[data-testid="tx-fx-cell"]', { timeout: 15000 });
   ok(/USD/.test(await p.locator('[data-testid="tx-fx-cell"]').first().innerText()), "UI: riwayat menampilkan nominal USD");
+  // saran kurs (Frankfurter): bisa berisi angka atau null bila sumber tidak terjangkau/tidak mencakup; mata uang tak dikenal ditolak
+  const sg = await p.request.get(BASE + "/api/fx/rate?currency=USD");
+  const sgj = await sg.json();
+  ok(sg.ok() && (sgj.rate === null || (typeof sgj.rate === "number" && sgj.rate > 0)), "saran kurs USD: angka positif atau null (sumber tidak terjangkau)");
+  ok((await p.request.get(BASE + "/api/fx/rate?currency=XXX")).status() === 400, "saran kurs: mata uang tak dikenal ditolak");
   // form pencatatan (tombol + hanya ada di tampilan HP): pakai sesi yang sama di konteks HP
   const mctx = await browser.newContext({ ...devices["Pixel 7"], storageState: await ctx.storageState() });
   const m = await mctx.newPage();
@@ -78,6 +83,12 @@ const ok = (c, m) => { console.log((c ? "OK    " : "GAGAL ") + m); if (!c) proce
   ok(true, "UI: form transaksi menampilkan nominal USD + kurs untuk rekening asing");
   await m.fill("#fx-amount", "10"); await m.fill("#fx-rate", "16.500");
   ok(/165\.000/.test(await m.locator('[data-testid="fx-preview"]').innerText()), "UI: pratinjau nilai Rupiah = Rp165.000");
+  await m.waitForSelector('[data-testid="fx-suggest"], [data-testid="fx-suggest-none"]', { timeout: 15000 });
+  ok(true, "UI: saran kurs (atau keterangan tidak tersedia) tampil di form transaksi");
+  if (await m.locator('[data-testid="fx-suggest-use"]').count()) {
+    await m.click('[data-testid="fx-suggest-use"]');
+    ok((await m.inputValue("#fx-rate")).length > 0, "UI: tombol Pakai saran mengisi kolom kurs");
+  }
   // form rekening: pilih mata uang asing, isi kurs + saldo awal desimal
   await p.goto(BASE + "/rekening");
   await p.getByRole("button", { name: /Tambah/ }).first().click();

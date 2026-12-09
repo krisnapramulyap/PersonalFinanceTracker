@@ -12,6 +12,7 @@ import type { AccountBalance, AccountType } from "@/lib/types";
 import { cn, friendlyError } from "@/lib/utils";
 import { FOREIGN_CURRENCIES, isForeign, parseRate } from "@/lib/currency";
 import { parseDecimal } from "@/lib/investment-add";
+import { FxSuggest } from "@/components/fx-suggest";
 
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, MsgKey> = {
   cash: "acctype.cash", bank: "acctype.bank", ewallet: "acctype.ewallet", savings: "acctype.savings", credit: "acctype.credit", investment: "acctype.investment", other: "acctype.other",
@@ -95,6 +96,7 @@ export function AccountForm({ value, onClose, onSaved }: { value: Partial<Accoun
             {!value?.id && (
               <Field label={t("fx.initialRate", { cur: currency })} htmlFor="ac-rate">
                 <Input id="ac-rate" inputMode="decimal" className="tabular" placeholder="16.000" value={rateStr} onChange={(e) => setRateStr(e.target.value)} />
+                <div className="mt-1"><FxSuggest currency={currency} onUse={setRateStr} /></div>
               </Field>
             )}
           </>

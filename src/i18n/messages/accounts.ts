@@ -2,6 +2,7 @@ import { defineMessages } from "../define";
 
 export default defineMessages({
   id: {
+    "fx.suggest": "Saran kurs 1 {cur} = Rp{rate} ({date})", "fx.suggestUse": "Pakai saran", "fx.suggestNone": "Saran kurs tidak tersedia untuk mata uang ini; isi kurs sendiri.",
     "fx.fill": "Isi nominal dan kurs untuk rekening bermata uang asing.", "fx.toAmountFirst": "Isi nominal yang diterima rekening tujuan.",
     "fx.amountIn": "Nominal ({cur})", "fx.rateLabel": "Kurs 1 {cur} = Rp", "fx.rateHint": "Kurs dibekukan pada transaksi ini; mengubahnya nanti tidak mengubah transaksi lama.",
     "fx.preview": "Senilai {base} (mata uang dasar)", "fx.previewEmpty": "Isi nominal dan kurs untuk melihat nilai dalam Rupiah.",
@@ -28,6 +29,7 @@ export default defineMessages({
     "common.color": "Warna", "common.colorAria": "Warna {c}",
   },
   en: {
+    "fx.suggest": "Suggested rate: 1 {cur} = Rp{rate} ({date})", "fx.suggestUse": "Use suggestion", "fx.suggestNone": "No suggested rate for this currency; enter the rate yourself.",
     "fx.fill": "Enter the amount and exchange rate for a foreign-currency account.", "fx.toAmountFirst": "Enter the amount received by the destination account.",
     "fx.amountIn": "Amount ({cur})", "fx.rateLabel": "Rate: 1 {cur} = Rp", "fx.rateHint": "The rate is frozen on this transaction; changing it later does not change past transactions.",
     "fx.preview": "Worth {base} (base currency)", "fx.previewEmpty": "Enter the amount and rate to see the Rupiah value.",

@@ -24,6 +24,11 @@ export function formatForeign(value: number | string, currency: string, locale =
   } catch { return `${currency} ${n}`; }
 }
 
+/** Kurs untuk ditampilkan/diisi ke kolom (format Indonesia, maks 4 desimal): 16250.5 → "16.250,5". Dapat dibaca kembali oleh parseRate. */
+export function formatRate(rate: number): string {
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 4, useGrouping: true }).format(rate);
+}
+
 /** Baca kurs dari input pengguna ("16.500" id, "16500.5", "16,500.5"). null bila tidak sah/<=0. */
 export function parseRate(raw: string): number | null {
   const s = raw.trim().replace(/\s/g, "");

@@ -18,6 +18,7 @@ import { useT } from "@/i18n/provider";
 import type { MsgKey } from "@/i18n/messages";
 import { api } from "@/lib/api";
 import { loadRefData } from "@/lib/ref-data";
+import { FxSuggest } from "@/components/fx-suggest";
 import type { AccountBalance, AllocMethod, Category, Pocket, TxDetail } from "@/lib/types";
 import { cn, friendlyError, newClientRef } from "@/lib/utils";
 
@@ -281,6 +282,7 @@ export function TransactionModal({ open, onClose, initialTab = "expense", editTx
             <Field label={t("fx.rateLabel", { cur: fxCur })} htmlFor="fx-rate" hint={t("fx.rateHint")}>
               <Input id="fx-rate" inputMode="decimal" autoComplete="off" className="tabular" placeholder="16.000" value={fxRateStr} onChange={(e) => setFxRateStr(e.target.value)} />
             </Field>
+            <FxSuggest currency={fxCur} onUse={setFxRateStr} />
             <p className="tabular text-sm text-slate-600 dark:text-slate-300" data-testid="fx-preview">{fxBase > 0 ? t("fx.preview", { base: formatRupiah(fxBase) }) : t("fx.previewEmpty")}</p>
           </div>
         )}
