@@ -3,6 +3,11 @@
 ## Belum dirilis
 Tidak ada versi yang pernah dikirim ke TestFlight atau App Store.
 
+### 8 Desember 2026 — layar masuk, daftar, dan Ringkasan baru
+- Layar masuk dan daftar baru, sama dengan web; daftar akun kini bisa dari aplikasi (aturan sama dengan web).
+- "Masuk dengan Google" langsung ke Google, tampil bila server memberi client ID iOS; sebelum itu pilihan masuk lewat web tetap ada.
+- Ringkasan: kartu saldo likuid hijau dengan pemasukan, pengeluaran, dan tombol catat cepat.
+
 ### 8 Desember 2026 — bahasa Inggris
 - Aplikasi bisa dipakai dalam bahasa Inggris: Lainnya → Bahasa, berlaku setelah aplikasi dibuka ulang.
   Bawaannya tetap Indonesia, apa pun bahasa iPhone. Nominal tetap berformat rupiah.

@@ -81,16 +81,6 @@
         }
       }
     },
-    "%@ Kunci disimpan." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ Key saved."
-          }
-        }
-      }
-    },
     "%@ baru" : {
       "localizations" : {
         "en" : {
@@ -107,6 +97,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ of %@"
+          }
+        }
+      }
+    },
+    "%@ Kunci disimpan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Key saved."
           }
         }
       }
@@ -241,56 +241,6 @@
         }
       }
     },
-    "AI" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI"
-          }
-        }
-      }
-    },
-    "AI (Gemini)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI (Gemini)"
-          }
-        }
-      }
-    },
-    "AI belum aktif di server." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI is not enabled on the server."
-          }
-        }
-      }
-    },
-    "AI gagal menjawab. Periksa kunci dan kuota Gemini Anda, atau coba lagi." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI could not answer. Check your Gemini key and quota, or try again."
-          }
-        }
-      }
-    },
-    "AI sedang dimatikan." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI is turned off."
-          }
-        }
-      }
-    },
     "Abaikan" : {
       "localizations" : {
         "en" : {
@@ -341,6 +291,56 @@
         }
       }
     },
+    "AI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI"
+          }
+        }
+      }
+    },
+    "AI (Gemini)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI (Gemini)"
+          }
+        }
+      }
+    },
+    "AI belum aktif di server." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI is not enabled on the server."
+          }
+        }
+      }
+    },
+    "AI gagal menjawab. Periksa kunci dan kuota Gemini Anda, atau coba lagi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI could not answer. Check your Gemini key and quota, or try again."
+          }
+        }
+      }
+    },
+    "AI sedang dimatikan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI is turned off."
+          }
+        }
+      }
+    },
     "Aktif" : {
       "localizations" : {
         "en" : {
@@ -387,26 +387,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allocation"
-          }
-        }
-      }
-    },
-    "Alokasi Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pocket allocation"
-          }
-        }
-      }
-    },
-    "Alokasi Pocket akan melebihi saldo sebesar %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pocket allocations will exceed the balance by %@."
           }
         }
       }
@@ -477,6 +457,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic allocation"
+          }
+        }
+      }
+    },
+    "Alokasi Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket allocation"
+          }
+        }
+      }
+    },
+    "Alokasi Pocket akan melebihi saldo sebesar %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket allocations will exceed the balance by %@."
           }
         }
       }
@@ -611,6 +611,16 @@
         }
       }
     },
+    "atau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or"
+          }
+        }
+      }
+    },
     "Atur AI (Gemini)" : {
       "localizations" : {
         "en" : {
@@ -687,6 +697,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share backup"
+          }
+        }
+      }
+    },
+    "Bahasa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
           }
         }
       }
@@ -1111,6 +1131,16 @@
         }
       }
     },
+    "Belum punya akun?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account yet?"
+          }
+        }
+      }
+    },
     "Belum terealisasi" : {
       "localizations" : {
         "en" : {
@@ -1221,6 +1251,16 @@
         }
       }
     },
+    "besok" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        }
+      }
+    },
     "Biaya (opsional)" : {
       "localizations" : {
         "en" : {
@@ -1311,6 +1351,16 @@
         }
       }
     },
+    "Buat akun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create account"
+          }
+        }
+      }
+    },
     "Buat dulu rekening berjenis Investasi di tab Rekening." : {
       "localizations" : {
         "en" : {
@@ -1351,22 +1401,22 @@
         }
       }
     },
-    "Buka Smart Finance" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Smart Finance"
-          }
-        }
-      }
-    },
     "Buka ringkasan" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open overview"
+          }
+        }
+      }
+    },
+    "Buka Smart Finance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Smart Finance"
           }
         }
       }
@@ -1511,6 +1561,16 @@
         }
       }
     },
+    "Catat keuangan cukup dengan mengetik, bicara, atau foto struk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track your money by typing, speaking or snapping a receipt."
+          }
+        }
+      }
+    },
     "Catat lagi" : {
       "localizations" : {
         "en" : {
@@ -1567,6 +1627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        }
+      }
+    },
+    "catatan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "note"
           }
         }
       }
@@ -1641,22 +1711,62 @@
         }
       }
     },
+    "Daftar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign up"
+          }
+        }
+      }
+    },
+    "Daftar dengan Google" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign up with Google"
+          }
+        }
+      }
+    },
+    "Daftar gratis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign up free"
+          }
+        }
+      }
+    },
+    "dan %lld baris lainnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more rows"
+          }
+        }
+      }
+    },
+    "dan %lld lainnya" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        }
+      }
+    },
     "Dari %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "From %@"
-          }
-        }
-      }
-    },
-    "Dari Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From Pocket"
           }
         }
       }
@@ -1681,12 +1791,32 @@
         }
       }
     },
+    "Dari Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Pocket"
+          }
+        }
+      }
+    },
     "Dari rekening" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "From account"
+          }
+        }
+      }
+    },
+    "Data Anda hanya dapat diakses oleh akun Anda." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only your account can access your data."
           }
         }
       }
@@ -1761,16 +1891,6 @@
         }
       }
     },
-    "Di Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Pockets"
-          }
-        }
-      }
-    },
     "Di bulan yang lebih pendek dipakai hari terakhirnya. Berlaku juga untuk Ringkasan dan Laporan." : {
       "localizations" : {
         "en" : {
@@ -1787,6 +1907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On this device"
+          }
+        }
+      }
+    },
+    "Di Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Pockets"
           }
         }
       }
@@ -2201,26 +2331,6 @@
         }
       }
     },
-    "Hapus Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Pocket"
-          }
-        }
-      }
-    },
-    "Hapus Pocket %@?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Pocket %@?"
-          }
-        }
-      }
-    },
     "Hapus aset" : {
       "localizations" : {
         "en" : {
@@ -2307,6 +2417,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete permanently"
+          }
+        }
+      }
+    },
+    "Hapus Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Pocket"
+          }
+        }
+      }
+    },
+    "Hapus Pocket %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Pocket %@?"
           }
         }
       }
@@ -2457,6 +2587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prices are not updated automatically: market value comes from what you enter."
+          }
+        }
+      }
+    },
+    "hari ini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
           }
         }
       }
@@ -2681,6 +2821,16 @@
         }
       }
     },
+    "jenis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "type"
+          }
+        }
+      }
+    },
     "Jual" : {
       "localizations" : {
         "en" : {
@@ -2701,12 +2851,12 @@
         }
       }
     },
-    "Jumlah (Rp)" : {
+    "jumlah" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amount (Rp)"
+            "value" : "amount"
           }
         }
       }
@@ -2717,6 +2867,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amount (max %@)"
+          }
+        }
+      }
+    },
+    "Jumlah (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amount (Rp)"
           }
         }
       }
@@ -2791,6 +2951,16 @@
         }
       }
     },
+    "kas ikut bergerak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cash moves too"
+          }
+        }
+      }
+    },
     "Kata sandi" : {
       "localizations" : {
         "en" : {
@@ -2801,12 +2971,32 @@
         }
       }
     },
+    "Kata sandi minimal 8 karakter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password must be at least 8 characters."
+          }
+        }
+      }
+    },
     "Kategori" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Category"
+          }
+        }
+      }
+    },
+    "kategori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "category"
           }
         }
       }
@@ -3011,6 +3201,16 @@
         }
       }
     },
+    "keterangan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "description"
+          }
+        }
+      }
+    },
     "Keterangan (opsional)" : {
       "localizations" : {
         "en" : {
@@ -3151,16 +3351,6 @@
         }
       }
     },
-    "Kunci Gemini" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gemini key"
-          }
-        }
-      }
-    },
     "Kunci berfungsi." : {
       "localizations" : {
         "en" : {
@@ -3197,6 +3387,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Google rejected the key. Check it again."
+          }
+        }
+      }
+    },
+    "Kunci Gemini" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini key"
           }
         }
       }
@@ -3451,6 +3651,16 @@
         }
       }
     },
+    "Masuk dengan Google" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Google"
+          }
+        }
+      }
+    },
     "Masuk ke" : {
       "localizations" : {
         "en" : {
@@ -3501,22 +3711,22 @@
         }
       }
     },
-    "Masukkan ke Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Put into Pocket"
-          }
-        }
-      }
-    },
     "Masukkan ke kotak masuk" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add to inbox"
+          }
+        }
+      }
+    },
+    "Masukkan ke Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put into Pocket"
           }
         }
       }
@@ -3721,6 +3931,16 @@
         }
       }
     },
+    "metode bayar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "payment method"
+          }
+        }
+      }
+    },
     "Mikrofon tidak bisa dipakai. Ketik saja." : {
       "localizations" : {
         "en" : {
@@ -3747,6 +3967,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekly"
+          }
+        }
+      }
+    },
+    "Minimal 8 karakter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least 8 characters."
           }
         }
       }
@@ -3831,22 +4061,32 @@
         }
       }
     },
-    "Nama Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pocket name"
-          }
-        }
-      }
-    },
     "Nama orang" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Person's name"
+          }
+        }
+      }
+    },
+    "Nama panggilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickname"
+          }
+        }
+      }
+    },
+    "Nama Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocket name"
           }
         }
       }
@@ -3877,6 +4117,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goal name"
+          }
+        }
+      }
+    },
+    "nama@email.com" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "name@email.com"
           }
         }
       }
@@ -4001,22 +4251,22 @@
         }
       }
     },
-    "OK" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
-          }
-        }
-      }
-    },
     "Obligasi" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bonds"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -4121,6 +4371,16 @@
         }
       }
     },
+    "pemasukan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "income"
+          }
+        }
+      }
+    },
     "Pemasukan per kategori" : {
       "localizations" : {
         "en" : {
@@ -4207,6 +4467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expense"
+          }
+        }
+      }
+    },
+    "pengeluaran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expense"
           }
         }
       }
@@ -4551,16 +4821,6 @@
         }
       }
     },
-    "Pilih Pocket sumber." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a source Pocket."
-          }
-        }
-      }
-    },
     "Pilih berkas CSV" : {
       "localizations" : {
         "en" : {
@@ -4607,6 +4867,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a category."
+          }
+        }
+      }
+    },
+    "Pilih Pocket sumber." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a source Pocket."
           }
         }
       }
@@ -4691,22 +4961,22 @@
         }
       }
     },
-    "Pindahkan ke Pocket lain" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move to another Pocket"
-          }
-        }
-      }
-    },
     "Pindahkan ke bawah…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move under…"
+          }
+        }
+      }
+    },
+    "Pindahkan ke Pocket lain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to another Pocket"
           }
         }
       }
@@ -4821,6 +5091,16 @@
         }
       }
     },
+    "rekening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "account"
+          }
+        }
+      }
+    },
     "Rekening baru" : {
       "localizations" : {
         "en" : {
@@ -4837,6 +5117,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Investment account"
+          }
+        }
+      }
+    },
+    "rekening tujuan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "destination account"
           }
         }
       }
@@ -5021,16 +5311,6 @@
         }
       }
     },
-    "Saldo Pocket tidak cukup (sisa %@)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not enough in the Pocket (%@ left)."
-          }
-        }
-      }
-    },
     "Saldo awal (opsional)" : {
       "localizations" : {
         "en" : {
@@ -5077,6 +5357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liquid balance and current period spending are visible on the Home Screen without unlocking the app. Filled when Overview is opened; empty when balances are hidden."
+          }
+        }
+      }
+    },
+    "Saldo Pocket tidak cukup (sisa %@)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough in the Pocket (%@ left)."
           }
         }
       }
@@ -5227,6 +5517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All data in this space is lost for every member and cannot be recovered. Type \"%@\" to continue."
+          }
+        }
+      }
+    },
+    "Sembunyikan kata sandi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide password"
           }
         }
       }
@@ -5551,6 +5851,16 @@
         }
       }
     },
+    "Struk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipt"
+          }
+        }
+      }
+    },
     "Struk tidak terbaca. Coba foto yang lebih terang." : {
       "localizations" : {
         "en" : {
@@ -5641,6 +5951,16 @@
         }
       }
     },
+    "Sudah punya akun?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already have an account?"
+          }
+        }
+      }
+    },
     "Tabungan" : {
       "localizations" : {
         "en" : {
@@ -5721,16 +6041,6 @@
         }
       }
     },
-    "Tambah Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Pocket"
-          }
-        }
-      }
-    },
     "Tambah alokasi" : {
       "localizations" : {
         "en" : {
@@ -5777,6 +6087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add expense"
+          }
+        }
+      }
+    },
+    "Tambah Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Pocket"
           }
         }
       }
@@ -5831,6 +6151,16 @@
         }
       }
     },
+    "Tampilkan kata sandi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show password"
+          }
+        }
+      }
+    },
     "Tampilkan nama di layar kunci" : {
       "localizations" : {
         "en" : {
@@ -5871,6 +6201,16 @@
         }
       }
     },
+    "tanggal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "date"
+          }
+        }
+      }
+    },
     "Tanggal gajian" : {
       "localizations" : {
         "en" : {
@@ -5907,6 +6247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Excluding credit cards and investments"
+          }
+        }
+      }
+    },
+    "tanpa kas" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no cash"
           }
         }
       }
@@ -5961,22 +6311,22 @@
         }
       }
     },
-    "Target (Rp)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Target (Rp)"
-          }
-        }
-      }
-    },
     "Target (opsional)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Target (optional)"
+          }
+        }
+      }
+    },
+    "Target (Rp)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target (Rp)"
           }
         }
       }
@@ -6641,12 +6991,42 @@
         }
       }
     },
+    "Tutup aplikasi lalu buka lagi untuk mengganti bahasa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the app and open it again to change the language."
+          }
+        }
+      }
+    },
+    "Uang keluar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense"
+          }
+        }
+      }
+    },
     "Uang keluar dari" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Money goes out of"
+          }
+        }
+      }
+    },
+    "Uang masuk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Income"
           }
         }
       }
@@ -6687,16 +7067,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edits & deletions"
-          }
-        }
-      }
-    },
-    "Ubah Pocket" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Pocket"
           }
         }
       }
@@ -6767,6 +7137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename space"
+          }
+        }
+      }
+    },
+    "Ubah Pocket" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Pocket"
           }
         }
       }
@@ -6917,196 +7297,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Insights"
-          }
-        }
-      }
-    },
-    "besok" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tomorrow"
-          }
-        }
-      }
-    },
-    "catatan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "note"
-          }
-        }
-      }
-    },
-    "dan %lld baris lainnya" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "and %lld more rows"
-          }
-        }
-      }
-    },
-    "dan %lld lainnya" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "and %lld more"
-          }
-        }
-      }
-    },
-    "hari ini" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "today"
-          }
-        }
-      }
-    },
-    "jenis" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "type"
-          }
-        }
-      }
-    },
-    "jumlah" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "amount"
-          }
-        }
-      }
-    },
-    "kas ikut bergerak" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cash moves too"
-          }
-        }
-      }
-    },
-    "kategori" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "category"
-          }
-        }
-      }
-    },
-    "keterangan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "description"
-          }
-        }
-      }
-    },
-    "metode bayar" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "payment method"
-          }
-        }
-      }
-    },
-    "pemasukan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "income"
-          }
-        }
-      }
-    },
-    "pengeluaran" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "expense"
-          }
-        }
-      }
-    },
-    "rekening" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "account"
-          }
-        }
-      }
-    },
-    "rekening tujuan" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "destination account"
-          }
-        }
-      }
-    },
-    "tanggal" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "date"
-          }
-        }
-      }
-    },
-    "tanpa kas" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no cash"
-          }
-        }
-      }
-    },
-    "Bahasa" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Language"
-          }
-        }
-      }
-    },
-    "Tutup aplikasi lalu buka lagi untuk mengganti bahasa." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close the app and open it again to change the language."
           }
         }
       }
